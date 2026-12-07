@@ -67,6 +67,15 @@ def test_sparse_sufficient_statistics(fmt):
     assert error.value.r_stop
 
 
+def test_symmetric_sparse_values_follow_matrix_rules():
+    x = DuckSparse(np.array([0, 1, 2]), np.array([1, 0]), np.array([np.nan, np.nan]), (2, 2), "csc")
+    assert susie_rs.is_symmetric_matrix(x)
+    x.data[0] = 0.0
+    assert not susie_rs.is_symmetric_matrix(x)
+    assert susie_rs.is_symmetric_matrix(_csc(np.eye(2)))
+    assert not susie_rs.is_symmetric_matrix(_csc(np.zeros((2, 3))))
+
+
 @needs_linux_fixtures
 @needs_fits
 @pytest.mark.parametrize("case", CASES)

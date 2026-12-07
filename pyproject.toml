@@ -13,9 +13,12 @@ license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
 dependencies = ["numpy>=1.23"]
 dynamic = ["version"]
 
+[project.optional-dependencies]
+plot = ["matplotlib>=3.8"]
+
 [dependency-groups]
 build = ["maturin==1.16.0"]
-test = ["pytest>=8", "pytest-randomly>=3", "pytest-timeout>=2", "pytest-xdist>=3"]
+test = ["matplotlib>=3.8", "pytest>=8", "pytest-randomly>=3", "pytest-timeout>=2", "pytest-xdist>=3"]
 dev = [{ include-group = "build" }, { include-group = "test" }, "ruff==0.17.5"]
 
 [tool.maturin]

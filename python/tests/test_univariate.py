@@ -287,6 +287,18 @@ def test_parity_guards_named_univariate_inputs(tmp_path, locus):
             parity._plain_node(w, fn, args)
 
 
+def test_is_symmetric_matrix_matches_rfast_and_logical_matrices():
+    sr = susie_rs.is_symmetric_matrix
+    assert sr(np.array([[np.nan, -0.0], [0.0, 1.0]]))
+    assert not sr([[1.0, np.nan], [np.nan, 1.0]])
+    assert not sr([[1.0, 1.0], [1.0 + 1e-12, 1.0]])
+    assert sr([[1, 7], [7, 2], [9, 0]])
+    assert not sr(np.zeros((3, 2), dtype=bool))
+    assert sr([["a", "b"], ["b", "c"]])
+    with pytest.raises(NotImplementedError, match="read beyond"):
+        sr(np.zeros((1, 3)))
+
+
 @needs_fits
 @needs_linux_fixtures
 @pytest.mark.parametrize("slice_name", ["univariate", "univariate-extra"])
@@ -297,8 +309,7 @@ def test_univariate_fixtures_match_the_oracle_bit_for_bit(slice_name):
     assert not summary["failed"], summary
     assert not summary["refused"], summary
     assert summary["matched"] + len(summary["not_exposed"]) == summary["cases"]
-    expected_unexposed = [] if slice_name == "univariate" else ["is-symmetric-false"]
-    assert [c.split(":")[0] for c in summary["not_exposed"]] == expected_unexposed
+    assert not summary["not_exposed"]
 
 
 @needs_fits

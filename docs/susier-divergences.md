@@ -7,8 +7,8 @@ interface differences, platform limits, and inputs the port refuses or handles d
 ## Feature coverage
 
 The [susieR namespace pinned by both oracles](https://github.com/stephenslab/susieR/blob/4134b03dceb0e7c0e1a8885a926781ba4b0d6743/NAMESPACE)
-has 55 explicit exports. Python exposes equivalents for 43, including the S3 methods listed below.
-The remaining 12 are listed under [Unexposed R features](#unexposed-r-features). An equivalent can
+has 55 explicit exports. Python exposes equivalents for 49, including the S3 methods listed below.
+The remaining 6 are listed under [Unexposed R features](#unexposed-r-features). An equivalent can
 still have platform or argument restrictions. The test links identify representative cases in
 each feature family. Coverage is reported by feature family and tested input, across the Python
 suite and the oracle corpus.
@@ -21,28 +21,37 @@ suite and the oracle corpus.
 | `univariate_regression`, `calc_z`, `compute_marginal_bhat_shat`, `compute_suff_stat` | Same names. The `univariate` slice and [univariate tests](../python/tests/test_univariate.py) cover dense inputs, residuals, covariates, and `compute_suff_stat` feeding `susie_ss`. [Sparse statistics cases](../oracle/python/cases/sparse-suff-stat.json) compare CSC, CSR, and logical matrices with the oracle. |
 | `estimate_s_rss`, `kriging_rss` | Same names. The `diagnostics` and `mismatch2-*` slices and [RSS diagnostic tests](../python/tests/test_rss_diagnostics_and_mismatch.py) cover all `estimate_s_rss` methods, allele flips, and finite-reference and mismatch corrections. `kriging_rss` has the output and numerical exceptions listed below. |
 | `susie_get_cs`, `susie_get_cs_attainable`, `get_cs_correlation`, `susie_get_pip`, `susie_get_lfsr`, `susie_get_posterior_mean`, `susie_get_posterior_sd`, `susie_get_posterior_samples`, `susie_get_objective`, `susie_get_niter`, `susie_get_prior_variance`, `susie_get_residual_variance` | Same names. The `cs-*`, `getters`, and `getters2` slices and [getter tests](../python/tests/test_wrappers_and_getters.py) cover credible sets, purity, seeded posterior draws, and the requested fit fields. |
-| `coef.susie`, `predict.susie`, `summary.susie` | `coef(fit)`, `predict(fit, ...)`, `summary(fit)`. The `getters`, `inf-getters`, and `ash-getters` slices compare fit summaries and predictions, including fits with dense effects. |
+| `coef.susie`, `predict.susie`, `summary.susie`, `print.summary.susie` | `coef(fit)`, `predict(fit, ...)`, `summary(fit)`, and `print_summary_susie(summary(fit))`. The `getters`, `inf-getters`, and `ash-getters` slices compare summaries and predictions. [Printing tests](../python/tests/test_plot_and_print.py) cover credible-set rows and empty output. |
 | `mr.ash`, `mr.ash.rss`, `get.full.posterior`, `univar.order`, `absolute.order`, `path.order`, `coef.mr.ash`, `predict.mr.ash` | `mr_ash`, `mr_ash_rss`, `get_full_posterior`, `univar_order`, `absolute_order`, `path_order`, `coef(fit)`, and `predict(fit, ...)`. The `mrash*` slices and [mr.ash tests](../python/tests/test_mrash.py) cover both regressions, effect orders, posterior extraction, and predictions on Linux. [macOS tests](../python/tests/test_armadillo_refusal.py) check the platform refusals. |
 | `susie_post_outcome_configuration`, `summary.susie_post_outcome_configuration`, `print.summary.susie_post_outcome_configuration` | `susie_post_outcome_configuration(...)`, `fit.summary(...)`, and `print(fit.summary(...))`. The `outcome*` slices and [outcome tests](../python/tests/test_outcome.py) cover SuSiEx and pairwise coloc, their summary filters, and rendered output. |
+| `susie_plot`, `susie_plot_iteration`, `susie_plot_changepoint` | Same names. [Plot tests](../python/tests/test_plot_and_print.py) cover plotted values, credible-set spans, and generated PDF and GIF files. |
+| `is_symmetric_matrix`, `block_coordinate_ascent` | Same names. [Matrix tests](../python/tests/test_univariate.py) cover Rfast comparisons and logical input, [sparse tests](../python/tests/test_sparse.py) cover Matrix semantics, and [block ascent tests](../python/tests/test_ibss_exports.py) cover rejection, relative tolerance, and updated data. |
 
 The [validation guide](validation.md#the-workflows) distinguishes the full native Linux oracle run,
 the hosted macOS wheel tests, and the full macOS oracle run on the locked R installation.
 
 ### Unexposed R features
 
-- **Plotting.** `susie_plot`, `susie_plot_iteration`, and `susie_plot_changepoint` have no Python
-  API. The fit values, credible sets, and iteration traces used by these plots are exposed.
-- **Internal extension API.** `block_coordinate_ascent`, `get_objective`, `ibss_finalize`,
-  `ibss_initialize`, `is_symmetric_matrix`, `post_loglik_prior_hook`, `pre_loglik_prior_hook`, and
+- **Internal extension API.** `get_objective`, `ibss_finalize`, `ibss_initialize`,
+  `post_loglik_prior_hook`, `pre_loglik_prior_hook`, and
   `susie_workhorse` have no Python API. Numerical behavior exercised by the fit entry points is
   covered by the corpus. R's S3 method registration and custom workhorse hooks are unported.
-- **Printing.** `print.summary.susie` and the registered `print.slot_prior` method have no formatted
-  Python equivalent. The summary and prior objects expose their fields directly.
+- **Printing.** The registered `print.slot_prior` method has no formatted Python equivalent.
+  The prior object exposes its fields directly.
 - **Bundled datasets.** Several R package datasets are [used by the oracle](corpus.md#datasets).
   The Python wheel has no `data()` API or bundled R datasets.
 
 ## Python and R boundary
 
+- **Plotting and summary output.** The optional `plot` extra supplies Matplotlib. The plotting
+  functions return axes or file paths and use Python's zero-based indices. `susie_plot_iteration`
+  writes PDF and GIF directly without ImageMagick. Plot styling and `print_summary_susie`'s
+  spacing follow Python formatting conventions. The printed summary keeps R's one-based labels.
+- **Block ascent.** A Python callback takes `(model, data, iteration)` and returns an updated
+  model and optional data, convergence flag, and message. Iteration counts start at 1.
+- **Symmetry.** Dense numeric inputs follow Rfast's comparison order, including its leading
+  square on a tall matrix. A wide matrix that would cause Rfast to read outside its storage
+  raises `NotImplementedError`. Sparse matrices compare implicit zeros and paired missing values.
 - **Argument names and inputs.** Python spells R's `lambda` as `lambda_` and replaces dots with
   underscores in keywords such as `na.rm`, `beta.init`, and `update.order`. The fit getters use
   `fit` for R's `res`, `model`, or `susie_fit` argument. `path_order` takes the coefficient matrix

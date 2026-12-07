@@ -471,6 +471,11 @@ fn _max_threads(n_threads: Option<usize>) -> usize {
     }
 }
 
+#[pyfunction]
+fn _block_ascent_change(previous: f64, current: f64) -> (f64, f64) {
+    fit::block_ascent_change(previous, current)
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<outcome::OutcomeHandle>()?;
@@ -485,6 +490,8 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(stats::calc_z, m)?)?;
     m.add_function(wrap_pyfunction!(stats::compute_marginal_bhat_shat, m)?)?;
     m.add_function(wrap_pyfunction!(stats::compute_suff_stat, m)?)?;
+    m.add_function(wrap_pyfunction!(stats::is_symmetric_matrix, m)?)?;
+    m.add_function(wrap_pyfunction!(_block_ascent_change, m)?)?;
     m.add_function(wrap_pyfunction!(diag::eigen_symmetric, m)?)?;
     m.add_function(wrap_pyfunction!(diag::estimate_s_rss, m)?)?;
     m.add_function(wrap_pyfunction!(diag::kriging_rss, m)?)?;

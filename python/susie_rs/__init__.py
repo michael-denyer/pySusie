@@ -56,6 +56,7 @@ from ._getters import (
     coef,
     get_cs_correlation,
     predict,
+    print_summary_susie,
     summary,
     susie_get_cs,
     susie_get_cs_attainable,
@@ -69,6 +70,7 @@ from ._getters import (
     susie_get_prior_variance,
     susie_get_residual_variance,
 )
+from ._ibss import block_coordinate_ascent
 from ._ld import LD, estimate_s_rss, kriging_rss
 from ._mrash import (
     FullPosterior,
@@ -91,6 +93,7 @@ from ._outcome import (
     SusiexSummaryTable,
     susie_post_outcome_configuration,
 )
+from ._plot import susie_plot, susie_plot_changepoint, susie_plot_iteration
 from ._slot_prior import slot_prior_betabinom, slot_prior_poisson
 from ._stats import (
     MarginalStats,
@@ -99,6 +102,7 @@ from ._stats import (
     calc_z,
     compute_marginal_bhat_shat,
     compute_suff_stat,
+    is_symmetric_matrix,
     univariate_regression,
 )
 from ._types import (
@@ -143,6 +147,7 @@ __all__ = [
     "SusiexSummaryTable",
     "UnivariateRegression",
     "absolute_order",
+    "block_coordinate_ascent",
     "calc_z",
     "coef",
     "compute_marginal_bhat_shat",
@@ -151,11 +156,13 @@ __all__ = [
     "fit_loci",
     "get_cs_correlation",
     "get_full_posterior",
+    "is_symmetric_matrix",
     "kriging_rss",
     "mr_ash",
     "mr_ash_rss",
     "path_order",
     "predict",
+    "print_summary_susie",
     "slot_prior_betabinom",
     "slot_prior_poisson",
     "summary",
@@ -173,6 +180,9 @@ __all__ = [
     "susie_get_prior_variance",
     "susie_get_residual_variance",
     "susie_init_coef",
+    "susie_plot",
+    "susie_plot_changepoint",
+    "susie_plot_iteration",
     "susie_post_outcome_configuration",
     "susie_rss",
     "susie_rss_control",

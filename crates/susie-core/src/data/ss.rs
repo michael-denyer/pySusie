@@ -146,7 +146,7 @@ pub(crate) fn subset_prior_weights(
 /// loop order, and `None` when that loop reads past the end of a wide matrix before it finds a
 /// differing pair, where R's result is undefined. For a logical matrix or one of strings it is
 /// base `isSymmetric(x)`, which needs a square matrix and takes two missing values as equal.
-pub(crate) fn is_symmetric(x: &Matrix<'_>) -> Option<bool> {
+pub fn is_symmetric(x: &Matrix<'_>) -> Option<bool> {
     if !x.storage().is_numeric() {
         let (nrow, p, a) = (x.nrow(), x.ncol(), x.data());
         let equal = |u: f64, l: f64| u == l || (u.is_nan() && l.is_nan());

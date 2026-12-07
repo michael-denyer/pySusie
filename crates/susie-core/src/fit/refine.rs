@@ -34,6 +34,12 @@ use crate::rmath::reduce;
 /// `block_coordinate_ascent`'s `max_iter` as `run_refine` passes it.
 const MAX_STEPS: usize = 100;
 
+/// The signed and relative objective changes in block coordinate ascent.
+pub fn block_ascent_change(previous: f64, current: f64) -> (f64, f64) {
+    let change = current - previous;
+    (change, change.abs() / current.abs().max(1.0))
+}
+
 /// `susie_get_objective(fit)`: the last objective, with a warning when the objective ever fell
 /// by more than 1e-6.
 fn objective(fit: &SusieFit, log: &mut Vec<Message>) -> Result<f64, Error> {
@@ -319,13 +325,13 @@ pub(crate) fn run_refine<P: OracleProfile, D: FitData>(
             break;
         };
         let current_elbo = objective(&accepted, ctx.log)?;
-        let change = current_elbo - prev_elbo;
+        let (change, relative) = block_ascent_change(prev_elbo, current_elbo);
         if change < 0.0 {
             converged = true;
             break;
         }
         model = accepted;
-        if change.abs() / current_elbo.abs().max(1.0) < params.convergence.tol {
+        if relative < params.convergence.tol {
             converged = true;
             break;
         }

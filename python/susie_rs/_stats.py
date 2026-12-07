@@ -12,7 +12,8 @@ from typing import Any
 import numpy as np
 
 from . import _core
-from ._marshal import _diagnostic, _matrix, _optional_vector, _outcome, _x
+from ._marshal import _diagnostic, _matrix, _optional_vector, _outcome, _unwrap, _x
+from ._sparse import is_sparse
 
 # R's NA_real_ quiet NaN payload, exported from susie-core so masked entries in X/Z preserve the
 # NA vs NaN distinction in univariate_regression() and calc_z().
@@ -25,8 +26,27 @@ __all__ = [
     "calc_z",
     "compute_marginal_bhat_shat",
     "compute_suff_stat",
+    "is_symmetric_matrix",
     "univariate_regression",
 ]
+
+
+def is_symmetric_matrix(x: Any) -> bool:
+    """Check symmetry as susieR does for dense and compressed sparse matrices.
+
+    Dense numeric inputs use Rfast's exact comparison. Sparse matrices use Matrix's comparison
+    of mirrored entries, including implicit zeros. Matrix labels do not affect the result.
+    """
+    values, *_ = _unwrap(x)
+    if not is_sparse(values):
+        values = np.asarray(values)
+        if values.ndim != 2:
+            raise ValueError("x must be a two-dimensional matrix")
+        if values.dtype.kind == "c":
+            raise TypeError("x must contain real, logical, or character values")
+        if values.dtype.kind in "SUO":
+            return bool(np.array_equal(values, values.T))
+    return bool(_diagnostic(_core.is_symmetric_matrix(_x(x, policy="strict")))["value"])
 
 
 def _flag(name: str, value: Any) -> bool:
