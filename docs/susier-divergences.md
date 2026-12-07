@@ -43,6 +43,14 @@ the hosted macOS wheel tests, and the full macOS oracle run on the locked R inst
 
 ## Python and R boundary
 
+- **Argument names and inputs.** Python spells R's `lambda` as `lambda_` and replaces dots with
+  underscores in keywords such as `na.rm`, `beta.init`, and `update.order`. The fit getters use
+  `fit` for R's `res`, `model`, or `susie_fit` argument. `path_order` takes the coefficient matrix
+  returned by `coef(fit)`, including the intercept row. R extracts that matrix from its fit object.
+  `susie_get_cs_attainable` adds a keyword-only `dedup` option, enabled by default as in R.
+- **Python fit controls.** `seed` supplies the seed for R-compatible draws and `n_threads` sets
+  the thread budget. `fit_loci` runs independent fits under one shared budget. These controls are
+  additions to the R interface.
 - **`None` vs `missing()`.** Python has no `missing()`. `None` stands for R's `NULL` wherever
   susieR's default is `NULL`, and for an omitted argument where susieR distinguishes missing from
   `NULL`. In `predict()`, `newx=None` returns `fit.fitted` (or coefficients for
