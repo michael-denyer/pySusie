@@ -80,6 +80,7 @@ DEFAULTS = {
         "residual_variance_lowerbound": 0.0,
         "max_iter": 100,
         "check_prior": False,
+        "init_only": False,
     },
     susie_rs.susie_rss: {
         **COMMON_DEFAULTS,
@@ -146,7 +147,7 @@ def test_every_argument_has_susier_default(function):
 # Each fit's arguments that are not options: its data, and what the Python layer handles itself.
 NOT_OPTIONS = {
     susie_rs.susie: {"X", "y", "init_only", "seed", "n_threads"},
-    susie_rs.susie_ss: {"XtX", "Xty", "yty", "n", "seed", "n_threads"},
+    susie_rs.susie_ss: {"XtX", "Xty", "yty", "n", "init_only", "seed", "n_threads"},
     susie_rs.susie_rss: {"z", "R", "n", "X", "bhat", "shat", "var_y", "control", "init_only"}
     | {"seed", "n_threads"},
     susie_rs.susie_rss_lambda: {"z", "R", "n", "X", "init_only", "seed", "n_threads"},

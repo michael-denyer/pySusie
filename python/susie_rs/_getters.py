@@ -225,9 +225,9 @@ def susie_get_objective(
     return float(value[0]) if last_only and value.size == 1 else value
 
 
-def susie_get_niter(fit: SusieFit) -> int:
+def susie_get_niter(fit: SusieFit) -> int | None:
     """The number of iterations the fit ran, as susieR's ``susie_get_niter``."""
-    return int(fit.niter)
+    return None if fit.niter is None else int(fit.niter)
 
 
 def susie_get_prior_variance(fit: SusieFit) -> np.ndarray | None:

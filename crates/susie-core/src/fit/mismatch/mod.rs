@@ -235,6 +235,7 @@ fn record_trace_row<P: OracleProfile>(
 /// one from [`super::ibss::DataMethods::mismatch_ref`], owns only its diagnostic state, and passes
 /// a transient [`Reference`] at each call point so `DataMethods` can mutate cleanly without
 /// `RefCell`.
+#[derive(Clone)]
 pub(crate) struct Mismatch {
     state: MismatchState,
 }

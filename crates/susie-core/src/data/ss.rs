@@ -81,6 +81,18 @@ pub struct SsData<'a> {
     pub y_mean: Option<f64>,
 }
 
+impl SsData<'_> {
+    pub fn into_owned(self) -> SsData<'static> {
+        SsData {
+            predictor: match self.predictor {
+                Predictor::XtX(m) => Predictor::XtX(m.into_owned()),
+                Predictor::X(m) => Predictor::X(m.into_owned()),
+            },
+            ..self
+        }
+    }
+}
+
 /// What the core needs beyond the statistics, resolved by the entry point.
 pub(crate) struct CoreOptions<'o> {
     pub common: &'o CommonOptions,

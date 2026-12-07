@@ -106,12 +106,20 @@ pub fn susie_workhorse<P: OracleProfile>(
     params: &Params,
     ctx: &mut FitContext<'_>,
 ) -> Result<SusieFit, Error> {
-    let unmappable = match params.unmappable_effects {
+    let unmappable = individual_unmappable::<P>(data, params, ctx.log)?;
+    workhorse_with::<P, _>(data, &unmappable, params, ctx)
+}
+
+pub(crate) fn individual_unmappable<'a, P: OracleProfile>(
+    data: &'a IndividualData<'a>,
+    params: &Params,
+    log: &mut Vec<Message>,
+) -> Result<UnmappableSetup<'a>, Error> {
+    Ok(match params.unmappable_effects {
         params::Unmappable::None => UnmappableSetup::None,
         params::Unmappable::Inf => inf::individual::<P>(data)?,
-        u => UnmappableSetup::Ash(ash::individual::<P>(data, u, ctx.log)?),
-    };
-    workhorse_with::<P, _>(data, &unmappable, params, ctx)
+        u => UnmappableSetup::Ash(ash::individual::<P>(data, u, log)?),
+    })
 }
 
 /// `susie(X, y, ...)`: construct the data and params, then run [`susie_workhorse`].
@@ -141,7 +149,7 @@ fn refuse_inf_nig(params: &Params) -> Result<(), Error> {
 }
 
 /// Builds the [`UnmappableSetup`] for sufficient statistics (shared by `susie_ss` and `susie_rss`).
-fn ss_unmappable<'a, P: OracleProfile>(
+pub(crate) fn ss_unmappable<'a, P: OracleProfile>(
     data: &'a SsData<'a>,
     params: &Params,
     log: &mut Vec<Message>,

@@ -49,6 +49,16 @@ impl<'a> From<SparseMatrix<'a>> for XMatrix<'a> {
 }
 
 impl<'a> XMatrix<'a> {
+    pub fn into_owned(self) -> XMatrix<'static> {
+        match self {
+            Self::Dense(m) => XMatrix::Dense(m.into_owned()),
+            Self::Sparse(m) => XMatrix::Sparse(SparseMatrix {
+                csc: m.csc.into_owned(),
+                dimnames: m.dimnames,
+            }),
+        }
+    }
+
     pub fn nrow(&self) -> usize {
         match self {
             XMatrix::Dense(m) => m.nrow(),

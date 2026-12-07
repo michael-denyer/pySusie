@@ -77,6 +77,15 @@ pub struct RssData<'a> {
     pub eigen_r: Option<Eigen>,
 }
 
+impl RssData<'_> {
+    pub fn into_owned(self) -> RssData<'static> {
+        RssData {
+            ss: self.ss.into_owned(),
+            ..self
+        }
+    }
+}
+
 /// Shape and symmetry are the only parts of a nonnumeric reference used by validation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NonNumericReference {

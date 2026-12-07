@@ -89,31 +89,46 @@ pub(crate) trait FitData: Sync {
         sink: &mut Sink<'_>,
     ) -> Result<(Model, Fitted), Error> {
         let methods = self.methods::<P>();
-        let var_y = self.var_y::<P>();
-        let mut model = initialize::<P, _>(&methods, var_y, self.p(), params, sink.log)?;
+        let mut model = self.initialize_model::<P>(unmappable, params, &methods, sink.log)?;
         let fitted = match unmappable {
             UnmappableSetup::None => {
                 let mode = PlainMode::new::<P>(methods, None, params, &model);
                 ibss_loop::<P, _>(mode, params, &mut model, sink)?
             }
             UnmappableSetup::Ash(ash) => {
-                model.unmappable =
-                    UnmappableState::Ash(ash.initial_state(model.alpha.nrow(), model.alpha.ncol()));
                 let mode = PlainMode::new::<P>(methods, Some(ash), params, &model);
                 ibss_loop::<P, _>(mode, params, &mut model, sink)?
             }
             UnmappableSetup::Inf { eigen, .. } => {
-                model.unmappable = UnmappableState::Inf(eigen.state::<P>(
-                    0.0,
-                    var_y,
-                    vec![0.0; model.alpha.ncol()],
-                    false,
-                ));
                 let mode = InfMode::new::<P>(eigen, methods, params, &model);
                 ibss_loop::<P, _>(mode, params, &mut model, sink)?
             }
         };
         Ok((model, fitted))
+    }
+
+    fn initialize_model<P: OracleProfile>(
+        &self,
+        unmappable: &UnmappableSetup<'_>,
+        params: &Params,
+        methods: &Self::Methods<'_>,
+        log: &mut Vec<crate::data::Message>,
+    ) -> Result<Model, Error> {
+        let var_y = self.var_y::<P>();
+        let mut model = initialize::<P, _>(methods, var_y, self.p(), params, log)?;
+        if let UnmappableSetup::Ash(ash) = unmappable {
+            model.unmappable =
+                UnmappableState::Ash(ash.initial_state(model.alpha.nrow(), model.alpha.ncol()));
+        }
+        if let UnmappableSetup::Inf { eigen, .. } = unmappable {
+            model.unmappable = UnmappableState::Inf(eigen.state::<P>(
+                0.0,
+                var_y,
+                vec![0.0; model.alpha.ncol()],
+                false,
+            ));
+        }
+        Ok(model)
     }
 }
 

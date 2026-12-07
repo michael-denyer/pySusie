@@ -9,7 +9,9 @@ use super::ibss::FitContext;
 use super::workhorse::workhorse;
 use crate::data::messages::{na_condition, stop};
 use crate::data::params::{IndividualOptions, ModelInit};
-use crate::data::{Class, Error, Message, RNumeric, Vector, trend_filter_constructor};
+use crate::data::{
+    Class, Constructed, Error, Message, RNumeric, TrendFilterData, Vector, trend_filter_constructor,
+};
 use crate::rmath::cor::median;
 use crate::rmath::profile::OracleProfile;
 
@@ -58,6 +60,32 @@ fn fit<P: OracleProfile>(
     };
     let built = trend_filter_constructor::<P>(y, order, opts, ctx.log)?;
     workhorse::<P, _>(&built.data, &built.params, ctx)
+}
+
+/// The trend wrapper forwards `init_only` to both constructors. The first result in the MAD
+/// path contains data and params, which supply no warm-start model fields to the second.
+pub fn prepare<P: OracleProfile>(
+    y: &Vector<'_>,
+    order: u32,
+    use_mad: bool,
+    opts: &IndividualOptions,
+    log: &mut Vec<Message>,
+) -> Result<Constructed<TrendFilterData>, Error> {
+    if order > 0 {
+        log.push(Message::hint("order > 0 is not recommended."));
+    }
+    if use_mad && opts.common.model_init.is_none() {
+        let mut first = opts.clone();
+        first.common.estimate_residual_variance = false;
+        first.common.residual_variance =
+            Some(RNumeric::Dbl(vec![mad_residual_variance::<P>(&y.data)?]));
+        let before = log.len();
+        let started = trend_filter_constructor::<P>(y.clone(), order, &first, log);
+        let raised = log.split_off(before);
+        log.extend(raised.into_iter().filter(|m| m.class != Class::Warning));
+        started?;
+    }
+    trend_filter_constructor::<P>(y.clone(), order, opts, log)
 }
 
 /// `susie_trendfilter(y, order, standardize, use_mad, ...)`. `opts` holds `standardize` and

@@ -322,8 +322,6 @@ LATER = [
     ),
     (susie_rs.susie_trendfilter, {"unmappable_effects": "ash"}, "susie_trendfilter"),
     (susie_rs.susie, {"null_weight": 0.1, "unmappable_effects": "ash"}, "no variance"),
-    (susie_rs.susie, {"init_only": True}, "init_only"),
-    (susie_rs.susie_rss, {"init_only": True}, "init_only"),
 ]
 
 

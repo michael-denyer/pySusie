@@ -39,6 +39,14 @@ pub struct IndividualData<'a> {
 }
 
 impl IndividualData<'_> {
+    pub fn into_owned(self) -> IndividualData<'static> {
+        IndividualData {
+            x: self.x.into_owned(),
+            y: self.y.into_owned(),
+            ..self
+        }
+    }
+
     /// `scale_design_matrix(X)`: `sweep(sweep(X, 2, center, "-"), 2, scale, "/")` for a dense `X`.
     /// Returns `None` when `X` is sparse.
     pub fn standardized_dense(&self) -> Option<Mat> {

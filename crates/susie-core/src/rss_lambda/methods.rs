@@ -23,12 +23,9 @@ use crate::data::robj::{RNum, Vector};
 use crate::fit::OPTIMIZE_TOL;
 use crate::fit::elbo::sum_product;
 use crate::fit::finalize::{self, Finish, FittedField, SusieFit};
-use crate::fit::ibss::{
-    DataMethods, FitContext, Fitted, Model, Passes, SerContext, slot_weighted_by,
-};
-use crate::fit::prior::{MissingValue, PriorMethod};
+use crate::fit::ibss::{DataMethods, FitContext, Fitted, Model, Passes, slot_weighted_by};
 use crate::fit::residual::clamp_sigma2;
-use crate::fit::ser::{SerInput, SerOutput, SerStats, ser_from_stats_or_mixture};
+use crate::fit::ser::{SerInput, SerOutput, SerStats};
 use crate::fit::workhorse::FitData;
 use crate::post::cs::CsCorr;
 use crate::rmath::blas;
@@ -284,14 +281,7 @@ impl DataMethods for RssLambda<'_> {
         (residuals, ())
     }
 
-    fn ser<P: OracleProfile>(
-        &self,
-        input: &SerInput<'_>,
-        v_init: f64,
-        method: PriorMethod,
-        check_null_threshold: f64,
-        at: &SerContext<'_>,
-    ) -> Result<SerOutput, MissingValue> {
+    fn ser_statistics<P: OracleProfile>(&self, input: &SerInput<'_>) -> SerStats {
         debug_assert!(
             input.inflation.is_none(),
             "susie_rss_lambda has no R_finite"
@@ -311,19 +301,11 @@ impl DataMethods for RssLambda<'_> {
             .map(|(s, v)| s * v)
             .collect();
         // calculate_posterior_moments.rss_lambda forms the same betahat.
-        let stats = SerStats {
+        SerStats {
             moments_betahat: betahat.clone(),
             betahat,
             shat2,
-        };
-        ser_from_stats_or_mixture::<P>(
-            &stats,
-            input.log_prior_weights,
-            v_init,
-            method,
-            check_null_threshold,
-            at.mixture,
-        )
+        }
     }
 
     /// `compute_kl.default` with `SER_posterior_e_loglik.rss_lambda`.

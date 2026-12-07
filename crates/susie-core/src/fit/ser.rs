@@ -255,12 +255,27 @@ pub(crate) fn ser_from_statistics<P: OracleProfile>(
     method: PriorMethod,
     check_null_threshold: f64,
 ) -> Result<SerOutput, MissingValue> {
-    let mut scratch = vec![0.0; stats.betahat.len()];
-    let PriorUpdate { v, warnings } =
-        prior::pre_loglik_update::<P>(method, v_init, check_null_threshold, |v| {
-            lbf_model_at::<P>(stats, log_prior_weights, v, &mut scratch)
-        })?;
+    let PriorUpdate { v, warnings } = pre_prior::<P>(
+        stats,
+        log_prior_weights,
+        v_init,
+        method,
+        check_null_threshold,
+    )?;
     Ok(ser_at_v::<P>(stats, log_prior_weights, v, method, warnings))
+}
+
+pub(crate) fn pre_prior<P: OracleProfile>(
+    stats: &SerStats,
+    log_prior_weights: &[f64],
+    v_init: f64,
+    method: PriorMethod,
+    check_null_threshold: f64,
+) -> Result<PriorUpdate, MissingValue> {
+    let mut scratch = vec![0.0; stats.betahat.len()];
+    prior::pre_loglik_update::<P>(method, v_init, check_null_threshold, |v| {
+        lbf_model_at::<P>(stats, log_prior_weights, v, &mut scratch)
+    })
 }
 
 /// Dispatches to the fixed-mixture SER when `mixture` is set, else to the scalar-prior SER.

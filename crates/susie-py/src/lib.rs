@@ -16,6 +16,7 @@ mod bridge;
 mod diag;
 mod fit_io;
 mod getters;
+mod ibss;
 mod input;
 mod mrash;
 mod options;
@@ -27,7 +28,11 @@ mod stats;
 
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
-use susie_core::data::{Error, Matrix, ReferenceMatrix, Response, RssControl, RssInput, XMatrix};
+use susie_core::data::{
+    Error, Matrix, ReferenceMatrix, Response, RssControl, RssInput, XMatrix,
+    individual_data_constructor, sufficient_stats_constructor, summary_stats_constructor,
+};
+use susie_core::fit::phases::PreparedFit;
 use susie_core::fit::{self, SerDataInput, susie_init_coef_numeric};
 #[cfg(feature = "parity-harness")]
 use susie_core::rmath::blas::{max_threads, with_thread_budget};
@@ -110,7 +115,7 @@ fn extract_mat<'py>(data: &Opts<'_, 'py>, name: &'static str) -> PyResult<Option
 /// `susie(X, y, ...)`. `x` is a tagged dense/sparse payload as [`XArg`] reads it. `y` is
 /// `(array, names)`, or a matrix 4-tuple with `y_is_column` for a one-column matrix.
 #[pyfunction]
-#[pyo3(signature = (x, y, y_is_column, options, control))]
+#[pyo3(signature = (x, y, y_is_column, options, control, prepare=false))]
 fn susie<'py>(
     py: Python<'py>,
     x: &Bound<'py, PyAny>,
@@ -118,6 +123,7 @@ fn susie<'py>(
     y_is_column: bool,
     options: &Bound<'py, PyDict>,
     control: Control,
+    prepare: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     let x = XArg::extract("X", x)?;
     let (y_vector, y_column) = if y_is_column {
@@ -130,21 +136,34 @@ fn susie<'py>(
         Err(fail) => return refused(py, fail),
     };
     let (x, y_column) = (x.view(), y_column.as_ref().map(MatArg::view));
-    execute(py, &control, move |ctx, handled| {
+    let inputs = move |handled: &mut Handled| -> Result<_, Error> {
         let x = read_x(handled, x)?;
         let y = match (y_vector, y_column) {
             (Some(v), _) => Response::Vector(v),
             (None, Some(m)) => Response::Column(m.matrix(false)?.0),
             (None, None) => unreachable!("y is a vector or a column"),
         };
-        with_host!(P => fit::susie::<P>(x, y, &opts, ctx))
-    })
+        Ok((x, y))
+    };
+    if prepare {
+        ibss::preparation(py, control, move |log| {
+            let (x, y) = inputs(&mut Vec::new())?;
+            with_host!(P => individual_data_constructor::<P>(x.into_owned(), y.into_owned(), &opts, log)
+                .map(PreparedFit::Individual))
+        })
+    } else {
+        execute(py, &control, move |ctx, handled| {
+            let (x, y) = inputs(handled)?;
+            with_host!(P => fit::susie::<P>(x, y, &opts, ctx))
+        })
+    }
 }
 
 /// `susie_ss(XtX, Xty, yty, n, ...)`. `xtx` is `(array, row names, column names, storage)` and
 /// `xty` is `(array, names)`.
 #[pyfunction]
-#[pyo3(signature = (xtx, xty, yty, n, options, control))]
+#[pyo3(signature = (xtx, xty, yty, n, options, control, prepare=false))]
+#[allow(clippy::too_many_arguments)]
 fn susie_ss<'py>(
     py: Python<'py>,
     xtx: &Bound<'py, PyAny>,
@@ -153,6 +172,7 @@ fn susie_ss<'py>(
     n: &Bound<'py, PyAny>,
     options: &Bound<'py, PyDict>,
     control: Control,
+    prepare: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     let xtx = MatArg::extract("XtX", xtx)?;
     let xty = vector("Xty", xty)?;
@@ -162,6 +182,13 @@ fn susie_ss<'py>(
         Err(fail) => return refused(py, fail),
     };
     let xtx = xtx.view();
+    if prepare {
+        return ibss::preparation(py, control, move |log| {
+            let xtx = xtx.matrix(true)?.0.into_owned();
+            with_host!(P => sufficient_stats_constructor::<P>(xtx, xty.into_owned(), yty, n, &opts, log)
+                .map(PreparedFit::Sufficient))
+        });
+    }
     execute(py, &control, move |ctx, handled| {
         let xtx = read_matrix(handled, "XtX", xtx, true)?;
         with_host!(P => fit::susie_ss::<P>(xtx, xty, yty, n, &opts, ctx))
@@ -171,13 +198,14 @@ fn susie_ss<'py>(
 /// `susie_rss(z, R, n, ...)`. `data` holds `z`, `bhat`, `shat` as `((array, names), storage)`,
 /// `R` and `X` as matrix 4-tuples, and `n` and `var_y`; each may be `None`.
 #[pyfunction]
-#[pyo3(signature = (data, options, rss_control, control))]
+#[pyo3(signature = (data, options, rss_control, control, prepare=false))]
 fn susie_rss<'py>(
     py: Python<'py>,
     data: &Bound<'py, PyDict>,
     options: &Bound<'py, PyDict>,
     rss_control: &Bound<'py, PyDict>,
     control: Control,
+    prepare: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     let data = Opts(data);
     let (r, x) = (extract_mat(&data, "R")?, extract_mat(&data, "X")?);
@@ -211,14 +239,14 @@ fn susie_rss<'py>(
     let x_list = x_list
         .as_ref()
         .map(|l| l.iter().map(MatArg::view).collect::<Vec<_>>());
-    execute(py, &control, move |ctx, handled| {
+    let inputs = move |handled: &mut Handled| -> Result<_, Error> {
         let r = r
             .map(|r| read_reference(handled, "R", r, true))
             .transpose()?;
         let x = x.map(|x| read_matrix(handled, "X", x, false)).transpose()?;
         let r_list = read_matrices(handled, "R", r_list, true)?;
         let x_list = read_matrices(handled, "X", x_list, false)?;
-        let input = RssInput {
+        Ok(RssInput {
             z,
             bhat,
             shat,
@@ -229,9 +257,24 @@ fn susie_rss<'py>(
             n,
             var_y,
             r_eigen: r_eigen.map(std::borrow::Cow::Owned),
-        };
-        with_host!(P => fit::susie_rss::<P>(input, &opts, ctx))
-    })
+        })
+    };
+    if prepare {
+        ibss::preparation(py, control, move |log| {
+            let input = inputs(&mut Vec::new())?;
+            with_host!(P => summary_stats_constructor::<P>(input, &opts, log).map(|built| {
+                PreparedFit::Rss(susie_core::data::Constructed {
+                    data: built.data.into_owned(),
+                    params: built.params,
+                })
+            }))
+        })
+    } else {
+        execute(py, &control, move |ctx, handled| {
+            let input = inputs(handled)?;
+            with_host!(P => fit::susie_rss::<P>(input, &opts, ctx))
+        })
+    }
 }
 
 /// The first statement of `susie_rss_lambda()`, `if (missing(lambda)) stop(...)`, where `None`
@@ -261,12 +304,13 @@ fn require_lambda<'py>(
 /// when Python already has the decomposition of `R`; each may be `None`. `R_list` or `X_list` is
 /// true when the caller passed a list of panels, on which susieR stops.
 #[pyfunction]
-#[pyo3(signature = (data, options, control))]
+#[pyo3(signature = (data, options, control, prepare=false))]
 fn susie_rss_lambda<'py>(
     py: Python<'py>,
     data: &Bound<'py, PyDict>,
     options: &Bound<'py, PyDict>,
     control: Control,
+    prepare: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     let data = Opts(data);
     let (r, x) = (extract_mat(&data, "R")?, extract_mat(&data, "X")?);
@@ -292,7 +336,7 @@ fn susie_rss_lambda<'py>(
     };
     let (r_list, x_list) = (listed("R_list")?, listed("X_list")?);
     let (r, x) = (r.as_ref().map(MatArg::view), x.as_ref().map(MatArg::view));
-    execute(py, &control, move |ctx, handled| {
+    let panels = move |handled: &mut Handled| -> Result<_, Error> {
         let r = if r_list {
             Some(PanelArg::List)
         } else {
@@ -307,6 +351,21 @@ fn susie_rss_lambda<'py>(
                 .transpose()?
                 .map(PanelArg::from)
         };
+        Ok((r, x))
+    };
+    if prepare {
+        return ibss::preparation(py, control, move |log| {
+            let (r, x) = panels(&mut Vec::new())?;
+            with_host!(P => susie_core::rss_lambda::rss_lambda_constructor::<P>(
+                z, r, r_eigen.as_ref(), x, n, &opts, log
+            ).map(|built| PreparedFit::Lambda(susie_core::data::Constructed {
+                data: built.data.into_owned(),
+                params: built.params,
+            })))
+        });
+    }
+    execute(py, &control, move |ctx, handled| {
+        let (r, x) = panels(handled)?;
         with_host!(P => susie_core::rss_lambda::susie_rss_lambda::<P>(
             z,
             r,
@@ -382,7 +441,7 @@ fn susie_auto<'py>(
 /// `susie_trendfilter(y, order, standardize, use_mad, ...)`. `y` is `(array, names)` and
 /// `options` holds `standardize` and what R passes on to `susie()`.
 #[pyfunction]
-#[pyo3(signature = (y, order, use_mad, options, control))]
+#[pyo3(signature = (y, order, use_mad, options, control, prepare=false))]
 fn susie_trendfilter<'py>(
     py: Python<'py>,
     y: &Bound<'py, PyAny>,
@@ -390,17 +449,25 @@ fn susie_trendfilter<'py>(
     use_mad: bool,
     options: &Bound<'py, PyDict>,
     control: Control,
+    prepare: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     let y = vector("y", y)?;
     let opts = match options::individual(options) {
         Ok(opts) => opts,
         Err(fail) => return refused(py, fail),
     };
-    execute(
-        py,
-        &control,
-        move |ctx, _| with_host!(P => fit::susie_trendfilter::<P>(&y, order, use_mad, &opts, ctx)),
-    )
+    if prepare {
+        ibss::preparation(py, control, move |log| {
+            with_host!(P => fit::trendfilter::prepare::<P>(&y, order, use_mad, &opts, log)
+                .map(PreparedFit::Trend))
+        })
+    } else {
+        execute(
+            py,
+            &control,
+            move |ctx, _| with_host!(P => fit::susie_trendfilter::<P>(&y, order, use_mad, &opts, ctx)),
+        )
+    }
 }
 
 /// `susie_init_coef(coef_index, coef_value, p)`, with R's 1-based `coef_index`.
@@ -479,6 +546,14 @@ fn _block_ascent_change(previous: f64, current: f64) -> (f64, f64) {
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<outcome::OutcomeHandle>()?;
+    m.add_class::<ibss::PreparedHandle>()?;
+    m.add_class::<ibss::IbssModel>()?;
+    m.add_class::<ibss::SerStatistics>()?;
+    m.add_function(wrap_pyfunction!(ibss::_prior_hook, m)?)?;
+    m.add_function(wrap_pyfunction!(ibss::ibss_initialize, m)?)?;
+    m.add_function(wrap_pyfunction!(ibss::ibss_finalize, m)?)?;
+    m.add_function(wrap_pyfunction!(ibss::get_objective, m)?)?;
+    m.add_function(wrap_pyfunction!(ibss::susie_workhorse, m)?)?;
     m.add_function(wrap_pyfunction!(outcome::_unpickle_outcome_handle, m)?)?;
     m.add_function(wrap_pyfunction!(susie, m)?)?;
     m.add_function(wrap_pyfunction!(susie_ss, m)?)?;
