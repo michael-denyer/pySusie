@@ -302,9 +302,9 @@ takes roughly 50 minutes in `run-kani.sh` on a single core and peaks around 9 GB
 11 GB. Public GitHub-hosted `ubuntu-24.04` runners provide 16 GB RAM, so `kani.yml` defaults to
 `ubuntu-24.04` and uses the runner label in `vars.KANI_LARGE_RUNNER` when set.
 
-`formal.yml` checks out `michael-denyer/agent-formal-verify` at `v0.3.1`, the release whose
-helpers the models were checked with. It downloads the TLC jar, which `setup.sh tla` checks against
-the SHA-256 that `tlc-tools.sh` pins. It installs elan with `leanprover/lean-action` and the Lean
+`formal.yml` checks out `michael-denyer/agent-formal-verify` at `v0.4.26`, whose Lean checker
+matches the committed statement fingerprints. It downloads the TLC JAR, which `setup.sh tla`
+checks against the tool's pinned SHA-256. It installs elan with `leanprover/lean-action` and the Lean
 toolchain that `formal/lean/lean-toolchain` names, and runs `formal/check.sh`. The script runs TLC over each `formal/tla/<Name>.matrix` and
 the mutation runner over each `<Name>.mutations`. It replays the R vectors in `formal/vectors`
 through `IBSSLoop` and through the Lean definitions. It runs the Lean checker over `formal/lean`,
@@ -365,11 +365,7 @@ says nothing about larger inputs. These harnesses guard arithmetic that the outp
 
 Beside each of these files a `.mutations` file plants bugs in it, and Kani catches each one with
 agent-formal-verify 0.4.23's mutation runner: 12 in `parity/node.rs`, 25 in `mrash/rng.rs`, 15 in
-`rmath/rng.rs`, 23 in `rmath/linpack.rs` and 27 in `rmath/blas.rs`. No workflow runs them. The
-`v0.3.1` runner that `formal.yml` pins cannot rerun them unchanged, for two reasons. Its discovery
-runs `cargo kani list`, which ignores the `stubbing` table and so cannot compile the harnesses
-that use `#[kani::stub]`. It copies the crate alone, which cannot build outside the workspace
-that gives it its version, lints and path dependencies.
+`rmath/rng.rs`, 23 in `rmath/linpack.rs` and 27 in `rmath/blas.rs`. No workflow runs these mutations.
 
 ## What these gates do not cover
 

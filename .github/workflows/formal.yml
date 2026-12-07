@@ -49,10 +49,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: michael-denyer/agent-formal-verify
-          ref: be2779eca6ab88c20c983aab10f32aa2e6c2c68c  # v0.3.1
+          ref: 710973b6e314d9fa03073c6bd0008519b60b4ce3  # v0.4.26
           path: .agent-formal-verify
           persist-credentials: false
-      # setup.sh downloads nothing; it checks the jar against the SHA-256 that tlc-tools.sh pins.
+      # setup.sh checks the downloaded JAR against the formal-verification tool's pinned SHA-256.
       - name: Download TLC
         run: |
           mkdir -p "$HOME/.cache/tla"
