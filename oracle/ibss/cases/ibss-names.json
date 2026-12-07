@@ -1,0 +1,165 @@
+{
+ "slice": "ibss-names",
+ "description": "named X, y and prior weights, which no milestone 1 individual-data case covers",
+ "cases": [
+  {
+   "id": "names-xy",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1,
+   "setup": [
+    "colnames(X) <- paste0(\"v\", seq_len(ncol(X)))",
+    "rownames(X) <- paste0(\"s\", seq_len(nrow(X)))",
+    "names(y) <- paste0(\"y\", seq_along(y))"
+   ]
+  },
+  {
+   "id": "names-rows",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1,
+   "setup": [
+    "rownames(X) <- paste0(\"s\", seq_len(nrow(X)))"
+   ]
+  },
+  {
+   "id": "names-y-over-rows",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1,
+   "setup": [
+    "rownames(X) <- paste0(\"s\", seq_len(nrow(X)))",
+    "names(y) <- paste0(\"y\", seq_along(y))"
+   ]
+  },
+  {
+   "id": "names-nw",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "null_weight": "0.1"
+   },
+   "seed": 1,
+   "setup": [
+    "colnames(X) <- paste0(\"v\", seq_len(ncol(X)))"
+   ]
+  },
+  {
+   "id": "names-prior-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_weights": "setNames(seq_len(ncol(X)) / sum(seq_len(ncol(X))), colnames(X))"
+   },
+   "seed": 1,
+   "setup": [
+    "colnames(X) <- paste0(\"v\", seq_len(ncol(X)))"
+   ]
+  },
+  {
+   "id": "names-std-false",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "standardize": "FALSE"
+   },
+   "seed": 1,
+   "setup": [
+    "colnames(X) <- paste0(\"v\", seq_len(ncol(X)))"
+   ]
+  },
+  {
+   "id": "names-int-false",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "intercept": "FALSE"
+   },
+   "seed": 1,
+   "setup": [
+    "colnames(X) <- paste0(\"v\", seq_len(ncol(X)))",
+    "rownames(X) <- paste0(\"s\", seq_len(nrow(X)))"
+   ]
+  },
+  {
+   "id": "names-univariate-z-nw",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "null_weight": "0.1",
+    "compute_univariate_zscore": "TRUE"
+   },
+   "seed": 1,
+   "setup": [
+    "colnames(X) <- paste0(\"v\", seq_len(ncol(X)))",
+    "rownames(X) <- paste0(\"s\", seq_len(nrow(X)))"
+   ]
+  },
+  {
+   "id": "names-univariate-z-raw",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "intercept": "FALSE",
+    "standardize": "FALSE",
+    "compute_univariate_zscore": "TRUE"
+   },
+   "seed": 1,
+   "setup": [
+    "colnames(X) <- paste0(\"v\", seq_len(ncol(X)))",
+    "rownames(X) <- paste0(\"s\", seq_len(nrow(X)))"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,229 @@
+{
+ "slice": "sumstats-maf",
+ "description": "the maf and maf_thresh filter of susie_ss() and susie_rss()",
+ "cases": [
+  {
+   "id": "ss-maf",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "maf <- seq(0.01, 0.5, length.out = ncol(X))"
+   ],
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "maf": "maf",
+    "maf_thresh": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-maf-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "maf <- seq(0.01, 0.5, length.out = ncol(X))"
+   ],
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "maf": "maf",
+    "maf_thresh": "0.1",
+    "prior_weights": "seq_len(ncol(XtX)) / 10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-maf-na-null",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "maf <- seq(0.01, 0.5, length.out = ncol(X))",
+    "maf[c(2, 40)] <- NA"
+   ],
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "maf": "maf",
+    "maf_thresh": "0.05",
+    "null_weight": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-maf-default-thresh",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "maf <- rep(c(0, 0.2), length.out = ncol(X))"
+   ],
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "maf": "maf"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-maf-length",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "maf <- seq(0.01, 0.5, length.out = ncol(X))"
+   ],
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "maf": "maf[-1]"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "The length of maf does not agree with expected"
+  },
+  {
+   "id": "rss-maf",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "maf <- seq(0.01, 0.5, length.out = ncol(X))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "maf": "maf",
+    "maf_thresh": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-maf-no-n",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "maf <- seq(0.01, 0.5, length.out = ncol(X))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "maf": "maf",
+    "maf_thresh": "0.1",
+    "prior_weights": "seq_len(ncol(R)) / 10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-maf-bhat",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "maf <- seq(0.01, 0.5, length.out = ncol(X))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "n": "n",
+    "var_y": "var_y",
+    "maf": "maf",
+    "maf_thresh": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-maf-x",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "maf <- seq(0.01, 0.5, length.out = ncol(X))",
+    "Xp <- X[1:30, ]"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xp",
+    "n": "n",
+    "maf": "maf",
+    "maf_thresh": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-maf-named",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "maf <- seq(0.01, 0.5, length.out = ncol(X))",
+    "names(z) <- sprintf(\"v%02d\", seq_along(z))",
+    "dimnames(R) <- list(names(z), names(z))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "maf": "maf",
+    "maf_thresh": "0.3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-maf-length",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "maf <- seq(0.01, 0.5, length.out = ncol(X))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "maf": "maf[-1]"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "The length of maf does not agree with expected"
+  }
+ ]
+}

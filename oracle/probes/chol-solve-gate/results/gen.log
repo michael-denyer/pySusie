@@ -1,0 +1,16 @@
+chol(pivot = TRUE): 79 matrices (75 fixed, 4 traced), orders 1 to 1001, 66 with R's warning
+solve: 160 systems (87 fixed, 73 traced), orders 1 to 200, 4 exactly singular, 11 computationally singular
+logSumExp: 1430 vectors (59 fixed, 1371 traced), lengths 0 to 100000
+matrixStats 1.5.0, La_library /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0, La_version 3.12.0, wall 59 s
+--- fits
+susie_n3	niter 9
+ss_n3	niter 9
+ss_n3_w300	niter 10
+rss_n3	error: missing value where TRUE/FALSE needed
+rss_n3_small_n	error: missing value where TRUE/FALSE needed
+--- test files
+test_susie_utils.R	ok	new chol 1, solve 1, logSumExp 0
+test_individual_data_methods.R	ok	new chol 0, solve 6, logSumExp 190
+test_sufficient_stats_methods.R	ok	new chol 0, solve 5, logSumExp 190
+test_coef_predict.R	ok	new chol 0, solve 24, logSumExp 108
+test_susie.R	ok	new chol 0, solve 10, logSumExp 77

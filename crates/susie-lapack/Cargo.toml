@@ -1,0 +1,16 @@
+[package]
+name = "susie-lapack"
+description = "Reference LAPACK 3.12.0 dsyevr and the routines it calls, compiled from the vendored Fortran"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# The Rust and C files are the project's own; fortran/ is LAPACK under its modified BSD licence,
+# which SPDX lists as BSD-3-Clause-Open-MPI for its paragraph on patents.
+license = "GPL-2.0-or-later AND BSD-3-Clause-Open-MPI"
+repository.workspace = true
+publish.workspace = true
+build = "build.rs"
+links = "susie_lapack_f"
+
+[lints]
+workspace = true

@@ -1,0 +1,21 @@
+# Runs of ArmaRngLock.tla for tlc-matrix.sh. A label holds "gil" exactly when
+# UseGil=TRUE, so a mutation's `only gil` keeps it to the standard build.
+
+spec ArmaRngLock.tla
+check INVARIANTS TypeOK MutexMatchesFrames GilMatchesFrames Contiguous NoGilWhileWaiting StreamCountsSinceReset FixedFitOffLock
+check PROPERTIES AllReturn PoisonDoesNotWedge
+reach PoisonedWaiter | gil n=2
+reach BlockContested | gil n=2
+reach FitAwaitsGil | gil n=2
+reach ResetAwaitsFit | gil n=2
+reach ResetMovedStream | gil n=2
+reach PartialBlockHandedOn | gil n=2
+reach FixedFitBesideHolder | gil n=2
+# The standard build: one, two and three threads, every mix of calls, and
+# blocks of 0, 1, 3 and 5 values.
+run gil n=1 draws=0,1,5 | N=1 Kinds={"Fit","FixedFit","Reset","Order"} Draws={0,1,5} UseGil=TRUE
+run gil n=2 draws=0,1,3 | N=2 Kinds={"Fit","FixedFit","Reset","Order"} Draws={0,1,3} UseGil=TRUE
+run gil n=3 draws=1,3 | N=3 Kinds={"Fit","FixedFit","Reset","Order"} Draws={1,3} UseGil=TRUE
+# The free-threaded build, where the GIL steps take nothing.
+run free-threaded n=2 draws=0,1,3 | N=2 Kinds={"Fit","FixedFit","Reset","Order"} Draws={0,1,3} UseGil=FALSE
+run free-threaded n=3 draws=1,3 | N=3 Kinds={"Fit","FixedFit","Reset","Order"} Draws={1,3} UseGil=FALSE

@@ -1,0 +1,967 @@
+{
+ "slice": "mrash-rss",
+ "description": "mr.ash.rss on summary statistics with every option",
+ "cases": [
+  {
+   "id": "default",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "default-max-iter",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "1e5",
+    "tol": "1e-6"
+   },
+   "seed": 1
+  },
+  {
+   "id": "wide",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2002,
+    "n": 80,
+    "p": 100,
+    "k": 4
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ar1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2003,
+    "n": 300,
+    "p": 60,
+    "k": 4,
+    "ld": "ar1",
+    "rho": 0.9
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "null-signal",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2004,
+    "n": 150,
+    "p": 25,
+    "k": 0
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "one-variable",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2005,
+    "n": 60,
+    "p": 1,
+    "k": 1
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "four-variables",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2006,
+    "n": 60,
+    "p": 4,
+    "k": 2
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "five-variables",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2007,
+    "n": 60,
+    "p": 5,
+    "k": 2
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "X <- unname(X)",
+    "K <- 25L",
+    "s0 <- (2^((0:24) / 25) - 1)^2 * n / (n - 1)",
+    "u <- univariate_regression(X, y)"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "u$betahat",
+    "shat": "u$sebetahat",
+    "R": "cor(X)",
+    "var_y": "var(y)",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "tol": "1e-4",
+    "max_iter": "1000"
+   },
+   "seed": 1
+  },
+  {
+   "id": "var-y-null",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "NULL",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "var-y-inf",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "Inf",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "var-y-null-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "NULL",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "standardize": "TRUE",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sigma2-e",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "sigma2_e": "1.5",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sigma2-e-var-y-null",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "NULL",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "sigma2_e": "0.7",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "mu1-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "mu1_init": "beta * 0.5 + 0.01",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "mu1-init-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "mu1_init": "beta * 0.5 + 0.01",
+    "standardize": "TRUE",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "z-given",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "z": "bhat / shat * 1.01",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "z-given-no-shat",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "numeric(0)",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "z": "bhat / shat",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "standardize": "TRUE",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-update-w0",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "update_w0": "FALSE",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-update-sigma",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "update_sigma": "FALSE",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-elbo",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "compute_ELBO": "FALSE",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "all-fixed",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "update_w0": "FALSE",
+    "update_sigma": "FALSE",
+    "compute_ELBO": "FALSE",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "tol-loose",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "tol": "1e-2",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "tol-default",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2008,
+    "n": 300,
+    "p": 10,
+    "k": 2
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "3000",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "max-iter-1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "max-iter-3",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "max-iter-integer",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "25L"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n-double",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.numeric(n)",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n-other",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "1000",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "weights",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 5L",
+    "s0 <- c(0, 0.01, 0.1, 1, 10)"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "c(0.9, 0.04, 0.03, 0.02, 0.01)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-null-component",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 4L",
+    "s0 <- c(0.001, 0.1, 0.5, 5)"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "one-component",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 1L",
+    "s0 <- 0.5"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1
+  },
+  {
+   "id": "k320-no-elbo",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 320L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "compute_ELBO": "FALSE",
+    "max_iter": "20"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-n-fraction",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "150.5",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "200"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Expected single integer value"
+  },
+  {
+   "id": "error-max-iter-fraction",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 2001,
+    "n": 200,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2"
+   ],
+   "fn": "mr.ash.rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "n",
+    "s0": "s0",
+    "w0": "rep(1 / K, K)",
+    "max_iter": "10.5"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Expected single integer value"
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+# Mutations for the agent-formal-verify mutation runner (scripts/mutate.py). Each swaps a piece of
+# CsDedup.lean for a plausible port bug; the runner reports the theorems and #guard lines that
+# fail on it.
+
+mutation duplicated() compares an effect with itself
+-   (List.range l).any (fun i => (get es i).set == (get es l).set)
++   (List.range (l + 1)).any (fun i => (get es i).set == (get es l).set)
+
+mutation dedup = FALSE still drops duplicates
+-     !(decide (0 < nullIdx) && (get es l).set.contains nullIdx) && !(dedup && duplicated es l)
++     !(decide (0 < nullIdx) && (get es l).set.contains nullIdx) && !(duplicated es l)
+
+mutation the null column is not checked
+-     !(decide (0 < nullIdx) && (get es l).set.contains nullIdx) && !(dedup && duplicated es l)
++     !(dedup && duplicated es l)
+
+mutation the purity threshold is strict
+-   | some a, none => decide (a ≤ pur.1)
++   | some a, none => decide (a < pur.1)
+
+mutation both thresholds must pass (AND instead of OR)
+-   | some a, some m => decide (a ≤ pur.1) || decide (m ≤ pur.2.2)
++   | some a, some m => decide (a ≤ pur.1) && decide (m ≤ pur.2.2)
+
+mutation the median-only branch orders on the min column
+-   if minThr.isSome then pur.1 else if medThr.isSome then pur.2.2 else pur.1
++   pur.1
+
+mutation the purity branch is not reordered
+-   else some (sortBy (keys es minThr medThr) (kept es nullIdx dedup minThr medThr))
++   else some (kept es nullIdx dedup minThr medThr)
+
+mutation an empty set is a candidate (the port before bda2bb1b)
+-   (get es l).vKeep && !(get es l).set.isEmpty &&
++   (get es l).vKeep &&
+
+mutation dedup run after the V, empty and null filters, over the surviving sets only (cs[include_idx] then !duplicated)
+- def candidates (es : List (Effect α)) (nullIdx : ℕ) (dedup : Bool) : List ℕ :=
+-   (List.range es.length).filter (included es nullIdx dedup)
++ def candidates (es : List (Effect α)) (nullIdx : ℕ) (dedup : Bool) : List ℕ :=
++   let survivors := (List.range es.length).filter (included es nullIdx false)
++   survivors.filter (fun l => !(dedup &&
++     survivors.any (fun i => decide (i < l) && (get es i).set == (get es l).set)))
+
+mutation min_abs_corr and median_abs_corr swapped in the purity filter's call
+-   (candidates es nullIdx dedup).filter (fun l => keep minThr medThr (get es l).purity)
++   (candidates es nullIdx dedup).filter (fun l => keep medThr minThr (get es l).purity)
+
+mutation the purity branch's empty check dropped, so no kept set gives an empty list instead of NULL
+-   else if kept es nullIdx dedup minThr medThr = [] then none
+
+# Proposed by the independent review of 2026-12-03.
+mutation purity-branch ties come out in reverse effect order (R's order(decreasing = TRUE) is stable; cs.rs order_decreasing)
+-   else some (sortBy (keys es minThr medThr) (kept es nullIdx dedup minThr medThr))
++   else some (sortBy (keys es minThr medThr) (kept es nullIdx dedup minThr medThr).reverse)
+
+mutation with both thresholds set, the ordering column is the median (R orders by min whenever min_abs_corr is set)
+-   if minThr.isSome then pur.1 else if medThr.isSome then pur.2.2 else pur.1
++   if medThr.isSome then pur.2.2 else pur.1
+
+mutation no candidate on the X-less branch returns an empty list instead of NULL
+-   if candidates es nullIdx dedup = [] then none
++   if false then none
+
+mutation the V filter is ignored
+-   (get es l).vKeep && !(get es l).set.isEmpty &&
++   !(get es l).set.isEmpty &&
+
+mutation dedup compares only with the immediately preceding effect (R's duplicated() scans every earlier set)
+-   (List.range l).any (fun i => (get es i).set == (get es l).set)
++   (List.range l).any (fun i => i + 1 == l && (get es i).set == (get es l).set)
+
+# Review of 2026-12-03, findings 1-4 and 8: properties added for each.
+mutation V >= 1e-9 keeps an effect at the tolerance (R 329 and cs.rs:238 compare with >)
+-     | some v => decide (tol < v.getD l 0)
++     | some v => decide (tol ≤ v.getD l 0)
+
+mutation a V that is not numeric drops every effect instead of keeping it (R 327 and 329)
+-     | none => true
++     | none => false
+
+mutation extension pulls in the null column (setdiff(in_tight_ld, null_index) dropped)
+-   ((s ++ (inTight s).filter (fun j => !(decide (0 < nullIdx) && j == nullIdx))).mergeSort
++   ((s ++ inTight s).mergeSort
+
+mutation extension replaces the set with its tight columns (c(cs_idx, ...) dropped)
+-   ((s ++ (inTight s).filter (fun j => !(decide (0 < nullIdx) && j == nullIdx))).mergeSort
++   (((inTight s).filter (fun j => !(decide (0 < nullIdx) && j == nullIdx))).mergeSort
+
+mutation an extended set left unsorted (sort() dropped from sort(unique(...)); cs.rs:489)
+-   ((s ++ (inTight s).filter (fun j => !(decide (0 < nullIdx) && j == nullIdx))).mergeSort
+-     (fun a b => decide (a ≤ b))).dedup
++   (s ++ (inTight s).filter (fun j => !(decide (0 < nullIdx) && j == nullIdx))).dedup
+
+mutation extension applied before dedup, so dedup compares extended sets (R 348-350 run before 377-381)
+-   let inc := candidates es nullIdx dedup
++   let inc := candidates (es.map fun e => { e with set := ext e.set }) nullIdx dedup
+
+mutation purity scored on the sets before extension (cs.rs:298-308 reads cs[l] after 280-297 replaced it)
+-   let pur := purities gp sets s₀
++   let pur := purities gp (inc.map fun l => (get es l).set) s₀
+
+mutation purity scored for every effect, filtered and duplicate ones too, so the RNG draws for them
+-   let pur := purities gp sets s₀
++   let pur := purities gp ((List.range es.length).map fun l => ext (get es l).set) s₀
+
+mutation the ordering keys taken over every candidate instead of the kept ones (R 435 after cs[is_pure])
+-   let ky := isPure.map fun i => key minThr medThr (pur.getD i (0, 0, 0))
++   let ky := (List.range inc.length).map fun i => key minThr medThr (pur.getD i (0, 0, 0))
+
+mutation the ordering position used as the candidate position (cs.rs:342's pure[k] dropped)
+-     let i := isPure.getD k 0
++     let i := k
+
+mutation the row's purity read at the ordering position k instead of the candidate position i
+-     (l + 1, sets.getD i [], cov l (sets.getD i []), pur.getD i (0, 0, 0)))
++     (l + 1, sets.getD i [], cov l (sets.getD i []), pur.getD k (0, 0, 0)))
+
+mutation the claimed coverage read at the candidate position i instead of the effect l
+-     (l + 1, sets.getD i [], cov l (sets.getD i []), pur.getD i (0, 0, 0)))
++     (l + 1, sets.getD i [], cov i (sets.getD i []), pur.getD i (0, 0, 0)))
+
+mutation a null index of 1 read as no null column (null_index > 0 tested as null_index > 1)
+-     !(decide (0 < nullIdx) && (get es l).set.contains nullIdx) && !(dedup && duplicated es l)
++     !(decide (1 < nullIdx) && (get es l).set.contains nullIdx) && !(dedup && duplicated es l)

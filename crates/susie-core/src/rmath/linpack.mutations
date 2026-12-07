@@ -1,0 +1,133 @@
+# Bugs in R's least-squares QR that one harness in linpack.rs must catch: the two halves of
+# ac5069c5, which made the empty and malformed shapes safe, replayed, the index slips a port of
+# 1-based Fortran onto usize makes, and, from an independent review, slips that stay in bounds
+# but change what R returns, which the value, routing, tolerance and job-code harnesses catch.
+# Each names the cheapest harness that catches it, except the second entry, which repeats the
+# first so that the 3-row dqrsl harness has a mutation of its own.
+
+mutation ac5069c5 replayed: dqrsl takes its one-row branch whenever ju is 0
+detects rmath::linpack::proofs::dqrsl_at_rank_0_returns_y_untransformed
+-     if n == 1 && k == 1 {
++     if ju == 0 {
+
+mutation dqrsl takes its one-row branch whenever ju is 0, on 3 rows
+detects rmath::linpack::proofs::dqrsl_stays_in_bounds_for_every_rank_and_job_on_3_rows
+-     if n == 1 && k == 1 {
++     if ju == 0 {
+
+mutation ac5069c5 replayed: lm_fit hands dqrls an x that is not n by p
+detects rmath::linpack::proofs::lm_fit_hands_dqrls_only_conformable_finite_data
+-     if n.checked_mul(p) != Some(x.len()) {
+-         return Err(format!(
+-             "dimensions of 'x' ({n},{p}) do not match its length ({})",
+-             x.len()
+-         ));
+-     }
+-     let ny = y.len().checked_div(n).unwrap_or(0);
++     let ny = y.len().checked_div(n).unwrap_or(0);
+
+mutation dqrsl takes n - 1 without saturating at n = 0
+detects rmath::linpack::proofs::dqrsl_stays_in_bounds_for_every_rank_and_job_up_to_2_rows
+-     let ju = k.min(n.saturating_sub(1));
++     let ju = k.min(n - 1);
+
+mutation dqrsl back-substitutes from column k - 1
+detects rmath::linpack::proofs::dqrsl_answers_job_1110_with_empty_qy_and_xb_up_to_2_rows
+-             let j = k - jj + 1;
++             let j = k - jj;
+
+mutation dqrdc2 returns a rank past n when p exceeds n
+detects rmath::linpack::proofs::dqrdc2_ranks_and_pivots_every_shape_to_2_by_2
+-     (k - 1).min(n)
++     k - 1
+
+mutation dqrdc2 cycles a column right without its pivot entry
+detects rmath::linpack::proofs::dqrdc2_ranks_and_pivots_every_shape_to_2_by_2
+-             jpvt[p - 1] = i;
++             jpvt[p - 1] = jpvt[l - 1];
+
+mutation dqrdc2 recomputes a downdated norm over n - 1 entries instead of n - l
+detects rmath::linpack::proofs::dqrdc2_ranks_and_pivots_every_shape_with_a_side_of_3
+-                     qraux[j - 1] = dnrm2::<P>(n - l, &col[1..], 1);
++                     qraux[j - 1] = dnrm2::<P>(n - 1, &col[1..], 1);
+
+mutation dqrls solves one response when there are none
+detects rmath::linpack::proofs::dqrls_solves_every_rank_of_every_shape_to_2_by_2_with_up_to_2_responses
+-         let job = QrJob::from_code(1110);
+-         for jj in 0..ny {
++         let job = QrJob::from_code(1110);
++         for jj in 0..ny.max(1) {
+
+mutation lm_fit hands dqrls a y with a partial column
+detects rmath::linpack::proofs::lm_fit_hands_dqrls_only_conformable_finite_data
+-     Ok(dqrls::<P>(x, n, p, &y[..n * ny], ny, tol))
++     Ok(dqrls::<P>(x, n, p, y, ny, tol))
+
+mutation lm_fit rejects a partial column of y with check off
+detects rmath::linpack::proofs::lm_fit_hands_dqrls_only_conformable_finite_data
+-     if check && n * ny != y.len() {
++     if n * ny != y.len() {
+
+mutation dqrls zeroes the last fitted coefficient b[k-1] along with the entries past the rank
+detects rmath::linpack::proofs::dqrls_hands_each_response_its_own_solve
+-         b[jj * p + k..(jj + 1) * p].fill(0.0);
++         b[jj * p + k.saturating_sub(1)..(jj + 1) * p].fill(0.0);
+
+mutation dqrls reads every response's data from the first column of y
+detects rmath::linpack::proofs::dqrls_hands_each_response_its_own_solve
+-             let col = jj * n..(jj + 1) * n;
++             let col = 0..n;
+
+mutation dqrsl applies a Householder reflection at column n when k equals n
+detects rmath::linpack::proofs::dqrsl_matches_r_on_the_2_by_2_factorization
+-     let ju = k.min(n.saturating_sub(1));
++     let ju = k.min(n);
+
+mutation dqrdc2 skips the Householder step on column n only when l is past n, so the last column is transformed
+detects rmath::linpack::proofs::dqrdc2_matches_r_on_an_intercept_design
+-         if l == n {
++         if l > n {
+
+mutation dqrdc2 stores the wrong sign on the R diagonal
+detects rmath::linpack::proofs::dqrdc2_matches_r_when_it_moves_a_zero_column
+-         x[ll] = -nrmxl;
++         x[ll] = nrmxl;
+
+mutation dqrdc2 loses the cycled column instead of moving it to the right edge
+detects rmath::linpack::proofs::dqrdc2_matches_r_when_it_moves_a_zero_column
+-                 x[at(i, p)] = t;
++                 x[at(i, p)] = x[at(i, l)];
+
+mutation dqrdc2 recomputes the norm when the downdate is accurate and downdates when it is not
+detects rmath::linpack::proofs::dqrdc2_matches_r_on_an_intercept_design
+-                 if t.abs() >= 1e-6 {
++                 if t.abs() < 1e-6 {
+
+mutation lm_fit drops the caller's tolerance
+detects rmath::linpack::proofs::lm_fit_hands_dqrls_the_callers_tol
+-     Ok(dqrls::<P>(x, n, p, &y[..n * ny], ny, tol))
++     Ok(dqrls::<P>(x, n, p, &y[..n * ny], ny, 1e-3))
+
+mutation QrJob decodes the b digit from the tens and hundreds digits together
+detects rmath::linpack::proofs::qrjob_reads_each_digit_of_every_job_code
+-             b: (job % 1000) / 100 != 0,
++             b: (job % 1000) / 10 != 0,
+
+mutation dqrsl keeps back-substituting after a zero diagonal
+detects rmath::linpack::proofs::dqrsl_stops_back_substitution_at_a_zero_diagonal
+-                 break;
++                 continue;
+
+mutation dqrsl transforms the residuals back in forward order, Householder transformation 1 first
+detects rmath::linpack::proofs::dqrsl_matches_r_on_the_3_by_2_factorization
+-     if job.rsd || job.xb {
+-         for jj in 1..=ju {
+-             let j = ju - jj + 1;
++     if job.rsd || job.xb {
++         for jj in 1..=ju {
++             let j = jj;
+
+mutation lm_fit hands dqrls more columns than R's integer holds, which once wrapped to an empty pivot
+detects rmath::linpack::proofs::lm_fit_hands_dqrls_only_conformable_finite_data
+-     if i32::try_from(p).is_err() {
++     if false {

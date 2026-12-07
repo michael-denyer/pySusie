@@ -1,0 +1,404 @@
+{
+ "slice": "panels-gaps",
+ "description": "susie_rss() with a list of panels where susieR fails by accident or the port has not ported the option: NIG, unmappable_effects = \"inf\" and \"ash\", factor matrices below the joint rank with a maf filter, a null weight or a missing z, an empty list, init_only = TRUE, a list of one short X panel with R_mismatch and a maf filter or a null weight, and a list of one panel with verbose = TRUE. The port refuses them; no lane compares them",
+ "cases": [
+  {
+   "id": "nig",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "inf",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "ash-r",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "ash-x",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "xs-maf",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xs",
+    "n": "n",
+    "maf": "seq(0.01, 0.5, length.out = p)",
+    "maf_thresh": "0.05"
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "xs-null",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xs",
+    "n": "n",
+    "null_weight": "0.1"
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "xs-na-z",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])",
+    "z[7] <- NA"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xs",
+    "n": "n"
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "empty",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "list()",
+    "n": "n"
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "xs1-eb-null",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xs[1]",
+    "n": "n",
+    "R_finite": "TRUE",
+    "R_mismatch": "\"eb\"",
+    "null_weight": "0.1"
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "xs1-eb-maf50",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xs[1]",
+    "n": "n",
+    "R_finite": "TRUE",
+    "R_mismatch": "\"eb\"",
+    "maf": "c(rep(0.3, 50), rep(0.01, 10))",
+    "maf_thresh": "0.05"
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "xs1-eb-maf20",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xs[1]",
+    "n": "n",
+    "R_finite": "TRUE",
+    "R_mismatch": "\"eb\"",
+    "maf": "c(rep(0.3, 20), rep(0.01, 40))",
+    "maf_thresh": "0.05"
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "r1-verbose",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl[1]",
+    "n": "n",
+    "verbose": "TRUE"
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "init-only",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "init_only": "TRUE"
+   },
+   "seed": 1,
+   "expect": "any"
+  }
+ ]
+}

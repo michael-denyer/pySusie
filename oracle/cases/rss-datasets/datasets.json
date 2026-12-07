@@ -1,0 +1,11 @@
+{
+  "slice": "rss-datasets",
+  "description": "susie_rss() on N3 and N2 z with cor(X), SummaryConsistency and SummaryConsistency1k",
+  "cases": [
+    {"id": "n3-z-n", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "n"}, "seed": 1},
+    {"id": "n3-z", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "R": "R"}, "seed": 1},
+    {"id": "n2-z-n", "dataset": {"name": "N2finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "n"}, "seed": 1},
+    {"id": "sc", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R"}, "seed": 1},
+    {"id": "sc1k", "dataset": {"name": "SummaryConsistency1k"}, "fn": "susie_rss", "args": {"z": "z", "R": "R"}, "seed": 1}
+  ]
+}

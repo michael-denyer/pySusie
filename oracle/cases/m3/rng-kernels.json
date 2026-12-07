@@ -1,0 +1,434 @@
+{
+ "slice": "rng-kernels",
+ "description": "R's qnorm on grids over every branch of qnorm5, and rnorm, rbinom and rmultinom draws with the generator's state after them",
+ "cases": [
+  {
+   "id": "qnorm-lower",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "p <- c(seq(1e-4, 1 - 1e-4, length.out = 4001), 0.075, 0.0750001, 0.925, 0.9249999, 0.5, 10^-(5:300), 1 - 10^-(5:15), exp(-25), exp(-25.0001), 1e-316, 5e-324, 0, 1)"
+   ],
+   "fn": "qnorm",
+   "args": {
+    "p": "p"
+   },
+   "seed": 1
+  },
+  {
+   "id": "qnorm-upper",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "p <- c(seq(1e-4, 1 - 1e-4, length.out = 4001), 0.075, 0.0750001, 0.925, 0.9249999, 0.5, 10^-(5:300), 1 - 10^-(5:15), exp(-25), exp(-25.0001), 1e-316, 5e-324, 0, 1)"
+   ],
+   "fn": "qnorm",
+   "args": {
+    "p": "p",
+    "lower.tail": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "qnorm-mean-sd",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "p <- c(seq(1e-4, 1 - 1e-4, length.out = 4001), 0.075, 0.0750001, 0.925, 0.9249999, 0.5, 10^-(5:300), 1 - 10^-(5:15), exp(-25), exp(-25.0001), 1e-316, 5e-324, 0, 1)"
+   ],
+   "fn": "qnorm",
+   "args": {
+    "p": "p",
+    "mean": "-3.5",
+    "sd": "0.25"
+   },
+   "seed": 1
+  },
+  {
+   "id": "qnorm-sd-zero",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "p <- c(seq(1e-4, 1 - 1e-4, length.out = 4001), 0.075, 0.0750001, 0.925, 0.9249999, 0.5, 10^-(5:300), 1 - 10^-(5:15), exp(-25), exp(-25.0001), 1e-316, 5e-324, 0, 1)"
+   ],
+   "fn": "qnorm",
+   "args": {
+    "p": "p",
+    "mean": "2",
+    "sd": "0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "qnorm-log-lower",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "lp <- -c(seq(1e-3, 30, length.out = 2001), c(4.99, 5, 5.01, 26.99, 27, 27.01, 54.99, 55, 55.01, 108.99, 109, 109.01, 839.9, 840, 840.1, 35999, 36000, 36001, 6.39e8, 6.4e8, 6.41e8, 1e12, 1e150)^2, 1e-300, 1e-20, 1e-10, 0, Inf)"
+   ],
+   "fn": "qnorm",
+   "args": {
+    "p": "lp",
+    "log.p": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "qnorm-log-upper",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "lp <- -c(seq(1e-3, 30, length.out = 2001), c(4.99, 5, 5.01, 26.99, 27, 27.01, 54.99, 55, 55.01, 108.99, 109, 109.01, 839.9, 840, 840.1, 35999, 36000, 36001, 6.39e8, 6.4e8, 6.41e8, 1e12, 1e150)^2, 1e-300, 1e-20, 1e-10, 0, Inf)"
+   ],
+   "fn": "qnorm",
+   "args": {
+    "p": "lp",
+    "lower.tail": "FALSE",
+    "log.p": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rnorm-standard",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rnorm_draws",
+   "args": {
+    "n": "5000"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rnorm-standard-seed2",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rnorm_draws",
+   "args": {
+    "n": "5000"
+   },
+   "seed": 2
+  },
+  {
+   "id": "rnorm-mean-sd",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rnorm_draws",
+   "args": {
+    "n": "3000",
+    "mean": "c(-1, 0, 5)",
+    "sd": "c(0.1, 1, 10)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rnorm-sd-zero-mixed",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rnorm_draws",
+   "args": {
+    "n": "1000",
+    "mean": "c(1, 2)",
+    "sd": "c(0, 3)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rnorm-one",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rnorm_draws",
+   "args": {
+    "n": "1",
+    "mean": "0.25",
+    "sd": "1e-3"
+   },
+   "seed": 77
+  },
+  {
+   "id": "rbinom-size1",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rbinom_draws",
+   "args": {
+    "n": "5000",
+    "size": "1",
+    "prob": "0.3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rbinom-size1-probs",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "pr <- c(runif(50), 0, 1, 1e-300, 1 - 1e-12, 0.5)"
+   ],
+   "fn": "rbinom_draws",
+   "args": {
+    "n": "5000",
+    "size": "1",
+    "prob": "pr"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rbinom-inversion",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rbinom_draws",
+   "args": {
+    "n": "3000",
+    "size": "10",
+    "prob": "0.9"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rbinom-inversion-long",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rbinom_draws",
+   "args": {
+    "n": "3000",
+    "size": "2000",
+    "prob": "0.014"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rbinom-btpe",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rbinom_draws",
+   "args": {
+    "n": "5000",
+    "size": "200",
+    "prob": "0.4"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rbinom-btpe-small-p",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rbinom_draws",
+   "args": {
+    "n": "5000",
+    "size": "5000",
+    "prob": "0.02"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rbinom-btpe-large-p",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rbinom_draws",
+   "args": {
+    "n": "5000",
+    "size": "1000",
+    "prob": "0.97"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rbinom-btpe-squeeze",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rbinom_draws",
+   "args": {
+    "n": "5000",
+    "size": "1e6",
+    "prob": "0.5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rbinom-btpe-huge",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rbinom_draws",
+   "args": {
+    "n": "2000",
+    "size": "2e9",
+    "prob": "0.3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rbinom-mixed",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rbinom_draws",
+   "args": {
+    "n": "6000",
+    "size": "c(0, 5, 500, 40000)",
+    "prob": "c(0.1, 0.5, 0.9, 0.06, 1, 0, 0.5)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rmultinom-size1",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "pr <- c(runif(40), 0, 0, 1e-300, 1e-12, runif(8) * 1e-6)"
+   ],
+   "fn": "rmultinom_draws",
+   "args": {
+    "n": "400",
+    "size": "1",
+    "prob": "pr"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rmultinom-size1-seed3",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "pr <- c(runif(40), 0, 0, 1e-300, 1e-12, runif(8) * 1e-6)"
+   ],
+   "fn": "rmultinom_draws",
+   "args": {
+    "n": "400",
+    "size": "1",
+    "prob": "pr"
+   },
+   "seed": 3
+  },
+  {
+   "id": "rmultinom-size100",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "pr <- c(runif(40), 0, 0, 1e-300, 1e-12, runif(8) * 1e-6)"
+   ],
+   "fn": "rmultinom_draws",
+   "args": {
+    "n": "300",
+    "size": "100",
+    "prob": "pr"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rmultinom-size-large",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "pr <- c(runif(40), 0, 0, 1e-300, 1e-12, runif(8) * 1e-6)"
+   ],
+   "fn": "rmultinom_draws",
+   "args": {
+    "n": "200",
+    "size": "100000",
+    "prob": "pr"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rmultinom-unnormalized",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rmultinom_draws",
+   "args": {
+    "n": "300",
+    "size": "7",
+    "prob": "c(3, 0, 1, 1e-8, 5)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rmultinom-one-class",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rmultinom_draws",
+   "args": {
+    "n": "5",
+    "size": "4",
+    "prob": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rmultinom-last-class",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rmultinom_draws",
+   "args": {
+    "n": "50",
+    "size": "3",
+    "prob": "c(0, 0, 1)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rmultinom-first-class",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rmultinom_draws",
+   "args": {
+    "n": "50",
+    "size": "3",
+    "prob": "c(1, 0, 0)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rmultinom-size0",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rmultinom_draws",
+   "args": {
+    "n": "5",
+    "size": "0",
+    "prob": "c(0.2, 0.8)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rmultinom-uniform-wide",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "rmultinom_draws",
+   "args": {
+    "n": "100",
+    "size": "1",
+    "prob": "rep(1 / 1001, 1001)"
+   },
+   "seed": 1
+  }
+ ]
+}

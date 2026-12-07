@@ -1,0 +1,322 @@
+{
+  "format": 1,
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "module": "Model.Pip",
+  "declarations": [
+    {
+      "name": "Pip.InUnit",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List α → Prop",
+      "typeHash": "4bd02c5e5f444c6b67b40d4117c9a20b4bb7fc96f0b50c5f2cc7ff4c526f67ec",
+      "valueHash": "f9db252f751571f8dd1421d16e06a168f83f28256c2090b51c055ecd9e4cfe6c"
+    },
+    {
+      "name": "Pip.alphaLists",
+      "kind": "definition",
+      "type": "ℕ → List (List ℚ)",
+      "typeHash": "757a399d6d486eff03a36f66ed5a6691df503160cd7f661ad3e33225170f979d",
+      "valueHash": "7eb0af40e00f04ca225e846e8e3c1f00d89046db66f83e4f26da4840541581ff"
+    },
+    {
+      "name": "Pip.boundedAlphas",
+      "kind": "definition",
+      "type": "List (List ℚ)",
+      "typeHash": "ffc124b42d3977c231e30407157e4c7a7358abc3dfe4cb3820064f4b1925c92b",
+      "valueHash": "b8fce552188f80ab03fd537073b79df51c8621c8155c44b108e3ca94bcfcb5ac"
+    },
+    {
+      "name": "Pip.column_inUnit",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {rows : List (List α)}, (∀ r ∈ rows, Pip.InUnit r) → ∀ (j : ℕ), Pip.InUnit (List.map (fun r => r.getD j 0) rows)",
+      "typeHash": "b0292f6cc710daca05d78f673e878a50e777209b019bc7d5b82acc51b7dbf69f",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.getD_map_mul",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (r : List α) (c : α) (j : ℕ), (List.map (fun x => x * c) r).getD j 0 = r.getD j 0 * c",
+      "typeHash": "8b21fd3017c77285a3ebfbb6a955a2984b1a8ee7784e6f15b0752b3a6fae2028",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.inUnit_map_mul",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {r : List α} {c : α}, Pip.InUnit r → 0 ≤ c → c ≤ 1 → Pip.InUnit (List.map (fun x => x * c) r)",
+      "typeHash": "92bcfb8c12e19bf78a07a814a329157e6c93e6f6e09e0568d4fa84d1eddb7a06",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.includeIdx",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [LinearOrder α] → ℕ → Option (List (Option α)) → α → Bool → Option (List ℕ) → List ℕ",
+      "typeHash": "28cd2a440adb2dca74e2215b042df6a1d6b6750348cd433c987d74a7c2f5612e",
+      "valueHash": "56970e832b81010f7b27005058c4721c16c8ecfb62e4dad7d1311996110e547a"
+    },
+    {
+      "name": "Pip.mem_includeIdx",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {nRows : ℕ} {V : Option (List (Option α))} {tol : α} {pruneByCs : Bool} {csIndex : Option (List ℕ)} {l : ℕ}, l ∈ Pip.includeIdx nRows V tol pruneByCs csIndex ↔ (V = none → l < nRows) ∧ (∀ (v : List (Option α)), V = some v → ∃ x, v[l]? = some (some x) ∧ tol < x) ∧ (pruneByCs = true → ∃ cs, csIndex = some cs ∧ l ∈ cs)",
+      "typeHash": "b53f4714e350d215f9d1c15e37fb66fd6de030d49f99cda6b3e1723d8acd4b5c",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.mem_includeIdx.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4 x_5 x_6 x_7, IsStrictOrderedRing α",
+      "typeHash": "435eff3ca965a952a45ba4f4c08b559829cd02caa692eedfd5c9959d9f52a279",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.mem_subsetBy",
+      "kind": "theorem",
+      "type": "∀ {β : Type u_2} {xs : List β} {keep : List Bool} {x : β}, x ∈ Pip.subsetBy xs keep → x ∈ xs",
+      "typeHash": "1549c0272eb73b19f1fb9b08c525db255959e8022b8844eee5cef4bac9c1f408",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pip",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → List α → α",
+      "typeHash": "0402f8efa4e846a828250a10866820ee2c474e3bb5653da5e9f363ddd3d859eb",
+      "valueHash": "072075de3a9244f77426a9dc9a98a1ce52b9e777b8439d58d62dc120f6800bed"
+    },
+    {
+      "name": "Pip.pipCols",
+      "kind": "definition",
+      "type": "ℕ → ℕ → List ℕ",
+      "typeHash": "43535028ae78da1efb7a31fd23880f71067de860bdc1ab77edd5fd335b759898",
+      "valueHash": "941ccc369978984605f086de3f6ca4a4e5528149d4cc300c6be819413e6a158d"
+    },
+    {
+      "name": "Pip.pipMatrix",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → List (List α) → List Bool → ℕ → ℕ → List α",
+      "typeHash": "9070164d8b3fdeee1806f19c852b5a26247e59705796c844eb0460bcc84fdf36",
+      "valueHash": "c975d35f5c513773382c68fc67c32397fcba5269adb0db228eaf06178d34f22d"
+    },
+    {
+      "name": "Pip.pipMatrixW",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → List (List α) → List Bool → Option (List α) → ℕ → ℕ → List α",
+      "typeHash": "62e57a8dc833712400a8d3e9d16a76597fd27b37aa46560298417e2cadaf0534",
+      "valueHash": "240a69bc88d7fe1f0b18c33179ada25fa0d226e07ee6239af73bc578bb6c8ee6"
+    },
+    {
+      "name": "Pip.pipMatrixW_eq_rows",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {rows : List (List α)} {ws : List α}, ws.length = rows.length → ∀ (keep : List Bool) (nullIdx p : ℕ), Pip.pipMatrixW rows keep (some ws) nullIdx p = List.map (fun j => Pip.pip (List.map (fun rw => rw.1.getD j 0 * rw.2) (Pip.subsetBy (rows.zip ws) keep))) (Pip.pipCols nullIdx p)",
+      "typeHash": "bc5bbd83c9d25b56524296962f1be09327242196b0104402bbc479eb250342da",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipMatrixW_eq_rows.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 rows ws x_2 x_3 x_4, IsStrictOrderedRing α ∧ ws.length = rows.length",
+      "typeHash": "613f7db9d9a36076244aed8a800a1fd810db21f854c9ab2d971ad85641ff32c3",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipMatrixW_mem_unit",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {rows : List (List α)} {ws : List α}, (∀ r ∈ rows, Pip.InUnit r) → Pip.InUnit ws → ∀ (keep : List Bool) (nullIdx p : ℕ), ∀ v ∈ Pip.pipMatrixW rows keep (some ws) nullIdx p, 0 ≤ v ∧ v ≤ 1",
+      "typeHash": "148fcb82e19fd519a3969b36049501aba1b8f3ce03439b1542741b5886837b83",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipMatrixW_mem_unit.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 rows ws keep nullIdx p v, IsStrictOrderedRing α ∧ (∀ r ∈ rows, Pip.InUnit r) ∧ Pip.InUnit ws ∧ v ∈ Pip.pipMatrixW rows keep (some ws) nullIdx p",
+      "typeHash": "fdac4b4a01f50e597bbaef8d035b904db6a1b64ec924093c7500e55076a15990",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipMatrix_eq",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (rows : List (List α)) (keep : List Bool) (nullIdx p : ℕ), Pip.pipMatrix rows keep nullIdx p = List.map (fun j => Pip.pip (List.map (fun r => r.getD j 0) (Pip.subsetBy rows keep))) (Pip.pipCols nullIdx p)",
+      "typeHash": "d60a8b9d0814affec15356c49e4a16861a4d73d4420c5f8cdd786fe4d8e895ae",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipMatrix_eq.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4 x_5, IsStrictOrderedRing α",
+      "typeHash": "010c473bab2965aa6f08096770957f6c05488335999e07bc496ef9128bb2c889",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipMatrix_keep_mono",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {rows : List (List α)} {keep₁ keep₂ : List Bool}, List.Forall₂ (fun a b => a = true → b = true) keep₁ keep₂ → (∀ r ∈ rows, Pip.InUnit r) → ∀ (nullIdx p : ℕ), List.Forall₂ (fun x1 x2 => x1 ≤ x2) (Pip.pipMatrix rows keep₁ nullIdx p) (Pip.pipMatrix rows keep₂ nullIdx p)",
+      "typeHash": "241e1098710280600329394ce9245a0a6446c4526a50e4a52c6aa57e20e9cc95",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipMatrix_keep_mono.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 rows keep₁ keep₂ x_2 x_3, IsStrictOrderedRing α ∧ List.Forall₂ (fun a b => a = true → b = true) keep₁ keep₂ ∧ ∀ r ∈ rows, Pip.InUnit r",
+      "typeHash": "7c6693f087526f0d8c9ef2447ca5697a6bb01720e98d163226e085aaed9df291",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipMatrix_length",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (rows : List (List α)) (keep : List Bool) (nullIdx p : ℕ), (Pip.pipMatrix rows keep nullIdx p).length = if 0 < nullIdx ∧ nullIdx ≤ p then p - 1 else p",
+      "typeHash": "2b886ff2ac40ce85385b0a0c7d8613460f65a21ee302c4acee3feeb74638fb07",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipMatrix_length.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4 x_5, IsStrictOrderedRing α",
+      "typeHash": "010c473bab2965aa6f08096770957f6c05488335999e07bc496ef9128bb2c889",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipMatrix_mem_unit",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {rows : List (List α)}, (∀ r ∈ rows, Pip.InUnit r) → ∀ (keep : List Bool) (nullIdx p : ℕ), ∀ v ∈ Pip.pipMatrix rows keep nullIdx p, 0 ≤ v ∧ v ≤ 1",
+      "typeHash": "377115b12906486cf0f490a2d7c61b16d6de731989c9d7a04b381600d96d7ad9",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipMatrix_mem_unit.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 rows keep nullIdx p v, IsStrictOrderedRing α ∧ (∀ r ∈ rows, Pip.InUnit r) ∧ v ∈ Pip.pipMatrix rows keep nullIdx p",
+      "typeHash": "408d724bf6975d742757560e0560f7a029513eb9b17f7c435e8c4afad76698ab",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pipStops",
+      "kind": "definition",
+      "type": "ℕ → List ℕ → Bool",
+      "typeHash": "bd9672dc16324e9e6b0df21927213d49ff3a4a98968dc286b88dc5888c1ca9d4",
+      "valueHash": "01fc95a2435b151c4dae41b6e535c647795c6e6c7c6def0683e403149f15e309"
+    },
+    {
+      "name": "Pip.pip_mem_unit",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {a : List α}, Pip.InUnit a → 0 ≤ Pip.pip a ∧ Pip.pip a ≤ 1",
+      "typeHash": "0c4428f3852cc76ec99d14e0c8d619cd50eb1a7919b5f16d93c59b00d07652d0",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pip_mem_unit.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 a, IsStrictOrderedRing α ∧ Pip.InUnit a",
+      "typeHash": "8e7ebf9e6f2468b89acd3e766df16ea5a6810a733ed1815f0d768f92f1a5522e",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pip_mono",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {a b : List α}, List.Forall₂ (fun x1 x2 => x1 ≤ x2) a b → Pip.InUnit a → Pip.InUnit b → Pip.pip a ≤ Pip.pip b",
+      "typeHash": "bbff43ebe960ab4a40eb3e7c494fb2d0c8cbcf4a645673890b9cc9b5f201206b",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pip_mono.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 a b, IsStrictOrderedRing α ∧ List.Forall₂ (fun x1 x2 => x1 ≤ x2) a b ∧ Pip.InUnit a ∧ Pip.InUnit b",
+      "typeHash": "81c4b74f2991cb23576c97d91dd97e8d89efd2ccf7b6e1a87de0907873cbc4d5",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pip_mono_at",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (l₁ l₂ : List α) {v w : α}, v ≤ w → Pip.InUnit (l₁ ++ v :: l₂) → Pip.InUnit (l₁ ++ w :: l₂) → Pip.pip (l₁ ++ v :: l₂) ≤ Pip.pip (l₁ ++ w :: l₂)",
+      "typeHash": "19dc1f93b33696f443d93d5faff0b64f7107f5e273814bcbc6aa4df6b3ef628e",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pip_mono_at.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 l₁ l₂ v w, IsStrictOrderedRing α ∧ v ≤ w ∧ Pip.InUnit (l₁ ++ v :: l₂) ∧ Pip.InUnit (l₁ ++ w :: l₂)",
+      "typeHash": "955e2a5926e444cbd0a6edb75bb47ec1c1e015a48601f21faa5687378f03eb30",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pip_sublist_le",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {a b : List α}, a.Sublist b → Pip.InUnit b → Pip.pip a ≤ Pip.pip b",
+      "typeHash": "b9601b03aa4c2f9071f648f67d9bdbd34c03a47133723b06cebda9369e427f76",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.pip_sublist_le.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 a b, IsStrictOrderedRing α ∧ a.Sublist b ∧ Pip.InUnit b",
+      "typeHash": "7f42fdd5f9b03f9b96cd1862f7494298bfddbb4358838dd207d1edd27220c666",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.prod_one_sub_mem",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {a : List α}, Pip.InUnit a → 0 ≤ (List.map (fun x => 1 - x) a).prod ∧ (List.map (fun x => 1 - x) a).prod ≤ 1",
+      "typeHash": "9056e156f9abb3dcb37c6e5ca96b6a2af5a7b5343eab4579b1f548f235f761e6",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.prod_one_sub_mem.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 a, IsStrictOrderedRing α ∧ Pip.InUnit a",
+      "typeHash": "8e7ebf9e6f2468b89acd3e766df16ea5a6810a733ed1815f0d768f92f1a5522e",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.range_filter_null",
+      "kind": "theorem",
+      "type": "∀ (nullIdx p : ℕ), List.filter (fun j => decide (j + 1 ≠ nullIdx)) (List.range p) = Pip.pipCols nullIdx p",
+      "typeHash": "3cfe89f60dcfcd550d89148900319b2aa001890f02c7298f285149104f1686fc",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.subsetBy",
+      "kind": "definition",
+      "type": "{β : Type u_2} → List β → List Bool → List β",
+      "typeHash": "d33c930f0bb29e36450f7e33697f19fa980a9364ebd6ae80ce03a1aba4e4b35d",
+      "valueHash": "ad33a892ebd9e9259c6adef49e170d8b564c58e9ca7ee06206681f0603f8b95d"
+    },
+    {
+      "name": "Pip.subsetBy_all_true",
+      "kind": "theorem",
+      "type": "∀ {β : Type u_2} (xs : List β), Pip.subsetBy xs (List.map (fun x => true) xs) = xs",
+      "typeHash": "7b2dc1a1d95fce6d7f71f9a77f5f7aeb14cb59ad8c938978f065cfd67747bd38",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.subsetBy_sublist",
+      "kind": "theorem",
+      "type": "∀ {β : Type u_2} {keep₁ keep₂ : List Bool}, List.Forall₂ (fun a b => a = true → b = true) keep₁ keep₂ → ∀ (xs : List β), (Pip.subsetBy xs keep₁).Sublist (Pip.subsetBy xs keep₂)",
+      "typeHash": "71a03b57ba56f71c9f75b14f69a2e34eca71b6d58ed553372aad51b24e8acb70",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.subsetBy_zipWith",
+      "kind": "theorem",
+      "type": "∀ {β : Type u_2} {γ : Type u_3} {δ : Type u_4} (f : β → γ → δ) (xs : List β) (ys : List γ) (keep : List Bool), ys.length = xs.length → List.zipWith f (Pip.subsetBy xs keep) (Pip.subsetBy ys keep) = List.map (fun xy => f xy.1 xy.2) (Pip.subsetBy (xs.zip ys) keep)",
+      "typeHash": "ca65313363f5a4411916cc8b92dd0dfd3dd6223a09931fd07513356ed4073946",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.susieGetPip",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List (List α) → Option (List (Option α)) → α → Bool → Option (List ℕ) → Option (List α) → ℕ → ℕ → List α",
+      "typeHash": "3c753d765882e84374ea995a9cd0697cc3f711deecb853357637c0a03062abd8",
+      "valueHash": "80ba5d631626aecb069410727aeda05b7515bd16e9e835272cd93f4d5f41c1dc"
+    },
+    {
+      "name": "Pip.susieGetPip_no_row",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {rows : List (List α)} {V : Option (List (Option α))} {tol : α} {pruneByCs : Bool} {csIndex : Option (List ℕ)} (w : Option (List α)) (nullIdx p : ℕ), Pip.includeIdx rows.length V tol pruneByCs csIndex = [] → Pip.susieGetPip rows V tol pruneByCs csIndex w nullIdx p = List.replicate (if 0 < nullIdx ∧ nullIdx ≤ p then p - 1 else p) 0",
+      "typeHash": "a98eb47e127d03070fcd956cf195ece4ae638ef0c2e5cd0da926ee135ea32c08",
+      "valueHash": null
+    },
+    {
+      "name": "Pip.susieGetPip_no_row.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 rows V tol pruneByCs csIndex x_2 x_3 x_4, IsStrictOrderedRing α ∧ Pip.includeIdx rows.length V tol pruneByCs csIndex = []",
+      "typeHash": "149affe86db38e0612b4b66c32d47d822de05ac26681a79c1fa8290f2b9886e0",
+      "valueHash": null
+    }
+  ]
+}

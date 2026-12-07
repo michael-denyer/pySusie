@@ -1,0 +1,92 @@
+# Slips a port of R's RNG.c and do_sample can make, each of which one harness in rng.rs must
+# catch, and ac5069c5's two fixes replayed.
+
+mutation combine_chunk overflows where gcc's int_least64_t wraps
+detects rmath::rng::proofs::rbits_keeps_the_low_bits_of_its_chunks
+-     v.wrapping_mul(65536).wrapping_add(i64::from(v1))
++     v * 65536 + i64::from(v1)
+
+mutation ac5069c5 mask_bits shifts an i64 past its width again
+detects rmath::rng::proofs::mask_bits_never_panics_at_any_width
+-     let mask = 1u64.checked_shl(bits).unwrap_or(0).wrapping_sub(1);
+-     (v as u64 & mask) as f64
++     (v & ((1i64 << bits) - 1)) as f64
+
+mutation chunk16 rounds where R floors
+detects rmath::rng::proofs::chunk16_of_an_open_unit_draw_fits_16_bits
+-     (u * 65536.0).floor() as i32
++     (u * 65536.0).round() as i32
+
+mutation x[j] = x[--n] ported as a post-decrement
+detects rmath::rng::proofs::partial_shuffle_emits_distinct_values_in_draw_order
+-         left -= 1;
+-         pool[j] = pool[left];
++         pool[j] = pool[left];
++         left -= 1;
+
+mutation genrand regenerates only past the end of the state
+detects rmath::rng::proofs::genrand_indexes_inside_the_state
+-         if self.mti >= N {
++         if self.mti > N {
+
+# Proposed by the independent review of 2026-12-03.
+mutation unif_index accepts dv == dn, so a draw can equal the bound
+detects rmath::rng::proofs::unif_index_returns_the_first_draw_below_a_whole_bound
+-             if dn > dv {
++             if dn >= dv {
+
+mutation rbits draws one chunk fewer, so bits = 16 takes one chunk instead of two
+detects rmath::rng::proofs::rbits_keeps_the_low_bits_of_its_chunks
+-         while n <= bits {
+-             v = combine_chunk(v, chunk16(self.unif_rand()));
++         while n < bits {
++             v = combine_chunk(v, chunk16(self.unif_rand()));
+
+mutation mask_bits keeps one bit too few
+detects rmath::rng::proofs::rbits_keeps_the_low_bits_of_its_chunks
+-     let mask = 1u64.checked_shl(bits).unwrap_or(0).wrapping_sub(1);
++     let mask = 1u64.checked_shl(bits.saturating_sub(1)).unwrap_or(0).wrapping_sub(1);
+
+mutation combine_chunk shifts by 15 bits instead of 16
+detects rmath::rng::proofs::rbits_keeps_the_low_bits_of_its_chunks
+-     v.wrapping_mul(65536).wrapping_add(i64::from(v1))
++     v.wrapping_mul(32768).wrapping_add(i64::from(v1))
+
+mutation chunk16 scales by 65535 and floors
+detects rmath::rng::proofs::chunk16_of_an_open_unit_draw_fits_16_bits
+-     (u * 65536.0).floor() as i32
++     (u * 65535.0).floor() as i32
+
+mutation partial_shuffle emits its values in reverse draw order
+detects rmath::rng::proofs::partial_shuffle_emits_distinct_values_in_draw_order
+-     for o in out.iter_mut() {
++     for o in out.iter_mut().rev() {
+
+mutation genrand resumes at word 1 after regenerating, skipping mt[0]
+detects rmath::rng::proofs::genrand_indexes_inside_the_state
+-             self.mti = 0;
++             self.mti = 1;
+
+mutation unif_rand returns an exact zero draw where R substitutes 0.5*i2_32m1
+detects rmath::rng::proofs::unif_rand_draws_inside_the_open_unit_interval
+-         if x <= 0.0 {
++         if x < 0.0 {
+
+mutation ac5069c5 unif_index draws for a NaN bound or one above 2^52 again
+detects rmath::rng::proofs::unif_index_draws_nothing_for_a_bound_it_rejects
+-         if dn.is_nan() || dn > (1u64 << 52) as f64 {
+-             return f64::NAN;
+-         }
+-         let bits = index_bits(dn);
++         let bits = index_bits(dn);
+
+# The genrand half of the position-625 fix, uncommitted when written, so the label carries no
+# commit hash. The from_state half is pinned by seed_positions_past_the_end_draw_as_r_does in
+# tests/rng.rs, not by a harness.
+mutation 625 fix undone in genrand: an unseeded state regenerates its words as they are
+detects rmath::rng::proofs::genrand_indexes_inside_the_state
+-         if self.mti == N + 1 {
+-             self.mt = sgenrand(4357);
+-         }
+-         let mt = &mut self.mt;
++         let mt = &mut self.mt;

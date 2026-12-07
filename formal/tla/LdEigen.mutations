@@ -1,0 +1,159 @@
+# Mutations of LdEigen.tla for mutate.py. Each one plants a plausible bug in
+# LD.__init__, LD.eigen, LD.computed, the pickling hooks or eigen_symmetric,
+# and names the one property that must fail on it. `only gil` keeps a mutation
+# to the standard build, and `only gil supplied` to its runs with a supplied
+# decomposition.
+
+mutation 85148f98 before the fix: no lock, so first readers each check, compute and store
+detects AtMostOnce
+only gil n=2 calls=2 fail=none
+-   /\ Goto(t, IF eig[o] = NoEigen THEN "acquire" ELSE "ret")
++   /\ Goto(t, IF eig[o] = NoEigen THEN "call" ELSE "ret")
+
+mutation the lock is taken but the second check under it is dropped
+detects AtMostOnce
+only gil n=2 calls=2 fail=none
+-            /\ Goto(t, "recheck")
++            /\ Goto(t, "call")
+
+mutation a failed attempt returns None instead of raising
+detects OneEigen
+only gil n=1 calls=3 fail=first
+-                      /\ how' = [how EXCEPT ![t] = "raised"]
+-                      /\ Goto(t, "idle")
++                      /\ UNCHANGED how
++                      /\ Goto(t, "ret")
+
+mutation the outcome is stored in _eigen before its status is checked
+detects Published
+only gil n=1 calls=3 fail=first
+-                      /\ UNCHANGED <<eig, built>>
++                      /\ eig' = [eig EXCEPT ![obj[t]] = mine[t]]
++                      /\ UNCHANGED built
+
+mutation computed also reports True while a decomposition is in progress (or _eigen_lock.locked())
+detects ComputedMeansFinished
+only gil n=2 calls=2 fail=none
+-   /\ told' = [told EXCEPT ![t] = eig[o] # NoEigen]
++   /\ told' = [told EXCEPT ![t] = eig[o] # NoEigen \/ owner[lockOf[o]] # NoThread]
+
+mutation the first failure is cached and re-raised to every later call
+detects FailureNotCached
+only gil n=2 calls=2 fail=first
+-               /\ Goto(t, IF eig[obj[t]] = NoEigen THEN "call" ELSE "exit")
+-               /\ UNCHANGED <<obj, left, mine, results, objects, locks, ghost>>
++               /\ IF eig[obj[t]] = NoEigen /\ ran[obj[t]] \cap failed # {}
++                  THEN /\ Release(t)
++                       /\ how' = [how EXCEPT ![t] = "raised"]
++                       /\ Goto(t, "idle")
++                       /\ UNCHANGED <<obj, left, mine, res, told, objects, gil, ghost>>
++                  ELSE /\ Goto(t, IF eig[obj[t]] = NoEigen THEN "call" ELSE "exit")
++                       /\ UNCHANGED <<obj, left, mine, results, objects, locks, ghost>>
+
+mutation a raw acquire() and release() pair instead of with, so the raise skips the release
+detects LockMatchesFrames
+only gil n=1 calls=3 fail=first
+-                 THEN /\ Release(t)
++                 THEN /\ UNCHANGED owner
+
+mutation code under the lock reads self.eigen again and re-enters the non-reentrant lock
+detects CallsReturn
+only gil n=1 calls=3 fail=none
+-               /\ Goto(t, IF eig[obj[t]] = NoEigen THEN "call" ELSE "exit")
++               /\ Goto(t, IF eig[obj[t]] = NoEigen THEN "acquire" ELSE "exit")
+
+mutation the lock's blocking acquire keeps the GIL, as a Rust mutex locked outside py.detach would
+detects NoGilWhileWaiting
+only gil n=2 calls=2 fail=none
+-   /\ UNCHANGED <<res, told, objects, owner, gil, ghost>>
++   /\ gil' = IF UseGil /\ eig[o] = NoEigen THEN t ELSE gil
++   /\ UNCHANGED <<res, told, objects, owner, ghost>>
+
+mutation a waiter that keeps the GIL deadlocks with the holder that needs it back after detach
+detects CallsReturn
+only gil n=2 calls=2 fail=none
+-   /\ UNCHANGED <<res, told, objects, owner, gil, ghost>>
++   /\ gil' = IF UseGil /\ eig[o] = NoEigen THEN t ELSE gil
++   /\ UNCHANGED <<res, told, objects, owner, ghost>>
+
+mutation the dict is built without taking the GIL back after detach
+detects GilMatchesFrames
+only gil n=2 calls=2 fail=none
+-                /\ TakeGil(t)
+-                /\ Goto(t, "fill")
++                /\ UNCHANGED gil
++                /\ Goto(t, "fill")
+
+mutation eigen_symmetric runs the decomposition without py.detach
+detects ComputesDetached
+only gil n=2 calls=2 fail=none
+-              /\ DropGil
+-              /\ Goto(t, "compute")
++              /\ UNCHANGED gil
++              /\ Goto(t, "compute")
+
+mutation copy.copy with Python's default reducer keeps the original's lock in the copy
+detects CopyOwnLock
+only gil n=2 calls=2 copy
+-   /\ lockOf' = [lockOf EXCEPT !["copy"] = 2]
++   /\ lockOf' = [lockOf EXCEPT !["copy"] = lockOf["orig"]]
+
+mutation a shared lock serializes the copy's decomposition behind the original's
+detects reach:BothComputing
+only gil n=2 calls=2 copy
+-   /\ lockOf' = [lockOf EXCEPT !["copy"] = 2]
++   /\ lockOf' = [lockOf EXCEPT !["copy"] = lockOf["orig"]]
+
+mutation a failed attempt is retried under the lock until one succeeds
+detects TypeOK
+only gil n=2 calls=2 fail=every
+-                 THEN /\ Release(t)
+-                      /\ how' = [how EXCEPT ![t] = "raised"]
+-                      /\ Goto(t, "idle")
++                 THEN /\ UNCHANGED owner
++                      /\ UNCHANGED how
++                      /\ Goto(t, "call")
+
+mutation computed waits for the object's lock, so it blocks behind a running decomposition
+detects reach:ToldDuringRun
+only gil n=2 calls=2 fail=none
+-   /\ how' = [how EXCEPT ![t] = "told"]
++   /\ owner[lockOf[o]] = NoThread
++   /\ how' = [how EXCEPT ![t] = "told"]
+
+mutation computed waits for the object's lock, so a thread that could read it cannot while a call holds the lock
+detects ComputedNeverWaits
+only gil n=2 calls=2 fail=none
+-   /\ how' = [how EXCEPT ![t] = "told"]
++   /\ owner[lockOf[o]] = NoThread
++   /\ how' = [how EXCEPT ![t] = "told"]
+
+mutation computed always reports False
+detects ComputedTellsTruth
+only gil n=2 calls=2 fail=none
+-   /\ told' = [told EXCEPT ![t] = eig[o] # NoEigen]
++   /\ told' = [told EXCEPT ![t] = FALSE]
+
+mutation a copy or pickle drops the original's decomposition and starts with None
+detects CopyKeepsState
+only gil n=2 calls=2 copy
+-   /\ eig' = [eig EXCEPT !["copy"] = eig["orig"]]
++   /\ eig' = [eig EXCEPT !["copy"] = NoEigen]
+
+mutation __init__ drops a supplied decomposition, so eigen decomposes R itself
+detects SuppliedUsedAsIs
+only gil supplied
+-         /\ eig = [o \in Objects |-> IF o = "orig" /\ Supplied THEN Given ELSE NoEigen]
++         /\ eig = [o \in Objects |-> NoEigen]
+
+mutation eigen takes the lock before its first read of _eigen, so there is no unlocked fast path
+detects FastPathUnlocked
+only gil supplied
+-   /\ Goto(t, IF eig[o] = NoEigen THEN "acquire" ELSE "ret")
++   /\ Goto(t, "acquire")
+
+mutation a copy or pickle of a supplied LD drops its decomposition, so the copy decomposes R itself
+detects SuppliedUsedAsIs
+only gil supplied n=2 calls=2 copy
+-   /\ eig' = [eig EXCEPT !["copy"] = eig["orig"]]
++   /\ eig' = [eig EXCEPT !["copy"] = NoEigen]

@@ -1,0 +1,92 @@
+{
+  "slice": "vignette-rss",
+  "description": "The package calls of susieR's finemapping_summary_statistics vignette that the Python package exposes, in the vignette's order. The oracle builds z, R and the reference-panel R_ref (cor, rnorm, eigen) and records them as inputs.",
+  "cases": [
+    {
+      "id": "01-rss-bhat-shat",
+      "dataset": {"name": "N3finemapping", "y_col": 1},
+      "setup": ["sumstats <- univariate_regression(X, y)", "n <- nrow(X)", "R <- cor(X)"],
+      "fn": "susie_rss",
+      "args": {
+        "bhat": "sumstats$betahat",
+        "shat": "sumstats$sebetahat",
+        "n": "n",
+        "R": "R",
+        "var_y": "var(y)",
+        "L": "10",
+        "estimate_residual_variance": "TRUE"
+      },
+      "seed": 1
+    },
+    {
+      "id": "02-susie",
+      "dataset": {"name": "N3finemapping", "y_col": 1},
+      "fn": "susie",
+      "args": {"X": "X", "y": "y", "L": "10"},
+      "seed": 1
+    },
+    {
+      "id": "03-rss-z",
+      "dataset": {"name": "N3finemapping", "y_col": 1},
+      "setup": [
+        "sumstats <- univariate_regression(X, y)",
+        "z_scores <- sumstats$betahat / sumstats$sebetahat",
+        "n <- nrow(X)",
+        "R <- cor(X)"
+      ],
+      "fn": "susie_rss",
+      "args": {
+        "z": "z_scores",
+        "R": "R",
+        "n": "n",
+        "L": "10",
+        "estimate_residual_variance": "TRUE"
+      },
+      "seed": 1
+    },
+    {
+      "id": "04-susie-standardized",
+      "dataset": {"name": "N3finemapping", "y_col": 1},
+      "fn": "susie",
+      "args": {"X": "scale(X)", "y": "scale(y)", "L": "10"},
+      "seed": 1
+    },
+    {
+      "id": "05-rss-reference-panel-n",
+      "dataset": {"name": "N3finemapping", "y_col": 1},
+      "setup": [
+        "sumstats <- univariate_regression(X, y)",
+        "z_scores <- sumstats$betahat / sumstats$sebetahat",
+        "n <- nrow(X)",
+        "R <- cor(X)",
+        "set.seed(1)",
+        "tmp <- matrix(rnorm(500 * 1001), 500, 1001)",
+        "eigenR <- eigen(R)",
+        "eigenR$values[eigenR$values < 1e-10] <- 0",
+        "X_ref <- tmp %*% (sqrt(eigenR$values) * t(eigenR$vectors))",
+        "R_ref <- cor(X_ref)"
+      ],
+      "fn": "susie_rss",
+      "args": {"z": "z_scores", "R": "R_ref", "n": "n", "L": "10"},
+      "seed": 1
+    },
+    {
+      "id": "06-rss-reference-panel",
+      "dataset": {"name": "N3finemapping", "y_col": 1},
+      "setup": [
+        "sumstats <- univariate_regression(X, y)",
+        "z_scores <- sumstats$betahat / sumstats$sebetahat",
+        "R <- cor(X)",
+        "set.seed(1)",
+        "tmp <- matrix(rnorm(500 * 1001), 500, 1001)",
+        "eigenR <- eigen(R)",
+        "eigenR$values[eigenR$values < 1e-10] <- 0",
+        "X_ref <- tmp %*% (sqrt(eigenR$values) * t(eigenR$vectors))",
+        "R_ref <- cor(X_ref)"
+      ],
+      "fn": "susie_rss",
+      "args": {"z": "z_scores", "R": "R_ref", "L": "10"},
+      "seed": 1
+    }
+  ]
+}

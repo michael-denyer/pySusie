@@ -1,0 +1,107 @@
+id	n	p	r_info	source	md5
+n3_X	574	1001	0	N3finemapping$X, 574 x 1001	861f09298a034e4eea5a549ab4739e86
+n3_X_std	574	1001	0	scale(N3finemapping$X)	5ccd75ec56057406f979a2d4f634931a
+n3_X_std_factor	574	1001	0	scale(X) / sqrt(n - 1), the low-rank factor of cor(X)	4d311b6b082eb515fa965d7c10373734
+n3_w200	574	200	0	scale(N3finemapping$X[, 1:200]), 574 x 200	9532e3387dc2d4c278e4c56fda9c6ec2
+n3_w200_t	200	574	0	t() of scale(N3finemapping$X[, 1:200]), 574 x 200	7410974f9c01643eacddc020a50f1eed
+n3_w400	574	400	0	scale(N3finemapping$X[, 1:400]), 574 x 400	783b78a4c56aaead92a4986131afc3fd
+n3_w400_t	400	574	0	t() of scale(N3finemapping$X[, 1:400]), 574 x 400	8df092836b1deaacb21e2722c17b5b4c
+n3_r300_w200	300	200	0	scale(N3finemapping$X[1:300, 1:200])	6bf6047b5649bcc2efd706a8e2959d51
+n3_r300_w200_t	200	300	0	t() of scale(N3finemapping$X[1:300, 1:200])	cf9024ebea1af4c17456fddc5dc859b0
+case_ld_mismatch_sketch_X	500	121	0	rss_mismatch_cases$ld_mismatch_sketch$X	326bcb0c46ed86f2194ed126db82d03b
+case_ld_mismatch_sketch_X_std	500	121	0	scale(rss_mismatch_cases$ld_mismatch_sketch$X)	7099bebb798c2b43f101670d017f98f7
+rand_1x1	1	1	0	N(0,1), 1 x 1	50afbba83c08d4ee76382e49bbc09e21
+rand_1x7	1	7	0	N(0,1), 1 x 7	2801f5ad39ee6e595d6c0eee7437bec7
+rand_1x7_t	7	1	0	t() of N(0,1), 1 x 7	1edcf1206dca2369931af773002f2b98
+rand_7x1	7	1	0	N(0,1), 7 x 1	f065d3443ddd4f6d52ab1ff9fa202a60
+rand_7x1_t	1	7	0	t() of N(0,1), 7 x 1	a26b25ffdc6fbdf6acb5dec9c7376dc7
+rand_2x2	2	2	0	N(0,1), 2 x 2	3354c2b0faba230556ecac3865e3b7f4
+rand_2x2_t	2	2	0	t() of N(0,1), 2 x 2	b9438dba1538fe7c46cef8fa60e38fbb
+rand_3x5	3	5	0	N(0,1), 3 x 5	8c36bcf876e5ecdbd98f3260b83a9e8b
+rand_3x5_t	5	3	0	t() of N(0,1), 3 x 5	4657c9d5788e754b02aa9931fbf054a4
+rand_5x3	5	3	0	N(0,1), 5 x 3	a09451c89b5645c6d65a6e0f18c90923
+rand_5x3_t	3	5	0	t() of N(0,1), 5 x 3	77afb08bda214c5015e7153824c39d13
+rand_25x25	25	25	0	N(0,1), 25 x 25	063be56d9f1e047c0681d82bbde34aae
+rand_25x25_t	25	25	0	t() of N(0,1), 25 x 25	dff72230c427d0d14c1b07386fb3f292
+rand_26x26	26	26	0	N(0,1), 26 x 26	947b4e0a3008855f789658eff9028415
+rand_26x26_t	26	26	0	t() of N(0,1), 26 x 26	7ac9599ee0dff03176a95b387b7900f1
+rand_30x20	30	20	0	N(0,1), 30 x 20	e43317f6759eef9dc3a92db0f6389b05
+rand_30x20_t	20	30	0	t() of N(0,1), 30 x 20	417e7a20b8b2b7d754cd6ad8d56b8817
+rand_47x25	47	25	0	N(0,1), 47 x 25	4e719ec8bb4720ae98701ffcb7796d44
+rand_47x25_t	25	47	0	t() of N(0,1), 47 x 25	039e172dc8c76f6f85def2f66ef2f8b3
+rand_50x50	50	50	0	N(0,1), 50 x 50	f78140e88d5c67c284f9784c86f5ccc3
+rand_50x50_t	50	50	0	t() of N(0,1), 50 x 50	0b7ee5d101c3c3d0490b1c4e3b7ee1d6
+rand_100x60	100	60	0	N(0,1), 100 x 60	f045ce1a10fe2e9dabf357827fe397d2
+rand_100x60_t	60	100	0	t() of N(0,1), 100 x 60	9d8b901950e842ba44e885fab5bc1ef7
+rand_109x60	109	60	0	N(0,1), 109 x 60	5f982f6e9d71a46d51979648c55a5a5d
+rand_109x60_t	60	109	0	t() of N(0,1), 109 x 60	3ed5ee43e6b27aed81e656f711c1f405
+rand_110x60	110	60	0	N(0,1), 110 x 60	5179161ba25afef6c67cc0b47bd9b858
+rand_110x60_t	60	110	0	t() of N(0,1), 110 x 60	8700c2b71895cc19f50753bb27caa1a5
+rand_111x60	111	60	0	N(0,1), 111 x 60	490cde50388c69dec7753a4691988b64
+rand_111x60_t	60	111	0	t() of N(0,1), 111 x 60	1aac67b9658198e751352034a17f83f5
+rand_200x100	200	100	0	N(0,1), 200 x 100	51b4c5b89348c5802a554e9a95c9e803
+rand_200x100_t	100	200	0	t() of N(0,1), 200 x 100	945796c8f5bd0feacac8fcce79bc0581
+rand_257x129	257	129	0	N(0,1), 257 x 129	9d82d307ff7beb37a63ae97c5d5f8b0d
+rand_257x129_t	129	257	0	t() of N(0,1), 257 x 129	ecb649db2c46af42c9e9eb78a82d456a
+rand_300x300	300	300	0	N(0,1), 300 x 300	95482d7dc802015d56d4706d30278547
+rand_300x300_t	300	300	0	t() of N(0,1), 300 x 300	12d36e2eb3ce2dfc655bef0316d1058e
+rand_500x1001	500	1001	0	N(0,1), 500 x 1001	f87b976b6f871cbd92865a978bbd7c76
+rand_500x1001_t	1001	500	0	t() of N(0,1), 500 x 1001	44320e33574a714057147ba15e082631
+rand_1001x1001	1001	1001	0	N(0,1), 1001 x 1001	deff98296bfe775c1c241d083a53e076
+rand_1001x1001_t	1001	1001	0	t() of N(0,1), 1001 x 1001	ea411327881e2b4cea62868d0628fe34
+rand_2000x1001	2000	1001	0	N(0,1), 2000 x 1001	2398bb3a9168c3636dcbe5e74add239d
+rand_2000x1001_t	1001	2000	0	t() of N(0,1), 2000 x 1001	799573576fb702e4e43eecc08eb18005
+zero_5x3	5	3	0	zero matrix, 5 x 3	b7370854d0693e2e780b8078f12cd741
+identity_100	100	100	0	identity, 100	0667fbfa48a701dab50738af71b86cf5
+ones_200x50	200	50	0	all ones, rank 1, 200 x 50	c45981e1a415ee66116f64b42f11d509
+ones_200x50_t	50	200	0	t() of all ones, rank 1, 200 x 50	378a1c16be02f6d646e1591984766dc9
+diag_rect_40x30	40	30	0	diagonal 30..1 over zero rows	916a925623ab885ecbf673dc34417dea
+diag_rect_40x30_t	30	40	0	t() of diagonal 30..1 over zero rows	8f580ecf20701b58e3265c22fa905c4c
+lowrank_300x200_r40	300	200	0	product of 300 x 40 and 40 x 200, rank 40	0340b6cbec0c9748d13bb16a66cbeee8
+lowrank_300x200_r40_t	200	300	0	t() of product of 300 x 40 and 40 x 200, rank 40	859b489b43ac55b291ffe966120a26a2
+lowrank_1000x600_r50	1000	600	0	product of 1000 x 50 and 50 x 600, rank 50	ab6fadbc3a89b42d9566aede477397f5
+lowrank_1000x600_r50_t	600	1000	0	t() of product of 1000 x 50 and 50 x 600, rank 50	93d10ebf58ddf095ac7eb7f420b59768
+dupcol_400x150	400	150	0	N(0,1) with one duplicate and one near-duplicate column	86b9f8bbfca7c42c5ccec9e1d53c5850
+dupcol_400x150_t	150	400	0	t() of N(0,1) with one duplicate and one near-duplicate column	9a7e606cc4f475aebf3f14cdee5c5516
+cond1e16_64x64	64	64	0	U diag(1 .. 1e-16) V', 64 x 64	715ba4cc9e4264367107a4c197ae5986
+cond1e16_64x64_t	64	64	0	t() of U diag(1 .. 1e-16) V', 64 x 64	3cfe0e6f62c901fb3540614c6a70849b
+cluster_64x64	64	64	0	four clusters of near-equal singular values, 64 x 64	70c8859e4ab2c36431e3ec455dead222
+cluster_64x64_t	64	64	0	t() of four clusters of near-equal singular values, 64 x 64	8b549941fa56bd6c5d542da94e7b925b
+equal_64x64	64	64	0	all singular values 1, 64 x 64	0da7d85f29cca81b75ab6a26e6d6f991
+equal_64x64_t	64	64	0	t() of all singular values 1, 64 x 64	4106445a3df505c622eb781365c88998
+cond1e16_500x300	500	300	0	U diag(1 .. 1e-16) V', 500 x 300	382184646591ed1454238591d18bc96a
+cond1e16_500x300_t	300	500	0	t() of U diag(1 .. 1e-16) V', 500 x 300	f60696e16c82725ae9a4a38647e18e58
+cluster_500x300	500	300	0	four clusters of near-equal singular values, 500 x 300	c3830fa96566f888ba793657b60e7112
+cluster_500x300_t	300	500	0	t() of four clusters of near-equal singular values, 500 x 300	56e38ea26f556f4d6606bc083aac22d6
+equal_500x300	500	300	0	all singular values 1, 500 x 300	d0b2e7b82f38bfc48d49d844df42f722
+equal_500x300_t	300	500	0	t() of all singular values 1, 500 x 300	d756cc88db404c399c87af40ae5f3f64
+cond1e16_1000x1000	1000	1000	0	U diag(1 .. 1e-16) V', 1000 x 1000	753fe3bbddf90bca36a4cd4470323071
+cond1e16_1000x1000_t	1000	1000	0	t() of U diag(1 .. 1e-16) V', 1000 x 1000	0eb67d8ae1cd45ace93c48d880b571f6
+cluster_1000x1000	1000	1000	1	four clusters of near-equal singular values, 1000 x 1000	66500755c877bc800428f862b414f75f
+cluster_1000x1000_t	1000	1000	0	t() of four clusters of near-equal singular values, 1000 x 1000	6fecdee580e6ff1a813d0585edf63797
+equal_1000x1000	1000	1000	0	all singular values 1, 1000 x 1000	a92dbe0407e04917e837eac07332b1ee
+equal_1000x1000_t	1000	1000	0	t() of all singular values 1, 1000 x 1000	88c3a7a10469fae7fada897a7a98037d
+scale_1e-200_300x120	300	120	0	N(0,1) scaled by 1e-200 (below dgesdd's smlnum)	f802bd8f293f0f2fd6421690b03c5253
+scale_1e-200_300x120_t	120	300	0	t() of N(0,1) scaled by 1e-200 (below dgesdd's smlnum)	b97f5fd731c00d5e7dadf1f8854a454a
+scale_1e200_300x120	300	120	0	N(0,1) scaled by 1e200 (above dgesdd's bignum)	45663b725319e8b04c9a632df21c985f
+scale_1e200_300x120_t	120	300	0	t() of N(0,1) scaled by 1e200 (above dgesdd's bignum)	52cac63c47b47856f7315ea0ca862703
+scale_1e-300_3x3	3	3	0	3 x 3 scaled by 1e-300	680423f33a8d15ad18f5c03575da783f
+bidiag_80	80	80	0	upper bidiagonal, 80	fcdaa1d319545b53d9d232a67c6a279c
+bidiag_80_t	80	80	0	t() of upper bidiagonal, 80	f039173ae629c03af6aa6689a1188ceb
+pivchol_L_p300_r99	300	99	0	t(chol(X'X, pivot = TRUE)[1:r, order(pivot)]), X 100 x 300, as compute_eigen_decomposition (b)	6f96b643f5f3b0f129e9b3639512fad6
+pivchol_L_p1001_r299	1001	299	0	t(chol(X'X, pivot = TRUE)[1:r, order(pivot)]), X 300 x 1001, as compute_eigen_decomposition (b)	0fac01121c983c0b15597b3559978f49
+selfcheck_susieR_compute_eigen_decomposition_1	3	2	0	selfcheck, svd() called from susieR_compute_eigen_decomposition	2e1591f88f7c271c96a24e078832e388
+vig_add_eigen_decomposition_2	1000	5000	0	vig, svd() called from add_eigen_decomposition	15b8970a9b1ee490c0d8c608d93b42ca
+test_susie_utils_compute_eigen_decomposition_3	30	50	0	test_susie_utils, svd() called from compute_eigen_decomposition	4d6a92aec308a2526767990a0b059b2c
+test_susie_utils_compute_eigen_decomposition_4	50	30	0	test_susie_utils, svd() called from compute_eigen_decomposition	49b47aa888a3e3d32aeac9e4d9f74330
+test_individual_data_methods_add_eigen_decomposition_5	120	12	0	test_individual_data_methods, svd() called from add_eigen_decomposition	cd7f367874b1317e5d1390d34cc21ea5
+test_individual_data_methods_add_eigen_decomposition_6	120	25	0	test_individual_data_methods, svd() called from add_eigen_decomposition	133ce3b29d9d1663f7cf9480c20cb751
+test_individual_data_methods_add_eigen_decomposition_7	120	15	0	test_individual_data_methods, svd() called from add_eigen_decomposition	67c1059b85c0dfe51a4d6e0465b2023d
+test_rss_lambda_methods_eigen_from_X_8	500	30	0	test_rss_lambda_methods, svd() called from eigen_from_X	cd5195a6381c43bc0186db4cfb18c64d
+test_rss_lambda_methods_eigen_from_X_9	100	20	0	test_rss_lambda_methods, svd() called from eigen_from_X	1b209eac32a693a248cf0c8797689727
+test_rss_lambda_methods_susieR_precompute_omega_cache_10	25	50	0	test_rss_lambda_methods, svd() called from susieR_precompute_omega_cache	59fc8cb4f46aa302cfe3e828ef9dba9c
+test_rss_lambda_methods_susieR_precompute_omega_cache_11	75	30	0	test_rss_lambda_methods, svd() called from susieR_precompute_omega_cache	cce975df6825c96fff58964a3fd50218
+test_susie_rss_multi_panel_precompute_omega_cache_12	21	40	0	test_susie_rss_multi_panel, svd() called from precompute_omega_cache	42c937dbb38f75a94e288630d0dcdbf2
+test_susie_constructors_eigen_from_X_13	100	10	0	test_susie_constructors, svd() called from eigen_from_X	470282b76f8c42ace7859f7ffbbfcb6e
+test_susie_constructors_eigen_from_X_14	80	11	0	test_susie_constructors, svd() called from eigen_from_X	781598a872d1d17d7853faf54c5359e4
+test_susie_constructors_eigen_from_X_15	4	8	0	test_susie_constructors, svd() called from eigen_from_X	3990d3f51c05b1dbc1b043bccff41558

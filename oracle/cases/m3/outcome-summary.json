@@ -1,0 +1,1098 @@
+{
+ "slice": "outcome-summary",
+ "description": "summary.susie_post_outcome_configuration and the lines its print writes, with and without colour, and the summary's stops",
+ "cases": [
+  {
+   "id": "sx-default",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-signal-all",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(signal_only = FALSE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-threshold",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(prob_thresh = 0.99, ambiguous_lower = 0.2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-threshold-hidden",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(prob_thresh = 1)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-band-off",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(prob_thresh = 0.6, ambiguous_lower = 0.6)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-call-threshold-not-read",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "prob_thresh": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-color",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(color = TRUE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-color-signal-all",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(color = TRUE, signal_only = FALSE, prob_thresh = 0.9)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-color-off",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(color = FALSE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-named",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(first_trait = f1, b = f2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-reserved-names",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(tuple = f1, top_prob = f2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-reserved-collision",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(tuple = f1, trait_tuple = f2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-three",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 4,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5,
+      20
+     ],
+     [
+      20
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)",
+    "f3 <- susie(X, Y[, 3], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2, f3)",
+    "summary_args": "list(signal_only = FALSE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-five-color",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 5,
+    "n": 300,
+    "p": 40,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      12
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      30
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)",
+    "f3 <- susie(X, Y[, 3], L = 5)",
+    "f4 <- susie(X, Y[, 4], L = 5)",
+    "f5 <- susie(X, Y[, 5], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2, f3, f4, f5)",
+    "summary_args": "list(color = TRUE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-n3",
+   "dataset": {
+    "name": "N3traits"
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 10)",
+    "f2 <- susie(X, Y[, 2], L = 10)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-n3-color",
+   "dataset": {
+    "name": "N3traits"
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 10)",
+    "f2 <- susie(X, Y[, 2], L = 10)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(color = TRUE, signal_only = FALSE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sx-no-tuples",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 8,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     []
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f3 <- susie(X, Y[, 3], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f3)",
+    "cs_only": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-default",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-signal-all",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "summary_args": "list(signal_only = FALSE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-color",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "summary_args": "list(color = TRUE, signal_only = FALSE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-h0-hidden",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "p1": "1e-12",
+    "p2": "1e-12",
+    "p12": "1e-14"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-h0-shown",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "p1": "1e-12",
+    "p2": "1e-12",
+    "p12": "1e-14",
+    "summary_args": "list(signal_only = FALSE, color = TRUE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-shared",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 1,
+    "n": 300,
+    "p": 40,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "effect": 2
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 3)",
+    "f2 <- susie(X, Y[, 2], L = 3)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "summary_args": "list(color = TRUE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-repeated-fit",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f1)",
+    "method": "\"coloc_pairwise\"",
+    "summary_args": "list(color = TRUE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-names",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4,
+    "names": true
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-three",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 4,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5,
+      20
+     ],
+     [
+      20
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)",
+    "f3 <- susie(X, Y[, 3], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2, f3)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-n3",
+   "dataset": {
+    "name": "N3traits"
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 10)",
+    "f2 <- susie(X, Y[, 2], L = 10)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-n3-color",
+   "dataset": {
+    "name": "N3traits"
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 10)",
+    "f2 <- susie(X, Y[, 2], L = 10)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "summary_args": "list(color = TRUE, signal_only = FALSE)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cl-empty-table",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 8,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     []
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f3 <- susie(X, Y[, 3], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f3)",
+    "method": "\"coloc_pairwise\"",
+    "cs_only": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "stop-prob-thresh",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(prob_thresh = 1.2)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`prob_thresh` must be a single numeric in [0, 1]."
+  },
+  {
+   "id": "stop-prob-thresh-na",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(prob_thresh = NA_real_)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`prob_thresh` must be a single numeric in [0, 1]."
+  },
+  {
+   "id": "stop-ambiguous-above",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(prob_thresh = 0.5, ambiguous_lower = 0.6)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`ambiguous_lower` must be a single numeric in [0, prob_thresh]."
+  },
+  {
+   "id": "stop-ambiguous-negative",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(ambiguous_lower = -0.1)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`ambiguous_lower` must be a single numeric in [0, prob_thresh]."
+  },
+  {
+   "id": "stop-signal-only",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(signal_only = NA)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`signal_only` must be a single logical (TRUE or FALSE)."
+  },
+  {
+   "id": "stop-signal-only-string",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(signal_only = \"yes\")"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`signal_only` must be a single logical (TRUE or FALSE)."
+  },
+  {
+   "id": "stop-color",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(color = \"always\")"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`color` must be one of TRUE, FALSE, or \"auto\"."
+  },
+  {
+   "id": "stop-color-na",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "outcome_summary_case",
+   "args": {
+    "input": "list(f1, f2)",
+    "summary_args": "list(color = NA)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`color` must be one of TRUE, FALSE, or \"auto\"."
+  }
+ ]
+}

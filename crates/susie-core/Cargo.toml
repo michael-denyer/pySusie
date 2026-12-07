@@ -1,0 +1,45 @@
+[package]
+name = "susie-core"
+description = "Rust port of susieR 2.0.0, bit-identical to a pinned R oracle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+susie-lapack = { path = "../susie-lapack" }
+
+[dev-dependencies]
+parity = { path = "../parity" }
+serde_json = "1"
+susie-test-harness = { path = "../test-harness" }
+
+[[bench]]
+name = "matvec"
+harness = false
+
+[[bench]]
+name = "ctor"
+harness = false
+
+[[bench]]
+name = "ibss"
+harness = false
+
+[[bench]]
+name = "sumstats"
+harness = false
+
+[[bench]]
+name = "refine"
+harness = false
+
+# Turns on Kani's `#[kani::stub]` for `cargo kani` from this crate's manifest. The root
+# `Cargo.toml` turns it on for `cargo kani --package` from the workspace root.
+[package.metadata.kani.unstable]
+stubbing = true

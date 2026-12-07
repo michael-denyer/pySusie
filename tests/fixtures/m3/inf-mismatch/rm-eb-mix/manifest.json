@@ -1,0 +1,887 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "rm-eb-mix",
+  "call": "susie_rss(z = z, R = R, n = n, L = 5, unmappable_effects = \"inf\", R_finite = 500, R_mismatch = \"eb_mix\")",
+  "seed": 1,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    },
+    "oracle_hash": "38bf9e6a3edb9460b664e591f9d92e4a2115a875be048939c28f14d0dfe72793"
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [80],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [80, 80],
+        "file": "v0002.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0003.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0004.f64"
+      },
+      {
+        "kind": "str",
+        "shape": [1],
+        "values": [
+          "inf"
+        ]
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0005.f64"
+      },
+      {
+        "kind": "str",
+        "shape": [1],
+        "values": [
+          "eb_mix"
+        ]
+      }
+    ],
+    "names": ["z", "R", "n", "L", "unmappable_effects", "R_finite", "R_mismatch"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [5, 80],
+        "file": "v0006.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5, 80],
+        "file": "v0007.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5, 80],
+        "file": "v0008.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5],
+        "file": "v0009.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5],
+        "file": "v0010.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5],
+        "file": "v0011.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5, 80],
+        "file": "v0012.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0013.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [80],
+        "file": "v0014.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0015.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [80, 1],
+        "file": "v0016.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0017.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [80],
+        "file": "v0018.f64"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0019.lgl"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0020.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0021.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0022.f64"
+      },
+      {
+        "kind": "str",
+        "shape": [1],
+        "values": [
+          "mle"
+        ]
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0023.f64"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0024.lgl"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0025.lgl"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0026.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0027.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0028.f64"
+      },
+      {
+        "kind": "str",
+        "shape": [1],
+        "values": [
+          "normal"
+        ]
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "str",
+            "shape": [1],
+            "values": [
+              "ser"
+            ]
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0029.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0030.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0031.f64"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0032.lgl"
+          }
+        ],
+        "names": ["method", "ld_coherence", "lambda_bias", "Q_art", "artifact_flag"]
+      },
+      {
+        "kind": "str",
+        "shape": [1],
+        "values": [
+          "alpha_pip_fixed_point"
+        ]
+      },
+      {
+        "kind": "f64",
+        "shape": [9],
+        "file": "v0033.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0034.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [80],
+        "file": "v0035.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0036.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "i32",
+                "shape": [2],
+                "file": "v0037.i32"
+              }
+            ],
+            "names": ["L1"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0038.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0039.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0040.f64"
+              }
+            ],
+            "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "attrs": {
+              "kind": "list",
+              "names": ["row.names", "class"],
+              "items": [
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "L1"
+                  ]
+                },
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "data.frame"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "i32",
+            "shape": [1],
+            "file": "v0041.i32"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0042.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0043.f64"
+          }
+        ],
+        "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+      },
+      {
+        "kind": "f64",
+        "shape": [80],
+        "file": "v0044.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0045.f64"
+          },
+          {
+            "kind": "i32",
+            "shape": [1],
+            "file": "v0046.i32"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0047.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0048.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0049.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0050.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0051.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0052.f64"
+          },
+          {
+            "kind": "str",
+            "shape": [1],
+            "values": [
+              "eb_mix"
+            ]
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0053.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0054.f64"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0055.lgl"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0056.lgl"
+          },
+          {
+            "kind": "i32",
+            "shape": [1],
+            "file": "v0057.i32"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0058.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0059.f64"
+          },
+          {
+            "kind": "str",
+            "shape": [1],
+            "values": [
+              "normal"
+            ]
+          },
+          {
+            "kind": "str",
+            "shape": [1],
+            "values": [
+              "mle"
+            ]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "ser"
+                ]
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0060.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0061.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0062.f64"
+              },
+              {
+                "kind": "lgl",
+                "shape": [1],
+                "file": "v0063.lgl"
+              }
+            ],
+            "names": ["method", "ld_coherence", "lambda_bias", "Q_art", "artifact_flag"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "f64",
+                "shape": [1, 80],
+                "file": "v0064.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1, 80],
+                "file": "v0065.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1, 80],
+                "file": "v0066.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0067.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1, 80],
+                "file": "v0068.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0069.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0070.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0071.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [80],
+                "file": "v0072.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0073.f64"
+              },
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0074.i32"
+              },
+              {
+                "kind": "lgl",
+                "shape": [1],
+                "file": "v0075.lgl"
+              },
+              {
+                "kind": "f64",
+                "shape": [80],
+                "file": "v0076.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [80],
+                "file": "v0077.f64"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [2],
+                        "file": "v0078.i32"
+                      }
+                    ],
+                    "names": ["L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [1],
+                        "file": "v0079.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [1],
+                        "file": "v0080.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [1],
+                        "file": "v0081.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0082.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0083.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0084.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              }
+            ],
+            "names": ["alpha", "mu", "mu2", "lbf", "lbf_variable", "V", "KL", "sigma2", "pi", "null_index", "niter", "converged", "pip", "z", "sets"],
+            "attrs": {
+              "kind": "list",
+              "names": ["class"],
+              "items": [
+                {
+                  "kind": "str",
+                  "shape": [2],
+                  "values": [
+                    "susie",
+                    "list"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "f64",
+                "shape": [80],
+                "file": "v0085.f64"
+              },
+              {
+                "kind": "i32",
+                "shape": [80],
+                "file": "v0086.i32"
+              },
+              {
+                "kind": "str",
+                "shape": [80],
+                "values": [
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "mildly_sensitive",
+                  "stable",
+                  "mildly_sensitive",
+                  "mildly_sensitive",
+                  "mildly_sensitive",
+                  "mildly_sensitive",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable"
+                ]
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0087.f64",
+                "attrs": {
+                  "kind": "list",
+                  "names": ["names"],
+                  "items": [
+                    {
+                      "kind": "str",
+                      "shape": [1],
+                      "values": [
+                        "L1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0088.f64",
+                "attrs": {
+                  "kind": "list",
+                  "names": ["names"],
+                  "items": [
+                    {
+                      "kind": "str",
+                      "shape": [1],
+                      "values": [
+                        "L1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "mildly_sensitive"
+                ],
+                "attrs": {
+                  "kind": "list",
+                  "names": ["names"],
+                  "items": [
+                    {
+                      "kind": "str",
+                      "shape": [1],
+                      "values": [
+                        "L1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0089.i32",
+                "attrs": {
+                  "kind": "list",
+                  "names": ["names"],
+                  "items": [
+                    {
+                      "kind": "str",
+                      "shape": [1],
+                      "values": [
+                        "L1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0090.f64",
+                "attrs": {
+                  "kind": "list",
+                  "names": ["names"],
+                  "items": [
+                    {
+                      "kind": "str",
+                      "shape": [1],
+                      "values": [
+                        "L1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0091.f64"
+              }
+            ],
+            "names": ["variant_max", "variant_component", "variant_label", "cs_max", "cs_weighted", "cs_label", "cs_top_variable", "cs_top_attenuation", "threshold"]
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0092.lgl"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0093.lgl"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0094.lgl"
+          }
+        ],
+        "names": ["B", "p", "R_frob_sq_debiased", "effective_rank", "r_over_B", "Rhat_diag_deviation", "lambda_bias", "B_corrected", "R_mismatch", "per_variable_penalty", "Q_art", "artifact_flag", "artifact_evaluable", "low_eigen_count", "low_eigen_fraction", "eig_delta", "mode_label", "R_mismatch_method", "R_mismatch_init", "ser_model", "bf_attenuation", "R_sensitivity_flag", "R_reliability_flag", "SER_fallback"]
+      }
+    ],
+    "names": ["alpha", "mu", "mu2", "V", "KL", "lbf", "lbf_variable", "sigma2", "pi", "tau2", "theta", "null_index", "XtXr", "converged", "lambda_bias", "B_corrected", "R_finite_B", "R_mismatch_method", "Q_art", "artifact_evaluable", "artifact_flag", "low_eigen_count", "low_eigen_fraction", "eig_delta", "mode_label", "R_mismatch_init", "convergence_reason", "elbo", "niter", "X_column_scale_factors", "intercept", "sets", "pip", "R_finite_diagnostics"],
+    "attrs": {
+      "kind": "list",
+      "names": ["class"],
+      "items": [
+        {
+          "kind": "str",
+          "shape": [1],
+          "values": [
+            "susie"
+          ]
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "class": "message",
+      "text": "HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a sign of unstable summary-statistics fitting. To disable this message, explicitly set max_iter = 50 or another value in the susie_rss() call.\n"
+    },
+    {
+      "class": "message",
+      "text": "HINT: Switching to PIP-based convergence: R uncertainty inflation modifies per-variant SER likelihoods, which prevents a consistent model-level ELBO.\n"
+    },
+    {
+      "class": "message",
+      "text": "HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate the infinitesimal variance tau^2; overriding to TRUE.\n"
+    }
+  ],
+  "trace": []
+}

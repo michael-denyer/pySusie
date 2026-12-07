@@ -1,0 +1,93 @@
+name: kani
+
+# Runs `cargo kani` on every crate under crates/ that has a Kani harness (`#[kani::proof]` or
+# `#[cfg(kani)]`). The job matrix is built from the repository. With no harness the run ends green
+# after the discovery job, and the log says so.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/kani.yml"
+  pull_request:
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/kani.yml"
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  KANI_VERSION: 0.68.0
+
+concurrency:
+  group: kani-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.discover.outputs.matrix }}
+      count: ${{ steps.discover.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install --profile minimal
+      - name: Discover Kani packages
+        id: discover
+        run: cargo run --manifest-path tools/lint/Cargo.toml --locked -- discover kani | tee -a "$GITHUB_OUTPUT"
+      - name: Report an empty matrix
+        if: steps.discover.outputs.count == '0'
+        run: echo "::notice::No crate under crates/ has a Kani harness yet, so nothing was verified."
+
+  kani:
+    needs: discover
+    if: needs.discover.outputs.count != '0'
+    # Public GitHub-hosted ubuntu-24.04 runners provide 16 GB RAM, enough for every harness here.
+    # Set KANI_LARGE_RUNNER to override the runner label when more memory or cores are wanted.
+    runs-on: ${{ vars.KANI_LARGE_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    env:
+      KANI_PACKAGE: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install --profile minimal
+      # The Kani action calls other actions by mutable ref, so Kani installs from crates.io at an
+      # exact version instead. Only the binaries are cached: `cargo kani setup` also installs a
+      # toolchain under ~/.rustup, which a cache of ~/.kani alone would not bring back.
+      - name: Restore the Kani binaries
+        id: kani
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/cargo-kani
+            ~/.cargo/bin/kani
+          key: kani-${{ env.KANI_VERSION }}
+      - name: Install Kani
+        if: steps.kani.outputs.cache-hit != 'true'
+        run: cargo install --locked kani-verifier --version "$KANI_VERSION"
+      - name: Set up Kani
+        run: cargo kani setup
+      - name: Verify
+        run: tools/lint/scripts/run-kani.sh "$KANI_PACKAGE"

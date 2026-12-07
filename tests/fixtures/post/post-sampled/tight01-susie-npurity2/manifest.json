@@ -1,0 +1,6395 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "tight01-susie-npurity2",
+  "call": "susie(X, y, n_purity = 2)",
+  "seed": 21,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    }
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [10, 60],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10, 60],
+        "file": "v0002.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10, 60],
+        "file": "v0003.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0004.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0005.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0006.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5],
+        "file": "v0007.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0008.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0009.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0010.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [60],
+        "file": "v0011.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [120],
+        "file": "v0012.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0013.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0014.f64"
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0015.f64"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0016.lgl"
+          }
+        ],
+        "names": ["coverage", "min_abs_corr", "median_abs_corr", "n_purity", "check_symmetric"]
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0017.lgl"
+      },
+      {
+        "kind": "f64",
+        "shape": [120, 60],
+        "file": "v0018.f64",
+        "attrs": {
+          "kind": "list",
+          "names": ["scaled:center", "scaled:scale", "d"],
+          "items": [
+            {
+              "kind": "f64",
+              "shape": [60],
+              "file": "v0019.f64"
+            },
+            {
+              "kind": "f64",
+              "shape": [60],
+              "file": "v0020.f64"
+            },
+            {
+              "kind": "f64",
+              "shape": [60],
+              "file": "v0021.f64"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "null"
+      },
+      {
+        "kind": "null"
+      },
+      {
+        "kind": "f64",
+        "shape": [120, 60],
+        "file": "v0022.f64",
+        "attrs": {
+          "kind": "list",
+          "names": ["scaled:center", "scaled:scale"],
+          "items": [
+            {
+              "kind": "f64",
+              "shape": [60],
+              "file": "v0023.f64"
+            },
+            {
+              "kind": "f64",
+              "shape": [60],
+              "file": "v0024.f64"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "f64",
+        "shape": [60, 60],
+        "file": "v0025.f64"
+      },
+      {
+        "kind": "null"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0026.lgl"
+      }
+    ],
+    "names": ["alpha", "mu", "mu2", "V", "lbf", "null_index", "elbo", "niter", "sigma2", "intercept", "X_column_scale_factors", "fitted", "fit_args", "rng_untouched", "data_X", "data_Xcorr", "data_XtX", "X", "Xcorr", "newx", "sampled_in_fit"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "i32",
+                "shape": [10],
+                "file": "v0027.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [10],
+                "file": "v0028.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [10],
+                "file": "v0029.i32"
+              }
+            ],
+            "names": ["L2", "L1", "L3"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "f64",
+                "shape": [3],
+                "file": "v0030.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [3],
+                "file": "v0031.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [3],
+                "file": "v0032.f64"
+              }
+            ],
+            "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "attrs": {
+              "kind": "list",
+              "names": ["row.names", "class"],
+              "items": [
+                {
+                  "kind": "str",
+                  "shape": [3],
+                  "values": [
+                    "L2",
+                    "L1",
+                    "L3"
+                  ]
+                },
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "data.frame"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "i32",
+            "shape": [3],
+            "file": "v0033.i32"
+          },
+          {
+            "kind": "f64",
+            "shape": [3],
+            "file": "v0034.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0035.f64"
+          }
+        ],
+        "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+      },
+      {
+        "kind": "f64",
+        "shape": [60],
+        "file": "v0036.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0037.f64"
+                  }
+                ],
+                "names": ["corr", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0038.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0039.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0040.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0041.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0042.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0043.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0044.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0045.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0046.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0047.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0048.f64"
+                  }
+                ],
+                "names": ["corr", "coverage", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [4],
+                        "file": "v0049.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [4],
+                        "file": "v0050.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [4],
+                        "file": "v0051.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0052.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0053.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0054.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0055.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0056.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0057.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0058.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0059.f64"
+                  }
+                ],
+                "names": ["corr", "coverage", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [9],
+                        "file": "v0060.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [9],
+                        "file": "v0061.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [9],
+                        "file": "v0062.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0063.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0064.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0065.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0066.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0067.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0068.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0069.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0070.f64"
+                  }
+                ],
+                "names": ["corr", "coverage", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0071.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0072.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0073.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0074.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0075.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0076.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0077.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0078.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0079.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0080.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0081.f64"
+                  }
+                ],
+                "names": ["corr", "min_abs_corr", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0082.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0083.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0084.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0085.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0086.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0087.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0088.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0089.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0090.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0091.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0092.f64"
+                  }
+                ],
+                "names": ["corr", "min_abs_corr", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0093.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0094.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0095.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0096.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0097.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0098.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0099.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0100.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0101.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0102.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0103.f64"
+                  }
+                ],
+                "names": ["corr", "min_abs_corr", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0104.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0105.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0106.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0107.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0108.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0109.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0110.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0111.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0112.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "null"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0113.f64"
+                  }
+                ],
+                "names": ["corr", "min_abs_corr", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0114.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0115.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0116.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0117.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0118.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0119.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0120.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0121.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0122.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "null"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0123.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0124.f64"
+                  }
+                ],
+                "names": ["corr", "min_abs_corr", "median_abs_corr", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0125.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0126.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0127.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0128.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0129.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0130.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0131.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0132.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0133.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0134.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0135.f64"
+                  }
+                ],
+                "names": ["corr", "median_abs_corr", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0136.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0137.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0138.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0139.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0140.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0141.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0142.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0143.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0144.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "message"
+                    ]
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "HINT: Both min_abs_corr and median_abs_corr are set; a credible set is kept if it clears EITHER threshold (OR), which retains more sets than either filter alone.\n"
+                    ]
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0145.lgl"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0146.f64"
+                  }
+                ],
+                "names": ["corr", "squared", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0147.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0148.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0149.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0150.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0151.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0152.f64"
+                      }
+                    ],
+                    "names": ["min.sq.corr", "mean.sq.corr", "median.sq.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0153.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0154.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0155.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0156.lgl"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0157.f64"
+                  }
+                ],
+                "names": ["corr", "dedup", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0158.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0159.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0160.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0161.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0162.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0163.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0164.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0165.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0166.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "none"
+                    ]
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["corr", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0167.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0168.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0169.i32"
+                      }
+                    ],
+                    "names": ["L1", "L2", "L3"]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0170.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0171.f64"
+                  }
+                ],
+                "names": ["cs", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "message"
+                    ]
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "WARNING: Neither X nor Xcorr was provided; purity filtering is skipped and min_abs_corr will have no effect. Pass X or Xcorr to enable the purity filter.\n"
+                    ]
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "none"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0172.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["corr", "coverage", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [4],
+                        "file": "v0173.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [4],
+                        "file": "v0174.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [4],
+                        "file": "v0175.i32"
+                      }
+                    ],
+                    "names": ["L1", "L2", "L3"]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0176.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0177.f64"
+                  }
+                ],
+                "names": ["cs", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "message"
+                    ]
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "WARNING: Neither X nor Xcorr was provided; purity filtering is skipped and min_abs_corr will have no effect. Pass X or Xcorr to enable the purity filter.\n"
+                    ]
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0178.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0179.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0180.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0181.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0182.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0183.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0184.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0185.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0186.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0187.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0188.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0189.f64"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0190.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0191.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0192.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0193.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0194.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0195.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0196.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0197.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0198.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0199.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "n_purity must be \"auto\" or a number"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "Xcorr"
+                    ]
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["corr", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0200.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0201.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0202.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0203.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0204.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0205.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0206.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0207.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0208.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "Xcorr"
+                    ]
+                  },
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0209.lgl"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["corr", "check_symmetric", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0210.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0211.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0212.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0213.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0214.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0215.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0216.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0217.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0218.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "Xcorr"
+                    ]
+                  },
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0219.lgl"
+                  },
+                  {
+                    "kind": "null"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0220.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["corr", "squared", "min_abs_corr", "median_abs_corr", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0221.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0222.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0223.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0224.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0225.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0226.f64"
+                      }
+                    ],
+                    "names": ["min.sq.corr", "mean.sq.corr", "median.sq.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0227.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0228.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0229.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0230.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0231.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0232.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0233.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0234.i32"
+                      }
+                    ],
+                    "names": ["L3", "L1", "L2"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0235.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0236.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0237.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L1",
+                            "L2"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0238.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0239.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0240.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0241.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0242.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0243.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0244.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0245.i32"
+                      }
+                    ],
+                    "names": ["L3", "L1", "L2"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0246.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0247.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0248.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L1",
+                            "L2"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0249.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0250.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0251.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0252.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0253.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0254.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0255.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0256.i32"
+                      }
+                    ],
+                    "names": ["L2", "L1", "L3"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0257.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0258.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0259.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L2",
+                            "L1",
+                            "L3"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0260.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0261.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0262.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0263.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0264.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0265.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0266.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0267.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0268.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0269.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0270.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0271.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0272.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0273.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0274.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0275.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0276.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0277.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0278.i32"
+                      }
+                    ],
+                    "names": ["L2", "L1", "L3"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0279.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0280.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0281.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L2",
+                            "L1",
+                            "L3"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0282.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0283.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0284.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0285.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0286.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0287.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0288.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0289.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0290.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0291.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0292.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0293.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0294.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0295.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0296.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0297.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0298.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0299.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0300.i32"
+                      }
+                    ],
+                    "names": ["L3", "L1", "L2"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0301.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0302.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0303.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L1",
+                            "L2"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0304.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0305.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0306.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0307.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0308.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0309.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0310.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0311.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0312.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0313.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0314.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0315.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0316.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0317.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0318.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0319.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0320.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0321.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0322.i32"
+                      }
+                    ],
+                    "names": ["L2", "L3", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0323.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0324.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0325.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L2",
+                            "L3",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0326.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0327.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0328.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0329.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0330.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0331.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0332.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0333.i32"
+                      }
+                    ],
+                    "names": ["L2", "L3", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0334.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0335.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0336.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L2",
+                            "L3",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0337.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0338.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0339.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0340.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0341.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0342.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0343.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0344.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0345.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0346.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0347.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0348.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0349.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0350.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0351.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0352.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0353.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0354.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0355.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0356.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0357.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0358.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0359.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0360.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0361.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0362.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0363.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0364.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0365.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0366.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0367.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0368.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0369.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0370.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0371.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0372.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0373.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0374.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0375.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0376.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0377.i32"
+                      }
+                    ],
+                    "names": ["L2", "L3", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0378.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0379.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0380.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L2",
+                            "L3",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0381.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0382.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0383.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_cs"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "X"
+                    ]
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0384.f64"
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [1],
+                    "file": "v0385.i32"
+                  }
+                ],
+                "names": ["corr", "n_purity", "seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0386.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0387.i32"
+                      },
+                      {
+                        "kind": "i32",
+                        "shape": [10],
+                        "file": "v0388.i32"
+                      }
+                    ],
+                    "names": ["L3", "L2", "L1"]
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0389.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0390.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0391.f64"
+                      }
+                    ],
+                    "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "str",
+                          "shape": [3],
+                          "values": [
+                            "L3",
+                            "L2",
+                            "L1"
+                          ]
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "i32",
+                    "shape": [3],
+                    "file": "v0392.i32"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [3],
+                    "file": "v0393.f64"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0394.f64"
+                  }
+                ],
+                "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_pip"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0395.lgl"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0396.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prune_by_cs", "prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0397.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_pip"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0398.lgl"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0399.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prune_by_cs", "prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0400.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_pip"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0401.lgl"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0402.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prune_by_cs", "prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0403.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_pip"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0404.lgl"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0405.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prune_by_cs", "prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0406.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_pip"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0407.lgl"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0408.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prune_by_cs", "prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0409.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_pip"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0410.lgl"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0411.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prune_by_cs", "prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0412.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_pip"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0413.lgl"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0414.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prune_by_cs", "prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0415.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_pip"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0416.lgl"
+                  },
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0417.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prune_by_cs", "prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0418.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_pip_alpha"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0419.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_posterior_mean"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0420.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0421.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_posterior_sd"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0422.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0423.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_posterior_mean"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0424.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0425.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_posterior_sd"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0426.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0427.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_posterior_mean"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0428.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0429.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_posterior_sd"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "f64",
+                    "shape": [1],
+                    "file": "v0430.f64"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["prior_tol", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [60],
+                "file": "v0431.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_lfsr"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [10],
+                "file": "v0432.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_objective"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0433.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_objective"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "lgl",
+                    "shape": [1],
+                    "file": "v0434.lgl"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["last_only", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [5],
+                "file": "v0435.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_niter"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["seed"]
+              },
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0436.i32"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_prior_variance"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [10],
+                "file": "v0437.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "susie_get_residual_variance"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0438.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "summary"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["seed"]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "f64",
+                        "shape": [60],
+                        "file": "v0439.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [60],
+                        "file": "v0440.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [60],
+                        "file": "v0441.f64"
+                      }
+                    ],
+                    "names": ["variable", "variable_prob", "cs"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "i32",
+                          "shape": [60],
+                          "file": "v0442.i32"
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      {
+                        "kind": "i32",
+                        "shape": [3],
+                        "file": "v0443.i32"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0444.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0445.f64"
+                      },
+                      {
+                        "kind": "f64",
+                        "shape": [3],
+                        "file": "v0446.f64"
+                      },
+                      {
+                        "kind": "str",
+                        "shape": [3],
+                        "values": [
+                          "21,22,23,24,25,26,27,28,29,30",
+                          "1,2,3,4,5,6,7,8,9,10",
+                          "41,42,43,44,45,46,47,48,49,50"
+                        ]
+                      }
+                    ],
+                    "names": ["cs", "cs_log10bf", "cs_avg_r2", "cs_min_r2", "variable"],
+                    "attrs": {
+                      "kind": "list",
+                      "names": ["row.names", "class"],
+                      "items": [
+                        {
+                          "kind": "i32",
+                          "shape": [3],
+                          "file": "v0447.i32"
+                        },
+                        {
+                          "kind": "str",
+                          "shape": [1],
+                          "values": [
+                            "data.frame"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "names": ["vars", "cs"],
+                "attrs": {
+                  "kind": "list",
+                  "names": ["class"],
+                  "items": [
+                    {
+                      "kind": "str",
+                      "shape": [2],
+                      "values": [
+                        "summary.susie",
+                        "list"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "coef"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [61],
+                "file": "v0448.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "predict"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [120],
+                "file": "v0449.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "predict"
+                ]
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [1],
+                    "values": [
+                      "coefficients"
+                    ]
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ],
+                "names": ["type", "seed"]
+              },
+              {
+                "kind": "f64",
+                "shape": [61],
+                "file": "v0450.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "list",
+                "items": [
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  },
+                  {
+                    "kind": "str",
+                    "shape": [0],
+                    "values": []
+                  }
+                ],
+                "names": ["class", "text"]
+              }
+            ],
+            "names": ["fn", "args", "value", "error", "messages"]
+          }
+        ],
+        "names": ["default", "coverage_0.5", "coverage_0.9", "coverage_0.99", "min_abs_corr_0", "min_abs_corr_0.2", "min_abs_corr_0.8", "min_abs_corr_null", "median_only", "min_and_median", "squared", "no_dedup", "no_corr", "no_corr_coverage_0.5", "X_all", "X_cap_1e6", "X_npurity_na", "Xcorr", "Xcorr_unchecked", "Xcorr_squared_median", "sampled_n2_seed1", "sampled_n2_seed2", "sampled_n2_seed3", "sampled_n2_seed4", "sampled_n2_seed5", "sampled_n3_seed1", "sampled_n3_seed2", "sampled_n3_seed3", "sampled_n3_seed4", "sampled_n3_seed5", "sampled_n5_seed1", "sampled_n5_seed2", "sampled_n5_seed3", "sampled_n5_seed4", "sampled_n5_seed5", "pip_prune0_tol1e-09", "pip_prune0_tol0", "pip_prune0_tol0.1", "pip_prune0_tol1", "pip_prune1_tol1e-09", "pip_prune1_tol0", "pip_prune1_tol0.1", "pip_prune1_tol1", "pip_alpha", "posterior_mean_tol1e-09", "posterior_sd_tol1e-09", "posterior_mean_tol0.1", "posterior_sd_tol0.1", "posterior_mean_tol1e+06", "posterior_sd_tol1e+06", "lfsr", "objective", "objective_all", "niter", "prior_variance", "residual_variance", "summary", "coef", "predict", "predict_coef"]
+      }
+    ],
+    "names": ["sets", "pip", "calls"]
+  },
+  "messages": [],
+  "trace": []
+}

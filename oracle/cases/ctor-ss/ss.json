@@ -1,0 +1,14 @@
+{
+  "slice": "ctor-ss",
+  "description": "sufficient_stats_constructor on compute_suff_stat output and shipped XtX",
+  "cases": [
+    {"id": "fc-stdT-nw0", "dataset": {"name": "FinemappingConvergence"}, "fn": "susieR:::sufficient_stats_constructor", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "TRUE", "null_weight": "0"}, "seed": 1},
+    {"id": "fc-stdT-nw0.1", "dataset": {"name": "FinemappingConvergence"}, "fn": "susieR:::sufficient_stats_constructor", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "TRUE", "null_weight": "0.1"}, "seed": 1},
+    {"id": "fc-stdF-nw0", "dataset": {"name": "FinemappingConvergence"}, "fn": "susieR:::sufficient_stats_constructor", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "FALSE", "null_weight": "0"}, "seed": 1},
+    {"id": "fc-stdF-nw0.1", "dataset": {"name": "FinemappingConvergence"}, "fn": "susieR:::sufficient_stats_constructor", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "FALSE", "null_weight": "0.1"}, "seed": 1},
+    {"id": "n3-default", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susieR:::sufficient_stats_constructor", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n"}, "seed": 1},
+    {"id": "n3-colmeans", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susieR:::sufficient_stats_constructor", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "X_colmeans": "X_colmeans", "y_mean": "y_mean"}, "seed": 1},
+    {"id": "fc-prior-weights", "dataset": {"name": "FinemappingConvergence"}, "fn": "susieR:::sufficient_stats_constructor", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "prior_weights": "seq_len(ncol(XtX)) / sum(seq_len(ncol(XtX)))"}, "seed": 1},
+    {"id": "sim-std-false", "dataset": {"name": "simulate_regression", "sim_seed": 2}, "fn": "susieR:::sufficient_stats_constructor", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "FALSE"}, "seed": 1}
+  ]
+}

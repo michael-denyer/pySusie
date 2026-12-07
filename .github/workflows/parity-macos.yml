@@ -1,0 +1,48 @@
+name: parity-macos
+
+# Manually check the macOS arm64 wheel and committed fixtures on GitHub-hosted macOS.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  wheel:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          version: "0.11.32"
+      - name: Install the toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install --profile minimal
+      - name: Install CRAN GNU Fortran 14.2.0
+        env:
+          GFORTRAN_SHA256: ec462d465f093eeee0623d2b5d327bd1038313b985034b766462957e36d7aadd
+        run: |
+          pkg="$RUNNER_TEMP/gfortran-14.2-universal.pkg"
+          curl --fail --location --show-error --retry 3 \
+            --output "$pkg" \
+            https://mac.r-project.org/tools/gfortran-14.2-universal.pkg
+          echo "$GFORTRAN_SHA256  $pkg" | shasum -a 256 --check
+          sudo installer -pkg "$pkg" -target /
+          /opt/gfortran/bin/gfortran --version
+      - name: Run Rust unit and committed fixture tests
+        run: |
+          root=$GITHUB_WORKSPACE
+          source oracle/macos/build-env.sh
+          cargo test --workspace --locked --lib --tests
+      - name: Build, check linkage and test the macOS arm64 wheel
+        run: |
+          root=$GITHUB_WORKSPACE
+          source oracle/macos/build-env.sh
+          uv build --wheel --out-dir "$RUNNER_TEMP/dist"
+          tools/wheel/test-wheel.sh "$(cat .python-version)" "$RUNNER_TEMP/dist"

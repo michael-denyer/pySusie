@@ -1,0 +1,36 @@
+A: chol 521 of 521 matrices bit-identical to R's chol(), with the stop (R stops on 21)
+A: control, unblocked dpotrf2 at every order: 253 of 253 factors up to order 64 and 4 of 247 above bit-identical
+A: chol2inv 321 of 321 matrices bit-identical to R's chol2inv(), with the stop (R stops on 4)
+A: backsolve 726 of 726 systems bit-identical to R's backsolve(), with the stop (R stops on 4)
+A: 1568 of 1568 matrices bit-identical
+B: chol 521 of 521 matrices bit-identical to R's chol(), with the stop (R stops on 21)
+B: control, unblocked dpotrf2 at every order: 253 of 253 factors up to order 64 and 4 of 247 above bit-identical
+B: chol2inv 321 of 321 matrices bit-identical to R's chol2inv(), with the stop (R stops on 4)
+B: backsolve 726 of 726 systems bit-identical to R's backsolve(), with the stop (R stops on 4)
+B: 1568 of 1568 matrices bit-identical
+Blto: chol 521 of 521 matrices bit-identical to R's chol(), with the stop (R stops on 21)
+Blto: control, unblocked dpotrf2 at every order: 253 of 253 factors up to order 64 and 4 of 247 above bit-identical
+Blto: chol2inv 321 of 321 matrices bit-identical to R's chol2inv(), with the stop (R stops on 4)
+Blto: backsolve 726 of 726 systems bit-identical to R's backsolve(), with the stop (R stops on 4)
+Blto: 1568 of 1568 matrices bit-identical
+V: chol 521 of 521 matrices bit-identical to R's chol(), with the stop (R stops on 21)
+V: control, unblocked dpotrf2 at every order: 253 of 253 factors up to order 64 and 4 of 247 above bit-identical
+V: chol2inv 321 of 321 matrices bit-identical to R's chol2inv(), with the stop (R stops on 4)
+V: backsolve 726 of 726 systems bit-identical to R's backsolve(), with the stop (R stops on 4)
+V: 1568 of 1568 matrices bit-identical
+O0: chol 521 of 521 matrices bit-identical to R's chol(), with the stop (R stops on 21)
+O0: control, unblocked dpotrf2 at every order: 253 of 253 factors up to order 64 and 4 of 247 above bit-identical
+O0: chol2inv 321 of 321 matrices bit-identical to R's chol2inv(), with the stop (R stops on 4)
+O0: backsolve 726 of 726 systems bit-identical to R's backsolve(), with the stop (R stops on 4)
+O0: 1568 of 1568 matrices bit-identical
+O3v3: chol 521 of 521 matrices bit-identical to R's chol(), with the stop (R stops on 21)
+O3v3: control, unblocked dpotrf2 at every order: 253 of 253 factors up to order 64 and 4 of 247 above bit-identical
+O3v3: chol2inv 321 of 321 matrices bit-identical to R's chol2inv(), with the stop (R stops on 4)
+O3v3: backsolve 726 of 726 systems bit-identical to R's backsolve(), with the stop (R stops on 4)
+O3v3: 1568 of 1568 matrices bit-identical
+O2fma: chol 521 of 521 matrices bit-identical to R's chol(), with the stop (R stops on 21)
+O2fma: control, unblocked dpotrf2 at every order: 253 of 253 factors up to order 64 and 4 of 247 above bit-identical
+O2fma: chol2inv 161 of 321 matrices bit-identical to R's chol2inv(), with the stop (R stops on 4)
+O2fma: backsolve 383 of 726 systems bit-identical to R's backsolve(), with the stop (R stops on 4)
+O2fma: 1065 of 1568 matrices bit-identical
+O2fma: probe exit 1

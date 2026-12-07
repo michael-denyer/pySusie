@@ -1,0 +1,42 @@
+aarch64-apple-darwin20 susieR 2.0.0 
+susie sets: 3 
+A1 susie_get_cs X and Xcorr | ERROR: Only one of X or Xcorr should be specified 
+A2 susie_get_cs X a string, Xcorr | ERROR: Only one of X or Xcorr should be specified 
+A3 susie_get_cs X, Xcorr a string | ERROR: Only one of X or Xcorr should be specified 
+A4 susie_get_cs both, min_abs_corr 2 | ERROR: Only one of X or Xcorr should be specified 
+A4b susie_get_cs X, min_abs_corr 2 | ERROR: min_abs_corr must be NULL or a single numeric value in [0, 1]. 
+A5 get_cs_correlation both | ERROR: Only one of X or Xcorr should be specified 
+A6 get_cs_correlation neither | ERROR: One of X or Xcorr must be specified 
+A7 get_cs_correlation one set, both | VALUE: NA 
+A8 get_cs_correlation X a string, Xcorr | ERROR: Only one of X or Xcorr should be specified 
+B1 mr.ash type NULL | VALUE: NULL 
+B2 mr.ash coefficients, newx NULL | ERROR: Do not supply newx when predicting coefficients 
+B3 mr.ash type 1 | ERROR: 'arg' must be NULL or a character vector 
+B4 mr.ash type coef | VALUE: -0.1426905  2.0745430  0.0142479 
+B5 mr.ash type bogus | ERROR: 'arg' should be one of “response”, “coefficients” 
+B6 mr.ash type bogus, newx a string | ERROR: 'arg' should be one of “response”, “coefficients” 
+B7 mr.ash coefficients, newx a string | ERROR: Do not supply newx when predicting coefficients 
+B8 mr.ash response, newx X[1:2,] | VALUE: -2.69136 -4.03970 
+B9 mr.ash response, no newx | VALUE: NULL 
+B10 mr.ash type c(response, coefficients) | VALUE: NULL 
+B11 susie type NULL | VALUE: -2.763640 -3.993361  0.848046 
+B12 susie type bogus, newx a string | ERROR: 'arg' should be one of “response”, “coefficients” 
+B13 susie type 1 | ERROR: 'arg' must be NULL or a character vector 
+B14 susie coefficients, newx NULL | ERROR: Do not supply newx when predicting coefficients 
+B17 susie coefficients, newx a string | ERROR: Do not supply newx when predicting coefficients 
+B18 susie type bogus, a bad intercept | ERROR: 'arg' should be one of “response”, “coefficients” 
+B19 susie newx NULL | ERROR: requires numeric/complex matrix/vector arguments 
+B20 susie type character(0) | ERROR: 'arg' must be of length 1 
+C1 rss_lambda no lambda, convergence_method bogus | ERROR: susie_rss_lambda() requires lambda. 
+C2 rss_lambda no lambda, prior_variance a string | ERROR: susie_rss_lambda() requires lambda. 
+C3 rss_lambda no lambda | ERROR: susie_rss_lambda() requires lambda. 
+C14 rss_lambda no lambda, init_only TRUE | ERROR: susie_rss_lambda() requires lambda. 
+C15 rss_lambda no lambda, R a string | ERROR: susie_rss_lambda() requires lambda. 
+C16 rss_lambda lambda NULL | ERROR: Input residual variance sigma2 must be a scalar. 
+C4 rss_lambda MoM | ERROR: RSS-lambda supports estimate_residual_method = "MLE" only. 
+C5 rss_lambda ML | ERROR: RSS-lambda supports estimate_residual_method = "MLE" only. 
+C6 rss_lambda method 5 | ERROR: RSS-lambda supports estimate_residual_method = "MLE" only. 
+C7 rss_lambda MoM, convergence_method bogus | ERROR: 'arg' should be one of “elbo”, “pip” 
+C8 rss_lambda fit | VALUE: 0.999999978 0.000180348 0.000180759 
+C13 rss_lambda one-string MLE vector | VALUE: 0.999999978 0.000180348 0.000180759 
+C17 rss_lambda MLE as a matrix | ERROR: RSS-lambda supports estimate_residual_method = "MLE" only. 

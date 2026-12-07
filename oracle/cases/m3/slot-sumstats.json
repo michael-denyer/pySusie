@@ -1,0 +1,1953 @@
+{
+ "slice": "slot-sumstats",
+ "description": "slot_prior_betabinom and slot_prior_poisson in susie_ss, susie_rss and susie_rss_lambda: both families and schedules, the skip threshold, the NIG method and a fixed mixture prior, R_finite and R_mismatch, and the outer loops",
+ "cases": [
+  {
+   "id": "ss-sim",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "ss-sim-po",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-po-batch",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(update_schedule = \"batch\", C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-default-l",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-l1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(0.9, 0.8, 0.7, 0.2, 0.1))",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-skip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.9)",
+    "L": "10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-no-standardize",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "standardize": "FALSE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-residual-fixed",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_variance": "FALSE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-mle",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_method": "\"MLE\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-colmeans",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "X_colmeans": "X_colmeans",
+    "y_mean": "y_mean",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-prior-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "prior_weights": "seq_len(ncol(XtX))",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-null-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "null_weight": "0.2",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-track",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "track_fit": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-refine",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "refine": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-blocks-refine",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "refine": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-greedy",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "6",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-model-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie_ss(XtX, Xty, yty, n, L = 1, max_iter = 2)))"
+   ],
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "model_init": "fit0",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-check-prior",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "check_prior": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-em",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_prior_method": "\"EM\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-nig",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 40,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-po-nig",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 40,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-nig-l1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 40,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-small",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-blocks-extension",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "cs_extension_corr": "0.9",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-convergence",
+   "dataset": {
+    "name": "FinemappingConvergence"
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "max_iter": "20",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-convergence-po",
+   "dataset": {
+    "name": "FinemappingConvergence"
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "max_iter": "20",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-sim-po",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-sim-po-batch",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(update_schedule = \"batch\", C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-default-l",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(0.9, 0.8, 0.7, 0.2, 0.1))",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-skip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.9)",
+    "L": "10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-no-n",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-po-no-n",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-bhat",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "n": "n",
+    "var_y": "var_y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-bhat-no-var-y",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-residual-estimated",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_variance": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-lowrank-x",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-null-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "null_weight": "0.2",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-refine",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "refine": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-greedy",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "6",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-model-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie_rss(z, R, n, L = 1, max_iter = 2)))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "model_init": "fit0",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-track",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "track_fit": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-max-iter",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "max_iter": "2",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-nig",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 40,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-small",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-n3",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "10",
+    "max_iter": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-finite",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "500",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-blocks-po-finite",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "R_finite": "500",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-blocks-finite-skip",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.9)",
+    "L": "10",
+    "R_finite": "500"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-finite-true",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-finite-false",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "FALSE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-finite-residual-estimated",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "500",
+    "estimate_residual_variance": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-finite-grid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "500",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-mismatch-eb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "500",
+    "R_mismatch": "\"eb\"",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-blocks-po-mismatch-eb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "R_finite": "500",
+    "R_mismatch": "\"eb\"",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-blocks-po-batch-mismatch-eb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(update_schedule = \"batch\", C = 2)",
+    "R_finite": "500",
+    "R_mismatch": "\"eb\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-weak-mismatch-eb-mix",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "300",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-mismatch-ser-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "500",
+    "R_mismatch": "\"eb_ser_init\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-mismatch-force-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "500",
+    "R_mismatch": "\"eb_force_init\"",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-blocks-mismatch-no-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "500",
+    "R_mismatch": "\"eb_no_init\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-mismatch-skip",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.9)",
+    "L": "10",
+    "R_finite": "500",
+    "R_mismatch": "\"eb\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-mismatch-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(0.9, 0.8, 0.7, 0.2, 0.1))",
+    "R_finite": "500",
+    "R_mismatch": "\"eb\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-mismatch-grid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "500",
+    "R_mismatch": "\"eb\"",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-mismatch-null-weight",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "R_finite": "500",
+    "R_mismatch": "\"eb\"",
+    "null_weight": "0.2",
+    "L": "5"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "non-conformable arguments"
+  },
+  {
+   "id": "lambda-sim",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lambda-sim-po",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lambda-sim-po-batch",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(update_schedule = \"batch\", C = 2)",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-zero",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "lambda": "0",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lambda-sim-default-l",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(0.9, 0.8, 0.7, 0.2, 0.1))",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-skip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.9)",
+    "L": "10",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lambda-sim-residual-estimated",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_variance": "TRUE",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-po-residual-estimated",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "estimate_residual_variance": "TRUE",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-prior-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "prior_weights": "seq_len(ncol(R))",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-null-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "null_weight": "0.2",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-track",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "track_fit": "TRUE",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-em",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_prior_method": "\"EM\"",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-em-residual-estimated",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_prior_method": "\"EM\"",
+    "estimate_residual_variance": "TRUE",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-po-em-skip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_poisson(skip_threshold_multiplier = 0.9, C = 2)",
+    "estimate_prior_method": "\"EM\"",
+    "L": "10",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-estimate",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "lambda": "\"estimate\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-refine",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "refine": "TRUE",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-greedy",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "6",
+    "L_greedy": "2",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-model-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie_rss_lambda(z, R, n, L = 1, lambda = 0.1, max_iter = 2)))"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "model_init": "fit0",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-blocks",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-blocks-extension",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "cs_extension_corr": "0.9",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-small",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "3",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  }
+ ]
+}

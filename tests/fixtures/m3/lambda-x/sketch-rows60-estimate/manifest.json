@@ -1,0 +1,446 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "sketch-rows60-estimate",
+  "call": "susie_rss_lambda(z = z, X = X[1:60, ], n = n, lambda = \"estimate\")",
+  "seed": 1,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    },
+    "oracle_hash": "38bf9e6a3edb9460b664e591f9d92e4a2115a875be048939c28f14d0dfe72793"
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [121],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [60, 121],
+        "file": "v0002.f64",
+        "attrs": {
+          "kind": "list",
+          "names": ["dimnames"],
+          "items": [
+            {
+              "kind": "list",
+              "items": [
+                {
+                  "kind": "str",
+                  "shape": [60],
+                  "values": [
+                    "S1",
+                    "S2",
+                    "S3",
+                    "S4",
+                    "S5",
+                    "S6",
+                    "S7",
+                    "S8",
+                    "S9",
+                    "S10",
+                    "S11",
+                    "S12",
+                    "S13",
+                    "S14",
+                    "S15",
+                    "S16",
+                    "S17",
+                    "S18",
+                    "S19",
+                    "S20",
+                    "S21",
+                    "S22",
+                    "S23",
+                    "S24",
+                    "S25",
+                    "S26",
+                    "S27",
+                    "S28",
+                    "S29",
+                    "S30",
+                    "S31",
+                    "S32",
+                    "S33",
+                    "S34",
+                    "S35",
+                    "S36",
+                    "S37",
+                    "S38",
+                    "S39",
+                    "S40",
+                    "S41",
+                    "S42",
+                    "S43",
+                    "S44",
+                    "S45",
+                    "S46",
+                    "S47",
+                    "S48",
+                    "S49",
+                    "S50",
+                    "S51",
+                    "S52",
+                    "S53",
+                    "S54",
+                    "S55",
+                    "S56",
+                    "S57",
+                    "S58",
+                    "S59",
+                    "S60"
+                  ]
+                },
+                {
+                  "kind": "str",
+                  "shape": [121],
+                  "values": [
+                    "chr1:173329502:G:A",
+                    "chr1:173330604:C:T",
+                    "chr1:173332377:G:A",
+                    "chr1:173332627:G:A",
+                    "chr1:173334801:T:G",
+                    "chr1:173338103:G:A",
+                    "chr1:173341146:G:A",
+                    "chr1:173341159:A:G",
+                    "chr1:173342860:G:A",
+                    "chr1:173343362:T:G",
+                    "chr1:173344453:T:G",
+                    "chr1:173345401:C:T",
+                    "chr1:173348395:T:C",
+                    "chr1:173349525:G:C",
+                    "chr1:173353521:T:C",
+                    "chr1:173356076:T:C",
+                    "chr1:173358366:G:A",
+                    "chr1:173361238:T:A",
+                    "chr1:173366514:T:C",
+                    "chr1:173368608:G:A",
+                    "chr1:173369474:C:T",
+                    "chr1:173369569:T:C",
+                    "chr1:173370337:G:A",
+                    "chr1:173371076:A:G",
+                    "chr1:173371602:C:G",
+                    "chr1:173373454:C:T",
+                    "chr1:173376780:A:C",
+                    "chr1:173377150:G:A",
+                    "chr1:173378653:G:A",
+                    "chr1:173379163:G:C",
+                    "chr1:173380134:C:T",
+                    "chr1:173381322:T:C",
+                    "chr1:173384020:G:A",
+                    "chr1:173387697:G:C",
+                    "chr1:173388137:A:G",
+                    "chr1:173389072:G:A",
+                    "chr1:173390048:C:T",
+                    "chr1:173390676:G:C",
+                    "chr1:173391947:A:G",
+                    "chr1:173393318:T:C",
+                    "chr1:173402639:A:G",
+                    "chr1:173402966:C:T",
+                    "chr1:173403485:T:C",
+                    "chr1:173404348:T:C",
+                    "chr1:173408815:T:C",
+                    "chr1:173409238:T:A",
+                    "chr1:173411884:A:C",
+                    "chr1:173412035:G:A",
+                    "chr1:173416334:G:A",
+                    "chr1:173418803:C:T",
+                    "chr1:173419078:G:A",
+                    "chr1:173421006:T:C",
+                    "chr1:173421057:T:C",
+                    "chr1:173423027:G:A",
+                    "chr1:173427543:G:A",
+                    "chr1:173427832:C:T",
+                    "chr1:173435325:G:A",
+                    "chr1:173437721:T:C",
+                    "chr1:173437970:A:G",
+                    "chr1:173439073:G:A",
+                    "chr1:173439178:C:T",
+                    "chr1:173439664:A:G",
+                    "chr1:173442499:G:A",
+                    "chr1:173444541:C:A",
+                    "chr1:173446857:G:A",
+                    "chr1:173453521:G:A",
+                    "chr1:173460358:T:C",
+                    "chr1:173469534:T:G",
+                    "chr1:173472494:G:A",
+                    "chr1:173472929:G:A",
+                    "chr1:173474392:T:C",
+                    "chr1:173475908:A:G",
+                    "chr1:173489187:C:T",
+                    "chr1:173491074:C:G",
+                    "chr1:173503412:T:C",
+                    "chr1:173505290:T:C",
+                    "chr1:173505680:T:C",
+                    "chr1:173511620:A:G",
+                    "chr1:173516073:A:C",
+                    "chr1:173518654:T:C",
+                    "chr1:173519136:A:C",
+                    "chr1:173519147:C:T",
+                    "chr1:173520446:C:T",
+                    "chr1:173521723:T:C",
+                    "chr1:173522466:G:A",
+                    "chr1:173523080:C:T",
+                    "chr1:173528313:C:T",
+                    "chr1:173529125:A:T",
+                    "chr1:173531734:G:T",
+                    "chr1:173531815:G:T",
+                    "chr1:173531940:C:T",
+                    "chr1:173534929:C:T",
+                    "chr1:173538055:T:C",
+                    "chr1:173538961:A:G",
+                    "chr1:173541314:C:A",
+                    "chr1:173544681:T:A",
+                    "chr1:173545816:A:G",
+                    "chr1:173546408:T:C",
+                    "chr1:173546410:G:A",
+                    "chr1:173546929:A:G",
+                    "chr1:173551695:G:A",
+                    "chr1:173551806:C:T",
+                    "chr1:173552639:G:C",
+                    "chr1:173553014:C:T",
+                    "chr1:173565976:C:T",
+                    "chr1:173565983:T:C",
+                    "chr1:173568569:T:A",
+                    "chr1:173569085:T:C",
+                    "chr1:173569364:C:T",
+                    "chr1:173570865:C:T",
+                    "chr1:173572629:T:C",
+                    "chr1:173574660:G:A",
+                    "chr1:173574800:G:A",
+                    "chr1:173575390:T:G",
+                    "chr1:173578520:A:G",
+                    "chr1:173589095:C:T",
+                    "chr1:173590603:G:A",
+                    "chr1:173591809:T:C",
+                    "chr1:173591991:T:C",
+                    "chr1:173593726:C:T",
+                    "chr1:173597263:A:G"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0003.i32"
+      },
+      {
+        "kind": "str",
+        "shape": [1],
+        "values": [
+          "estimate"
+        ]
+      }
+    ],
+    "names": ["z", "X", "n", "lambda"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [10, 121],
+        "file": "v0004.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10, 121],
+        "file": "v0005.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10, 121],
+        "file": "v0006.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0007.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0008.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0009.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10, 121],
+        "file": "v0010.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0011.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [121],
+        "file": "v0012.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0013.f64"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0014.lgl"
+      },
+      {
+        "kind": "f64",
+        "shape": [11],
+        "file": "v0015.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0016.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [121],
+        "file": "v0017.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0018.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0019.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [8],
+                "file": "v0020.i32"
+              }
+            ],
+            "names": ["L1", "L2"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "f64",
+                "shape": [2],
+                "file": "v0021.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [2],
+                "file": "v0022.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [2],
+                "file": "v0023.f64"
+              }
+            ],
+            "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "attrs": {
+              "kind": "list",
+              "names": ["row.names", "class"],
+              "items": [
+                {
+                  "kind": "str",
+                  "shape": [2],
+                  "values": [
+                    "L1",
+                    "L2"
+                  ]
+                },
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "data.frame"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "i32",
+            "shape": [2],
+            "file": "v0024.i32"
+          },
+          {
+            "kind": "f64",
+            "shape": [2],
+            "file": "v0025.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0026.f64"
+          }
+        ],
+        "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+      },
+      {
+        "kind": "f64",
+        "shape": [121],
+        "file": "v0027.f64"
+      }
+    ],
+    "names": ["alpha", "mu", "mu2", "V", "KL", "lbf", "lbf_variable", "sigma2", "pi", "null_index", "converged", "elbo", "niter", "X_column_scale_factors", "intercept", "sets", "pip"],
+    "attrs": {
+      "kind": "list",
+      "names": ["class"],
+      "items": [
+        {
+          "kind": "str",
+          "shape": [1],
+          "values": [
+            "susie"
+          ]
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "class": "message",
+      "text": "HINT: Setting max_iter = 50 for the SuSiE RSS-lambda model because slow convergence is often a sign of unstable summary-statistics fitting. To disable this message, explicitly set max_iter = 50 or another value in the susie_rss_lambda() call.\n"
+    }
+  ],
+  "trace": []
+}

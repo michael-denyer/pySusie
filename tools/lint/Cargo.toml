@@ -1,0 +1,25 @@
+[package]
+name = "susie-lint"
+description = "Repository lints that protect the bit-identity rules of the susie-rs port"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97"
+license = "GPL-2.0-or-later"
+publish = false
+
+# A workspace of its own: the root workspace lists its members explicitly, so this crate builds
+# with `--manifest-path tools/lint/Cargo.toml` and its dependencies never reach the port's lockfile.
+[workspace]
+
+[dependencies]
+proc-macro2 = { version = "1", features = ["span-locations"] }
+regex = "1"
+saphyr-parser = "0.4"
+syn = { version = "2", default-features = false, features = ["full", "parsing"] }
+toml = "0.9"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

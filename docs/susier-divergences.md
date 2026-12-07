@@ -1,0 +1,196 @@
+# Divergences from susieR 2.0.0
+
+`susie-rs` aims for bit-identical outputs against the pinned R 4.5.2 / susieR 2.0.0 oracle on
+x86_64 Linux and macOS arm64. This document records the intentional divergences from susieR 2.0.0:
+Python-boundary differences, platform limits, and inputs where susieR fails by accident or returns
+an inconsistent fit and the port refuses or validates early instead.
+
+## Python and R boundary
+
+- **`None` vs `missing()`.** Python has no `missing()`. `None` stands for R's `NULL` wherever
+  susieR's default is `NULL`, and for an omitted argument where susieR distinguishes missing from
+  `NULL`. In `predict()`, `newx=None` returns `fit.fitted` (or coefficients for
+  `type="coefficients"`), where susieR's `predict(fit, newx = NULL)` stops. In
+  `susie_rss_lambda()`, `lambda_=None` stops with `"susie_rss_lambda() requires lambda."`, where
+  R's `lambda = NULL` reaches a later error. A `model_init` field set to `None` is treated as
+  omitted, whereas susieR's `NULL` field fails by accident.
+- **0-based indexing.** Python exposes 0-based indices for variables and effects (`sets.cs`,
+  `sets.cs_index`, `null_index`, `summary()`, `update_order`, `univar_order`, `absolute_order`,
+  `path_order`, `cs_indices`, `l1`, `l2`, and `trace` columns). Display labels in outcome tables
+  (`L1`) and summary tuple text (`(1,2)`) keep R's 1-based numbering.
+- **Array types, shapes, and masks.** NumPy integer and float32 arrays (`X`, `XtX`, `R`) are read
+  as float64, whereas R's `is.double()` rejects integer matrices. A float32 `R` or `XtX` is widened
+  into a float64 copy at the boundary. Masked NumPy entries cross as `NaN` rather than R's `NA`.
+  In `susie_rss_lambda()`, Python reads a pandas `DataFrame` passed as `X` as a matrix, whereas
+  R treats a `data.frame` as a list and stops (the Rust core stops as susieR does). Python
+  `susie_auto`, `mr_ash`, and `univar_order` reject a 2-D `(n, 1)` column matrix `y` with
+  `ValueError` (where susieR accepts one), and `susie_get_posterior_samples` rejects fractional
+  `num_samples` (where susieR truncates).
+- **Named scalar options.** susieR keeps R names on a named `null_weight`,
+  `scaled_prior_variance`, `prior_variance`, or `coverage` on returned `pi`, `V`, or `sets`. The
+  port does not carry names on those fields and raises `NotImplementedError` for a named value on
+  those options (or on options whose naming behaviour is unverified).
+- **`init_only=True`.** The Python fit functions that accept `init_only` (`susie`, `susie_rss`,
+  `susie_rss_lambda`, `susie_auto`, `susie_trendfilter`) raise `NotImplementedError` for
+  `init_only=True`. (`susie_ss` has no `init_only` argument, matching susieR 2.0.0.)
+- **Unexposed functions and printing.** `is_symmetric_matrix`, plotting helpers (`susie_plot`,
+  `susie_plot_iteration`, `susie_plot_changepoint`), internal workhorse/hook exports
+  (`susie_workhorse`, `ibss_initialize`, `ibss_finalize`, `block_coordinate_ascent`,
+  `get_objective`, `pre_loglik_prior_hook`, `post_loglik_prior_hook`), and `print.summary.susie`
+  / `print.slot_prior` are not exposed in Python. `kriging_rss` returns the `conditional_dist`
+  table without a plot and without advancing R's RNG (its `logLR` column is compared
+  statistically; see [`docs/corpus.md`](corpus.md)).
+- **Verbose output.** SuSiE fits ignore `verbose=True` and emit no progress lines (greedy tables,
+  block-ascent lines, `Trying L=`, `mom_unmappable`, or `mr.ash` inner progress). Standalone
+  `mr_ash(..., verbose=True)` prints only susieR's termination line, and `mr_ash_rss` prints the
+  C++ max-iteration message to stderr. The Rust core prints nothing and returns messages as values.
+- **Outcome summary colour.** `summary().print()` with `color="auto"` enables ANSI colour when
+  stdout is a terminal with `TERM != "dumb"` and `NO_COLOR` unset, rather than crayon's
+  `has_color()`. Multi-column-width Unicode trait names and unsummarised R printing are not
+  reproduced.
+
+## Platforms
+
+- **Supported platforms.** Fits run on x86_64 Linux and macOS arm64 (the two oracle platforms).
+  Other targets raise `NotImplementedError`.
+- **macOS arm64 Armadillo refusal.** `mr_ash`, `mr_ash_rss`, and `unmappable_effects="ash"` or
+  `"ash_filter_archived"` raise `NotImplementedError` on macOS arm64 before computation. On macOS,
+  susieR's Armadillo C++ code is compiled with Apple clang against libc++, whose auto-vectorized
+  FMA fusion and `std::sort`/RNG behaviour differ from the Linux x86_64 GCC/libstdc++ oracle.
+- **macOS arm64 `dgesdd`.** On the clustered 1000 × 1000 matrix `svd/error-dgesdd-cluster-1000`,
+  the Linux oracle's LAPACK 3.12.0 `dgesdd` returns an error code while macOS's LAPACK 3.12.1
+  converges; each platform matches its own oracle.
+
+## Early validation and argument checks
+
+- **Invalid loop bounds and priors.** `L` in `[0, 1)`, `max_iter` in `(-2, 0)`, and a vector
+  `scaled_prior_variance` whose length differs from capped `L` return an `Invalid` error before the
+  fit, where R fails later with an unrelated message (`max_iter` at or below `-2` stops with
+  `rep()`'s `"invalid 'times' argument"` as in R; see `oracle/probes/negative-max-iter.R`).
+  `L_greedy` raises `NotImplementedError` (`Error::Unsupported`) when the step truncates to `0` or
+  `L = Inf` reaches `p` predictors and still tries to grow, where susieR loops forever.
+- **Non-numeric scalars and matrices.** Inputs where susieR compares a string with a number as a
+  string or fails by accident raise `NotImplementedError` (or `TypeError` for string `z` /
+  `residual_variance` in `susie_rss_lambda`):
+  - `n` that is not a single number or logical (e.g., string, `NULL` in `susie_ss`, empty vector);
+  - string `z` under Wald PVE adjustment or with a list of panels;
+  - string `R` in `susie_rss` (with `n`, `R_finite`, or `R_mismatch`) or in `susie_rss_lambda` when
+    symmetrized, and string `X` in `susie_rss_lambda`;
+  - non-2D `R` in `susie_rss` or non-2D `R`/`X` in `susie_rss_lambda` (checked in Python before
+    core stops);
+  - `model_init` `sigma2` of length other than 1;
+  - `susie_rss` with one matrix and `n` given a string `scaled_prior_variance` stops at parameter
+    validation instead of R's `"non-numeric argument to binary operator"`;
+  - `susie_rss_lambda` with missing `z` on the `R` route stops with `"z is required"`.
+- **Matrix and init shapes.** Non-square `XtX` in `susie_ss`, non-square `R` in
+  `susie_rss_lambda`, and an empty `model_init$alpha` return `Invalid` before the fit (where susieR
+  fails later or starts cold). Python getters reject mismatched `alpha`/`mu`/`mu2` shapes or a
+  `slot_weights` length other than `nrow(alpha)`.
+- **Duplicate formal arguments.** In Python, passing an argument that `susie_auto` or
+  `susie_trendfilter` sets internally raises `TypeError` (where R reports a duplicated formal
+  argument).
+- **`maf`, `Xty`, and Rust stats helpers.**
+  - On `R`, `XtX`, and multi-panel paths, a `maf` filter leaving fewer than two variables, or an
+    out-of-bounds `maf` index (including past a short `prior_weights`), returns `Invalid` before
+    the fit. On the factor-`X` path of `susie_rss`, `maf` returns `Invalid` only when leaving `0`
+    variables (1 variable fits); in `susie_rss_lambda` with factor `X`, `0` variables hits susieR's
+    stop and `1` variable raises `NotImplementedError`.
+  - A `p × 1` matrix `Xty` is read as an unnamed vector. Low-rank `X` does not carry
+    `scaled:center` / `scaled:scale` attributes.
+  - In Rust `susie_core::stats`, `univariate_regression` refuses multi-column `y` and `y` with
+    `NA` leaving 0 rows (or 1 row with `ncol(X) > 1`), `compute_marginal_bhat_shat` refuses
+    `predictor_weights.len() != ncol(X)`, and `compute_suff_stat` omits R names.
+- **`model_init` `ser_model`.** A `model_init` whose `R_finite_diagnostics` holds a `ser_model`
+  not produced by a fit raises `TypeError`.
+
+## Feature-specific refusals and differences
+
+- **Getters and credible sets.**
+  - `susie_get_cs` refuses a `V` whose length differs from `nrow(alpha)` with
+    `"V must have one entry per row of alpha"`, where susieR 2.0.0 recycles or pads `V` with `NA`
+    and returns `NULL` sets. In `susie_get_cs_attainable`, when at least one effect is attainable,
+    a `V` whose length differs from `nrow(alpha)` is forwarded unsubsetted to `susie_get_cs` (and
+    refused there unless its length happens to equal the number of attainable effects).
+  - On a fit with zero effects and a non-numeric `V`, posterior mean, SD, and PIP return zeros
+    where susieR stops with `"subscript out of bounds"`.
+  - `get_cs_correlation` returns `None` where susieR returns `NA`.
+  - `rbinom` with `2^31 - 1` or more trials (where R switches to `qbinom`) is refused. Special
+    function kernels (`gamma`, `lgamma`, `digamma`, `beta`, `lbeta`, `qnorm`) return R's bit
+    values without emitting R warnings.
+  - `dgesdd_s` refuses matrices whose LAPACK 32-bit `INTEGER` workspace query would overflow
+    (from `min(n, p) >= 23170` for tall/wide matrices and `>= 26754` for square matrices).
+- **Trend filtering (`susie_trendfilter`).** Rejects `null_weight`, `compute_univariate_zscore`,
+  and `na.rm` with missing `y` as invalid input (`ValueError` / `Error::Invalid`), and refuses
+  `estimate_residual_method="NIG"`, `prior_variance_grid` at order 0, `unmappable_effects="inf"`,
+  and `unmappable_effects="ash"` or `"ash_filter_archived"` (`NotImplementedError` /
+  `Error::Unsupported`). On these paths susieR drops `tfmatrix` attributes, decomposes the all-zero
+  placeholder matrix, or stops on an accidental NA.
+- **NIG residual variance (`estimate_residual_method="NIG"`).** Refuses `null_weight`,
+  `prior_variance_grid`, `susie_trendfilter`, multi-panel lists, and `unmappable_effects="inf"` in
+  `susie_ss` and `susie_rss`, where susieR fails by accident on an NA or uses a mismatched
+  objective. (In `susie()`, `NIG` with `"inf"` stops with susieR's own error.)
+- **Mixture prior grid (`prior_variance_grid`).** Refuses `null_weight`, a constant column,
+  `susie_trendfilter` at order 0, an infinite grid point, and `estimate_residual_method="NIG"`,
+  where susieR fails by accident or returns NaN / inconsistent objectives.
+- **Slot priors (`slot_prior_betabinom`, `slot_prior_poisson`).** Refuses negative or missing
+  initial weights, a missing or invalid skip multiplier, infinite `a_beta`/`b_beta`/`nu`, a NaN
+  skip threshold on iterations past 1 (when `b_beta < 1` with a positive skip multiplier and all
+  slots active), and Beta-Binomial updates whose log-odds are NaN. As in susieR, constructors store
+  `c_hat_init` and `skip_threshold_multiplier` unchecked (`Fraction`/`Decimal` stored as `float()`);
+  a fit ignores `c_hat_init` of length other than `L` and refuses string/complex/list values at
+  length `L`, and treats a printable-ASCII `skip_threshold_multiplier` sorting at or before `"0"`
+  by C-locale bytes as disabling skipping (refusing other strings, where ICU-locale R sorts some
+  punctuation before `"0"`). Passing a non-`SlotPrior` raises `ValueError` naming the Python type.
+- **`susie_rss_lambda` with factor `X`.** Refuses a single variable (1-column `X` or `maf`
+  leaving 1 variable) and a sparse factor `X`.
+- **Sparse `X`.**
+  - Refuses `coo` (`dgTMatrix`), one-row matrices, constant non-zero columns whose one-pass
+    variance rounds below zero (NaN sd), duplicated CSC indices (`ValueError`), unsupported SciPy
+    formats (`bsr`, `dia`, `dok`, `lil` -> `TypeError` pointing to `tocsc()`), sparse `XtX` in
+    `susie_ss`, sparse `R` in `susie_rss` / `susie_rss_lambda`, sparse `X` in `mr_ash`,
+    `unmappable_effects="inf"`, `"ash"`, or `"ash_filter_archived"` with sparse `X`, sparse factor
+    `X` in `susie_rss_lambda`, and sparse `X`/`newx` in `susie_get_cs`, `get_cs_correlation`, and
+    `predict`.
+- **SuSiE-inf (`unmappable_effects="inf"`).** Refuses low-rank `X` in `susie_rss`, NIG in
+  `susie_ss` and `susie_rss` (`susie()` stops with susieR's own error), single variable in
+  `susie_ss` or `susie_rss`, `susie_trendfilter`, multi-panel lists, sparse `X`, and fits where
+  the moment update leaves both `sigma2 == 0` and `tau2 == 0` with a subsequent iteration that
+  estimates the prior variance (when that update is the last iteration or
+  `estimate_prior_variance=False`, the port matches susieR bit-for-bit).
+- **Multi-panel `susie_rss`.**
+  - Refuses `NIG`, `unmappable_effects="inf"`, `unmappable_effects="ash"` or
+    `"ash_filter_archived"` with factor `X` panels, short `X` panels (below joint rank) with
+    `maf`, `null_weight`, or missing `z`, one short `X` panel with `R_mismatch` and
+    `maf`/`null_weight`, one panel with `verbose=True`, an empty list without `L`, and
+    `init_only=True`.
+  - A port refusal inside a single-panel fit is raised rather than swallowed into `NULL`. Single-
+    panel fits all ending in NaN ELBO, or an all-NaN omega objective, are refused.
+  - Python validates that each panel element is a matrix before core checks run. Verbose panel
+    labels are unnamed (`"reference panel k"`), and `optimize` non-finite warnings in omega line
+    search are not emitted.
+- **Outcome configuration (`susie_post_outcome_configuration`).**
+  - Refuses duplicate trait names under `"susiex"` (`data.frame` crash in R), credible sets with
+    NaN/Inf `lbf_variable` or all-zero/NaN `alpha`, SuSiEx over `>= 2^31` tuples, and coloc pairs
+    whose H3 log-difference would take the log of a negative number.
+  - `mvsusie` and `mfsusie` fits (and their `single_effect_lfsr_cutoff` branches) have no
+    counterpart.
+- **`mr_ash`, `mr_ash_rss`, and SuSiE-ash (`unmappable_effects="ash"` / `"ash_filter_archived"`).**
+  - `mr_ash_rss` with 320 or more mixture components and `compute_ELBO=True` raises
+    `NotImplementedError` because Armadillo's OpenMP reduction depends on thread count.
+  - `mr_ash_rss` does not mutate the caller's `w0` in place (fitted weights are on the returned
+    fit). `tol` accepts only `convtol` and `epstol` keys (`TypeError` on unknown keys).
+    `update_order` takes `None`, `"random"`, or 0-based integer indices (`TypeError` on float or
+    boolean). Coefficients, orders, and posteriors do not carry R names.
+  - Refuses inputs where susieR fails by accident, silently recycles, or returns NaN: invalid
+    `update_order`, `max_iter < 1`, mismatched `pi`/`R`/`w0`/`mu1_init`/`beta_init`/`y` lengths,
+    missing values, constant `y`, `sigma2 = 0`, standardized constant columns, empty `path_order`,
+    `ncol(X) * max_iter >= 2^31` for random order, and any fit holding NaN. Where susieR draws a
+    random order before failing, the port advances the process Armadillo RNG by the same draw count
+    so subsequent random fits match R.
+  - SuSiE-ash additionally refuses `null_weight`, constant columns, sparse `X`,
+    `susie_trendfilter`, low-rank `X` in `susie_rss`, `X` panel lists, `n = 2`, and `susie_rss`
+    without `n`.
+- **Internal diagnostics & `LD`.** `FitContext.passes` (Rust) counts the final IBSS run rather
+  than refinement candidates, and counts one extra product under a slot prior to match susieR's
+  accounting. A caller-supplied decomposition on `LD` is used by `estimate_s_rss`, `kriging_rss`,
+  and `susie_rss` with `R_mismatch`, and not by `susie_rss_lambda`.

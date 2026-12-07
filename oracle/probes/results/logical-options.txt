@@ -1,0 +1,352 @@
+aarch64-apple-darwin20 susieR 2.0.0 
+susie: no error
+susie, prior_tol = TRUE: error: prior_tol must be a numeric scalar.
+susie, prior_tol = FALSE: error: prior_tol must be a numeric scalar.
+susie, prior_tol = "0.5": error: prior_tol must be a numeric scalar.
+susie, prior_tol = c(0.5, 0.5): error: prior_tol must be a numeric scalar.
+susie, prior_tol = NULL: error: prior_tol must be a numeric scalar.
+susie, tol = TRUE: error: tol must be a non-negative numeric scalar.
+susie, tol = FALSE: error: tol must be a non-negative numeric scalar.
+susie, tol = "0.5": error: tol must be a non-negative numeric scalar.
+susie, tol = c(0.5, 0.5): error: tol must be a non-negative numeric scalar.
+susie, tol = NULL: no error
+susie, cs_extension_corr = TRUE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie, cs_extension_corr = FALSE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie, cs_extension_corr = "0.5": error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie, cs_extension_corr = c(0.5, 0.5): error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie, cs_extension_corr = NULL: no error
+susie, L_greedy = TRUE: error: L_greedy must be NULL or a positive integer.
+susie, L_greedy = FALSE: error: L_greedy must be NULL or a positive integer.
+susie, L_greedy = "0.5": error: L_greedy must be NULL or a positive integer.
+susie, L_greedy = c(0.5, 0.5): error: L_greedy must be NULL or a positive integer.
+susie, L_greedy = NULL: no error
+susie, greedy_lbf_cutoff = TRUE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie, greedy_lbf_cutoff = FALSE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie, greedy_lbf_cutoff = "0.5": error: greedy_lbf_cutoff must be a numeric scalar.
+susie, greedy_lbf_cutoff = c(0.5, 0.5): error: greedy_lbf_cutoff must be a numeric scalar.
+susie, greedy_lbf_cutoff = NULL: error: greedy_lbf_cutoff must be a numeric scalar.
+susie, residual_variance_upperbound = TRUE: error: residual_variance_upperbound must be a numeric scalar.
+susie, residual_variance_upperbound = FALSE: error: residual_variance_upperbound must be a numeric scalar.
+susie, residual_variance_upperbound = "0.5": error: residual_variance_upperbound must be a numeric scalar.
+susie, residual_variance_upperbound = c(0.5, 0.5): error: residual_variance_upperbound must be a numeric scalar.
+susie, residual_variance_upperbound = NULL: error: residual_variance_upperbound must be a numeric scalar.
+susie, scaled_prior_variance = TRUE: error: Scaled prior variance should be positive number.
+susie, scaled_prior_variance = FALSE: error: Scaled prior variance should be positive number.
+susie, scaled_prior_variance = "0.5": error: Scaled prior variance should be positive number.
+susie, scaled_prior_variance = c(0.5, 0.5): no error
+susie, scaled_prior_variance = NULL: error: Scaled prior variance should be positive number.
+susie, n_purity = TRUE: error: n_purity must be "auto" or a number
+susie, n_purity = FALSE: error: n_purity must be "auto" or a number
+susie, n_purity = "0.5": error: n_purity must be "auto" or a number
+susie, n_purity = c(0.5, 0.5): error: n_purity must be "auto" or a number
+susie, n_purity = NULL: error: n_purity must be "auto" or a number
+susie_ss: no error
+susie_ss, prior_tol = TRUE: error: prior_tol must be a numeric scalar.
+susie_ss, prior_tol = FALSE: error: prior_tol must be a numeric scalar.
+susie_ss, prior_tol = "0.5": error: prior_tol must be a numeric scalar.
+susie_ss, prior_tol = c(0.5, 0.5): error: prior_tol must be a numeric scalar.
+susie_ss, prior_tol = NULL: error: prior_tol must be a numeric scalar.
+susie_ss, tol = TRUE: error: tol must be a non-negative numeric scalar.
+susie_ss, tol = FALSE: error: tol must be a non-negative numeric scalar.
+susie_ss, tol = "0.5": error: tol must be a non-negative numeric scalar.
+susie_ss, tol = c(0.5, 0.5): error: tol must be a non-negative numeric scalar.
+susie_ss, tol = NULL: no error
+susie_ss, cs_extension_corr = TRUE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, cs_extension_corr = FALSE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, cs_extension_corr = "0.5": error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, cs_extension_corr = c(0.5, 0.5): error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, cs_extension_corr = NULL: no error
+susie_ss, L_greedy = TRUE: error: L_greedy must be NULL or a positive integer.
+susie_ss, L_greedy = FALSE: error: L_greedy must be NULL or a positive integer.
+susie_ss, L_greedy = "0.5": error: L_greedy must be NULL or a positive integer.
+susie_ss, L_greedy = c(0.5, 0.5): error: L_greedy must be NULL or a positive integer.
+susie_ss, L_greedy = NULL: no error
+susie_ss, greedy_lbf_cutoff = TRUE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_ss, greedy_lbf_cutoff = FALSE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_ss, greedy_lbf_cutoff = "0.5": error: greedy_lbf_cutoff must be a numeric scalar.
+susie_ss, greedy_lbf_cutoff = c(0.5, 0.5): error: greedy_lbf_cutoff must be a numeric scalar.
+susie_ss, greedy_lbf_cutoff = NULL: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_ss, residual_variance_upperbound = TRUE: error: residual_variance_upperbound must be a numeric scalar.
+susie_ss, residual_variance_upperbound = FALSE: error: residual_variance_upperbound must be a numeric scalar.
+susie_ss, residual_variance_upperbound = "0.5": error: residual_variance_upperbound must be a numeric scalar.
+susie_ss, residual_variance_upperbound = c(0.5, 0.5): error: residual_variance_upperbound must be a numeric scalar.
+susie_ss, residual_variance_upperbound = NULL: error: residual_variance_upperbound must be a numeric scalar.
+susie_ss, scaled_prior_variance = TRUE: error: Scaled prior variance should be positive number.
+susie_ss, scaled_prior_variance = FALSE: error: Scaled prior variance should be positive number.
+susie_ss, scaled_prior_variance = "0.5": error: Scaled prior variance should be positive number.
+susie_ss, scaled_prior_variance = c(0.5, 0.5): no error
+susie_ss, scaled_prior_variance = NULL: error: Scaled prior variance should be positive number.
+susie_ss, n_purity = TRUE: no error
+susie_ss, n_purity = FALSE: no error
+susie_ss, n_purity = "0.5": no error
+susie_ss, n_purity = c(0.5, 0.5): no error
+susie_ss, n_purity = NULL: no error
+susie_rss: no error
+susie_rss, prior_tol = TRUE: error: prior_tol must be a numeric scalar.
+susie_rss, prior_tol = FALSE: error: prior_tol must be a numeric scalar.
+susie_rss, prior_tol = "0.5": error: prior_tol must be a numeric scalar.
+susie_rss, prior_tol = c(0.5, 0.5): error: prior_tol must be a numeric scalar.
+susie_rss, prior_tol = NULL: error: prior_tol must be a numeric scalar.
+susie_rss, tol = TRUE: error: tol must be a non-negative numeric scalar.
+susie_rss, tol = FALSE: error: tol must be a non-negative numeric scalar.
+susie_rss, tol = "0.5": error: tol must be a non-negative numeric scalar.
+susie_rss, tol = c(0.5, 0.5): error: tol must be a non-negative numeric scalar.
+susie_rss, tol = NULL: no error
+susie_rss, cs_extension_corr = TRUE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, cs_extension_corr = FALSE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, cs_extension_corr = "0.5": error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, cs_extension_corr = c(0.5, 0.5): error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, cs_extension_corr = NULL: no error
+susie_rss, L_greedy = TRUE: error: L_greedy must be NULL or a positive integer.
+susie_rss, L_greedy = FALSE: error: L_greedy must be NULL or a positive integer.
+susie_rss, L_greedy = "0.5": error: L_greedy must be NULL or a positive integer.
+susie_rss, L_greedy = c(0.5, 0.5): error: L_greedy must be NULL or a positive integer.
+susie_rss, L_greedy = NULL: no error
+susie_rss, greedy_lbf_cutoff = TRUE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, greedy_lbf_cutoff = FALSE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, greedy_lbf_cutoff = "0.5": error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, greedy_lbf_cutoff = c(0.5, 0.5): error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, greedy_lbf_cutoff = NULL: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, residual_variance_upperbound = TRUE: error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, residual_variance_upperbound = FALSE: error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, residual_variance_upperbound = "0.5": error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, residual_variance_upperbound = c(0.5, 0.5): error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, residual_variance_upperbound = NULL: error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, scaled_prior_variance = TRUE: error: Scaled prior variance should be positive number.
+susie_rss, scaled_prior_variance = FALSE: error: Scaled prior variance should be positive number.
+susie_rss, scaled_prior_variance = "0.5": error: non-numeric argument to binary operator
+susie_rss, scaled_prior_variance = c(0.5, 0.5): no error
+susie_rss, scaled_prior_variance = NULL: error: Scaled prior variance should be positive number.
+susie_rss, n_purity = TRUE: no error
+susie_rss, n_purity = FALSE: no error
+susie_rss, n_purity = "0.5": no error
+susie_rss, n_purity = c(0.5, 0.5): no error
+susie_rss, n_purity = NULL: no error
+susie_rss, one panel: no error
+susie_rss, one panel, prior_tol = TRUE: error: prior_tol must be a numeric scalar.
+susie_rss, one panel, prior_tol = FALSE: error: prior_tol must be a numeric scalar.
+susie_rss, one panel, prior_tol = "0.5": error: prior_tol must be a numeric scalar.
+susie_rss, one panel, prior_tol = c(0.5, 0.5): error: prior_tol must be a numeric scalar.
+susie_rss, one panel, prior_tol = NULL: error: prior_tol must be a numeric scalar.
+susie_rss, one panel, tol = TRUE: error: tol must be a non-negative numeric scalar.
+susie_rss, one panel, tol = FALSE: error: tol must be a non-negative numeric scalar.
+susie_rss, one panel, tol = "0.5": error: tol must be a non-negative numeric scalar.
+susie_rss, one panel, tol = c(0.5, 0.5): error: tol must be a non-negative numeric scalar.
+susie_rss, one panel, tol = NULL: no error
+susie_rss, one panel, cs_extension_corr = TRUE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, cs_extension_corr = FALSE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, cs_extension_corr = "0.5": error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, cs_extension_corr = c(0.5, 0.5): error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, cs_extension_corr = NULL: no error
+susie_rss, one panel, L_greedy = TRUE: error: L_greedy must be NULL or a positive integer.
+susie_rss, one panel, L_greedy = FALSE: error: L_greedy must be NULL or a positive integer.
+susie_rss, one panel, L_greedy = "0.5": error: L_greedy must be NULL or a positive integer.
+susie_rss, one panel, L_greedy = c(0.5, 0.5): error: L_greedy must be NULL or a positive integer.
+susie_rss, one panel, L_greedy = NULL: no error
+susie_rss, one panel, greedy_lbf_cutoff = TRUE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, one panel, greedy_lbf_cutoff = FALSE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, one panel, greedy_lbf_cutoff = "0.5": error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, one panel, greedy_lbf_cutoff = c(0.5, 0.5): error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, one panel, greedy_lbf_cutoff = NULL: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, one panel, residual_variance_upperbound = TRUE: error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, one panel, residual_variance_upperbound = FALSE: error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, one panel, residual_variance_upperbound = "0.5": error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, one panel, residual_variance_upperbound = c(0.5, 0.5): error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, one panel, residual_variance_upperbound = NULL: error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, one panel, scaled_prior_variance = TRUE: error: Scaled prior variance should be positive number.
+susie_rss, one panel, scaled_prior_variance = FALSE: error: Scaled prior variance should be positive number.
+susie_rss, one panel, scaled_prior_variance = "0.5": error: Scaled prior variance should be positive number.
+susie_rss, one panel, scaled_prior_variance = c(0.5, 0.5): no error
+susie_rss, one panel, scaled_prior_variance = NULL: error: Scaled prior variance should be positive number.
+susie_rss, one panel, n_purity = TRUE: no error
+susie_rss, one panel, n_purity = FALSE: no error
+susie_rss, one panel, n_purity = "0.5": no error
+susie_rss, one panel, n_purity = c(0.5, 0.5): no error
+susie_rss, one panel, n_purity = NULL: no error
+susie_rss, two panels: no error
+susie_rss, two panels, prior_tol = TRUE: error: prior_tol must be a numeric scalar.
+susie_rss, two panels, prior_tol = FALSE: error: prior_tol must be a numeric scalar.
+susie_rss, two panels, prior_tol = "0.5": error: prior_tol must be a numeric scalar.
+susie_rss, two panels, prior_tol = c(0.5, 0.5): error: prior_tol must be a numeric scalar.
+susie_rss, two panels, prior_tol = NULL: error: prior_tol must be a numeric scalar.
+susie_rss, two panels, tol = TRUE: error: tol must be a non-negative numeric scalar.
+susie_rss, two panels, tol = FALSE: error: tol must be a non-negative numeric scalar.
+susie_rss, two panels, tol = "0.5": error: tol must be a non-negative numeric scalar.
+susie_rss, two panels, tol = c(0.5, 0.5): error: tol must be a non-negative numeric scalar.
+susie_rss, two panels, tol = NULL: no error
+susie_rss, two panels, cs_extension_corr = TRUE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, cs_extension_corr = FALSE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, cs_extension_corr = "0.5": error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, cs_extension_corr = c(0.5, 0.5): error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, cs_extension_corr = NULL: no error
+susie_rss, two panels, L_greedy = TRUE: error: L_greedy must be NULL or a positive integer.
+susie_rss, two panels, L_greedy = FALSE: error: L_greedy must be NULL or a positive integer.
+susie_rss, two panels, L_greedy = "0.5": error: L_greedy must be NULL or a positive integer.
+susie_rss, two panels, L_greedy = c(0.5, 0.5): error: L_greedy must be NULL or a positive integer.
+susie_rss, two panels, L_greedy = NULL: no error
+susie_rss, two panels, greedy_lbf_cutoff = TRUE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, two panels, greedy_lbf_cutoff = FALSE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, two panels, greedy_lbf_cutoff = "0.5": error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, two panels, greedy_lbf_cutoff = c(0.5, 0.5): error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, two panels, greedy_lbf_cutoff = NULL: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss, two panels, residual_variance_upperbound = TRUE: error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, two panels, residual_variance_upperbound = FALSE: error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, two panels, residual_variance_upperbound = "0.5": error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, two panels, residual_variance_upperbound = c(0.5, 0.5): error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, two panels, residual_variance_upperbound = NULL: error: residual_variance_upperbound must be a numeric scalar.
+susie_rss, two panels, scaled_prior_variance = TRUE: error: Scaled prior variance should be positive number.
+susie_rss, two panels, scaled_prior_variance = FALSE: error: Scaled prior variance should be positive number.
+susie_rss, two panels, scaled_prior_variance = "0.5": error: Scaled prior variance should be positive number.
+susie_rss, two panels, scaled_prior_variance = c(0.5, 0.5): no error
+susie_rss, two panels, scaled_prior_variance = NULL: error: Scaled prior variance should be positive number.
+susie_rss, two panels, n_purity = TRUE: no error
+susie_rss, two panels, n_purity = FALSE: no error
+susie_rss, two panels, n_purity = "0.5": no error
+susie_rss, two panels, n_purity = c(0.5, 0.5): no error
+susie_rss, two panels, n_purity = NULL: no error
+susie_rss_lambda: no error
+susie_rss_lambda, prior_tol = TRUE: error: prior_tol must be a numeric scalar.
+susie_rss_lambda, prior_tol = FALSE: error: prior_tol must be a numeric scalar.
+susie_rss_lambda, prior_tol = "0.5": error: prior_tol must be a numeric scalar.
+susie_rss_lambda, prior_tol = c(0.5, 0.5): error: prior_tol must be a numeric scalar.
+susie_rss_lambda, prior_tol = NULL: error: prior_tol must be a numeric scalar.
+susie_rss_lambda, tol = TRUE: error: tol must be a non-negative numeric scalar.
+susie_rss_lambda, tol = FALSE: error: tol must be a non-negative numeric scalar.
+susie_rss_lambda, tol = "0.5": error: tol must be a non-negative numeric scalar.
+susie_rss_lambda, tol = c(0.5, 0.5): error: tol must be a non-negative numeric scalar.
+susie_rss_lambda, tol = NULL: no error
+susie_rss_lambda, cs_extension_corr = TRUE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, cs_extension_corr = FALSE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, cs_extension_corr = "0.5": error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, cs_extension_corr = c(0.5, 0.5): error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, cs_extension_corr = NULL: no error
+susie_rss_lambda, L_greedy = TRUE: error: L_greedy must be NULL or a positive integer.
+susie_rss_lambda, L_greedy = FALSE: error: L_greedy must be NULL or a positive integer.
+susie_rss_lambda, L_greedy = "0.5": error: L_greedy must be NULL or a positive integer.
+susie_rss_lambda, L_greedy = c(0.5, 0.5): error: L_greedy must be NULL or a positive integer.
+susie_rss_lambda, L_greedy = NULL: no error
+susie_rss_lambda, greedy_lbf_cutoff = TRUE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss_lambda, greedy_lbf_cutoff = FALSE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss_lambda, greedy_lbf_cutoff = "0.5": error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss_lambda, greedy_lbf_cutoff = c(0.5, 0.5): error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss_lambda, greedy_lbf_cutoff = NULL: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_rss_lambda, n_purity = TRUE: no error
+susie_rss_lambda, n_purity = FALSE: no error
+susie_rss_lambda, n_purity = "0.5": no error
+susie_rss_lambda, n_purity = c(0.5, 0.5): no error
+susie_rss_lambda, n_purity = NULL: no error
+susie_trendfilter: no error
+susie_trendfilter, prior_tol = TRUE: error: prior_tol must be a numeric scalar.
+susie_trendfilter, prior_tol = FALSE: error: prior_tol must be a numeric scalar.
+susie_trendfilter, prior_tol = "0.5": error: prior_tol must be a numeric scalar.
+susie_trendfilter, prior_tol = c(0.5, 0.5): error: prior_tol must be a numeric scalar.
+susie_trendfilter, prior_tol = NULL: error: prior_tol must be a numeric scalar.
+susie_trendfilter, tol = TRUE: error: tol must be a non-negative numeric scalar.
+susie_trendfilter, tol = FALSE: error: tol must be a non-negative numeric scalar.
+susie_trendfilter, tol = "0.5": error: tol must be a non-negative numeric scalar.
+susie_trendfilter, tol = c(0.5, 0.5): error: tol must be a non-negative numeric scalar.
+susie_trendfilter, tol = NULL: no error
+susie_trendfilter, cs_extension_corr = TRUE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, cs_extension_corr = FALSE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, cs_extension_corr = "0.5": error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, cs_extension_corr = c(0.5, 0.5): error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, cs_extension_corr = NULL: no error
+susie_trendfilter, L_greedy = TRUE: error: L_greedy must be NULL or a positive integer.
+susie_trendfilter, L_greedy = FALSE: error: L_greedy must be NULL or a positive integer.
+susie_trendfilter, L_greedy = "0.5": error: L_greedy must be NULL or a positive integer.
+susie_trendfilter, L_greedy = c(0.5, 0.5): error: L_greedy must be NULL or a positive integer.
+susie_trendfilter, L_greedy = NULL: no error
+susie_trendfilter, greedy_lbf_cutoff = TRUE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_trendfilter, greedy_lbf_cutoff = FALSE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_trendfilter, greedy_lbf_cutoff = "0.5": error: greedy_lbf_cutoff must be a numeric scalar.
+susie_trendfilter, greedy_lbf_cutoff = c(0.5, 0.5): error: greedy_lbf_cutoff must be a numeric scalar.
+susie_trendfilter, greedy_lbf_cutoff = NULL: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_trendfilter, residual_variance_upperbound = TRUE: error: residual_variance_upperbound must be a numeric scalar.
+susie_trendfilter, residual_variance_upperbound = FALSE: error: residual_variance_upperbound must be a numeric scalar.
+susie_trendfilter, residual_variance_upperbound = "0.5": error: residual_variance_upperbound must be a numeric scalar.
+susie_trendfilter, residual_variance_upperbound = c(0.5, 0.5): error: residual_variance_upperbound must be a numeric scalar.
+susie_trendfilter, residual_variance_upperbound = NULL: error: residual_variance_upperbound must be a numeric scalar.
+susie_trendfilter, scaled_prior_variance = TRUE: error: Scaled prior variance should be positive number.
+susie_trendfilter, scaled_prior_variance = FALSE: error: Scaled prior variance should be positive number.
+susie_trendfilter, scaled_prior_variance = "0.5": error: Scaled prior variance should be positive number.
+susie_trendfilter, scaled_prior_variance = c(0.5, 0.5): no error
+susie_trendfilter, scaled_prior_variance = NULL: error: Scaled prior variance should be positive number.
+susie_trendfilter, n_purity = TRUE: no error
+susie_trendfilter, n_purity = FALSE: no error
+susie_trendfilter, n_purity = "0.5": no error
+susie_trendfilter, n_purity = c(0.5, 0.5): no error
+susie_trendfilter, n_purity = NULL: no error
+susie_auto: no error
+susie_auto, prior_tol = TRUE: error: prior_tol must be a numeric scalar.
+susie_auto, prior_tol = FALSE: error: prior_tol must be a numeric scalar.
+susie_auto, prior_tol = "0.5": error: prior_tol must be a numeric scalar.
+susie_auto, prior_tol = c(0.5, 0.5): error: prior_tol must be a numeric scalar.
+susie_auto, prior_tol = NULL: error: prior_tol must be a numeric scalar.
+susie_auto, tol = TRUE: error: tol must be a non-negative numeric scalar.
+susie_auto, tol = FALSE: error: tol must be a non-negative numeric scalar.
+susie_auto, tol = "0.5": error: tol must be a non-negative numeric scalar.
+susie_auto, tol = c(0.5, 0.5): error: tol must be a non-negative numeric scalar.
+susie_auto, tol = NULL: no error
+susie_auto, cs_extension_corr = TRUE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, cs_extension_corr = FALSE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, cs_extension_corr = "0.5": error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, cs_extension_corr = c(0.5, 0.5): error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, cs_extension_corr = NULL: no error
+susie_auto, L_greedy = TRUE: error: L_greedy must be NULL or a positive integer.
+susie_auto, L_greedy = FALSE: error: L_greedy must be NULL or a positive integer.
+susie_auto, L_greedy = "0.5": error: L_greedy must be NULL or a positive integer.
+susie_auto, L_greedy = c(0.5, 0.5): error: L_greedy must be NULL or a positive integer.
+susie_auto, L_greedy = NULL: no error
+susie_auto, greedy_lbf_cutoff = TRUE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_auto, greedy_lbf_cutoff = FALSE: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_auto, greedy_lbf_cutoff = "0.5": error: greedy_lbf_cutoff must be a numeric scalar.
+susie_auto, greedy_lbf_cutoff = c(0.5, 0.5): error: greedy_lbf_cutoff must be a numeric scalar.
+susie_auto, greedy_lbf_cutoff = NULL: error: greedy_lbf_cutoff must be a numeric scalar.
+susie_auto, residual_variance_upperbound = TRUE: error: residual_variance_upperbound must be a numeric scalar.
+susie_auto, residual_variance_upperbound = FALSE: error: residual_variance_upperbound must be a numeric scalar.
+susie_auto, residual_variance_upperbound = "0.5": error: residual_variance_upperbound must be a numeric scalar.
+susie_auto, residual_variance_upperbound = c(0.5, 0.5): error: residual_variance_upperbound must be a numeric scalar.
+susie_auto, residual_variance_upperbound = NULL: error: residual_variance_upperbound must be a numeric scalar.
+susie_auto, init_tol = TRUE: error: tol must be a non-negative numeric scalar.
+susie_auto, init_tol = FALSE: error: tol must be a non-negative numeric scalar.
+susie_auto, init_tol = "0.5": error: tol must be a non-negative numeric scalar.
+susie_auto, init_tol = c(0.5, 0.5): error: tol must be a non-negative numeric scalar.
+susie_auto, init_tol = NULL: no error
+susie_auto, n_purity = TRUE: error: n_purity must be "auto" or a number
+susie_auto, n_purity = FALSE: error: n_purity must be "auto" or a number
+susie_auto, n_purity = "0.5": error: n_purity must be "auto" or a number
+susie_auto, n_purity = c(0.5, 0.5): error: n_purity must be "auto" or a number
+susie_auto, n_purity = NULL: error: n_purity must be "auto" or a number
+susie, NIG: no error
+susie, NIG, alpha0 = TRUE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = TRUE, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie, NIG, alpha0 = FALSE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = FALSE, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie, NIG, alpha0 = "0.5": error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.5, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie, NIG, alpha0 = c(0.5, 0.5): error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.50.5, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie, NIG, alpha0 = NULL: no error
+susie, NIG, beta0 = TRUE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = TRUE. The default is alpha0 = beta0 = 1/sqrt(n).
+susie, NIG, beta0 = FALSE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = FALSE. The default is alpha0 = beta0 = 1/sqrt(n).
+susie, NIG, beta0 = "0.5": error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = 0.5. The default is alpha0 = beta0 = 1/sqrt(n).
+susie, NIG, beta0 = c(0.5, 0.5): error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = 0.50.5. The default is alpha0 = beta0 = 1/sqrt(n).
+susie, NIG, beta0 = NULL: no error
+susie_ss, NIG: no error
+susie_ss, NIG, alpha0 = TRUE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = TRUE, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_ss, NIG, alpha0 = FALSE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = FALSE, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_ss, NIG, alpha0 = "0.5": error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.5, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_ss, NIG, alpha0 = c(0.5, 0.5): error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.50.5, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_ss, NIG, alpha0 = NULL: no error
+susie_ss, NIG, beta0 = TRUE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = TRUE. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_ss, NIG, beta0 = FALSE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = FALSE. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_ss, NIG, beta0 = "0.5": error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = 0.5. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_ss, NIG, beta0 = c(0.5, 0.5): error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = 0.50.5. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_ss, NIG, beta0 = NULL: no error
+susie_rss, NIG: no error
+susie_rss, NIG, alpha0 = TRUE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = TRUE, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_rss, NIG, alpha0 = FALSE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = FALSE, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_rss, NIG, alpha0 = "0.5": error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.5, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_rss, NIG, alpha0 = c(0.5, 0.5): error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.50.5, beta0 = 0.14142135623731. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_rss, NIG, alpha0 = NULL: no error
+susie_rss, NIG, beta0 = TRUE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = TRUE. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_rss, NIG, beta0 = FALSE: error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = FALSE. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_rss, NIG, beta0 = "0.5": error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = 0.5. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_rss, NIG, beta0 = c(0.5, 0.5): error: estimate_residual_method = "NIG" requires alpha0 > 0 and beta0 > 0 (proper Inverse-Gamma prior). Got alpha0 = 0.14142135623731, beta0 = 0.50.5. The default is alpha0 = beta0 = 1/sqrt(n).
+susie_rss, NIG, beta0 = NULL: no error

@@ -1,0 +1,82 @@
+{
+ "slice": "ibss-messages",
+ "description": "convergence messages and the alpha and PIP check beyond the milestone 1 corpus",
+ "cases": [
+  {
+   "id": "elbo-decrease-lowerbound",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 2
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "residual_variance_lowerbound": "5"
+   },
+   "seed": 2
+  },
+  {
+   "id": "elbo-decrease-upperbound",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 2
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "residual_variance_upperbound": "0.5"
+   },
+   "seed": 2
+  },
+  {
+   "id": "elbo-decrease-em-nonconverged",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 5
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_prior_method": "\"EM\"",
+    "residual_variance_upperbound": "0.3",
+    "max_iter": "20"
+   },
+   "seed": 5
+  },
+  {
+   "id": "pip-window",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 4
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "convergence_method": "\"pip\"",
+    "tol": "1e-12",
+    "max_iter": "12"
+   },
+   "seed": 4
+  },
+  {
+   "id": "pip-simple",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 5
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "convergence_method": "\"pip\"",
+    "estimate_prior_method": "\"simple\"",
+    "tol": "1e-10"
+   },
+   "seed": 5
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+# Port bugs that formal/vectors/ibss_control.json must reject. check_ibss.py --mutants applies
+# each to a copy of formal/tla/IBSSLoop.tla and replays all R vectors through it; the replay must
+# disagree with R (AgreesWithR fails, or the loop asks for an iteration R never ran). Same format
+# as mutate.py; a `- ` line after a `+ ` line starts a second edit in the same mutation.
+
+mutation history appended on every iteration, not only on PIP-path checks
+-          hist1 == IF usePip THEN Trim(Append(H0, alpha1)) ELSE hist
++          hist1 == IF iter > 1 THEN Trim(Append(H0, alpha1)) ELSE hist
+
+mutation the longest matching lag wins instead of the shortest
+-        IN IF lags = {} THEN 0 ELSE MinOf(lags)
++        IN IF lags = {} THEN 0 ELSE CHOOSE x \in lags : \A y \in lags : x >= y
+
+mutation sigma2 is refreshed on the converged iteration too
+-         /\ pc' = IF conv THEN "finish" ELSE "variance"
++         /\ pc' = "variance"
+-   /\ pc' = IF iter = CaseMaxIter THEN "finish" ELSE "fit"
++   /\ pc' = IF iter = CaseMaxIter \/ converged THEN "finish" ELSE "fit"
+
+mutation the lambda_bias_diff guard is ignored
+-          conv == raw /\ ~lam
++          conv == raw
+
+mutation the initial alpha seeds the history ahead of prev_alpha
+- H0 == IF hist = <<>> THEN <<prevAlpha>> ELSE hist
++ H0 == IF hist = <<>> THEN <<InitAlpha(c), prevAlpha>> ELSE hist
+
+mutation iteration 1 is checked like any other
+-          usePip == iter > 1 /\ (CaseMethod = "pip" \/ d = "fail")
++          usePip == CaseMethod = "pip" \/ d = "fail"
+-          raw == IF iter = 1 THEN FALSE
++          raw == IF FALSE THEN FALSE
+
+mutation prev_elbo is not updated on PIP-path iterations
+-         /\ prevElbo' = elbo
++         /\ prevElbo' = IF usePip THEN prevElbo ELSE elbo
+
+mutation the non-finite ELBO message also fires under convergence_method pip
+-          new == (IF iter > 1 /\ d = "fail" /\ CaseMethod = "elbo"
++          new == (IF iter > 1 /\ d = "fail"
+
+mutation the ELBO-decrease message also fires on the PIP path
+-                 \o (IF iter > 1 /\ ~usePip /\ d = "dec" THEN <<Msg("decrease", iter)>> ELSE <<>>)
++                 \o (IF iter > 1 /\ d = "dec" THEN <<Msg("decrease", iter)>> ELSE <<>>)
+
+mutation the history is never trimmed to the window
+- Trim(h) == IF Len(h) > CaseWindow THEN SubSeq(h, Len(h) - CaseWindow + 1, Len(h)) ELSE h
++ Trim(h) == h
+
+mutation the cycle average takes the last lag history entries and drops the current alpha
+- Members(h, k) == SubSeq(h, Len(h) - k + 2, Len(h)) \o <<alpha>>
++ Members(h, k) == SubSeq(h, Len(h) - k + 1, Len(h))
+
+mutation an ELBO-path check clears the convergence reason
+-          reason1 == IF iter = 1 \/ ~usePip THEN reason
++          reason1 == IF iter = 1 THEN reason ELSE IF ~usePip THEN NoReason
+
+mutation the cycle average is not stored back into the history
+-          hist1 == IF usePip THEN Trim(Append(H0, alpha1)) ELSE hist
++          hist1 == IF usePip THEN Trim(Append(H0, alpha)) ELSE hist
+
+mutation the loop stops after max_iter - 1 iterations
+-   /\ pc' = IF iter = CaseMaxIter THEN "finish" ELSE "fit"
++   /\ pc' = IF iter = CaseMaxIter - 1 THEN "finish" ELSE "fit"

@@ -1,0 +1,32 @@
+{
+  "slice": "ind-options",
+  "description": "susie() options on a simulate_regression draw and on N3finemapping",
+  "cases": [
+    {"id": "sim-default", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 3},
+    {"id": "sim-L1", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "1"}, "seed": 3},
+    {"id": "sim-L5", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5"}, "seed": 3},
+    {"id": "sim-L20", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "20"}, "seed": 3},
+    {"id": "sim-nw0.1", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "null_weight": "0.1"}, "seed": 3},
+    {"id": "sim-nw0.5", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "null_weight": "0.5"}, "seed": 3},
+    {"id": "sim-prior-weights", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "prior_weights": "seq_len(ncol(X)) / sum(seq_len(ncol(X)))"}, "seed": 3},
+    {"id": "sim-resid-fixed", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "residual_variance": "1", "estimate_residual_variance": "FALSE"}, "seed": 3},
+    {"id": "sim-resid-not-estimated", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "estimate_residual_variance": "FALSE"}, "seed": 3},
+    {"id": "sim-resid-mle", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "estimate_residual_method": "\"MLE\""}, "seed": 3},
+    {"id": "sim-conv-pip", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "convergence_method": "\"pip\""}, "seed": 3},
+    {"id": "sim-std-false", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "FALSE"}, "seed": 3},
+    {"id": "sim-int-false", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "intercept": "FALSE"}, "seed": 3},
+    {"id": "sim-spv0.5-fixed", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "scaled_prior_variance": "0.5", "estimate_prior_variance": "FALSE"}, "seed": 3},
+    {"id": "sim-tol1e-6", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "tol": "1e-6"}, "seed": 3},
+    {"id": "sim-null-threshold", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "check_null_threshold": "0.1"}, "seed": 3},
+    {"id": "sim-coverage0.9-corr0.1", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "coverage": "0.9", "min_abs_corr": "0.1"}, "seed": 3},
+    {"id": "sim-univariate-z", "dataset": {"name": "simulate_regression", "sim_seed": 3, "k": 4}, "fn": "susie", "args": {"X": "X", "y": "y", "compute_univariate_zscore": "TRUE"}, "seed": 3},
+    {"id": "n3-L1", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "1"}, "seed": 1},
+    {"id": "n3-L5", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5"}, "seed": 1},
+    {"id": "n3-L20", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "20"}, "seed": 1},
+    {"id": "n3-nw0.1", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "null_weight": "0.1"}, "seed": 1},
+    {"id": "n3-prior-weights", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "prior_weights": "seq_len(ncol(X)) / sum(seq_len(ncol(X)))"}, "seed": 1},
+    {"id": "n3-resid-fixed", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "residual_variance": "1", "estimate_residual_variance": "FALSE"}, "seed": 1},
+    {"id": "n3-conv-pip", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "convergence_method": "\"pip\""}, "seed": 1},
+    {"id": "n3-std-false", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "FALSE"}, "seed": 1}
+  ]
+}

@@ -1,0 +1,368 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "ss-colmeans-named-scalar-nw",
+  "call": "susie_ss(XtX = compute_suff_stat(sim(30, 12, seed = 1))$XtX, Xty = compute_suff_stat(sim(30, 12, seed = 1))$Xty, yty = compute_suff_stat(sim(30, 12, seed = 1))$yty, n = compute_suff_stat(sim(30, 12, seed = 1))$n, X_colmeans = c(m = 0.25), null_weight = 0.1) stopped before susie_workhorse()",
+  "seed": null,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    }
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [12, 12],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [12],
+        "file": "v0002.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0003.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0004.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0005.f64",
+        "attrs": {
+          "kind": "list",
+          "names": ["names"],
+          "items": [
+            {
+              "kind": "str",
+              "shape": [1],
+              "values": [
+                "m"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0006.f64"
+      }
+    ],
+    "names": ["XtX", "Xty", "yty", "n", "X_colmeans", "null_weight"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [13, 13],
+            "file": "v0007.f64",
+            "attrs": {
+              "kind": "list",
+              "names": ["d", "scaled:scale"],
+              "items": [
+                {
+                  "kind": "f64",
+                  "shape": [13],
+                  "file": "v0008.f64"
+                },
+                {
+                  "kind": "f64",
+                  "shape": [13],
+                  "file": "v0009.f64"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "f64",
+            "shape": [13],
+            "file": "v0010.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0011.f64"
+          },
+          {
+            "kind": "i32",
+            "shape": [1],
+            "file": "v0012.i32"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0013.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [13],
+            "file": "v0014.f64",
+            "attrs": {
+              "kind": "list",
+              "names": ["names"],
+              "items": [
+                {
+                  "kind": "str",
+                  "shape": [13],
+                  "values": [
+                    "m",
+                    "m",
+                    "m",
+                    "m",
+                    "m",
+                    "m",
+                    "m",
+                    "m",
+                    "m",
+                    "m",
+                    "m",
+                    "m",
+                    ""
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0015.lgl"
+          }
+        ],
+        "names": ["XtX", "X", "Xty", "yty", "n", "p", "X_colmeans", "y_mean"],
+        "attrs": {
+          "kind": "list",
+          "names": ["class"],
+          "items": [
+            {
+              "kind": "str",
+              "shape": [1],
+              "values": [
+                "ss"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0016.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0017.f64"
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "f64",
+            "shape": [13],
+            "file": "v0018.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0019.f64"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0020.lgl"
+          },
+          {
+            "kind": "str",
+            "shape": [1],
+            "values": [
+              "MoM"
+            ]
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0021.lgl"
+          },
+          {
+            "kind": "str",
+            "shape": [1],
+            "values": [
+              "optim"
+            ]
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "str",
+            "shape": [1],
+            "values": [
+              "none"
+            ]
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0022.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0023.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0024.f64"
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0025.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0026.f64"
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0027.lgl"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0028.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0029.f64"
+          },
+          {
+            "kind": "str",
+            "shape": [1],
+            "values": [
+              "elbo"
+            ]
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0030.lgl"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0031.lgl"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0032.f64"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0033.lgl"
+          },
+          {
+            "kind": "str",
+            "shape": [1],
+            "values": [
+              "auto"
+            ]
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "i32",
+            "shape": [1],
+            "file": "v0034.i32"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0035.lgl"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0036.lgl"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0037.lgl"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0038.lgl"
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0039.f64"
+          }
+        ],
+        "names": ["L", "scaled_prior_variance", "residual_variance", "prior_weights", "null_weight", "estimate_residual_variance", "estimate_residual_method", "estimate_prior_variance", "estimate_prior_method", "prior_variance_grid", "mixture_weights", "unmappable_effects", "check_null_threshold", "prior_tol", "residual_variance_upperbound", "model_init", "coverage", "min_abs_corr", "median_abs_corr", "compute_univariate_zscore", "max_iter", "tol", "convergence_method", "verbose", "track_fit", "residual_variance_lowerbound", "refine", "n_purity", "cs_extension_corr", "n", "use_NIG", "intercept", "standardize", "check_prior", "slot_prior", "L_greedy", "greedy_lbf_cutoff"]
+      }
+    ],
+    "names": ["data", "params"]
+  },
+  "messages": [],
+  "trace": []
+}

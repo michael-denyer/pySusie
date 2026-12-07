@@ -1,0 +1,2006 @@
+{
+  "format": "susie-formal-cs",
+  "format_version": 1,
+  "generator": "formal/vectors/gen_cs.R",
+  "f64": "16 hex digits: the IEEE 754 binary64 bit pattern, most significant byte first",
+  "indices": "1-based, as in R",
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    }
+  },
+  "cases": [
+    {
+      "id": "basic-no-purity",
+      "tags": ["shape", "no-purity"],
+      "description": "three effects, no X or Xcorr: no purity, no cs_index, a warning",
+      "inputs": {
+        "alpha": [
+          ["3fe6666666666666", "3fc999999999999a", "3fa999999999999a", "3fa999999999999a", "0000000000000000"],
+          ["0000000000000000", "3fa999999999999a", "3feccccccccccccd", "3fa999999999999a", "0000000000000000"],
+          ["3fc999999999999a", "3fc999999999999a", "3fc999999999999a", "3fc999999999999a", "3fc999999999999a"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": null,
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe6666666666666", "3fc999999999999a", "3fa999999999999a", "3fa999999999999a", "0000000000000000"],
+          "cumsum": ["3fe6666666666666", "3feccccccccccccc", "3fee666666666666", "3ff0000000000000", "3ff0000000000000"],
+          "n": 3,
+          "order": [1, 2, 3, 4, 5],
+          "members": [1, 2, 3],
+          "claimed_coverage": "3fee666666666666",
+          "purity": null
+        },
+        {
+          "sorted": ["3feccccccccccccd", "3fa999999999999a", "3fa999999999999a", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3feccccccccccccd", "3fee666666666667", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [3, 2, 4, 1, 5],
+          "members": [2, 3],
+          "claimed_coverage": "3fee666666666667",
+          "purity": null
+        },
+        {
+          "sorted": ["3fc999999999999a", "3fc999999999999a", "3fc999999999999a", "3fc999999999999a", "3fc999999999999a"],
+          "cumsum": ["3fc999999999999a", "3fd999999999999a", "3fe3333333333334", "3fe999999999999a", "3ff0000000000000"],
+          "n": 5,
+          "order": [1, 2, 3, 4, 5],
+          "members": [1, 2, 3, 4, 5],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": null
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2, 3]
+            },
+            {
+              "name": "L2",
+              "members": [2, 3]
+            },
+            {
+              "name": "L3",
+              "members": [1, 2, 3, 4, 5]
+            }
+          ],
+          "coverage": ["3fee666666666666", "3fee666666666667", "3ff0000000000000"],
+          "cs_index": null,
+          "purity": null,
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [
+          {
+            "class": "message",
+            "text": "WARNING: Neither X nor Xcorr was provided; purity filtering is skipped and min_abs_corr will have no effect. Pass X or Xcorr to enable the purity filter.\n"
+          }
+        ],
+        "pip": ["3fe851eb851eb852", "3fd916872b020c4a", "3fed916872b020c5", "3fd1cac083126e98", "3fc9999999999998"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "tie-at-cutoff",
+      "tags": ["tie"],
+      "description": "x = (0.3, 0.4, 0.3): n = 2 and the tie between variables 1 and 3 goes to 1",
+      "inputs": {
+        "alpha": [
+          ["3fd3333333333333", "3fd999999999999a", "3fd3333333333333", "0000000000000000", "0000000000000000"]
+        ],
+        "V": ["3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fe4cccccccccccd",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3fb999999999999a", "3fb999999999999a"],
+          ["3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3fb999999999999a", "3fb999999999999a"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3feccccccccccccd"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fd999999999999a", "3fd3333333333333", "3fd3333333333333", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fd999999999999a", "3fe6666666666666", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [2, 1, 3, 4, 5],
+          "members": [1, 2],
+          "claimed_coverage": "3fe6666666666666",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2]
+            }
+          ],
+          "coverage": ["3fe6666666666666"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fe4cccccccccccd"
+        },
+        "messages": [],
+        "pip": ["3fd3333333333334", "3fd999999999999a", "3fd3333333333334", "0000000000000000", "0000000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "all-tied",
+      "tags": ["tie"],
+      "description": "four equal weights, coverage 0.5: the two lowest indices",
+      "inputs": {
+        "alpha": [
+          ["3fd0000000000000", "3fd0000000000000", "3fd0000000000000", "3fd0000000000000"]
+        ],
+        "V": ["3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fe0000000000000",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fd0000000000000", "3fd0000000000000", "3fd0000000000000", "3fd0000000000000"],
+          "cumsum": ["3fd0000000000000", "3fe0000000000000", "3fe8000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4],
+          "members": [1, 2],
+          "claimed_coverage": "3fe0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2]
+            }
+          ],
+          "coverage": ["3fe0000000000000"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fe0000000000000"
+        },
+        "messages": [],
+        "pip": ["3fd0000000000000", "3fd0000000000000", "3fd0000000000000", "3fd0000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "tie-order-descending",
+      "tags": ["tie"],
+      "description": "ties at several levels: order() keeps ascending index within each tie",
+      "inputs": {
+        "alpha": [
+          ["3fb999999999999a", "3fc999999999999a", "3fb999999999999a", "3fc999999999999a", "3fb999999999999a", "3fc999999999999a", "3fb999999999999a"]
+        ],
+        "V": ["3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fe0000000000000",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fc999999999999a", "3fc999999999999a", "3fc999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          "cumsum": ["3fc999999999999a", "3fd999999999999a", "3fe3333333333334", "3fe6666666666667", "3fe999999999999a", "3feccccccccccccd", "3ff0000000000000"],
+          "n": 3,
+          "order": [2, 4, 6, 1, 3, 5, 7],
+          "members": [2, 4, 6],
+          "claimed_coverage": "3fe3333333333334",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [2, 4, 6]
+            }
+          ],
+          "coverage": ["3fe3333333333334"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fe0000000000000"
+        },
+        "messages": [],
+        "pip": ["3fb9999999999998", "3fc9999999999998", "3fb9999999999998", "3fc9999999999998", "3fb9999999999998", "3fc9999999999998", "3fb9999999999998"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "row-sum-below-coverage",
+      "tags": ["coverage", "boundary"],
+      "description": "0.3 + 0.3 + 0.3 < 0.95, so n = p + 1 and o[1:n] ends in NA: every variable is in",
+      "inputs": {
+        "alpha": [
+          ["3fd3333333333333", "3fd3333333333333", "3fd3333333333333"]
+        ],
+        "V": ["3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fd3333333333333", "3fd3333333333333", "3fd3333333333333"],
+          "cumsum": ["3fd3333333333333", "3fe3333333333333", "3feccccccccccccc"],
+          "n": 4,
+          "order": [1, 2, 3],
+          "members": [1, 2, 3],
+          "claimed_coverage": "3feccccccccccccc",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2, 3]
+            }
+          ],
+          "coverage": ["3feccccccccccccc"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fd3333333333334", "3fd3333333333334", "3fd3333333333334"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "coverage-half-ulp",
+      "tags": ["coverage", "boundary", "fp"],
+      "description": "0.5 + (0.45 - 2^-54) is half an ulp below 0.95 exactly, and rounds to 0.95: R stops at 2 variables where exact arithmetic needs 3",
+      "inputs": {
+        "alpha": [
+          ["3fe0000000000000", "3fdccccccccccccb", "3fa99999999999a8"]
+        ],
+        "V": ["3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fdccccccccccccb", "3fa99999999999a8"],
+          "cumsum": ["3fe0000000000000", "3fee666666666666", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3],
+          "members": [1, 2],
+          "claimed_coverage": "3fee666666666666",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2]
+            }
+          ],
+          "coverage": ["3fee666666666666"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe0000000000000", "3fdccccccccccccc", "3fa99999999999a0"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "coverage-long-double",
+      "tags": ["coverage", "boundary", "fp"],
+      "description": "0.5, 0.45 - 2^-53, then four 2^-55 and one 2^-56: R's cumsum accumulates in long double, and its fourth partial sum, half an ulp below 0.95, rounds to 0.95, so n = 4; exact arithmetic needs 6 terms; double accumulation never reaches 0.95",
+      "inputs": {
+        "alpha": [
+          ["3fe0000000000000", "3fdcccccccccccca", "3c80000000000000", "3c80000000000000", "3c80000000000000", "3c80000000000000", "3c70000000000000"]
+        ],
+        "V": ["3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fdcccccccccccca", "3c80000000000000", "3c80000000000000", "3c80000000000000", "3c80000000000000", "3c70000000000000"],
+          "cumsum": ["3fe0000000000000", "3fee666666666665", "3fee666666666665", "3fee666666666666", "3fee666666666666", "3fee666666666666", "3fee666666666666"],
+          "n": 4,
+          "order": [1, 2, 3, 4, 5, 6, 7],
+          "members": [1, 2, 3, 4],
+          "claimed_coverage": "3fee666666666666",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2, 3, 4]
+            }
+          ],
+          "coverage": ["3fee666666666666"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe0000000000000", "3fdcccccccccccca", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "coverage-levels-0.5",
+      "tags": ["coverage"],
+      "description": "coverage 0.5 on a spread row",
+      "inputs": {
+        "alpha": [
+          ["3fa999999999999a", "3fd999999999999a", "3fd3333333333333", "3fc3333333333333", "3fb999999999999a"]
+        ],
+        "V": ["3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fe0000000000000",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fd999999999999a", "3fd3333333333333", "3fc3333333333333", "3fb999999999999a", "3fa999999999999a"],
+          "cumsum": ["3fd999999999999a", "3fe6666666666666", "3feb333333333333", "3fee666666666666", "3ff0000000000000"],
+          "n": 2,
+          "order": [2, 3, 4, 5, 1],
+          "members": [2, 3],
+          "claimed_coverage": "3fe6666666666666",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [2, 3]
+            }
+          ],
+          "coverage": ["3fe6666666666666"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fe0000000000000"
+        },
+        "messages": [],
+        "pip": ["3fa99999999999a0", "3fd999999999999a", "3fd3333333333334", "3fc3333333333334", "3fb9999999999998"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "coverage-levels-0.9",
+      "tags": ["coverage"],
+      "description": "coverage 0.9 on the same row",
+      "inputs": {
+        "alpha": [
+          ["3fa999999999999a", "3fd999999999999a", "3fd3333333333333", "3fc3333333333333", "3fb999999999999a"]
+        ],
+        "V": ["3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3feccccccccccccd",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fd999999999999a", "3fd3333333333333", "3fc3333333333333", "3fb999999999999a", "3fa999999999999a"],
+          "cumsum": ["3fd999999999999a", "3fe6666666666666", "3feb333333333333", "3fee666666666666", "3ff0000000000000"],
+          "n": 4,
+          "order": [2, 3, 4, 5, 1],
+          "members": [2, 3, 4, 5],
+          "claimed_coverage": "3fee666666666666",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [2, 3, 4, 5]
+            }
+          ],
+          "coverage": ["3fee666666666666"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3feccccccccccccd"
+        },
+        "messages": [],
+        "pip": ["3fa99999999999a0", "3fd999999999999a", "3fd3333333333334", "3fc3333333333334", "3fb9999999999998"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "coverage-levels-0.99",
+      "tags": ["coverage"],
+      "description": "coverage 0.99 on the same row",
+      "inputs": {
+        "alpha": [
+          ["3fa999999999999a", "3fd999999999999a", "3fd3333333333333", "3fc3333333333333", "3fb999999999999a"]
+        ],
+        "V": ["3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fefae147ae147ae",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fd999999999999a", "3fd3333333333333", "3fc3333333333333", "3fb999999999999a", "3fa999999999999a"],
+          "cumsum": ["3fd999999999999a", "3fe6666666666666", "3feb333333333333", "3fee666666666666", "3ff0000000000000"],
+          "n": 5,
+          "order": [2, 3, 4, 5, 1],
+          "members": [1, 2, 3, 4, 5],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2, 3, 4, 5]
+            }
+          ],
+          "coverage": ["3ff0000000000000"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fefae147ae147ae"
+        },
+        "messages": [],
+        "pip": ["3fa99999999999a0", "3fd999999999999a", "3fd3333333333334", "3fc3333333333334", "3fb9999999999998"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "singleton",
+      "tags": ["coverage"],
+      "description": "one variable carries 0.97: a set of one with purity 1",
+      "inputs": {
+        "alpha": [
+          ["3f847ae147ae147b", "3fef0a3d70a3d70a", "3f847ae147ae147b", "3f847ae147ae147b"]
+        ],
+        "V": ["3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3fd3333333333333", "3fd3333333333333", "3fd3333333333333"],
+          ["3fd3333333333333", "3ff0000000000000", "3fd3333333333333", "3fd3333333333333"],
+          ["3fd3333333333333", "3fd3333333333333", "3ff0000000000000", "3fd3333333333333"],
+          ["3fd3333333333333", "3fd3333333333333", "3fd3333333333333", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fef0a3d70a3d70a", "3f847ae147ae147b", "3f847ae147ae147b", "3f847ae147ae147b"],
+          "cumsum": ["3fef0a3d70a3d70a", "3fef5c28f5c28f5c", "3fefae147ae147ae", "3ff0000000000000"],
+          "n": 1,
+          "order": [2, 1, 3, 4],
+          "members": [2],
+          "claimed_coverage": "3fef0a3d70a3d70a",
+          "purity": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [2]
+            }
+          ],
+          "coverage": ["3fef0a3d70a3d70a"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3f847ae147ae1480", "3fef0a3d70a3d70a", "3f847ae147ae1480", "3f847ae147ae1480"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "dedup-equal-sets",
+      "tags": ["dedup"],
+      "description": "effects 1 and 2 select the same set; dedup keeps effect 1",
+      "inputs": {
+        "alpha": [
+          ["3fe3333333333333", "3fd999999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["3fdccccccccccccd", "3fe199999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000", "0000000000000000"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3feccccccccccccd", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fe999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe999999999999a", "3ff0000000000000", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe3333333333333", "3fd999999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe3333333333333", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4, 5, 6],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe199999999999a", "3fdccccccccccccd", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe199999999999a", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [2, 1, 3, 4, 5, 6],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [4, 5, 1, 2, 3, 6],
+          "members": [4, 5],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fe999999999999a", "3fe999999999999a", "3fe999999999999a"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2]
+            },
+            {
+              "name": "L3",
+              "members": [4, 5]
+            }
+          ],
+          "coverage": ["3ff0000000000000", "3ff0000000000000"],
+          "cs_index": [1, 3],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1", "L3"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+              ["3fe999999999999a", "3fe999999999999a", "3fe999999999999a"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe8f5c28f5c28f6", "3fe75c28f5c28f5c", "0000000000000000", "3fe0000000000000", "3fe0000000000000", "0000000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "dedup-false",
+      "tags": ["dedup"],
+      "description": "as dedup-equal-sets with dedup = FALSE: both are kept",
+      "inputs": {
+        "alpha": [
+          ["3fe3333333333333", "3fd999999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["3fdccccccccccccd", "3fe199999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000", "0000000000000000"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3feccccccccccccd", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fe999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe999999999999a", "3ff0000000000000", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": false,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe3333333333333", "3fd999999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe3333333333333", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4, 5, 6],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe199999999999a", "3fdccccccccccccd", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe199999999999a", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [2, 1, 3, 4, 5, 6],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [4, 5, 1, 2, 3, 6],
+          "members": [4, 5],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fe999999999999a", "3fe999999999999a", "3fe999999999999a"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2]
+            },
+            {
+              "name": "L2",
+              "members": [1, 2]
+            },
+            {
+              "name": "L3",
+              "members": [4, 5]
+            }
+          ],
+          "coverage": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "cs_index": [1, 2, 3],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1", "L2", "L3"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+              ["3fe999999999999a", "3fe999999999999a", "3fe999999999999a"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe8f5c28f5c28f6", "3fe75c28f5c28f5c", "0000000000000000", "3fe0000000000000", "3fe0000000000000", "0000000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "dedup-after-filtered",
+      "tags": ["dedup", "quirk"],
+      "description": "effect 1 has V = 0 and is filtered; effect 2 selects the same set and is dropped by duplicated() too, so that set vanishes; effect 3 remains",
+      "inputs": {
+        "alpha": [
+          ["3fe3333333333333", "3fd999999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["3fdccccccccccccd", "3fe199999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000", "0000000000000000"]
+        ],
+        "V": ["0000000000000000", "3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3feccccccccccccd", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fe999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe999999999999a", "3ff0000000000000", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe3333333333333", "3fd999999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe3333333333333", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4, 5, 6],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe199999999999a", "3fdccccccccccccd", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe199999999999a", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [2, 1, 3, 4, 5, 6],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [4, 5, 1, 2, 3, 6],
+          "members": [4, 5],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fe999999999999a", "3fe999999999999a", "3fe999999999999a"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L3",
+              "members": [4, 5]
+            }
+          ],
+          "coverage": ["3ff0000000000000"],
+          "cs_index": [3],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L3"],
+            "values": [
+              ["3fe999999999999a", "3fe999999999999a", "3fe999999999999a"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fdccccccccccccc", "3fe199999999999a", "0000000000000000", "3fe0000000000000", "3fe0000000000000", "0000000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "dedup-after-null",
+      "tags": ["dedup", "quirk", "null"],
+      "description": "effect 1's set holds the null column 6 and is excluded; effect 2 repeats it and is dropped as a duplicate",
+      "inputs": {
+        "alpha": [
+          ["0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "3fd999999999999a", "3fe3333333333333"],
+          ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+        "null_index": 6,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3feccccccccccccd", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3feccccccccccccd"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [5, 6, 1, 2, 3, 4],
+          "members": [5, 6],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe3333333333333", "3fd999999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe3333333333333", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [6, 5, 1, 2, 3, 4],
+          "members": [5, 6],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4, 5, 6],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L3",
+              "members": [1, 2]
+            }
+          ],
+          "coverage": ["3ff0000000000000"],
+          "cs_index": [3],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L3"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "3fe6666666666666"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "dedup-no-purity",
+      "tags": ["dedup", "no-purity"],
+      "description": "dedup without X or Xcorr: names carry the effect indices",
+      "inputs": {
+        "alpha": [
+          ["3fe3333333333333", "3fd999999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["3fdccccccccccccd", "3fe199999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000", "0000000000000000"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000", "3ddb7cdfd9d7bdbb"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": null,
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe3333333333333", "3fd999999999999a", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe3333333333333", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4, 5, 6],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": null
+        },
+        {
+          "sorted": ["3fe199999999999a", "3fdccccccccccccd", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe199999999999a", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [2, 1, 3, 4, 5, 6],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": null
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [4, 5, 1, 2, 3, 6],
+          "members": [4, 5],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": null
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2]
+            }
+          ],
+          "coverage": ["3ff0000000000000"],
+          "cs_index": null,
+          "purity": null,
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [
+          {
+            "class": "message",
+            "text": "WARNING: Neither X nor Xcorr was provided; purity filtering is skipped and min_abs_corr will have no effect. Pass X or Xcorr to enable the purity filter.\n"
+          }
+        ],
+        "pip": ["3fe8f5c28f5c28f6", "3fe75c28f5c28f5c", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "purity-filter-and-order",
+      "tags": ["purity", "order", "tie"],
+      "description": "sets with min |corr| 0.9, 0.4, 0.95, 0.9: the 0.4 set is dropped and the rest ordered 0.95, 0.9 (effect 1), 0.9 (effect 4)",
+      "inputs": {
+        "alpha": [
+          ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3feccccccccccccd", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fd999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fd999999999999a", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fee666666666666", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fee666666666666", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3feccccccccccccd"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4, 5, 6, 7, 8],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [3, 4, 1, 2, 5, 6, 7, 8],
+          "members": [3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fd999999999999a", "3fd999999999999a", "3fd999999999999a"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [5, 6, 1, 2, 3, 4, 7, 8],
+          "members": [5, 6],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fee666666666666", "3fee666666666666", "3fee666666666666"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [7, 8, 1, 2, 3, 4, 5, 6],
+          "members": [7, 8],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L3",
+              "members": [5, 6]
+            },
+            {
+              "name": "L1",
+              "members": [1, 2]
+            },
+            {
+              "name": "L4",
+              "members": [7, 8]
+            }
+          ],
+          "coverage": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "cs_index": [3, 1, 4],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L3", "L1", "L4"],
+            "values": [
+              ["3fee666666666666", "3fee666666666666", "3fee666666666666"],
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe0000000000000", "3fe0000000000000", "3fe0000000000000", "3fe0000000000000", "3fe0000000000000", "3fe0000000000000", "3fe0000000000000", "3fe0000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "purity-median-only",
+      "tags": ["purity", "order"],
+      "description": "min_abs_corr NULL, median_abs_corr 0.6: filter and order on the median column",
+      "inputs": {
+        "alpha": [
+          ["3fd999999999999a", "3fd3333333333333", "3fd3333333333333", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "3fd999999999999a", "3fd3333333333333", "3fd3333333333333", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "3fd999999999999a", "3fd3333333333333", "3fd3333333333333"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3fc999999999999a", "3fe6666666666666", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fc999999999999a", "3ff0000000000000", "3fe6666666666666", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fe6666666666666", "3fe6666666666666", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fe0000000000000", "3fe0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe0000000000000", "3ff0000000000000", "3fe0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe0000000000000", "3fe0000000000000", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fe4cccccccccccd", "3fe999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe4cccccccccccd", "3ff0000000000000", "3fe999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe999999999999a", "3fe999999999999a", "3ff0000000000000"]
+        ],
+        "min_abs_corr": null,
+        "median_abs_corr": "3fe3333333333333",
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fd999999999999a", "3fd3333333333333", "3fd3333333333333", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fd999999999999a", "3fe6666666666666", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 3,
+          "order": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          "members": [1, 2, 3],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fc999999999999a", "3fe1111111111111", "3fe6666666666666"]
+        },
+        {
+          "sorted": ["3fd999999999999a", "3fd3333333333333", "3fd3333333333333", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fd999999999999a", "3fe6666666666666", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 3,
+          "order": [4, 5, 6, 1, 2, 3, 7, 8, 9],
+          "members": [4, 5, 6],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fe0000000000000", "3fe0000000000000", "3fe0000000000000"]
+        },
+        {
+          "sorted": ["3fd999999999999a", "3fd3333333333333", "3fd3333333333333", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fd999999999999a", "3fe6666666666666", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 3,
+          "order": [7, 8, 9, 1, 2, 3, 4, 5, 6],
+          "members": [7, 8, 9],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fe4cccccccccccd", "3fe8000000000000", "3fe999999999999a"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L3",
+              "members": [7, 8, 9]
+            },
+            {
+              "name": "L1",
+              "members": [1, 2, 3]
+            }
+          ],
+          "coverage": ["3ff0000000000000", "3ff0000000000000"],
+          "cs_index": [3, 1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L3", "L1"],
+            "values": [
+              ["3fe4cccccccccccd", "3fe8000000000000", "3fe999999999999a"],
+              ["3fc999999999999a", "3fe1111111111111", "3fe6666666666666"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fd999999999999a", "3fd3333333333334", "3fd3333333333334", "3fd999999999999a", "3fd3333333333334", "3fd3333333333334", "3fd999999999999a", "3fd3333333333334", "3fd3333333333334"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "purity-min-or-median",
+      "tags": ["purity", "message"],
+      "description": "both thresholds: a set passes on either (OR), with a hint message",
+      "inputs": {
+        "alpha": [
+          ["3fd999999999999a", "3fd3333333333333", "3fd3333333333333", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "3fd999999999999a", "3fd3333333333333", "3fd3333333333333", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "3fd999999999999a", "3fd3333333333333", "3fd3333333333333"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3fc999999999999a", "3fe6666666666666", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fc999999999999a", "3ff0000000000000", "3fe6666666666666", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fe6666666666666", "3fe6666666666666", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fe0000000000000", "3fe0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe0000000000000", "3ff0000000000000", "3fe0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe0000000000000", "3fe0000000000000", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fe4cccccccccccd", "3fe999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe4cccccccccccd", "3ff0000000000000", "3fe999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe999999999999a", "3fe999999999999a", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe8000000000000",
+        "median_abs_corr": "3fe3333333333333",
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fd999999999999a", "3fd3333333333333", "3fd3333333333333", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fd999999999999a", "3fe6666666666666", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 3,
+          "order": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          "members": [1, 2, 3],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fc999999999999a", "3fe1111111111111", "3fe6666666666666"]
+        },
+        {
+          "sorted": ["3fd999999999999a", "3fd3333333333333", "3fd3333333333333", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fd999999999999a", "3fe6666666666666", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 3,
+          "order": [4, 5, 6, 1, 2, 3, 7, 8, 9],
+          "members": [4, 5, 6],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fe0000000000000", "3fe0000000000000", "3fe0000000000000"]
+        },
+        {
+          "sorted": ["3fd999999999999a", "3fd3333333333333", "3fd3333333333333", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fd999999999999a", "3fe6666666666666", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 3,
+          "order": [7, 8, 9, 1, 2, 3, 4, 5, 6],
+          "members": [7, 8, 9],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fe4cccccccccccd", "3fe8000000000000", "3fe999999999999a"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L3",
+              "members": [7, 8, 9]
+            },
+            {
+              "name": "L1",
+              "members": [1, 2, 3]
+            }
+          ],
+          "coverage": ["3ff0000000000000", "3ff0000000000000"],
+          "cs_index": [3, 1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L3", "L1"],
+            "values": [
+              ["3fe4cccccccccccd", "3fe8000000000000", "3fe999999999999a"],
+              ["3fc999999999999a", "3fe1111111111111", "3fe6666666666666"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [
+          {
+            "class": "message",
+            "text": "HINT: Both min_abs_corr and median_abs_corr are set; a credible set is kept if it clears EITHER threshold (OR), which retains more sets than either filter alone.\n"
+          }
+        ],
+        "pip": ["3fd999999999999a", "3fd3333333333334", "3fd3333333333334", "3fd999999999999a", "3fd3333333333334", "3fd3333333333334", "3fd999999999999a", "3fd3333333333334", "3fd3333333333334"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "purity-squared",
+      "tags": ["purity"],
+      "description": "squared = TRUE: threshold 0.5^2, columns named *.sq.corr",
+      "inputs": {
+        "alpha": [
+          ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3fe3333333333333", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fe3333333333333", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fdccccccccccccd", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fdccccccccccccd", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fe0000000000000"],
+          ["3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fb999999999999a", "3fe0000000000000", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": true,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4, 5, 6],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fd70a3d70a3d70a", "3fd70a3d70a3d70a", "3fd70a3d70a3d70a"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [3, 4, 1, 2, 5, 6],
+          "members": [3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fc9eb851eb851ec", "3fc9eb851eb851ec", "3fc9eb851eb851ec"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [5, 6, 1, 2, 3, 4],
+          "members": [5, 6],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fd0000000000000", "3fd0000000000000", "3fd0000000000000"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2]
+            },
+            {
+              "name": "L3",
+              "members": [5, 6]
+            }
+          ],
+          "coverage": ["3ff0000000000000", "3ff0000000000000"],
+          "cs_index": [1, 3],
+          "purity": {
+            "columns": ["min.sq.corr", "mean.sq.corr", "median.sq.corr"],
+            "rows": ["L1", "L3"],
+            "values": [
+              ["3fd70a3d70a3d70a", "3fd70a3d70a3d70a", "3fd70a3d70a3d70a"],
+              ["3fd0000000000000", "3fd0000000000000", "3fd0000000000000"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe0000000000000", "3fe0000000000000", "3fe0000000000000", "3fe0000000000000", "3fe0000000000000", "3fe0000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "purity-threshold-equal",
+      "tags": ["purity", "boundary"],
+      "description": "min |corr| exactly 0.5 passes: the filter is >=",
+      "inputs": {
+        "alpha": [
+          ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3fe0000000000000", "3fb999999999999a", "3fb999999999999a"],
+          ["3fe0000000000000", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fdf5c28f5c28f5c"],
+          ["3fb999999999999a", "3fb999999999999a", "3fdf5c28f5c28f5c", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fe0000000000000", "3fe0000000000000", "3fe0000000000000"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [3, 4, 1, 2],
+          "members": [3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fdf5c28f5c28f5c", "3fdf5c28f5c28f5c", "3fdf5c28f5c28f5c"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2]
+            }
+          ],
+          "coverage": ["3ff0000000000000"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3fe0000000000000", "3fe0000000000000", "3fe0000000000000"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe0000000000000", "3fe0000000000000", "3fe0000000000000", "3fe0000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "all-impure",
+      "tags": ["shape", "purity"],
+      "description": "every set fails the purity filter: cs NULL",
+      "inputs": {
+        "alpha": [
+          ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3fc999999999999a", "3fb999999999999a", "3fb999999999999a"],
+          ["3fc999999999999a", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3fd3333333333333"],
+          ["3fb999999999999a", "3fb999999999999a", "3fd3333333333333", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fc999999999999a", "3fc999999999999a", "3fc999999999999a"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [3, 4, 1, 2],
+          "members": [3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fd3333333333333", "3fd3333333333333", "3fd3333333333333"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": null,
+          "coverage": null,
+          "cs_index": null,
+          "purity": null,
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe0000000000000", "3fe0000000000000", "3fe0000000000000", "3fe0000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "none-included",
+      "tags": ["shape"],
+      "description": "every V is below 1e-9: the early return with cs NULL",
+      "inputs": {
+        "alpha": [
+          ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000"]
+        ],
+        "V": ["0000000000000000", "3e112e0be826d695"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3fb999999999999a", "3fb999999999999a"],
+          ["3feccccccccccccd", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3feccccccccccccd"],
+          ["3fb999999999999a", "3fb999999999999a", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [3, 4, 1, 2],
+          "members": [3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": null,
+          "coverage": null,
+          "cs_index": null,
+          "purity": null,
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "v-null",
+      "tags": ["shape"],
+      "description": "V is NULL: no effect is filtered by V",
+      "inputs": {
+        "alpha": [
+          ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "3fe0000000000000", "3fe0000000000000"]
+        ],
+        "V": null,
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3fb999999999999a", "3fb999999999999a"],
+          ["3feccccccccccccd", "3ff0000000000000", "3fb999999999999a", "3fb999999999999a"],
+          ["3fb999999999999a", "3fb999999999999a", "3ff0000000000000", "3feccccccccccccd"],
+          ["3fb999999999999a", "3fb999999999999a", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [3, 4, 1, 2],
+          "members": [3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2]
+            },
+            {
+              "name": "L2",
+              "members": [3, 4]
+            }
+          ],
+          "coverage": ["3ff0000000000000", "3ff0000000000000"],
+          "cs_index": [1, 2],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1", "L2"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe0000000000000", "3fe0000000000000", "3fe0000000000000", "3fe0000000000000"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "with-X",
+      "tags": ["purity", "X"],
+      "description": "purity from X through safe_cor rather than Xcorr",
+      "inputs": {
+        "alpha": [
+          ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          ["0000000000000000", "0000000000000000", "3fe3333333333333", "3fd999999999999a"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": [
+          ["bfe40be8dcb2f8f7", "bfc6223991373740", "3fed68433b9a4863", "400d173793df8cbc"],
+          ["3fc7819fdbd4cf06", "3fd33cf83e3cb816", "3fe90742b514f078", "3fe2732fbb3d5dbd"],
+          ["bfeabd78373ce57a", "bff05a1d7f2d0c76", "3fb316b0d4faf37a", "3feb3272b1ee6a69"],
+          ["3ff986452991e538", "3fedc9b1a2ab5237", "bfffd462719f9aee", "c000c693e56a6b49"],
+          ["3fd516a7c3ee6330", "3fe557f5385a8f27", "3fe3d59cce8da610", "c001130866702861"],
+          ["bfea4146e9a60afd", "bfeaafb4b1f1acc8", "bfacbce7f94917f2", "bfec5b13daed860d"],
+          ["3fdf32099fd33d41", "3fdee2758f092f9c", "bfc3f11b6f14e1b5", "bfee3852c9da2afa"],
+          ["3fe7a05b21cb7b8d", "3ff057f6c3fa937f", "bff78833a6d5c861", "bff96e18dc38a33d"],
+          ["3fe26ccd035ff319", "3fea4f08b6f6f108", "bfde9a02b0516a73", "3ffb8ce7bc99c229"],
+          ["bfd38b7bbbda8b07", "bfc048addaf48f23", "3fdabf8df52c9a9e", "3fff1bd309625dbe"]
+        ],
+        "Xcorr": null,
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [1, 2, 3, 4],
+          "members": [1, 2],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fed2cffd6ec9c95", "3fed2cffd6ec9c95", "3fed2cffd6ec9c95"]
+        },
+        {
+          "sorted": ["3fe3333333333333", "3fd999999999999a", "0000000000000000", "0000000000000000"],
+          "cumsum": ["3fe3333333333333", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+          "n": 2,
+          "order": [3, 4, 1, 2],
+          "members": [3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3fe1ece7b9180aab", "3fe1ece7b9180aab", "3fe1ece7b9180aab"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2]
+            },
+            {
+              "name": "L2",
+              "members": [3, 4]
+            }
+          ],
+          "coverage": ["3ff0000000000000", "3ff0000000000000"],
+          "cs_index": [1, 2],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1", "L2"],
+            "values": [
+              ["3fed2cffd6ec9c95", "3fed2cffd6ec9c95", "3fed2cffd6ec9c95"],
+              ["3fe1ece7b9180aab", "3fe1ece7b9180aab", "3fe1ece7b9180aab"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe0000000000000", "3fe0000000000000", "3fe3333333333333", "3fd999999999999a"]
+      },
+      "pip_exact": false
+    },
+    {
+      "id": "pip-dyadic",
+      "tags": ["pip"],
+      "description": "alpha in multiples of 1/16: every PIP product is exact, so R's PIP equals 1 - prod(1 - alpha)",
+      "inputs": {
+        "alpha": [
+          ["3fe0000000000000", "3fd0000000000000", "3fc0000000000000", "3fc0000000000000"],
+          ["3fb0000000000000", "3fe2000000000000", "3fd0000000000000", "3fc0000000000000"],
+          ["3fd0000000000000", "3fd0000000000000", "3fd0000000000000", "3fd0000000000000"]
+        ],
+        "V": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000"],
+        "null_index": 0,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fd0000000000000", "3fc0000000000000", "3fc0000000000000"],
+          "cumsum": ["3fe0000000000000", "3fe8000000000000", "3fec000000000000", "3ff0000000000000"],
+          "n": 4,
+          "order": [1, 2, 3, 4],
+          "members": [1, 2, 3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe2000000000000", "3fd0000000000000", "3fc0000000000000", "3fb0000000000000"],
+          "cumsum": ["3fe2000000000000", "3fea000000000000", "3fee000000000000", "3ff0000000000000"],
+          "n": 4,
+          "order": [2, 3, 4, 1],
+          "members": [1, 2, 3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fd0000000000000", "3fd0000000000000", "3fd0000000000000", "3fd0000000000000"],
+          "cumsum": ["3fd0000000000000", "3fe0000000000000", "3fe8000000000000", "3ff0000000000000"],
+          "n": 4,
+          "order": [1, 2, 3, 4],
+          "members": [1, 2, 3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": [
+            {
+              "name": "L1",
+              "members": [1, 2, 3, 4]
+            }
+          ],
+          "coverage": ["3ff0000000000000"],
+          "cs_index": [1],
+          "purity": {
+            "columns": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "rows": ["L1"],
+            "values": [
+              ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+            ]
+          },
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe4c00000000000", "3fe8200000000000", "3fe0400000000000", "3fdb400000000000"]
+      },
+      "pip_exact": true
+    },
+    {
+      "id": "pip-pruned",
+      "tags": ["pip", "prune", "null"],
+      "description": "V[2] = 0 drops effect 2 from the PIP and null_index = 4 drops column 4",
+      "inputs": {
+        "alpha": [
+          ["3fe0000000000000", "3fd0000000000000", "3fc0000000000000", "3fc0000000000000"],
+          ["3fb0000000000000", "3fe2000000000000", "3fd0000000000000", "3fc0000000000000"],
+          ["3fd0000000000000", "3fd0000000000000", "3fd0000000000000", "3fd0000000000000"]
+        ],
+        "V": ["3ff0000000000000", "0000000000000000", "3ff0000000000000"],
+        "null_index": 4,
+        "coverage": "3fee666666666666",
+        "X": null,
+        "Xcorr": [
+          ["3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000", "3feccccccccccccd"],
+          ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd", "3ff0000000000000"]
+        ],
+        "min_abs_corr": "3fe0000000000000",
+        "median_abs_corr": null,
+        "dedup": true,
+        "squared": false,
+        "n_purity": "auto",
+        "pip_prior_tol": "3e112e0be826d695"
+      },
+      "effects": [
+        {
+          "sorted": ["3fe0000000000000", "3fd0000000000000", "3fc0000000000000", "3fc0000000000000"],
+          "cumsum": ["3fe0000000000000", "3fe8000000000000", "3fec000000000000", "3ff0000000000000"],
+          "n": 4,
+          "order": [1, 2, 3, 4],
+          "members": [1, 2, 3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fe2000000000000", "3fd0000000000000", "3fc0000000000000", "3fb0000000000000"],
+          "cumsum": ["3fe2000000000000", "3fea000000000000", "3fee000000000000", "3ff0000000000000"],
+          "n": 4,
+          "order": [2, 3, 4, 1],
+          "members": [1, 2, 3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        },
+        {
+          "sorted": ["3fd0000000000000", "3fd0000000000000", "3fd0000000000000", "3fd0000000000000"],
+          "cumsum": ["3fd0000000000000", "3fe0000000000000", "3fe8000000000000", "3ff0000000000000"],
+          "n": 4,
+          "order": [1, 2, 3, 4],
+          "members": [1, 2, 3, 4],
+          "claimed_coverage": "3ff0000000000000",
+          "purity": ["3feccccccccccccd", "3feccccccccccccd", "3feccccccccccccd"]
+        }
+      ],
+      "expected": {
+        "sets": {
+          "cs": null,
+          "coverage": null,
+          "cs_index": null,
+          "purity": null,
+          "requested_coverage": "3fee666666666666"
+        },
+        "messages": [],
+        "pip": ["3fe4000000000000", "3fdc000000000000", "3fd6000000000000"]
+      },
+      "pip_exact": true
+    }
+  ]
+}

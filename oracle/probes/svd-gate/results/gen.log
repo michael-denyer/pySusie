@@ -1,0 +1,37 @@
+fixed matrices: 91, traced: 15, total: 106, wall 1322 s
+matrices on which R's La.svd stops with a dgesdd error code: 1
+traced La.svd calls by jobu: N 0, S 15, A 0
+La_library: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0, La_version: 3.12.0
+--- vignette chunks
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+susie_unmappable_effects.Rmd	```{r}	ok
+--- test files
+test_susie_utils.R	ok	tests ok 87 skip 1 error 1	svd calls 2	new matrices 2	2 s
+test_individual_data_methods.R	ok	tests ok 39 skip 0 error 0	svd calls 3	new matrices 3	0 s
+test_sufficient_stats_methods.R	ok	tests ok 54 skip 0 error 1	svd calls 0	new matrices 0	0 s
+test_model_methods.R	ok	tests ok 33 skip 0 error 0	svd calls 0	new matrices 0	1 s
+test_rss_lambda_methods.R	ok	tests ok 55 skip 0 error 0	svd calls 4	new matrices 4	1 s
+test_susie_rss_multi_panel.R	ok	tests ok 4 skip 0 error 0	svd calls 1	new matrices 1	1 s
+test_susie_constructors.R	ok	tests ok 152 skip 0 error 0	svd calls 3	new matrices 3	1 s
+test_susie_ash_ss_equivalence.R	ok	tests ok 8 skip 0 error 0	svd calls 0	new matrices 0	1 s
+test_generic_methods.R	ok	tests ok 15 skip 0 error 0	svd calls 0	new matrices 0	0 s

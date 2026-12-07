@@ -1,0 +1,51 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "simple-crossprod-07",
+  "call": "crossprod(X, Y)",
+  "seed": null,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "aarch64-apple-darwin20",
+    "sizeof_longdouble": 8,
+    "blas": "/private/tmp/rblas-ref/libRblas.dylib",
+    "lapack": "/Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib",
+    "glibc": null,
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    }
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [7, 6],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [7],
+        "file": "v0002.f64"
+      }
+    ],
+    "names": ["X", "Y"]
+  },
+  "output": {
+    "kind": "f64",
+    "shape": [6, 1],
+    "file": "v0003.f64"
+  },
+  "messages": [],
+  "trace": []
+}

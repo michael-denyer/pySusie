@@ -1,0 +1,143 @@
+# susie-rs macOS arm64 oracle lock. Regenerate with: oracle/macos/run.sh oracle/manifest.R --write
+# Lines starting with '#' are provenance and are not checked.
+# lapack_source R-4.5.2.tar.gz from CRAN, 40546249 bytes, computed; CRAN publishes none:
+#   md5 11dcc10582f785990e0495642277e3e0
+#   sha256 0d71ff7106ec69cd7c67e1e95ed1a3cee355880931f2eb78c530014a9e379f20
+#   crates/susie-lapack/fortran-macos is oracle/macos/extract_lapack.py's output from it
+# departs from oracle/oracle.lock: Rcpp 1.1.0 (Linux 1.1.1)
+# departs from oracle/oracle.lock: RcppArmadillo 15.0.2-2 (Linux 15.2.3-1)
+# departs from oracle/oracle.lock: RcppParallel 6.2.1 (Linux 5.1.11-2)
+# departs from oracle/oracle.lock: cpp11 0.5.2 (Linux 0.5.3)
+# departs from oracle/oracle.lock: ggplot2 4.0.1 (Linux 4.0.2)
+# departs from oracle/oracle.lock: irlba 2.4.1 (Linux 2.3.7)
+# departs from oracle/oracle.lock: isoband 0.2.7 (Linux 0.3.0)
+# departs from oracle/oracle.lock: lifecycle 1.0.4 (Linux 1.0.5)
+# departs from oracle/oracle.lock: rlang 1.1.6 (Linux 1.1.7)
+# departs from oracle/oracle.lock: vctrs 0.6.5 (Linux 0.7.1)
+# departs from oracle/oracle.lock: viridisLite 0.4.2 (Linux 0.4.3)
+r_version R version 4.5.2 (2025-10-31)
+platform aarch64-apple-darwin20
+os macOS 27.0.1 26A434
+sizeof_longdouble 8
+blas libRblas.0.dylib (reference BLAS, loaded from a copy)
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib
+lapack_version 3.12.1
+lapack_fc GNU Fortran2008 14.2.0
+rng_kind Mersenne-Twister Inversion Rejection
+cflags -falign-functions=64 -Wall -g -O2
+cxxflags -falign-functions=64 -Wall -g -O2
+fflags -Wall -g -O2
+susier_cxx Apple clang version 21.0.0 (clang-2100.4.1.1)
+susier_sha 4134b03dceb0e7c0e1a8885a926781ba4b0d6743
+package Matrix 1.7-4
+package R6 2.6.1
+package RColorBrewer 1.1-3
+package Rcpp 1.1.0
+package RcppArmadillo 15.0.2-2
+package RcppParallel 6.2.1
+package Rfast 2.1.5.2
+package S7 0.2.1
+package cli 3.6.5
+package cpp11 0.5.2
+package cpp11armadillo 0.5.4
+package crayon 1.5.3
+package farver 2.1.2
+package ggplot2 4.0.1
+package glue 1.8.0
+package grDevices 4.5.2
+package graphics 4.5.2
+package grid 4.5.2
+package gtable 0.3.6
+package irlba 2.4.1
+package isoband 0.2.7
+package jsonlite 2.0.0
+package labeling 0.4.3
+package lattice 0.22-7
+package lifecycle 1.0.4
+package matrixStats 1.5.0
+package methods 4.5.2
+package mixsqp 0.3-54
+package plyr 1.8.9
+package reshape 0.8.10
+package rlang 1.1.6
+package scales 1.4.0
+package stats 4.5.2
+package susieR 2.0.0
+package utils 4.5.2
+package vctrs 0.6.5
+package viridisLite 0.4.2
+package withr 3.0.2
+package zigg 0.0.2
+binds libRblas R_HOME/lib/libR.dylib
+binds none R_HOME/lib/libRblas.0.dylib
+binds libRblas R_HOME/lib/libRlapack.dylib
+binds libRblas,libRlapack Matrix/libs/Matrix.so
+binds none Rcpp/libs/Rcpp.so
+binds libRblas,libRlapack RcppArmadillo/libs/RcppArmadillo.so
+binds none S7/libs/S7.so
+binds none cli/libs/cli.so
+binds none dplyr/libs/dplyr.so
+binds none farver/libs/farver.so
+binds none glue/libs/glue.so
+binds none grDevices/libs/grDevices.so
+binds none graphics/libs/graphics.so
+binds none grid/libs/grid.so
+binds none isoband/libs/isoband.so
+binds none jsonlite/libs/jsonlite.so
+binds none lattice/libs/lattice.so
+binds none magrittr/libs/magrittr.so
+binds none matrixStats/libs/matrixStats.so
+binds none methods/libs/methods.so
+binds none plyr/libs/plyr.so
+binds none rlang/libs/rlang.so
+binds libRblas,libRlapack stats/libs/stats.so
+binds none tibble/libs/tibble.so
+binds none tools/libs/tools.so
+binds none utils/libs/utils.so
+binds none vctrs/libs/vctrs.so
+binds libRlapack R_HOME/modules/lapack.so
+binds none RcppParallel/lib/libtbb.dylib
+binds none RcppParallel/lib/libtbbmalloc.dylib
+binds none RcppParallel/libs/RcppParallel.so
+binds libRblas,libRlapack Rfast/libs/Rfast.so
+binds Accelerate irlba/libs/irlba.so
+binds libRblas,libRlapack mixsqp/libs/mixsqp.so
+binds libRblas susieR/libs/susieR.so
+binds none zigg/libs/zigg.so
+sha256 75afae94d2f2990c06222ff717cd7fb6acf838dca51a773f5cecf45a6453da2d R_HOME/lib/libR.dylib
+sha256 71b674899f7f555adfb4c0846e88b442b4f70850a3bc2f1bf407e2c51572f049 R_HOME/lib/libRblas.0.dylib
+sha256 1934b496576deca04477ac4685651b57a61c9b55be03cadd7678764a7e0c3e95 R_HOME/lib/libRlapack.dylib
+sha256 300f9138785504070c43c6c78578a66301d7508e361aec72b0123af4bfc355ef Matrix/libs/Matrix.so
+sha256 aeee6888edc1693f796ceaed0a79787fadf3f094f11c9a0be547442a76463fe0 Rcpp/libs/Rcpp.so
+sha256 1a7a506f4427f6e5397e673cafa2cd4cc4068cc85e1e12a731caeaf782aa35cc RcppArmadillo/libs/RcppArmadillo.so
+sha256 0d8098461a9866aeaee92edaec8957fffef3276fe9d721c42bc703ce52d5a963 S7/libs/S7.so
+sha256 01753815e78b41884c03aeeb0372d30f0766586d36271a00d7d0f5abb96ece17 cli/libs/cli.so
+sha256 e897edfba9b839fc8145864620897c9be3dcf9cf1ca37979cfd921bf05efd446 dplyr/libs/dplyr.so
+sha256 f8fcb55e8d7782fd0f198445d3ecb0749c71713b98e1eb26dfcb73617de1952a farver/libs/farver.so
+sha256 52a4ec3683f47b033c0d181f0d4743cbfaec9be9260fb7444b49f6043c5ab84b glue/libs/glue.so
+sha256 99622b09be92fa80b490d7c1d3afbbc6e4f04513300f4b37504a0d42d1a11e84 grDevices/libs/grDevices.so
+sha256 a6a9d317e0c4e4ff589d39ca79c40635c4378f4e910e13284e68a89c092870d4 graphics/libs/graphics.so
+sha256 b8008c8f1a19702915d4d998aadce579a8e2330686a8fa66e3c7871a72447282 grid/libs/grid.so
+sha256 eabd365e594561304f69ba89a1424ffdbd0d7bf23588004bb0f03e5eac8d1955 isoband/libs/isoband.so
+sha256 90c06c21470e8a367bfb11d87fb331e97f8e3d63d62f7d7cac66f7ff348af0e2 jsonlite/libs/jsonlite.so
+sha256 81d46ed0d83efa0bf0dcb7ec278d01b5b95c47d123db924423f7d75a92ad85fc lattice/libs/lattice.so
+sha256 f41be4866ecf0057301b0a79676e54dd2e0db5b25af3a08e452cab493c428a74 magrittr/libs/magrittr.so
+sha256 9e6e35d1fef56158bd737df758c217e8a10a70436cefb242c9341b82453c68cb matrixStats/libs/matrixStats.so
+sha256 3e08674a80b564a678ad115d4b934c573de093bc92a85f669379d5fecade9ba0 methods/libs/methods.so
+sha256 635e061c7d11236ba296d652b75b4fce016872da15427eb17ea7cfe42730a18c plyr/libs/plyr.so
+sha256 a0faac833439b592bee85b57b8c73932e37f5e787949e45ac8df97db4ef86cb7 rlang/libs/rlang.so
+sha256 7f8dc62a82e60a617e6f3539d98d7d23725b505da0ca74acd46acc7b09da442f stats/libs/stats.so
+sha256 901e9076a50cace923652ea358d2278d9bba7c3bf894e7ae176215b0853c73fc tibble/libs/tibble.so
+sha256 2dfd7851a632544fe5602799edb278ca00236a029bdf7ce74ac375453c57956b tools/libs/tools.so
+sha256 c31bd238faaf451231a71d46cae448116682ea66aeb21d769e00cbbcbed655ec utils/libs/utils.so
+sha256 76de9d3b3c6b898751908cd8e25989af72f7cec89e4e0195819b158ef5a36b24 vctrs/libs/vctrs.so
+sha256 f56001f5efe6c74ea4c4faa14cc8d1dfba7440aaae8f244b29e864ebfb5f84aa R_HOME/modules/lapack.so
+sha256 d50b0fae4c799789cef7b249bc40a5930113d85d5d2bbe1fe828377352e919ac RcppParallel/lib/libtbb.dylib
+sha256 e66cedca6293812b63b25fb0bdf74bc9ff2941de330656e6f517c292011e9bfd RcppParallel/lib/libtbbmalloc.dylib
+sha256 814165673b7e293c1b1078d2af284edf65c2c0fdacc2a3e56454b7c1976e1825 RcppParallel/libs/RcppParallel.so
+sha256 4d39ff5e205b096006348ba0568f09eec86bfe115cf3ade85eddaf44cffb5e66 Rfast/libs/Rfast.so
+sha256 835033b98b9255ffa8ac4a1117f70e9597a0e8b4deef2bc2d2637be7f0a9ee88 irlba/libs/irlba.so
+sha256 37b1143965c646133d0fa068df172b8e650b5d27002e9de350859467f7e53929 mixsqp/libs/mixsqp.so
+sha256 327e824ee7b21ab6942aa61135fb24bd09a98ac5573e500f969250ad1c97240c susieR/libs/susieR.so
+sha256 ceb1dd654bf72cdae0c60f45dfe3f745f2e4a1c11cf2a7cd20d5387dfd41be07 zigg/libs/zigg.so
+oracle_hash e1536af2abddb87331db1597dd54e998dfaa548408e219dc50129e7831b56204

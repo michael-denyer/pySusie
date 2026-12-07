@@ -1,0 +1,52 @@
+# cargo-deny policy for every Cargo.lock in the repository. docs/validation.md says how CI runs it.
+#
+#   cargo deny --manifest-path Cargo.toml check
+#   cargo deny --manifest-path tools/lint/Cargo.toml check
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+ignore = []
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+# The list is the policy, not a record of what the graph uses today.
+unused-allowed-license = "allow"
+# The port is GPL-2.0-or-later. A dependency is allowed when its licence lets the combined work be
+# distributed under GPL-2.0-or-later, or under GPL-3.0-or-later through the "or later" clause.
+# Apache-2.0 is in the list only for that reason: it is compatible with GPL
+# version 3, not with version 2 alone.
+allow = [
+    "GPL-2.0-or-later",
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-3-Clause-Open-MPI",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "CC0-1.0",
+    "Unlicense",
+    "Unicode-3.0",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+    { crate = "libm", reason = "R and Rust share the system libm; the libm crate computes exp, log and friends with different last bits" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

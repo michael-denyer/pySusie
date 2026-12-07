@@ -1,0 +1,3378 @@
+{
+ "slice": "slot",
+ "description": "slot_prior_betabinom and slot_prior_poisson as objects and in susie: what the constructors stop on, warm starts and the skip threshold, the batch schedule, the NIG method and a fixed mixture prior, the outer loops, and the getters on a fit with slot weights",
+ "cases": [
+  {
+   "id": "ctor-bb-default",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {},
+   "seed": 1
+  },
+  {
+   "id": "ctor-bb-a",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {
+    "a_beta": "2.5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ctor-bb-b",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {
+    "b_beta": "0.5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ctor-bb-uniform",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {
+    "a_beta": "1",
+    "b_beta": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ctor-bb-all",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {
+    "a_beta": "0.5",
+    "b_beta": "3",
+    "c_hat_init": "c(0.9, 0.1, 0.5)",
+    "skip_threshold_multiplier": "0.25"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ctor-po",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_poisson",
+   "args": {
+    "C": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ctor-po-nu",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_poisson",
+   "args": {
+    "C": "3",
+    "nu": "2.5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ctor-po-batch",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_poisson",
+   "args": {
+    "C": "3",
+    "update_schedule": "\"batch\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "ctor-po-partial",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_poisson",
+   "args": {
+    "C": "3",
+    "update_schedule": "\"seq\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "ctor-po-all",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_poisson",
+   "args": {
+    "C": "0.5",
+    "nu": "1",
+    "update_schedule": "\"sequential\"",
+    "c_hat_init": "c(0.2, 0.3)",
+    "skip_threshold_multiplier": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-ctor-bb-a-zero",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {
+    "a_beta": "0"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-ctor-bb-a-negative",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {
+    "a_beta": "-1",
+    "b_beta": "-1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-ctor-bb-a-na",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {
+    "a_beta": "NA_real_"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-ctor-bb-a-nan",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {
+    "a_beta": "NaN"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-ctor-bb-b-zero",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {
+    "b_beta": "0"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-ctor-bb-b-na",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {
+    "a_beta": "2",
+    "b_beta": "NA_real_"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "ctor-bb-inf",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_betabinom",
+   "args": {
+    "a_beta": "Inf",
+    "b_beta": "Inf"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-ctor-po-c-zero",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_poisson",
+   "args": {
+    "C": "0"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-ctor-po-c-na",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_poisson",
+   "args": {
+    "C": "NA_real_"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-ctor-po-nu-zero",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_poisson",
+   "args": {
+    "C": "2",
+    "nu": "0"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-ctor-po-nu-na",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_poisson",
+   "args": {
+    "C": "2",
+    "nu": "NA_real_"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-ctor-po-schedule",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_poisson",
+   "args": {
+    "C": "2",
+    "update_schedule": "\"bogus\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'arg' should be one of"
+  },
+  {
+   "id": "error-ctor-po-schedule-before-c",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "slot_prior_poisson",
+   "args": {
+    "C": "0",
+    "update_schedule": "\"bogus\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'arg' should be one of"
+  },
+  {
+   "id": "n3-l10",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-bb-default-l",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-l1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-bb-l2",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "2"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-bb-uniform",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(a_beta = 1, b_beta = 1)",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-bb-a-only",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(a_beta = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-b-only",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(b_beta = 6)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-sparse",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(a_beta = 0.2, b_beta = 20)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-dense",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(a_beta = 30, b_beta = 0.5)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(0.9, 0.8, 0.7, 0.2, 0.1))",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-bb-init-wrong-length",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(0.9, 0.8, 0.7))",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-init-zero-one",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(0, 1, 0.5, 1, 0))",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-init-above-one",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(1.5, 0.2, 0.2, 0.2, 0.2))",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-init-above-one-skip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(1.5, 0.2, 3, 0.2, 0.2), skip_threshold_multiplier = 0.5)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-init-above-one",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(c_hat_init = c(1.5, 0.2, 0.2, 0.2, 0.2), C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-batch-init-far-above-one",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(update_schedule = \"batch\", c_hat_init = c(10, 10, 10, 10, 10), C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-init-above-one-max-iter-1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(1.5, 0.2, 0.2, 0.2, 0.2))",
+    "max_iter": "1",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-init-integer",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(1L, 0L, 1L, 0L, 1L))",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-skip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.5)",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-bb-skip-one",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 1)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-skip-large",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 3)",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-bb-skip-negative",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = -1)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-skip-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(0.9, 0.8, 0.01, 0.02, 0.01), skip_threshold_multiplier = 0.9)",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-bb-skip-l10",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.9)",
+    "L": "10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-huge",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(a_beta = 1e300, b_beta = 1e-300)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-default-l",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-l1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-po-nu",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(nu = 2, C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-nu-small",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(nu = 0.01, C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-nu-large",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(nu = 500, C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-batch",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(update_schedule = \"batch\", C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-batch-nu",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(nu = 3, update_schedule = \"batch\", C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-c-above-l",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 20)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-c-equal-l",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 5)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-c-tiny",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 1e-8)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-sim-po-c-inf",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = Inf)",
+    "L": "5"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "get_objective() produced an infinite ELBO value"
+  },
+  {
+   "id": "error-sim-po-c-inf-batch",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = Inf, update_schedule = \"batch\")",
+    "L": "5"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "get_objective() produced an infinite ELBO value"
+  },
+  {
+   "id": "sim-po-c-tiny-nu",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 1e-12, nu = 3)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-awkward",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2.675)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-awkward-2",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 0.125)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-awkward-3",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 1e5)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-awkward-4",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 1/3)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-awkward-5",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2.5)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-awkward-6",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 0.45)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-awkward-7",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 1234567.891)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-awkward-8",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 1e-5)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-awkward-9",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 14.5)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-c-integer",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2L)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(c_hat_init = c(0.9, 0.8, 0.7, 0.2, 0.1), C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-init-wrong-length",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(c_hat_init = c(0.9, 0.8), C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-skip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(skip_threshold_multiplier = 0.9, C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-batch-skip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(update_schedule = \"batch\", skip_threshold_multiplier = 0.9, C = 2)",
+    "L": "10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-skip-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(c_hat_init = c(0.9, 0.8, 0.001, 0.002, 0.001), skip_threshold_multiplier = 0.9, C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bb-skip-nan-threshold-max-iter-1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(a_beta = 1, b_beta = 0.3, skip_threshold_multiplier = 0.5)",
+    "L": "2",
+    "max_iter": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-elbo-asked",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "convergence_method": "\"elbo\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-pip-asked",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "convergence_method": "\"pip\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-pip-asked",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "convergence_method": "\"pip\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-no-intercept",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "intercept": "FALSE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-no-standardize",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "standardize": "FALSE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-residual-fixed",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_variance": "FALSE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-residual-variance",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "residual_variance": "2",
+    "estimate_residual_variance": "FALSE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-mle",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_method": "\"MLE\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-mle",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "estimate_residual_method": "\"MLE\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-prior-fixed",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_prior_variance": "FALSE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-em",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_prior_method": "\"EM\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-simple",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_prior_method": "\"simple\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-em",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "estimate_prior_method": "\"EM\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-spv-each",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "scaled_prior_variance": "c(0.1, 0.2, 0.4, 0.1, 0.3)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-prior-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "prior_weights": "seq_len(ncol(X))",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-null-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "null_weight": "0.2",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-po-null-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "null_weight": "0.5",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-max-iter",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "max_iter": "2",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-max-iter-1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "max_iter": "1",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-track",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "track_fit": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-track",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "track_fit": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-prior-tol-high",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "prior_tol": "10",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-coverage",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "coverage": "0.5",
+    "min_abs_corr": "0.1",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-zscore",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "compute_univariate_zscore": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-null-threshold",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "check_null_threshold": "5",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-tol",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "tol": "1e-8",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-init-only",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "init_only": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-init-only",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "init_only": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-matrix-y",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "matrix(y, ncol = 1)",
+    "slot_prior": "slot_prior_betabinom()",
+    "compute_univariate_zscore": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-extension",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "cs_extension_corr": "0.9",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "blocks-po",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-po-batch",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(update_schedule = \"batch\", C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-skip",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.9)",
+    "L": "10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "weak",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "weak-po",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 0.5)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "weak-skip",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.9)",
+    "L": "10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "weak-po-skip",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 0.5, skip_threshold_multiplier = 0.9)",
+    "L": "10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-po",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-n30-p100",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 100,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "4"
+   },
+   "seed": 1
+  },
+  {
+   "id": "one-column",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X[, 1, drop = FALSE]",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "two-columns-po",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X[, 1:2]",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-column",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "cbind(X[, 1:10], 1)",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-nig",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 40,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-nig",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 40,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-nig-l1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 40,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-nig-l1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 40,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-nig-skip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 40,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.9)",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-nig-s100",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-po-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "mixture_weights": "c(0.5, 0.3, 0.2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-grid-skip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.9)",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-refine",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "refine": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-refine",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "refine": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-po-refine",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "refine": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "decoy-refine",
+   "dataset": {
+    "name": "sim_decoy",
+    "sim_seed": 5
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "refine": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-greedy",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "6",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-greedy-step1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "3",
+    "L_greedy": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-po-greedy",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "L": "6",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-greedy-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(0.9, 0.8, 0.7, 0.6))",
+    "L": "6",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-model-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 5, slot_prior = slot_prior_betabinom(), max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "model_init": "fit0",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-model-init-plain",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 5, max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "model_init": "fit0",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-model-init-l1-padded",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 1, max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "model_init": "fit0",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-po-model-init-l1-padded",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 1, max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "model_init": "fit0",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-model-init-wider",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 4, slot_prior = slot_prior_betabinom(), max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "2",
+    "model_init": "fit0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-model-init-narrower",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 2, slot_prior = slot_prior_poisson(C = 2), max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "model_init": "fit0",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-model-init-coef",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "model_init": "susie_init_coef(c(3, 10), c(0.5, -0.4), ncol(X))",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-model-init-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 5, max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom(c_hat_init = c(0.9, 0.8, 0.7, 0.2, 0.1))",
+    "model_init": "fit0",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-model-init-max-iter-1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 1, max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "model_init": "fit0",
+    "max_iter": "1",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-auto",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_auto",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-auto-po",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_auto",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "trendfilter",
+   "dataset": {
+    "name": "changepoint",
+    "sim_seed": 2,
+    "n_rep": 1
+   },
+   "fn": "susie_trendfilter",
+   "args": {
+    "y": "y",
+    "order": "1",
+    "slot_prior": "slot_prior_betabinom()",
+    "max_iter": "20"
+   },
+   "seed": 1
+  },
+  {
+   "id": "trendfilter-order0",
+   "dataset": {
+    "name": "changepoint",
+    "sim_seed": 2,
+    "n_rep": 1
+   },
+   "fn": "susie_trendfilter",
+   "args": {
+    "y": "y",
+    "order": "0",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "trendfilter-po-no-mad",
+   "dataset": {
+    "name": "changepoint",
+    "sim_seed": 2,
+    "n_rep": 1
+   },
+   "fn": "susie_trendfilter",
+   "args": {
+    "y": "y",
+    "order": "1",
+    "use_mad": "FALSE",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "max_iter": "20"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-coef",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-coef-po",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-coef-null-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "null_weight": "0.2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-coef-ss",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "coef_case",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "X_colmeans": "X_colmeans",
+    "y_mean": "y_mean"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-coef-no-standardize",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "standardize": "FALSE",
+    "intercept": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-predict",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-predict-newx",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 4)",
+    "newx": "X[1:20, ]"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-predict-coefficients",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "type": "\"coefficients\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-posterior-mean",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_mean_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-posterior-mean-po",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_mean_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-posterior-mean-tol",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_mean_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "getter_prior_tol": "0.05"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-posterior-mean-none",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_mean_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "getter_prior_tol": "1e9"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-posterior-mean-rss",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_mean_case",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-posterior-sd",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_sd_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-posterior-sd-po",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_sd_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-posterior-sd-tol",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_sd_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "getter_prior_tol": "0.05"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-posterior-sd-null-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_sd_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "null_weight": "0.2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-pip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "pip_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-pip-po",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "pip_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-pip-prune",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "pip_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "prune_by_cs": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-pip-tol",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "pip_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "getter_prior_tol": "0.05"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-pip-none",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "pip_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "getter_prior_tol": "1e9"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-pip-null-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "pip_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "null_weight": "0.2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-pip-rss",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "pip_case",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-pip-skip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "pip_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "10",
+    "slot_prior": "slot_prior_betabinom(skip_threshold_multiplier = 0.9)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-coef-rss",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "coef_case",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-posterior-sd-ss",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_sd_case",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "X_colmeans": "X_colmeans",
+    "y_mean": "y_mean"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-cs",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "get_cs_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "coverage": "0.9"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-samples",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()",
+    "num_samples": "20"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-samples-po",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "num_samples": "20"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-cs-attainable",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-cs-correlation",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "cs_correlation_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  }
+ ]
+}

@@ -1,0 +1,433 @@
+{
+ "slice": "mismatch2-track-options",
+ "description": "susie_rss() with track_fit under R_mismatch together with other options: the control, L, max_iter, the residual variance, a slot prior, a grid and a null weight",
+ "cases": [
+  {
+   "id": "lm-track-eb-mix-refp",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "track_fit": "TRUE",
+    "control": "susie_rss_control(mixture_reference_p = 1e-6)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-map",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "control": "susie_rss_control(mismatch_estimator = \"map\")",
+    "max_iter": "6"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-l1",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lm-track-eb-l3",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lm-track-eb-max-iter-1",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "max_iter": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-max-iter-2",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "track_fit": "TRUE",
+    "max_iter": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-resid",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "estimate_residual_variance": "TRUE",
+    "max_iter": "8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-em",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "estimate_prior_method": "\"EM\"",
+    "max_iter": "6"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-eigen-attr",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "setup": [
+    "attr(R, \"eigen\") <- eigen(R, symmetric = TRUE)"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sf-track-eb",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "max_iter": "6"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sf-track-qc",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "track_fit": "TRUE",
+    "control": "susie_rss_control(qc_eigen_tol_rel = 0.05, qc_eigen_tol_abs = 0.01, artifact_threshold = 0.01, sensitivity_threshold = 5)",
+    "max_iter": "6"
+   },
+   "seed": 1
+  },
+  {
+   "id": "af-track-eb",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "allele_flip"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "max_iter": "6"
+   },
+   "seed": 1
+  },
+  {
+   "id": "af-track-eb-mix-finite",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "allele_flip"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "500",
+    "R_mismatch": "\"eb_mix\"",
+    "track_fit": "TRUE",
+    "max_iter": "6"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-track-eb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "blocks-track-eb-mix-resid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "R_mismatch": "\"eb_mix\"",
+    "track_fit": "TRUE",
+    "L": "5",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "weak-track-eb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "weak-track-eb-mix",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "150",
+    "R_mismatch": "\"eb_mix\"",
+    "track_fit": "TRUE",
+    "L": "4"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-slot-bb",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-track-eb-mix-slot-po",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "R_mismatch": "\"eb_mix\"",
+    "track_fit": "TRUE",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-null-weight",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "null_weight": "0.2"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "non-conformable arguments"
+  },
+  {
+   "id": "blocks-track-eb-grid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE",
+    "L": "5",
+    "prior_variance_grid": "c(1, 10, 50)"
+   },
+   "seed": 1
+  }
+ ]
+}

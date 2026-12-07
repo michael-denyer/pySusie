@@ -1,0 +1,380 @@
+{
+ "slice": "cov2cor",
+ "description": "stats::cov2cor(V) and susieR's safe_cov2cor(V): covariances and standardized panels on both sides of order 64, a constant column, zero, negative, NaN, NA and infinite variances, with R's warnings, and the stop on a matrix that is not square",
+ "cases": [
+  {
+   "id": "cov-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)",
+    "V <- A / 138"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-cov-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)",
+    "V <- A / 138"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cov-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((5 + 10) * 5), 5 + 10, 5)",
+    "A <- crossprod(Z)",
+    "V <- A / 14"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-cov-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((5 + 10) * 5), 5 + 10, 5)",
+    "A <- crossprod(Z)",
+    "V <- A / 14"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "std-panel-short",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(susieR:::standardize_X(matrix(rnorm(40 * 120), 40, 120)))"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-std-panel-short",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(susieR:::standardize_X(matrix(rnorm(40 * 120), 40, 120)))"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "std-panel-tall",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(susieR:::standardize_X(matrix(rnorm(300 * 120), 300, 120)))"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-std-panel-tall",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(susieR:::standardize_X(matrix(rnorm(300 * 120), 300, 120)))"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "const-col",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Xc <- matrix(rnorm(30 * 20), 30, 20)",
+    "Xc[, 5] <- 1",
+    "V <- crossprod(susieR:::standardize_X(Xc))"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-const-col",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Xc <- matrix(rnorm(30 * 20), 30, 20)",
+    "Xc[, 5] <- 1",
+    "V <- crossprod(susieR:::standardize_X(Xc))"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "diag-zero",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(matrix(rnorm(12 * 6), 12))",
+    "V[3, 3] <- 0"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-diag-zero",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(matrix(rnorm(12 * 6), 12))",
+    "V[3, 3] <- 0"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "diag-neg",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(matrix(rnorm(12 * 6), 12))",
+    "V[3, 3] <- -2"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-diag-neg",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(matrix(rnorm(12 * 6), 12))",
+    "V[3, 3] <- -2"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "diag-nan",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(matrix(rnorm(12 * 6), 12))",
+    "V[3, 3] <- NaN"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-diag-nan",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(matrix(rnorm(12 * 6), 12))",
+    "V[3, 3] <- NaN"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "diag-na",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(matrix(rnorm(12 * 6), 12))",
+    "V[3, 3] <- NA_real_"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-diag-na",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(matrix(rnorm(12 * 6), 12))",
+    "V[3, 3] <- NA_real_"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "diag-inf",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(matrix(rnorm(12 * 6), 12))",
+    "V[3, 3] <- Inf"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-diag-inf",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- crossprod(matrix(rnorm(12 * 6), 12))",
+    "V[3, 3] <- Inf"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "one-1",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- matrix(4, 1, 1)"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-one-1",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- matrix(4, 1, 1)"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "nonsym-8",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- matrix(rnorm(64), 8) + diag(5, 8)"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "safe-nonsym-8",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- matrix(rnorm(64), 8) + diag(5, 8)"
+   ],
+   "fn": "susieR:::safe_cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-not-square",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "V <- matrix(1, 2, 3)"
+   ],
+   "fn": "cov2cor",
+   "args": {
+    "V": "V"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'V' is not a square numeric matrix"
+  }
+ ]
+}

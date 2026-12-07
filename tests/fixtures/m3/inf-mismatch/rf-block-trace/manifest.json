@@ -1,0 +1,2564 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "rf-block-trace",
+  "call": "susie_rss(z = z, R = R, n = n, L = 5, unmappable_effects = \"inf\", R_finite = 500)",
+  "seed": 1,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    },
+    "oracle_hash": "38bf9e6a3edb9460b664e591f9d92e4a2115a875be048939c28f14d0dfe72793"
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [80],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [80, 80],
+        "file": "v0002.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0003.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0004.f64"
+      },
+      {
+        "kind": "str",
+        "shape": [1],
+        "values": [
+          "inf"
+        ]
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0005.f64"
+      }
+    ],
+    "names": ["z", "R", "n", "L", "unmappable_effects", "R_finite"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [5, 80],
+        "file": "v0006.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5, 80],
+        "file": "v0007.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5, 80],
+        "file": "v0008.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5],
+        "file": "v0009.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5],
+        "file": "v0010.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5],
+        "file": "v0011.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5, 80],
+        "file": "v0012.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0013.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [80],
+        "file": "v0014.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0015.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [80, 1],
+        "file": "v0016.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0017.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [80],
+        "file": "v0018.f64"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0019.lgl"
+      },
+      {
+        "kind": "str",
+        "shape": [1],
+        "values": [
+          "alpha_pip_fixed_point"
+        ]
+      },
+      {
+        "kind": "f64",
+        "shape": [9],
+        "file": "v0020.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0021.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [80],
+        "file": "v0022.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0023.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "i32",
+                "shape": [2],
+                "file": "v0024.i32"
+              }
+            ],
+            "names": ["L1"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0025.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0026.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0027.f64"
+              }
+            ],
+            "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "attrs": {
+              "kind": "list",
+              "names": ["row.names", "class"],
+              "items": [
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "L1"
+                  ]
+                },
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "data.frame"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "i32",
+            "shape": [1],
+            "file": "v0028.i32"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0029.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0030.f64"
+          }
+        ],
+        "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+      },
+      {
+        "kind": "f64",
+        "shape": [80],
+        "file": "v0031.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0032.f64"
+          },
+          {
+            "kind": "i32",
+            "shape": [1],
+            "file": "v0033.i32"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0034.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0035.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0036.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0037.f64"
+          },
+          {
+            "kind": "str",
+            "shape": [1],
+            "values": [
+              "none"
+            ]
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0038.f64"
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "f64",
+                "shape": [80],
+                "file": "v0039.f64"
+              },
+              {
+                "kind": "i32",
+                "shape": [80],
+                "file": "v0040.i32"
+              },
+              {
+                "kind": "str",
+                "shape": [80],
+                "values": [
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "mildly_sensitive",
+                  "stable",
+                  "mildly_sensitive",
+                  "mildly_sensitive",
+                  "mildly_sensitive",
+                  "mildly_sensitive",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable",
+                  "stable"
+                ]
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0041.f64",
+                "attrs": {
+                  "kind": "list",
+                  "names": ["names"],
+                  "items": [
+                    {
+                      "kind": "str",
+                      "shape": [1],
+                      "values": [
+                        "L1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0042.f64",
+                "attrs": {
+                  "kind": "list",
+                  "names": ["names"],
+                  "items": [
+                    {
+                      "kind": "str",
+                      "shape": [1],
+                      "values": [
+                        "L1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "str",
+                "shape": [1],
+                "values": [
+                  "mildly_sensitive"
+                ],
+                "attrs": {
+                  "kind": "list",
+                  "names": ["names"],
+                  "items": [
+                    {
+                      "kind": "str",
+                      "shape": [1],
+                      "values": [
+                        "L1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0043.i32",
+                "attrs": {
+                  "kind": "list",
+                  "names": ["names"],
+                  "items": [
+                    {
+                      "kind": "str",
+                      "shape": [1],
+                      "values": [
+                        "L1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0044.f64",
+                "attrs": {
+                  "kind": "list",
+                  "names": ["names"],
+                  "items": [
+                    {
+                      "kind": "str",
+                      "shape": [1],
+                      "values": [
+                        "L1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0045.f64"
+              }
+            ],
+            "names": ["variant_max", "variant_component", "variant_label", "cs_max", "cs_weighted", "cs_label", "cs_top_variable", "cs_top_attenuation", "threshold"]
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0046.lgl"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0047.lgl"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0048.lgl"
+          }
+        ],
+        "names": ["B", "p", "R_frob_sq_debiased", "effective_rank", "r_over_B", "Rhat_diag_deviation", "R_mismatch", "per_variable_penalty", "bf_attenuation", "R_sensitivity_flag", "R_reliability_flag", "SER_fallback"]
+      }
+    ],
+    "names": ["alpha", "mu", "mu2", "V", "KL", "lbf", "lbf_variable", "sigma2", "pi", "tau2", "theta", "null_index", "XtXr", "converged", "convergence_reason", "elbo", "niter", "X_column_scale_factors", "intercept", "sets", "pip", "R_finite_diagnostics"],
+    "attrs": {
+      "kind": "list",
+      "names": ["class"],
+      "items": [
+        {
+          "kind": "str",
+          "shape": [1],
+          "values": [
+            "susie"
+          ]
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "class": "message",
+      "text": "HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a sign of unstable summary-statistics fitting. To disable this message, explicitly set max_iter = 50 or another value in the susie_rss() call.\n"
+    },
+    {
+      "class": "message",
+      "text": "HINT: Switching to PIP-based convergence: R uncertainty inflation modifies per-variant SER likelihoods, which prevents a consistent model-level ELBO.\n"
+    },
+    {
+      "class": "message",
+      "text": "HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate the infinitesimal variance tau^2; overriding to TRUE.\n"
+    }
+  ],
+  "trace": [
+    {
+      "iter": 1,
+      "l": 1,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0049.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0050.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0051.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0052.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0053.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0054.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0055.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 1,
+      "l": 2,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0056.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0057.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0058.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0059.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0060.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0061.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0062.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 1,
+      "l": 3,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0063.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0064.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0065.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0066.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0067.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0068.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0069.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 1,
+      "l": 4,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0070.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0071.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0072.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0073.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0074.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0075.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0076.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 1,
+      "l": 5,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0077.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0078.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0079.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0080.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0081.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0082.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0083.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 2,
+      "l": 1,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0084.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0085.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0086.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0087.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0088.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0089.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0090.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 2,
+      "l": 2,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0091.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0092.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0093.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0094.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0095.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0096.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0097.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 2,
+      "l": 3,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0098.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0099.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0100.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0101.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0102.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0103.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0104.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 2,
+      "l": 4,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0105.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0106.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0107.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0108.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0109.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0110.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0111.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 2,
+      "l": 5,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0112.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0113.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0114.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0115.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0116.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0117.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0118.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 3,
+      "l": 1,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0119.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0120.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0121.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0122.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0123.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0124.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0125.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 3,
+      "l": 2,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0126.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0127.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0128.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0129.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0130.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0131.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0132.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 3,
+      "l": 3,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0133.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0134.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0135.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0136.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0137.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0138.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0139.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 3,
+      "l": 4,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0140.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0141.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0142.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0143.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0144.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0145.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0146.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 3,
+      "l": 5,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0147.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0148.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0149.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0150.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0151.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0152.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0153.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 4,
+      "l": 1,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0154.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0155.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0156.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0157.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0158.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0159.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0160.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 4,
+      "l": 2,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0161.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0162.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0163.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0164.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0165.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0166.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0167.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 4,
+      "l": 3,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0168.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0169.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0170.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0171.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0172.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0173.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0174.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 4,
+      "l": 4,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0175.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0176.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0177.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0178.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0179.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0180.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0181.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 4,
+      "l": 5,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0182.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0183.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0184.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0185.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0186.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0187.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0188.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 5,
+      "l": 1,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0189.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0190.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0191.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0192.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0193.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0194.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0195.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 5,
+      "l": 2,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0196.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0197.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0198.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0199.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0200.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0201.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0202.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 5,
+      "l": 3,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0203.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0204.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0205.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0206.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0207.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0208.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0209.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 5,
+      "l": 4,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0210.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0211.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0212.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0213.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0214.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0215.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0216.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 5,
+      "l": 5,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0217.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0218.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0219.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0220.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0221.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0222.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0223.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 6,
+      "l": 1,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0224.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0225.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0226.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0227.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0228.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0229.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0230.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 6,
+      "l": 2,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0231.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0232.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0233.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0234.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0235.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0236.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0237.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 6,
+      "l": 3,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0238.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0239.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0240.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0241.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0242.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0243.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0244.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 6,
+      "l": 4,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0245.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0246.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0247.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0248.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0249.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0250.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0251.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 6,
+      "l": 5,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0252.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0253.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0254.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0255.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0256.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0257.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0258.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 7,
+      "l": 1,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0259.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0260.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0261.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0262.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0263.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0264.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0265.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 7,
+      "l": 2,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0266.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0267.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0268.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0269.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0270.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0271.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0272.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 7,
+      "l": 3,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0273.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0274.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0275.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0276.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0277.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0278.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0279.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 7,
+      "l": 4,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0280.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0281.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0282.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0283.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0284.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0285.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0286.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 7,
+      "l": 5,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0287.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0288.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0289.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0290.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0291.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0292.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0293.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 8,
+      "l": 1,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0294.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0295.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0296.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0297.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0298.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0299.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0300.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 8,
+      "l": 2,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0301.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0302.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0303.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0304.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0305.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0306.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0307.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 8,
+      "l": 3,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0308.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0309.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0310.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0311.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0312.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0313.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0314.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 8,
+      "l": 4,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0315.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0316.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0317.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0318.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0319.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0320.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0321.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 8,
+      "l": 5,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0322.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0323.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0324.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0325.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0326.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0327.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0328.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 9,
+      "l": 1,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0329.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0330.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0331.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0332.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0333.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0334.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0335.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 9,
+      "l": 2,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0336.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0337.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0338.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0339.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0340.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0341.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0342.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 9,
+      "l": 3,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0343.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0344.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0345.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0346.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0347.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0348.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0349.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 9,
+      "l": 4,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0350.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0351.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0352.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0353.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0354.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0355.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0356.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    },
+    {
+      "iter": 9,
+      "l": 5,
+      "fields": {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0357.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0358.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [80],
+            "file": "v0359.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0360.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0361.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0362.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0363.f64"
+          }
+        ],
+        "names": ["alpha", "mu", "mu2", "V", "lbf", "KL", "sigma2"]
+      }
+    }
+  ]
+}

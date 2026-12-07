@@ -1,0 +1,117 @@
+{
+ "slice": "ibss-track",
+ "description": "track_fit = TRUE: the compact fitting history, which no milestone 1 corpus case covers",
+ "cases": [
+  {
+   "id": "track-default",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "track-nw",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "track_fit": "TRUE",
+    "null_weight": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "track-names",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "track_fit": "TRUE"
+   },
+   "seed": 1,
+   "setup": [
+    "colnames(X) <- paste0(\"v\", seq_len(ncol(X)))",
+    "rownames(X) <- paste0(\"s\", seq_len(nrow(X)))"
+   ]
+  },
+  {
+   "id": "track-names-nw",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "track_fit": "TRUE",
+    "null_weight": "0.1"
+   },
+   "seed": 1,
+   "setup": [
+    "colnames(X) <- paste0(\"v\", seq_len(ncol(X)))"
+   ]
+  },
+  {
+   "id": "track-L1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "track_fit": "TRUE",
+    "L": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "track-max-iter3",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "track_fit": "TRUE",
+    "max_iter": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "track-em",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 2
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "track_fit": "TRUE",
+    "estimate_prior_method": "\"EM\"",
+    "max_iter": "8"
+   },
+   "seed": 2
+  }
+ ]
+}

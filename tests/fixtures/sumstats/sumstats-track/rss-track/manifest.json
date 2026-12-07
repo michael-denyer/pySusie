@@ -1,0 +1,550 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "rss-track",
+  "call": "susie_rss(z = z, R = R, n = n, track_fit = TRUE)",
+  "seed": 1,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    },
+    "oracle_hash": "38bf9e6a3edb9460b664e591f9d92e4a2115a875be048939c28f14d0dfe72793"
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [50],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [50, 50],
+        "file": "v0002.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0003.i32"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0004.lgl"
+      }
+    ],
+    "names": ["z", "R", "n", "track_fit"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [10, 50],
+        "file": "v0005.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10, 50],
+        "file": "v0006.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10, 50],
+        "file": "v0007.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0008.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0009.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0010.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10, 50],
+        "file": "v0011.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0012.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [50],
+        "file": "v0013.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0014.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [50],
+        "file": "v0015.f64"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0016.lgl"
+      },
+      {
+        "kind": "f64",
+        "shape": [2],
+        "file": "v0017.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0018.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [50],
+        "file": "v0019.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0020.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0021.i32"
+              }
+            ],
+            "names": ["L1"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0022.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0023.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0024.f64"
+              }
+            ],
+            "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "attrs": {
+              "kind": "list",
+              "names": ["row.names", "class"],
+              "items": [
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "L1"
+                  ]
+                },
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "data.frame"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "i32",
+            "shape": [1],
+            "file": "v0025.i32"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0026.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0027.f64"
+          }
+        ],
+        "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+      },
+      {
+        "kind": "f64",
+        "shape": [50],
+        "file": "v0028.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "i32",
+                "shape": [2],
+                "file": "v0029.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [2],
+                "file": "v0030.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [2],
+                "file": "v0031.i32"
+              },
+              {
+                "kind": "str",
+                "shape": [2],
+                "values": [
+                  "20",
+                  "20"
+                ]
+              },
+              {
+                "kind": "f64",
+                "shape": [2],
+                "file": "v0032.f64"
+              }
+            ],
+            "names": ["iteration", "effect", "variable", "variable_name", "alpha"],
+            "attrs": {
+              "kind": "list",
+              "names": ["row.names", "class"],
+              "items": [
+                {
+                  "kind": "i32",
+                  "shape": [2],
+                  "file": "v0033.i32"
+                },
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "data.frame"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "i32",
+                "shape": [30],
+                "file": "v0034.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [30],
+                "file": "v0035.i32"
+              },
+              {
+                "kind": "f64",
+                "shape": [30],
+                "file": "v0036.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [30],
+                "file": "v0037.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [30],
+                "file": "v0038.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [30],
+                "file": "v0039.f64"
+              },
+              {
+                "kind": "i32",
+                "shape": [30],
+                "file": "v0040.i32"
+              },
+              {
+                "kind": "str",
+                "shape": [30],
+                "values": [
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "20",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "20",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1"
+                ]
+              },
+              {
+                "kind": "f64",
+                "shape": [30],
+                "file": "v0041.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [30],
+                "file": "v0042.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [30],
+                "file": "v0043.f64"
+              },
+              {
+                "kind": "lgl",
+                "shape": [30],
+                "file": "v0044.lgl"
+              },
+              {
+                "kind": "f64",
+                "shape": [30],
+                "file": "v0045.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [30],
+                "file": "v0046.f64"
+              }
+            ],
+            "names": ["iteration", "effect", "V", "sigma2", "lambda_bias", "effect_lbf", "top_variable", "top_variable_name", "top_alpha", "top_lbf", "max_lbf_variable", "kept_effect", "n_alpha_above_background", "alpha_mass_above_background"],
+            "attrs": {
+              "kind": "list",
+              "names": ["row.names", "class"],
+              "items": [
+                {
+                  "kind": "i32",
+                  "shape": [30],
+                  "file": "v0047.i32"
+                },
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "data.frame"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "i32",
+                "shape": [3],
+                "file": "v0048.i32"
+              },
+              {
+                "kind": "f64",
+                "shape": [3],
+                "file": "v0049.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [3],
+                "file": "v0050.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [3],
+                "file": "v0051.f64"
+              },
+              {
+                "kind": "i32",
+                "shape": [3],
+                "file": "v0052.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [3],
+                "file": "v0053.i32"
+              },
+              {
+                "kind": "f64",
+                "shape": [3],
+                "file": "v0054.f64"
+              },
+              {
+                "kind": "i32",
+                "shape": [3],
+                "file": "v0055.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [3],
+                "file": "v0056.i32"
+              }
+            ],
+            "names": ["iteration", "sigma2", "lambda_bias", "max_alpha", "n_effects_kept", "n_effects_alpha_gt_half", "max_pip", "n_pip_gt_0.1", "n_alpha_entries"],
+            "attrs": {
+              "kind": "list",
+              "names": ["row.names", "class"],
+              "items": [
+                {
+                  "kind": "i32",
+                  "shape": [3],
+                  "file": "v0057.i32"
+                },
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "data.frame"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0058.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0059.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0060.i32"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0061.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [1],
+                "file": "v0062.f64"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "lgl",
+                "shape": [1],
+                "file": "v0063.lgl"
+              }
+            ],
+            "names": ["p", "L", "niter", "min_max_alpha", "min_alpha", "variable_names", "alpha_is_thresholded"]
+          }
+        ],
+        "names": ["alpha", "effect", "iteration", "diagnosis", "cs_sensitivity", "meta"],
+        "attrs": {
+          "kind": "list",
+          "names": ["class"],
+          "items": [
+            {
+              "kind": "str",
+              "shape": [2],
+              "values": [
+                "susie_track",
+                "list"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "names": ["alpha", "mu", "mu2", "V", "KL", "lbf", "lbf_variable", "sigma2", "pi", "null_index", "XtXr", "converged", "elbo", "niter", "X_column_scale_factors", "intercept", "sets", "pip", "trace"],
+    "attrs": {
+      "kind": "list",
+      "names": ["class"],
+      "items": [
+        {
+          "kind": "str",
+          "shape": [1],
+          "values": [
+            "susie"
+          ]
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "class": "message",
+      "text": "HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a sign of unstable summary-statistics fitting. To disable this message, explicitly set max_iter = 50 or another value in the susie_rss() call.\n"
+    }
+  ],
+  "trace": []
+}

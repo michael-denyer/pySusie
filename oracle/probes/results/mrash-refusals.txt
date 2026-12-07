@@ -1,0 +1,46 @@
+mr.ash, update.order = "cyclic" => error: object 'o' not found
+mr.ash, update.order with a 0 => error: Mat::col(): index out of bounds
+mr.ash, update.order with p + 1 => error: Mat::col(): index out of bounds
+mr.ash, update.order with -1 => error: Mat::col(): index out of bounds
+mr.ash, max.iter = 0 => error: Col::subvec(): indices out of bounds or incorrectly used
+mr.ash, max.iter = -1 => error: invalid 'times' argument
+mr.ash, pi of length 2 => error: subtraction: incompatible matrix dimensions: 2x1 and 25x1
+mr.ash, sa2 with NA => error: missing value where TRUE/FALSE needed
+mr.ash, NA in X => error: missing value where TRUE/FALSE needed
+mr.ash, NA in y => error: missing value where TRUE/FALSE needed
+mr.ash, constant y => error: missing value where TRUE/FALSE needed
+mr.ash, constant y, update.pi = FALSE => fit: iter 1000, any NaN in beta TRUE, any NaN in pi FALSE, sigma2 NaN
+mr.ash, sigma2 = 0 => error: missing value where TRUE/FALSE needed
+mr.ash, most columns constant => error: missing value where TRUE/FALSE needed
+mr.ash, beta.init of length 2 and standardize => fit: iter 81, any NaN in beta FALSE, any NaN in pi FALSE, sigma2 1.0997050530607624
+  warnings: The mixture proportion associated with the largest prior variance is greater than 4.00e-02; this indicates that the model fit could be improved by using a larger setting of the prior variance. Consider increasing the range of the variances "sa2".
+mr.ash, y one short without an intercept => fit: iter 166, any NaN in beta FALSE, any NaN in pi FALSE, sigma2 4.0344436383717746
+  warnings: longer object length is not a multiple of shorter object length
+mr.ash, y one long without an intercept => error: dims [product 100] do not match the length of object [101]
+  warnings: longer object length is not a multiple of shorter object length
+mr.ash, beta.init of length 2p and standardize => error: non-conformable arguments
+mr.ash, NA in X and beta.init of length 2 => error: non-conformable arguments
+mr.ash, max.iter = NaN => error: invalid 'times' argument
+mr.ash, max.iter = -0.5 => error: Expected single integer value
+mr.ash, max.iter = -1, update.order listed => error: invalid 'times' argument
+mr.ash, min.iter = NaN => error: Expected single integer value
+mr.ash, a constant column, standardize, update.pi = FALSE => fit: iter 1000, any NaN in beta TRUE, any NaN in pi FALSE, sigma2 NA
+mr.ash, a constant column, beta.init, update.pi = FALSE => fit: iter 1000, any NaN in beta TRUE, any NaN in pi TRUE, sigma2 NaN
+mr.ash random, pi of length 2 => stops with: subtraction: incompatible matrix dimensions: 2x1 and 25x1; the next order is the port's: TRUE; it is a fresh stream's: FALSE
+mr.ash random, NA in y => stops with: missing value where TRUE/FALSE needed; the next order is the port's: TRUE; it is a fresh stream's: FALSE
+mr.ash random, y one long without an intercept => stops with: dims [product 100] do not match the length of object [101]; the next order is the port's: TRUE; it is a fresh stream's: TRUE
+mr.ash random, beta.init of length 2 => stops with: non-conformable arguments; the next order is the port's: TRUE; it is a fresh stream's: TRUE
+mr.ash random, min.iter = 1.5 => stops with: Expected single integer value; the next order is the port's: TRUE; it is a fresh stream's: FALSE
+mr.ash random, max.iter = 2.5 => stops with: Expected single integer value; the next order is the port's: TRUE; it is a fresh stream's: TRUE
+random_order(65536, 32769), whose int product wraps negative => stops with: arma::memory::acquire(): requested size is too large; the next order is the port's: TRUE; it is a fresh stream's: TRUE
+random_order(65536, 32769) => error: arma::memory::acquire(): requested size is too large
+path.order, no variable enters => error: invalid argument to unary operator
+path.order, one penalty => error: argument of length 0
+path.order, one variable => error: argument of length 0
+mr.ash.rss, max_iter = 0 => error: Col::subvec(): indices out of bounds or incorrectly used
+mr.ash.rss, R of order 5 => error: matrix multiplication: incompatible matrix dimensions: 30x30 and 5x5
+mr.ash.rss, w0 of length 2 => error: addition: incompatible matrix dimensions: 12x1 and 2x1
+mr.ash.rss, mu1_init of length 2 => error: matrix multiplication: incompatible matrix dimensions: 30x30 and 2x1
+mr.ash.rss, NA in bhat => fit: iter 50, any NaN in beta TRUE, any NaN in ELBO TRUE
+mr.ash.rss, NA in R => fit: iter 50, any NaN in beta TRUE, any NaN in ELBO TRUE
+mr.ash.rss leaves the caller's w0 unchanged: FALSE; it now equals the fitted weights: TRUE

@@ -1,0 +1,458 @@
+{
+ "slice": "mismatch2-track",
+ "description": "susie_rss() with track_fit under each R_mismatch mode, and under R_finite alone with and without other options: the R_mismatch trace, and the diagnosis and cs_sensitivity tables of the track",
+ "cases": [
+  {
+   "id": "lm-track-eb-mix",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lm-track-eb",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-no-finite",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-mix-no-finite",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_mismatch": "\"eb_mix\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-no-init",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_no_init\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-ser-init",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_ser_init\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-force-init",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_force_init\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-no-n",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sf-track-eb-mix",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sk-track-eb-mix",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch_sketch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sk-track-eb-true",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch_sketch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "R_finite": "TRUE",
+    "R_mismatch": "\"eb\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "af-track-eb-mix-finite-full",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "allele_flip"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "500",
+    "R_mismatch": "\"eb_mix\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-finite",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sf-track-finite",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sk-track-finite-true",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch_sketch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "R_finite": "TRUE",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-finite-false",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "FALSE",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-finite-slot-bb",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "track_fit": "TRUE",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-track-finite",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "track_fit": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-track-finite-slot-po",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "track_fit": "TRUE",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2)"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "blocks-track-finite-sensitive",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "20",
+    "track_fit": "TRUE",
+    "L": "5",
+    "control": "susie_rss_control(sensitivity_threshold = 1.01)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-track-finite-null-weight",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "track_fit": "TRUE",
+    "L": "5",
+    "null_weight": "0.3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-track-finite-max-iter-1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "track_fit": "TRUE",
+    "L": "5",
+    "max_iter": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-track-finite-resid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "track_fit": "TRUE",
+    "L": "5",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-track-finite-no-sets",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "150",
+    "track_fit": "TRUE",
+    "L": "3",
+    "coverage": "0.5",
+    "min_abs_corr": "0.99"
+   },
+   "seed": 1
+  }
+ ]
+}

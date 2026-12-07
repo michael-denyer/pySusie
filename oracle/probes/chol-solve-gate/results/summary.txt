@@ -1,0 +1,22 @@
+A: chol 79 of 79 matrices bit-identical to R's chol(pivot = TRUE), with pivot, rank and warning (R warns on 66)
+A: solve 160 of 160 systems bit-identical to R's solve(), with rcond and the stop (R stops on 15)
+A: 239 of 239 matrices and systems bit-identical
+B: chol 79 of 79 matrices bit-identical to R's chol(pivot = TRUE), with pivot, rank and warning (R warns on 66)
+B: solve 160 of 160 systems bit-identical to R's solve(), with rcond and the stop (R stops on 15)
+B: 239 of 239 matrices and systems bit-identical
+Blto: chol 79 of 79 matrices bit-identical to R's chol(pivot = TRUE), with pivot, rank and warning (R warns on 66)
+Blto: solve 160 of 160 systems bit-identical to R's solve(), with rcond and the stop (R stops on 15)
+Blto: 239 of 239 matrices and systems bit-identical
+V: chol 79 of 79 matrices bit-identical to R's chol(pivot = TRUE), with pivot, rank and warning (R warns on 66)
+V: solve 160 of 160 systems bit-identical to R's solve(), with rcond and the stop (R stops on 15)
+V: 239 of 239 matrices and systems bit-identical
+O0: chol 79 of 79 matrices bit-identical to R's chol(pivot = TRUE), with pivot, rank and warning (R warns on 66)
+O0: solve 160 of 160 systems bit-identical to R's solve(), with rcond and the stop (R stops on 15)
+O0: 239 of 239 matrices and systems bit-identical
+O3v3: chol 79 of 79 matrices bit-identical to R's chol(pivot = TRUE), with pivot, rank and warning (R warns on 66)
+O3v3: solve 160 of 160 systems bit-identical to R's solve(), with rcond and the stop (R stops on 15)
+O3v3: 239 of 239 matrices and systems bit-identical
+O2fma: chol 25 of 79 matrices bit-identical to R's chol(pivot = TRUE), with pivot, rank and warning (R warns on 66)
+O2fma: solve 70 of 160 systems bit-identical to R's solve(), with rcond and the stop (R stops on 15)
+O2fma: 95 of 239 matrices and systems bit-identical
+O2fma: probe exit 1

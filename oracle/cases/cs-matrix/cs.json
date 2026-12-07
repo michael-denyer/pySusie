@@ -1,0 +1,23 @@
+{
+  "slice": "cs-matrix",
+  "description": "susie_get_cs() over coverage, purity thresholds, and X, Xcorr or neither",
+  "cases": [
+    {"id": "n3-x-cov0.5", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "X": "X", "coverage": "0.5"}, "seed": 1},
+    {"id": "n3-x-cov0.9", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "X": "X", "coverage": "0.9"}, "seed": 1},
+    {"id": "n3-x-cov0.95", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "X": "X", "coverage": "0.95"}, "seed": 1},
+    {"id": "n3-x-cov0.99", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "X": "X", "coverage": "0.99"}, "seed": 1},
+    {"id": "n3-xcorr", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "Xcorr": "R"}, "seed": 1},
+    {"id": "n3-neither", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit"}, "seed": 1},
+    {"id": "n3-neither-cov0.5", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "coverage": "0.5"}, "seed": 1},
+    {"id": "weak-min-corr0", "dataset": {"name": "sim_ld", "sim_seed": 11, "n": 200, "p": 60, "ld": "ar1", "rho": 0.5, "k": 3, "effect_sd": 0.25}, "setup": ["fit <- susie(X, y, L = 5, estimate_prior_variance = FALSE, scaled_prior_variance = 0.05)"], "fn": "susie_get_cs", "args": {"res": "fit", "X": "X", "min_abs_corr": "0"}, "seed": 1},
+    {"id": "weak-default", "dataset": {"name": "sim_ld", "sim_seed": 11, "n": 200, "p": 60, "ld": "ar1", "rho": 0.5, "k": 3, "effect_sd": 0.25}, "setup": ["fit <- susie(X, y, L = 5, estimate_prior_variance = FALSE, scaled_prior_variance = 0.05)"], "fn": "susie_get_cs", "args": {"res": "fit", "X": "X"}, "seed": 1},
+    {"id": "n3-min-corr0.9", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "X": "X", "min_abs_corr": "0.9"}, "seed": 1},
+    {"id": "n3-median-corr0.8", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "X": "X", "median_abs_corr": "0.8"}, "seed": 1},
+    {"id": "n3-squared", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "X": "X", "squared": "TRUE"}, "seed": 1},
+    {"id": "dup-no-dedup", "dataset": {"name": "simulate_regression", "sim_seed": 9, "k": 1}, "setup": ["fit <- susie(X, y, L = 4, estimate_prior_variance = FALSE)"], "fn": "susie_get_cs", "args": {"res": "fit", "dedup": "FALSE"}, "seed": 1},
+    {"id": "dup-dedup", "dataset": {"name": "simulate_regression", "sim_seed": 9, "k": 1}, "setup": ["fit <- susie(X, y, L = 4, estimate_prior_variance = FALSE)"], "fn": "susie_get_cs", "args": {"res": "fit"}, "seed": 1},
+    {"id": "n3-xcorr-squared", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "Xcorr": "R", "squared": "TRUE"}, "seed": 1},
+    {"id": "fc-ss-xcorr", "dataset": {"name": "FinemappingConvergence"}, "setup": ["fit <- susie_ss(XtX, Xty, yty, n, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "Xcorr": "cov2cor(XtX)"}, "seed": 1},
+    {"id": "sc-rss-xcorr", "dataset": {"name": "SummaryConsistency"}, "setup": ["fit <- susie_rss(z, R, L = 10)"], "fn": "susie_get_cs", "args": {"res": "fit", "Xcorr": "R", "coverage": "0.9"}, "seed": 1}
+  ]
+}

@@ -1,0 +1,51 @@
+# Matrix for tlc-matrix.sh: the RefinePool model of refine.rs `candidates`
+# and the SER gate of `refine_step` in front of it.
+# Weights is weights.len(). CallerBudget is the caller's thread budget, 0 for
+# none, and Machine the machine's parallelism, so Budget, max_threads() on the
+# calling thread, is CallerBudget or, without one, Machine. SerStart says that
+# the fits start with a SER, so `refine_step` takes its serial loop.
+# Each label names the worker count W = min(Budget, Weights), or `seq` for the
+# sequential path that W <= 1 takes. `ser` labels take the serial loop, and
+# `threads=` labels set a caller budget below the machine's.
+
+spec RefinePool.tla
+check INVARIANTS TypeOK BudgetSplit NoDoubleFit Complete InOrder NoEarlyRead PanicNeverReturns UnwindAfterStop Ownership NoLeak StreamGate
+check PROPERTIES WorkersStop CallerReturns
+reach JoinWaits | w=2 len=2
+reach EmptyHandle | w=2 len=2
+reach PanicUnseen | w=3 len=3
+reach OutOfOrder | w=2 len=2
+reach PanicWaits | w=2 len=2
+reach SpawnPanicWaits | w=2 len=2
+reach FinishedDropped | seq len=3
+reach OnStream | ser three
+reach AllAlive | threads=2
+# The sequential path: an empty input, one candidate, and a budget of one.
+run seq len=0 budget=4 | Weights=0 CallerBudget=0 Machine=4 SerStart=FALSE
+run seq len=1 budget=4 | Weights=1 CallerBudget=0 Machine=4 SerStart=FALSE
+run seq len=3 budget=1 | Weights=3 CallerBudget=0 Machine=1 SerStart=FALSE
+# Two workers: the smallest pool, more candidates than workers, and five.
+run w=2 len=2 budget=2 | Weights=2 CallerBudget=0 Machine=2 SerStart=FALSE
+run w=2 len=3 budget=2 | Weights=3 CallerBudget=0 Machine=2 SerStart=FALSE
+run w=2 len=5 budget=2 | Weights=5 CallerBudget=0 Machine=2 SerStart=FALSE
+# Three workers, with a budget that splits evenly and one that leaves threads
+# over (8 / 3 = 2 each, 6 of 8 in use).
+run w=3 len=3 budget=3 | Weights=3 CallerBudget=0 Machine=3 SerStart=FALSE
+run w=3 len=4 budget=3 | Weights=4 CallerBudget=0 Machine=3 SerStart=FALSE
+run w=3 len=5 budget=3 | Weights=5 CallerBudget=0 Machine=3 SerStart=FALSE
+run w=3 len=3 budget=8 | Weights=3 CallerBudget=0 Machine=8 SerStart=FALSE
+# The shipped shape on an 8-thread machine: one worker per candidate, two
+# kernel threads each.
+run w=4 len=4 budget=8 | Weights=4 CallerBudget=0 Machine=8 SerStart=FALSE
+# The serial loop, where every fit starts with a SER: no candidate; three and
+# four, which without the gate would take a pool of two and of four; and one,
+# which without it would take the sequential path of `candidates`.
+run ser none | Weights=0 CallerBudget=0 Machine=4 SerStart=TRUE
+run ser three | Weights=3 CallerBudget=0 Machine=2 SerStart=TRUE
+run ser four | Weights=4 CallerBudget=0 Machine=8 SerStart=TRUE
+run ser one | Weights=1 CallerBudget=0 Machine=4 SerStart=TRUE
+# A caller budget, as the Python `threads` argument sets, below the machine's
+# 8 threads: two workers of one thread each, and three of one each for four
+# candidates.
+run threads=2 two candidates | Weights=2 CallerBudget=2 Machine=8 SerStart=FALSE
+run threads=3 four candidates | Weights=4 CallerBudget=3 Machine=8 SerStart=FALSE

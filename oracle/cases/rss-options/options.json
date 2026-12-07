@@ -1,0 +1,19 @@
+{
+  "slice": "rss-options",
+  "description": "susie_rss() options on SummaryConsistency",
+  "cases": [
+    {"id": "sc-em", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "estimate_prior_method": "\"EM\""}, "seed": 1},
+    {"id": "sc-simple", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "estimate_prior_method": "\"simple\""}, "seed": 1},
+    {"id": "sc-none", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "estimate_prior_variance": "FALSE"}, "seed": 1},
+    {"id": "sc-L1", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "L": "1"}, "seed": 1},
+    {"id": "sc-L5", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "L": "5"}, "seed": 1},
+    {"id": "sc-L20", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "L": "20"}, "seed": 1},
+    {"id": "sc-nw0.1", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "null_weight": "0.1"}, "seed": 1},
+    {"id": "sc-prior-weights", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "prior_weights": "seq_len(ncol(R)) / sum(seq_len(ncol(R)))"}, "seed": 1},
+    {"id": "sc-max-iter3", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "max_iter": "3"}, "seed": 1},
+    {"id": "sc-max-iter50", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "max_iter": "50"}, "seed": 1},
+    {"id": "sc-conv-pip", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "convergence_method": "\"pip\""}, "seed": 1},
+    {"id": "sc-coverage0.5", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "coverage": "0.5"}, "seed": 1},
+    {"id": "sc-check-prior-off-huge-v", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "1000", "estimate_prior_variance": "FALSE", "scaled_prior_variance": "1e8", "control": "susie_rss_control(check_prior = FALSE)"}, "seed": 1}
+  ]
+}

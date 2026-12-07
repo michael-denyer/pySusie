@@ -1,0 +1,134 @@
+susie-rs is licensed under the GNU General Public License, version 2 or (at your option) any later
+version. See LICENSE.
+
+susie-rs is a port of susieR (https://github.com/stephenslab/susieR), which is distributed under
+the BSD 3-Clause license reproduced below. Ported files name the susieR file they derive from.
+
+Numeric kernels that reproduce R's results follow the operation order of R
+(https://www.r-project.org, GPL-2-or-later), Rfast (https://cran.r-project.org/package=Rfast,
+GPL-2-or-later) and matrixStats (https://cran.r-project.org/package=matrixStats, Artistic-2.0).
+Ported files name the R, Rfast or matrixStats source they derive from.
+
+Some ported files follow sources distributed under the GNU General Public License, version 3, or
+the Apache License, Version 2.0: Armadillo, libstdc++ and Matrix, each listed below with its
+notice. The licenses directory holds the full texts of those licenses.
+
+------------------------------------------------------------------------------------------------
+susieR
+
+Copyright (c) 2017-2022, Gao Wang, Peter Carbonetto, Yuxin Zou, Kaiqian Zhang, Matthew Stephens
+
+Redistribution and use in source and binary forms, with or without modification, are permitted
+provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions
+   and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of
+   conditions and the following disclaimer in the documentation and/or other materials provided
+   with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to
+   endorse or promote products derived from this software without specific prior written
+   permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
+IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+crates/susie-lapack/fortran holds 137 unmodified source files of LAPACK 3.12.0
+(https://www.netlib.org/lapack, https://github.com/Reference-LAPACK/lapack): the routines DSYEVR,
+DGESDD, DPSTRF, DPOTRF, DPOTRI, DGESV, DLANGE and DGECON and every LAPACK and reference BLAS routine they call,
+except XERBLA, which
+crates/susie-lapack/shim replaces. They are compiled into the library and the Python wheel.
+crates/susie-lapack/fortran-macos holds 17 routines of LAPACK 3.12.1, unmodified, as R 4.5.2
+ships them in src/modules/lapack/dlapack.f (https://cran.r-project.org/src/base/R-4/); the macOS
+arm64 build compiles them in place of their 3.12.0 namesakes. LAPACK is distributed under the
+modified BSD license reproduced in full in licenses/LAPACK.txt, crates/susie-lapack/fortran/LICENSE
+and crates/susie-lapack/fortran-macos/LICENSE, which every redistribution in source or binary form
+must keep:
+
+Copyright (c) 1992-2023 The University of Tennessee and The University of Tennessee Research
+Foundation. All rights reserved.
+Copyright (c) 2000-2023 The University of California Berkeley. All rights reserved.
+Copyright (c) 2006-2023 The University of Colorado Denver. All rights reserved.
+
+crates/susie-core/src/diag/mixsqp.rs is a port of parts of mixsqp 0.3-54
+(https://cran.r-project.org/package=mixsqp, https://github.com/stephenslab/mixsqp), which is
+distributed under the MIT license:
+
+Copyright (c) 2017-2020, Youngseok Kim, Peter Carbonetto, Matthew Stephens and Mihai Anitescu.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+crates/susie-core/src/mrash/arma.rs, crates/susie-core/src/mrash/rng.rs and
+crates/susie-core/src/rmath/rfast.rs follow parts of Armadillo 14.2.2 and 15.2.3
+(https://arma.sourceforge.net), which is distributed under the Apache License, Version 2.0, in
+licenses/Apache-2.0.txt. Each file names the Armadillo headers it derives from. The headers carry
+this notice:
+
+Copyright 2008-2016 Conrad Sanderson (http://conradsanderson.id.au)
+Copyright 2008-2016 National ICT Australia (NICTA)
+
+crates/susie-core/src/mrash/rng.rs also follows the Mersenne Twister engine and std::sort of
+libstdc++, the C++ library of GCC 13 (https://gcc.gnu.org): bits/random.tcc, bits/stl_algo.h and
+bits/stl_heap.h. libstdc++ is distributed under the GNU General Public License, version 3 or (at
+your option) any later version, in licenses/GPL-3.0.txt, with the GCC Runtime Library Exception,
+version 3.1, in licenses/GCC-exception-3.1.txt.
+
+Copyright (C) 2001-2023 Free Software Foundation, Inc.
+
+bits/stl_algo.h and bits/stl_heap.h also carry these notices, from 1994, 1996 and 1997:
+
+Copyright (c) 1994
+Hewlett-Packard Company
+
+Permission to use, copy, modify, distribute and sell this software
+and its documentation for any purpose is hereby granted without fee,
+provided that the above copyright notice appear in all copies and
+that both that copyright notice and this permission notice appear
+in supporting documentation.  Hewlett-Packard Company makes no
+representations about the suitability of this software for any
+purpose.  It is provided "as is" without express or implied warranty.
+
+Copyright (c) 1996, 1997
+Silicon Graphics Computer Systems, Inc.
+
+Permission to use, copy, modify, distribute and sell this software
+and its documentation for any purpose is hereby granted without fee,
+provided that the above copyright notice appear in all copies and
+that both that copyright notice and this permission notice appear
+in supporting documentation.  Silicon Graphics makes no
+representations about the suitability of this software for any
+purpose.  It is provided "as is" without express or implied warranty.
+
+crates/susie-core/src/rmath/sparse.rs follows src/matmult.c and src/sparse.c of the R package
+Matrix 1.7-4 (https://cran.r-project.org/package=Matrix). Matrix's LICENCE file puts its own
+source under the GNU General Public License, version 3, in licenses/GPL-3.0.txt.
+
+Copyright (C) 1999-2020 Douglas Bates, Martin Maechler
+Copyright (C) 2021-2024 Douglas Bates, Martin Maechler, Mikael Jagan
+
+The same file follows cholmod_sdmult.c of the CHOLMOD MatrixOps module of SuiteSparse
+(https://github.com/DrTimothyAldenDavis/SuiteSparse), as Matrix 1.7-4 bundles it, distributed
+under the GNU General Public License, version 2 or (at your option) any later version.
+
+Copyright (C) 2005-2022, Timothy A. Davis.

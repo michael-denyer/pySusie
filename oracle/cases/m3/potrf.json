@@ -1,0 +1,840 @@
+{
+ "slice": "potrf",
+ "description": "R's chol(x) through LAPACK's dpotrf, chol2inv(x) through dpotri, and backsolve(r, x) through BLAS dtrsm: both sides of the block boundaries 64, 128 and 192, safe_pd_decomp's ridge, failing minors inside later blocks, and R's stops",
+ "cases": [
+  {
+   "id": "chol-pd-1",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((1 + 10) * 1), 1 + 10, 1)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-pd-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((5 + 10) * 5), 5 + 10, 5)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-pd-63",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((63 + 10) * 63), 63 + 10, 63)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-pd-64",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((64 + 10) * 64), 64 + 10, 64)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-pd-65",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((65 + 10) * 65), 65 + 10, 65)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-pd-127",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((127 + 10) * 127), 127 + 10, 127)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-pd-128",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((128 + 10) * 128), 128 + 10, 128)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-pd-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-pd-191",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((191 + 10) * 191), 191 + 10, 191)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-pd-192",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((192 + 10) * 192), 192 + 10, 192)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-pd-193",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((193 + 10) * 193), 193 + 10, 193)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-cor-65",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((65 + 10) * 65), 65 + 10, 65)",
+    "A <- crossprod(Z)",
+    "A <- cov2cor(A)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-cor-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)",
+    "A <- cov2cor(A)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-cor-193",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((193 + 10) * 193), 193 + 10, 193)",
+    "A <- crossprod(Z)",
+    "A <- cov2cor(A)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-ridge-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)",
+    "A <- 0.7 * cov2cor(A) + diag(1 / 999, 129)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-fail-10-at-7",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((10 + 10) * 10), 10 + 10, 10)",
+    "A <- crossprod(Z)",
+    "A <- cov2cor(A)",
+    "A[7, ] <- A[, 7] <- 0",
+    "A[7, 7] <- -1"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not positive"
+  },
+  {
+   "id": "chol-fail-100-at-65",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((100 + 10) * 100), 100 + 10, 100)",
+    "A <- crossprod(Z)",
+    "A <- cov2cor(A)",
+    "A[65, ] <- A[, 65] <- 0",
+    "A[65, 65] <- -1"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not positive"
+  },
+  {
+   "id": "chol-fail-200-at-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((200 + 10) * 200), 200 + 10, 200)",
+    "A <- crossprod(Z)",
+    "A <- cov2cor(A)",
+    "A[129, ] <- A[, 129] <- 0",
+    "A[129, 129] <- -1"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not positive"
+  },
+  {
+   "id": "chol-fail-200-at-150",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((200 + 10) * 200), 200 + 10, 200)",
+    "A <- crossprod(Z)",
+    "A <- cov2cor(A)",
+    "A[150, ] <- A[, 150] <- 0",
+    "A[150, 150] <- -1"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not positive"
+  },
+  {
+   "id": "chol-fail-nan-200-at-140",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((200 + 10) * 200), 200 + 10, 200)",
+    "A <- crossprod(Z)",
+    "A <- cov2cor(A)",
+    "A[140, ] <- A[, 140] <- 0",
+    "A[140, 140] <- NaN"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not positive"
+  },
+  {
+   "id": "chol-rank-deficient-150",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- crossprod(matrix(rnorm(100 * 150), 100, 150))"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "chol-nonsym-130",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- crossprod(matrix(rnorm(140 * 130), 140)) + 1e-3 * matrix(rnorm(130 * 130), 130)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol-error-not-square",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(1, 2, 3)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'a' must be a square matrix"
+  },
+  {
+   "id": "chol-error-empty",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(0, 0, 0)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'a' must have dims > 0"
+  },
+  {
+   "id": "chol2inv-pd-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((5 + 10) * 5), 5 + 10, 5)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)"
+   ],
+   "fn": "chol2inv",
+   "args": {
+    "x": "U"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol2inv-pd-65",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((65 + 10) * 65), 65 + 10, 65)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)"
+   ],
+   "fn": "chol2inv",
+   "args": {
+    "x": "U"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol2inv-pd-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)"
+   ],
+   "fn": "chol2inv",
+   "args": {
+    "x": "U"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol2inv-pd-193",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((193 + 10) * 193), 193 + 10, 193)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)"
+   ],
+   "fn": "chol2inv",
+   "args": {
+    "x": "U"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol2inv-lower-junk-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "U[lower.tri(U)] <- rnorm(sum(lower.tri(U)))"
+   ],
+   "fn": "chol2inv",
+   "args": {
+    "x": "U"
+   },
+   "seed": 1
+  },
+  {
+   "id": "chol2inv-zero-130-at-100",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((130 + 10) * 130), 130 + 10, 130)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "U[100, 100] <- 0"
+   ],
+   "fn": "chol2inv",
+   "args": {
+    "x": "U"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is zero, so the inverse cannot be computed"
+  },
+  {
+   "id": "backsolve-t-vec-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((5 + 10) * 5), 5 + 10, 5)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(5)",
+    "B <- matrix(rnorm(5 * 7), 5, 7)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "v",
+    "upper.tri": "TRUE",
+    "transpose": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-n-vec-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((5 + 10) * 5), 5 + 10, 5)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(5)",
+    "B <- matrix(rnorm(5 * 7), 5, 7)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "v",
+    "upper.tri": "TRUE",
+    "transpose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-t-mat-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((5 + 10) * 5), 5 + 10, 5)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(5)",
+    "B <- matrix(rnorm(5 * 7), 5, 7)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "B",
+    "upper.tri": "TRUE",
+    "transpose": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-lower-mat-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((5 + 10) * 5), 5 + 10, 5)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(5)",
+    "B <- matrix(rnorm(5 * 7), 5, 7)",
+    "U <- t(U)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "B",
+    "upper.tri": "FALSE",
+    "transpose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-lower-t-vec-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((5 + 10) * 5), 5 + 10, 5)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(5)",
+    "B <- matrix(rnorm(5 * 7), 5, 7)",
+    "U <- t(U)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "v",
+    "upper.tri": "FALSE",
+    "transpose": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-t-vec-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(129)",
+    "B <- matrix(rnorm(129 * 7), 129, 7)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "v",
+    "upper.tri": "TRUE",
+    "transpose": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-n-vec-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(129)",
+    "B <- matrix(rnorm(129 * 7), 129, 7)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "v",
+    "upper.tri": "TRUE",
+    "transpose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-t-mat-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(129)",
+    "B <- matrix(rnorm(129 * 7), 129, 7)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "B",
+    "upper.tri": "TRUE",
+    "transpose": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-lower-mat-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(129)",
+    "B <- matrix(rnorm(129 * 7), 129, 7)",
+    "U <- t(U)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "B",
+    "upper.tri": "FALSE",
+    "transpose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-lower-t-vec-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((129 + 10) * 129), 129 + 10, 129)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(129)",
+    "B <- matrix(rnorm(129 * 7), 129, 7)",
+    "U <- t(U)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "v",
+    "upper.tri": "FALSE",
+    "transpose": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-t-vec-193",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((193 + 10) * 193), 193 + 10, 193)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(193)",
+    "B <- matrix(rnorm(193 * 7), 193, 7)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "v",
+    "upper.tri": "TRUE",
+    "transpose": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-n-vec-193",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((193 + 10) * 193), 193 + 10, 193)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(193)",
+    "B <- matrix(rnorm(193 * 7), 193, 7)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "v",
+    "upper.tri": "TRUE",
+    "transpose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-t-mat-193",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((193 + 10) * 193), 193 + 10, 193)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(193)",
+    "B <- matrix(rnorm(193 * 7), 193, 7)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "B",
+    "upper.tri": "TRUE",
+    "transpose": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-lower-mat-193",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((193 + 10) * 193), 193 + 10, 193)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(193)",
+    "B <- matrix(rnorm(193 * 7), 193, 7)",
+    "U <- t(U)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "B",
+    "upper.tri": "FALSE",
+    "transpose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-lower-t-vec-193",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((193 + 10) * 193), 193 + 10, 193)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "v <- rnorm(193)",
+    "B <- matrix(rnorm(193 * 7), 193, 7)",
+    "U <- t(U)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "v",
+    "upper.tri": "FALSE",
+    "transpose": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "backsolve-zero-130-at-100",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm((130 + 10) * 130), 130 + 10, 130)",
+    "A <- crossprod(Z)",
+    "U <- chol(A)",
+    "U[100, 100] <- 0",
+    "v <- rnorm(130)"
+   ],
+   "fn": "backsolve",
+   "args": {
+    "r": "U",
+    "x": "v",
+    "upper.tri": "TRUE",
+    "transpose": "TRUE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "singular matrix in 'backsolve'"
+  }
+ ]
+}

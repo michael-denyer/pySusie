@@ -1,0 +1,298 @@
+{
+ "slice": "inf-getters",
+ "description": "coef, predict and the getters on fits with unmappable_effects = \"inf\", whose total effect adds theta to the sparse effects",
+ "cases": [
+  {
+   "id": "coef-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "coef-wide",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 12,
+    "n": 50,
+    "p": 100,
+    "ld": "ar1",
+    "rho": 0.6,
+    "k": 3
+   },
+   "fn": "coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "coef-slot",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8",
+    "slot_prior": "slot_prior_betabinom(1, 4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "coef-ss",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "coef_case",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8",
+    "X_colmeans": "X_colmeans",
+    "y_mean": "y_mean"
+   },
+   "seed": 1
+  },
+  {
+   "id": "coef-n3",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "10",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-newx",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8",
+    "newx": "X[1:10, ]"
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-coef",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8",
+    "type": "\"coefficients\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-ss-newx",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "predict_case",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8",
+    "X_colmeans": "X_colmeans",
+    "y_mean": "y_mean",
+    "newx": "X[1:10, ]"
+   },
+   "seed": 1
+  },
+  {
+   "id": "pip-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "pip_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "posterior-mean-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "posterior_mean_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "posterior-sd-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "posterior_sd_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-cs-ext",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "get_cs_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8",
+    "cs_extension_corr": "0.9"
+   },
+   "seed": 1
+  }
+ ]
+}

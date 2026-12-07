@@ -1,0 +1,16 @@
+{
+  "slice": "rss-errors",
+  "description": "susie_rss() on invalid or inconsistent input; errors are recorded as the output",
+  "cases": [
+    {"id": "r-not-symmetric", "dataset": {"name": "SummaryConsistency"}, "setup": ["R[1, 2] <- R[1, 2] + 0.1"], "fn": "susie_rss", "args": {"z": "z", "R": "R"}, "seed": 1},
+    {"id": "z-na", "dataset": {"name": "SummaryConsistency"}, "setup": ["z[5] <- NA"], "fn": "susie_rss", "args": {"z": "z", "R": "R"}, "seed": 1, "expect": "error", "error": "Estimated prior variance is unreasonably large."},
+    {"id": "r-na", "dataset": {"name": "SummaryConsistency"}, "setup": ["R[3, 4] <- NA", "R[4, 3] <- NA"], "fn": "susie_rss", "args": {"z": "z", "R": "R"}, "seed": 1, "expect": "error", "error": "Input XtX matrix contains NAs."},
+    {"id": "z-and-bhat", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "bhat": "bhat", "shat": "shat", "R": "R", "n": "n"}, "seed": 1, "expect": "error", "error": "Please provide either z or (bhat, shat), but not both."},
+    {"id": "z-na-check-prior-off", "dataset": {"name": "SummaryConsistency"}, "setup": ["z[5] <- NA"], "fn": "susie_rss", "args": {"z": "z", "R": "R", "control": "susie_rss_control(check_prior = FALSE)"}, "seed": 1},
+    {"id": "no-r", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z"}, "seed": 1, "expect": "error", "error": "Please provide either R (correlation matrix) or X (factor matrix)."},
+    {"id": "dim-mismatch", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z[-1]", "R": "R"}, "seed": 1, "expect": "error", "error": "does not agree with expected"},
+    {"id": "bhat-na", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["bhat[7] <- NA"], "fn": "susie_rss", "args": {"bhat": "bhat", "shat": "shat", "R": "R", "n": "n"}, "seed": 1, "expect": "error", "error": "bhat, shat cannot have missing values."},
+    {"id": "shat-negative", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["shat[7] <- -1"], "fn": "susie_rss", "args": {"bhat": "bhat", "shat": "shat", "R": "R", "n": "n"}, "seed": 1, "expect": "error", "error": "shat cannot have zero or negative elements."},
+    {"id": "check-prior", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "1000", "estimate_prior_variance": "FALSE", "scaled_prior_variance": "1e8"}, "seed": 1, "expect": "error", "error": "Estimated prior variance is unreasonably large."}
+  ]
+}

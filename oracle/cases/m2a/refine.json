@@ -1,0 +1,26 @@
+{
+  "slice": "refine",
+  "description": "refine = TRUE: the susie_refine vignette, FinemappingConvergence1k, and decoy designs where a candidate is accepted and get_purity() samples",
+  "cases": [
+    {"id": "fc-vignette", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "refine": "TRUE"}, "seed": 1},
+    {"id": "fc1k", "dataset": {"name": "FinemappingConvergence1k"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "refine": "TRUE"}, "seed": 1},
+    {"id": "fc-rss", "dataset": {"name": "FinemappingConvergence"}, "setup": ["R <- cov2cor(XtX)"], "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "n", "refine": "TRUE"}, "seed": 1},
+    {"id": "decoy-s11-sampled", "dataset": {"name": "sim_decoy", "sim_seed": 11, "effect": 0.5}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5", "n_purity": "5", "refine": "TRUE"}, "seed": 11},
+    {"id": "decoy-s01-sampled", "dataset": {"name": "sim_decoy", "sim_seed": 1, "effect": 0.5}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5", "n_purity": "5", "refine": "TRUE"}, "seed": 1},
+    {"id": "decoy-s14-sampled-L10", "dataset": {"name": "sim_decoy", "sim_seed": 14, "effect": 0.35}, "fn": "susie", "args": {"X": "X", "y": "y", "n_purity": "4", "refine": "TRUE"}, "seed": 14},
+    {"id": "decoy-s11-seed2", "dataset": {"name": "sim_decoy", "sim_seed": 11, "effect": 0.5}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5", "n_purity": "5", "refine": "TRUE"}, "seed": 2},
+    {"id": "decoy-s01-trace", "dataset": {"name": "sim_decoy", "sim_seed": 1, "effect": 0.5}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "3", "n_purity": "5", "refine": "TRUE"}, "seed": 1, "trace": true},
+    {"id": "decoy-s11-ss", "dataset": {"name": "sim_decoy", "sim_seed": 11, "effect": 0.5}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "L": "5", "X_colmeans": "X_colmeans", "y_mean": "y_mean", "refine": "TRUE"}, "seed": 11},
+    {"id": "decoy-s14-rss", "dataset": {"name": "sim_decoy", "sim_seed": 14}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "n", "L": "5", "refine": "TRUE"}, "seed": 14},
+    {"id": "decoy-s14-null-weight", "dataset": {"name": "sim_decoy", "sim_seed": 14}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5", "null_weight": "0.2", "n_purity": "5", "refine": "TRUE"}, "seed": 14},
+    {"id": "decoy-s14-prior-weights", "dataset": {"name": "sim_decoy", "sim_seed": 14}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5", "prior_weights": "rep(c(1, 2, 3, 4), length.out = ncol(X))", "refine": "TRUE"}, "seed": 14},
+    {"id": "decoy-s11-all-zero-break", "dataset": {"name": "sim_decoy", "sim_seed": 11, "effect": 0.5}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5", "prior_weights": "c(rep(0, 12), rep(1, 12), rep(0, ncol(X) - 24))", "coverage": "0.9999", "refine": "TRUE"}, "seed": 11},
+    {"id": "decoy-s11-model-init-hint", "dataset": {"name": "sim_decoy", "sim_seed": 11, "effect": 0.5}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5", "model_init": "susie_init_coef(c(2, 40), c(0.5, -0.5), ncol(X))", "n_purity": "5", "refine": "TRUE"}, "seed": 11},
+    {"id": "decoy-s14-greedy", "dataset": {"name": "sim_decoy", "sim_seed": 14}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "6", "L_greedy": "2", "n_purity": "5", "refine": "TRUE"}, "seed": 14},
+    {"id": "decoy-s11-track", "dataset": {"name": "sim_decoy", "sim_seed": 11, "effect": 0.5}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5", "track_fit": "TRUE", "refine": "TRUE"}, "seed": 11},
+    {"id": "decoy-s14-pip-convergence", "dataset": {"name": "sim_decoy", "sim_seed": 14}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5", "convergence_method": "\"pip\"", "refine": "TRUE"}, "seed": 14},
+    {"id": "decoy-s14-max-iter", "dataset": {"name": "sim_decoy", "sim_seed": 14}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "5", "max_iter": "3", "n_purity": "5", "refine": "TRUE"}, "seed": 14},
+    {"id": "sim01-no-improvement", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "refine": "TRUE"}, "seed": 1},
+    {"id": "noise-no-sets", "dataset": {"name": "sim_ld", "sim_seed": 3, "n": 100, "p": 30, "k": 0}, "fn": "susie", "args": {"X": "X", "y": "y", "refine": "TRUE"}, "seed": 3}
+  ]
+}

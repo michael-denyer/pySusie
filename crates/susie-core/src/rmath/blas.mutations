@@ -1,0 +1,186 @@
+# Slips in the partitioning, column blocking and thread sizing of the reference BLAS replicas,
+# and the zero-extent guards 604821ec added, each of which one harness in blas.rs must catch.
+
+mutation each chunk reads its rows from row 0 of A
+detects rmath::blas::proofs::dgemv_n_partitions_keep_operand_order
+-         let seg = |j: usize| &data[j * m + i0..j * m + i0 + len];
++         let seg = |j: usize| &data[j * m..j * m + len];
+
+mutation a column block updates its columns in reverse
+detects rmath::blas::proofs::dgemv_n_partitions_keep_operand_order
+-                     acc = update::<P>(acc, t[c], cols[c][i]);
++                     acc = update::<P>(acc, t[CB - 1 - c], cols[CB - 1 - c][i]);
+
+mutation the tail stays on its first column
+detects rmath::blas::proofs::dgemv_n_overwrites_stale_output_in_reference_order
+-             j += 1;
+-         }
++         }
+
+mutation rows are not cleared before the first block
+detects rmath::blas::proofs::dgemv_n_overwrites_stale_output_in_reference_order
+-         rows.fill(0.0);
+-         let len = rows.len();
++         let len = rows.len();
+
+mutation chunk offsets count chunks instead of units
+detects rmath::blas::proofs::chunks_cover_every_element_once
+-             s.spawn(move || f(k * per, chunk));
++             s.spawn(move || f(k, chunk));
+
+mutation the caller's first chunk is taken but never run
+detects rmath::blas::proofs::chunks_cover_every_element_once
+-         f(0, first);
+-     });
++     });
+
+mutation an output shorter than one unit clamps the thread count to zero
+detects rmath::blas::proofs::chunks_cover_every_element_once
+-     let threads = threads.clamp(1, units.max(1));
++     let threads = threads.clamp(1, units);
+
+mutation chunks sized by floor division outnumber the threads
+detects rmath::blas::proofs::chunks_never_outnumber_threads
+-     let per = units.div_ceil(threads);
++     let per = units / threads;
+
+mutation a zero budget reaches clamp unguarded
+detects rmath::blas::proofs::threads_for_stays_within_the_budget
+-     (work / MIN_WORK_PER_THREAD).clamp(1, max_threads.max(1))
++     (work / MIN_WORK_PER_THREAD).clamp(1, max_threads)
+
+mutation the count rounds up and starts a thread short of its share
+detects rmath::blas::proofs::threads_for_stays_within_the_budget
+-     (work / MIN_WORK_PER_THREAD).clamp(1, max_threads.max(1))
++     work.div_ceil(MIN_WORK_PER_THREAD).clamp(1, max_threads.max(1))
+
+mutation 604821ec dgemm_nn without its zero-row guard
+detects rmath::blas::proofs::zero_row_products_return_empty_matrices
+-     let m = a.nrow();
+-     let mut c = Mat::zeros(m, b.ncol());
+-     if m == 0 {
+-         return c;
+-     }
++     let m = a.nrow();
++     let mut c = Mat::zeros(m, b.ncol());
+
+mutation 604821ec dgemm_tn without its zero-row guard
+detects rmath::blas::proofs::zero_row_products_return_empty_matrices
+-     let m = a.ncol();
+-     let mut c = Mat::zeros(m, b.ncol());
+-     if m == 0 {
+-         return c;
+-     }
++     let m = a.ncol();
++     let mut c = Mat::zeros(m, b.ncol());
+
+mutation 604821ec dgemm_nt without its zero-row guard
+detects rmath::blas::proofs::zero_row_products_return_empty_matrices
+-     let mut c = Mat::zeros(m, b.nrow());
+-     if m == 0 {
+-         return c;
+-     }
++     let mut c = Mat::zeros(m, b.nrow());
+
+mutation 604821ec dsyrk_ut without its zero-extent guard
+detects rmath::blas::proofs::zero_row_products_return_empty_matrices
+-     let n = a.ncol();
+-     let mut c = Mat::zeros(n, n);
+-     if n == 0 {
+-         return c;
+-     }
++     let n = a.ncol();
++     let mut c = Mat::zeros(n, n);
+
+mutation 604821ec dsyrk_un without its zero-extent guard
+detects rmath::blas::proofs::zero_row_products_return_empty_matrices
+-     let n = a.nrow();
+-     let mut c = Mat::zeros(n, n);
+-     if n == 0 {
+-         return c;
+-     }
++     let n = a.nrow();
++     let mut c = Mat::zeros(n, n);
+
+# Proposed by the independent review of 2026-12-03. Both were MISSED before the 1 by 9 harness and
+# the dgemm and dsyrk harnesses were added; this one named dgemv_n_partitions_keep_operand_order.
+mutation the column offset is set to one block instead of advanced, so a second block rereads the first block's columns
+detects rmath::blas::proofs::dgemv_n_two_blocks_advance_the_column_offset
+-             j += CB;
++             j = CB;
+
+# It named zero_row_products_return_empty_matrices, which runs only at zero rows.
+mutation dgemm_nn returns the empty product for every row count
+detects rmath::blas::proofs::dgemm_nn_partitions_keep_operand_order
+-     let m = a.nrow();
+-     let mut c = Mat::zeros(m, b.ncol());
+-     if m == 0 {
++     let m = a.nrow();
++     let mut c = Mat::zeros(m, b.ncol());
++     if true {
+
+# The other 604821ec guards fired too widely, and the column offsets, triangle bounds and zero
+# skip of the dgemm and dsyrk kernels, which callers in matprod.rs rely on.
+mutation dgemm_tn returns the empty product for every column count of A
+detects rmath::blas::proofs::dgemm_tn_partitions_keep_operand_order
+-     let m = a.ncol();
+-     let mut c = Mat::zeros(m, b.ncol());
+-     if m == 0 {
++     let m = a.ncol();
++     let mut c = Mat::zeros(m, b.ncol());
++     if true {
+
+mutation dgemm_nt returns the empty product for every row count
+detects rmath::blas::proofs::dgemm_nt_partitions_keep_operand_order
+-     let mut c = Mat::zeros(m, b.nrow());
+-     if m == 0 {
++     let mut c = Mat::zeros(m, b.nrow());
++     if true {
+
+mutation dsyrk_ut returns the empty product for every extent
+detects rmath::blas::proofs::dsyrk_ut_partitions_keep_operand_order
+-     let n = a.ncol();
+-     let mut c = Mat::zeros(n, n);
+-     if n == 0 {
++     let n = a.ncol();
++     let mut c = Mat::zeros(n, n);
++     if true {
+
+mutation dsyrk_un returns the empty product for every extent
+detects rmath::blas::proofs::dsyrk_un_partitions_keep_operand_order
+-     let n = a.nrow();
+-     let mut c = Mat::zeros(n, n);
+-     if n == 0 {
++     let n = a.nrow();
++     let mut c = Mat::zeros(n, n);
++     if true {
+
+mutation dgemm_nn reads column k of B instead of column j0 + k, so later chunks redo the first columns
+detects rmath::blas::proofs::dgemm_nn_partitions_keep_operand_order
+-             for (l, &t) in b.col(j0 + k).iter().enumerate() {
++             for (l, &t) in b.col(k).iter().enumerate() {
+
+mutation dgemm_tn reads column k of B instead of column j0 + k
+detects rmath::blas::proofs::dgemm_tn_partitions_keep_operand_order
+-             let bj = b.col(j0 + k);
++             let bj = b.col(k);
+
+mutation dgemm_nt reads row k of B instead of row j0 + k
+detects rmath::blas::proofs::dgemm_nt_partitions_keep_operand_order
+-                 let t = b.get(j0 + k, l);
++                 let t = b.get(k, l);
+
+mutation dsyrk_ut stops above the diagonal
+detects rmath::blas::proofs::dsyrk_ut_partitions_keep_operand_order
+-             for (i, cij) in cj[..=j].iter_mut().enumerate() {
++             for (i, cij) in cj[..j].iter_mut().enumerate() {
+
+mutation dsyrk_un stops above the diagonal
+detects rmath::blas::proofs::dsyrk_un_partitions_keep_operand_order
+-                     for (cij, &ail) in cj[..=j].iter_mut().zip(a.col(l)) {
++                     for (cij, &ail) in cj[..j].iter_mut().zip(a.col(l)) {
+
+mutation dsyrk_un updates a column only where A(j, l) is zero
+detects rmath::blas::proofs::dsyrk_un_partitions_keep_operand_order
+-                 if t != 0.0 {
++                 if t == 0.0 {

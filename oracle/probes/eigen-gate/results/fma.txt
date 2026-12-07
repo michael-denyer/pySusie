@@ -1,0 +1,7 @@
+A: 0 fused multiply-add instructions
+B: 0 fused multiply-add instructions
+Blto: 0 fused multiply-add instructions
+V: 0 fused multiply-add instructions
+O0: 0 fused multiply-add instructions
+O3v3: 0 fused multiply-add instructions
+O2fma: 374 fused multiply-add instructions

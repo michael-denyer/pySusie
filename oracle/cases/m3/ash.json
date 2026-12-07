@@ -1,0 +1,993 @@
+{
+ "slice": "ash",
+ "description": "susie(X, y, unmappable_effects = \"ash\") on simulated, block-LD, N3finemapping and unmappable_data designs, with each prior family and option the port has, the parameters susieR overrides, susie_auto, and its stops",
+ "cases": [
+  {
+   "id": "block-default",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-default",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 11,
+    "n": 120,
+    "p": 60,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "wide-default",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 12,
+    "n": 50,
+    "p": 100,
+    "ld": "ar1",
+    "rho": 0.6,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "block-trace",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "3",
+    "max_iter": "4",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "opt-simple",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "estimate_prior_method": "\"simple\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-no-prior",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "estimate_prior_variance": "FALSE",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-fixed-sigma2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "estimate_residual_variance": "FALSE",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-residual-variance",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "residual_variance": "0.5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-slot-bb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom(1, 4)",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-slot-po",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 5)",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-grid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "prior_variance_grid": "c(0.01, 0.1, 0.5)",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-l-greedy",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "6",
+    "L_greedy": "2",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-model-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))",
+    "fit0 <- susie(X, y, L = 5, unmappable_effects = \"ash\")"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "model_init": "fit0",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-track",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "track_fit": "TRUE",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-max-iter-1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "max_iter": "1",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-tol-large",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "tol": "10",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "err-nig",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "estimate_residual_method": "\"NIG\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not supported"
+  },
+  {
+   "id": "err-em",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "estimate_prior_method": "\"EM\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not supported"
+  },
+  {
+   "id": "err-refine",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "refine": "TRUE",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Refinement is not supported"
+  },
+  {
+   "id": "auto-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_auto",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-default",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "10",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "unmappable-300",
+   "dataset": {
+    "name": "unmappable_data",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "10",
+    "max_iter": "30",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-mle",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "estimate_residual_method": "\"MLE\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-bounds",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "residual_variance_lowerbound": "1.2",
+    "residual_variance_upperbound": "1.5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-slot-skip",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom(1, 4, skip_threshold_multiplier = 3)",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-grid-weights",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "prior_variance_grid": "c(0.01, 0.1, 0.5)",
+    "mixture_weights": "c(0.2, 0.3, 0.5)",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-prior-weights",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "prior_weights": "rep(1:2, 40) / 120",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-model-init-plain",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))",
+    "fit0 <- susie(X, y, L = 5)"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "model_init": "fit0",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-max-iter-3",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "max_iter": "3",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-intercept-false",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "intercept": "FALSE",
+    "standardize": "FALSE",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-zscore",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "compute_univariate_zscore": "TRUE",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-elbo",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "convergence_method": "\"elbo\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-l1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "1",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-one-variable",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))",
+    "X <- X[, 1, drop = FALSE]"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "1",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-cs",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "coverage": "0.9",
+    "min_abs_corr": "0.3",
+    "median_abs_corr": "0.6",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-cs-extension",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "cs_extension_corr": "0.8",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-check-null",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "check_null_threshold": "0.1",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-names",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))",
+    "colnames(X) <- paste0(\"v\", seq_len(ncol(X)))",
+    "names(y) <- paste0(\"s\", seq_along(y))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-scaled-prior",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "scaled_prior_variance": "0.05",
+    "estimate_prior_variance": "FALSE",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "wide-trace",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 12,
+    "n": 50,
+    "p": 100,
+    "ld": "ar1",
+    "rho": 0.6,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "3",
+    "max_iter": "3",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1,
+   "trace": true
+  }
+ ]
+}

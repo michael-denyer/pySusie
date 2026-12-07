@@ -1,0 +1,1628 @@
+{
+ "slice": "nig",
+ "description": "estimate_residual_method = \"NIG\" on susie, susie_ss and susie_rss, its options and overrides, the errors susieR raises, and its combinations with the outer loops",
+ "cases": [
+  {
+   "id": "vignette-l1",
+   "dataset": {
+    "name": "data_small"
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "vignette-default",
+   "dataset": {
+    "name": "data_small"
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l1",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "small-default",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l1-pip",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1",
+    "convergence_method": "\"pip\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l5-elbo-asked",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5",
+    "convergence_method": "\"elbo\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l1-alpha-beta",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1",
+    "alpha0": "0.1",
+    "beta0": "0.1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "small-l3-alpha-beta",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3",
+    "alpha0": "2",
+    "beta0": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l1-alpha-only",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1",
+    "alpha0": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l3-fixed-prior",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3",
+    "estimate_prior_variance": "FALSE"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "small-l1-fixed-prior",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1",
+    "estimate_prior_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l2-simple-asked",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "estimate_prior_method": "\"simple\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l2-em-asked",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "estimate_prior_method": "\"EM\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l1-residual-fixed-asked",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1",
+    "estimate_residual_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l3-tol",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3",
+    "tol": "1e-3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l3-spv",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3",
+    "scaled_prior_variance": "0.5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l3-spv-each",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3",
+    "scaled_prior_variance": "c(0.1, 0.2, 0.4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l2-residual-variance",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "residual_variance": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l2-no-intercept",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "intercept": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l2-no-standardize",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l2-neither",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "intercept": "FALSE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l2-prior-weights",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "prior_weights": "seq_len(ncol(X))"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l2-bounds",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "residual_variance_lowerbound": "0.9",
+    "residual_variance_upperbound": "1.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l5-max-iter",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5",
+    "max_iter": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "small-l2-track",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l2-null-threshold",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "check_null_threshold": "0.5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l3-prior-tol",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3",
+    "prior_tol": "0.05"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l2-zscore",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "drop(y)",
+    "L": "2",
+    "estimate_residual_method": "\"NIG\"",
+    "compute_univariate_zscore": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l3-coverage",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3",
+    "coverage": "0.5",
+    "min_abs_corr": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-n100",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-n340",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 340,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-n345",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 345,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-n345-l1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 345,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-n600-p200",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 600,
+    "p": 200,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-n30-p100",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 100,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "4"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-n30-p100-traced",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 100,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "4",
+    "max_iter": "6"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-n10-p20",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 5,
+    "n": 10,
+    "p": 20,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-l10",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-l1",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "n2-l5",
+   "dataset": {
+    "name": "N2finemapping",
+    "y_col": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5",
+    "max_iter": "20"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-small-l1",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "ss-small-default",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-small-l3-alpha-beta",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3",
+    "alpha0": "0.5",
+    "beta0": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-small-l2-no-standardize",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-small-l2-fixed-prior",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "estimate_prior_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-small-l2-residual-fixed-asked",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "estimate_residual_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-small-l2-track",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-small-l2-colmeans",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "X_colmeans": "X_colmeans",
+    "y_mean": "y_mean"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-n100",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "ss-sim-n345",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 345,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "ss-sim-n30-p100",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 100,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "4"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-n30-p100-traced",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 100,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "4",
+    "max_iter": "6"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "ss-n3-l10",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "max_iter": "20"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-convergence",
+   "dataset": {
+    "name": "FinemappingConvergence"
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5",
+    "max_iter": "20"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-small-l1",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-small-default",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-small-l3-alpha-beta",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3",
+    "alpha0": "0.5",
+    "beta0": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-small-bhat",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "n": "n",
+    "var_y": "var_y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-small-bhat-no-var-y",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-small-residual-estimated",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-n345",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 345,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-sim-n30-p100",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 100,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "4"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-n30-p100-traced",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 100,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "4",
+    "max_iter": "6"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-n3-l10",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-small-max-iter",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3",
+    "max_iter": "4"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-small-lowrank-x",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-rss-no-n",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "requires a valid sample size"
+  },
+  {
+   "id": "error-alpha0-zero",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1",
+    "alpha0": "0"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "requires alpha0 > 0 and beta0 > 0"
+  },
+  {
+   "id": "error-beta0-negative",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1",
+    "beta0": "-1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "requires alpha0 > 0 and beta0 > 0"
+  },
+  {
+   "id": "error-alpha0-infinite",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1",
+    "alpha0": "Inf"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "requires alpha0 > 0 and beta0 > 0"
+  },
+  {
+   "id": "error-ss-beta0-zero",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1",
+    "beta0": "0"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "requires alpha0 > 0 and beta0 > 0"
+  },
+  {
+   "id": "error-tol-negative",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1",
+    "tol": "-1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "tol must be a non-negative numeric scalar"
+  },
+  {
+   "id": "error-rss-lambda",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "lambda": "0",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "estimate_residual_method"
+  },
+  {
+   "id": "ignored-alpha-beta",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "2",
+    "alpha0": "3",
+    "beta0": "4"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l5-refine",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5",
+    "refine": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-n100-refine",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5",
+    "refine": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l6-greedy",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "6",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-n100-greedy",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "6",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-model-init",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 3, estimate_residual_method = \"NIG\", max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "3",
+    "estimate_residual_method": "\"NIG\"",
+    "model_init": "fit0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-model-init-gaussian",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 3, max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "3",
+    "estimate_residual_method": "\"NIG\"",
+    "model_init": "fit0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-auto",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_auto",
+   "args": {
+    "X": "X",
+    "y": "drop(y)",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-small-refine",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "4",
+    "refine": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-n100-greedy-step1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3",
+    "L_greedy": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "small-model-init-wider",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 3, estimate_residual_method = \"NIG\", max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "1",
+    "estimate_residual_method": "\"NIG\"",
+    "model_init": "fit0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-n100-refine",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "5",
+    "refine": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-n342",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 342,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-n343-l1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 343,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "one-column-l3",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X[, 1, drop = FALSE]",
+    "y": "y",
+    "L": "3",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-small-finite-false",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "2",
+    "R_finite": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-column",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "Xc <- X",
+    "Xc[, 5] <- 1"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "Xc",
+    "y": "y",
+    "L": "2",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "missing value where TRUE/FALSE needed"
+  },
+  {
+   "id": "constant-column-one-iteration",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "Xc <- X",
+    "Xc[, 5] <- 1"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "Xc",
+    "y": "y",
+    "L": "2",
+    "estimate_residual_method": "\"NIG\"",
+    "max_iter": "1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "missing value where TRUE/FALSE needed"
+  },
+  {
+   "id": "constant-column-l1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "Xc <- X",
+    "Xc[, 5] <- 1"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "Xc",
+    "y": "y",
+    "L": "1",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "missing value where TRUE/FALSE needed"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+# Mutations for the agent-formal-verify mutation runner (scripts/mutate.py). Each swaps a piece of
+# Pip.lean for a plausible port bug; the runner reports the theorems and #guard lines that fail.
+
+mutation the product over alpha instead of 1 - alpha
+- def pip (a : List α) : α := 1 - (a.map (1 - ·)).prod
++ def pip (a : List α) : α := 1 - a.prod
+
+mutation the PIP returned without the outer 1 -
+- def pip (a : List α) : α := 1 - (a.map (1 - ·)).prod
++ def pip (a : List α) : α := (a.map (1 - ·)).prod
+
+mutation the null column compared 0-based
+-   ((List.range p).filter (fun j => j + 1 ≠ nullIdx)).map
++   ((List.range p).filter (fun j => j ≠ nullIdx)).map
+
+mutation pruned effects kept
+-   let kept := (rows.zip keep).filterMap (fun rk => if rk.2 then some rk.1 else none)
++   let kept := rows
+
+mutation InUnit without the upper bound alpha <= 1 (weakens the model's input assumption; not transcribed R)
+- def InUnit (a : List α) : Prop := ∀ v ∈ a, 0 ≤ v ∧ v ≤ 1
++ def InUnit (a : List α) : Prop := ∀ v ∈ a, 0 ≤ v
+
+# Proposed by the independent review of 2026-12-03.
+mutation the null column drop also drops every later column
+- ((List.range p).filter (fun j => j + 1 ≠ nullIdx)).map
++ ((List.range p).filter (fun j => nullIdx = 0 ∨ j + 1 < nullIdx)).map
+
+mutation a null index past the last column is clamped onto it (bda2bb1b's pip.rs half undone)
+- ((List.range p).filter (fun j => j + 1 ≠ nullIdx)).map
++ ((List.range p).filter (fun j => j + 1 ≠ min nullIdx p)).map
+
+# Review of 2026-12-03, findings 3-6: properties added for each.
+mutation PIP taken as the sum of the alphas (the expected number of effects) instead of 1 - prod(1 - alpha)
+- def pip (a : List α) : α := 1 - (a.map (1 - ·)).prod
++ def pip (a : List α) : α := a.sum
+
+mutation the keep mask inverted, so the PIP runs over the dropped effects
+-   let kept := (rows.zip keep).filterMap (fun rk => if rk.2 then some rk.1 else none)
++   let kept := (rows.zip keep).filterMap (fun rk => if rk.2 then none else some rk.1)
+
+mutation slot weights not subset with the rows (R 667 dropped), so the i-th kept row takes weight i
+-     let kw := subsetBy ws keep
++     let kw := ws
+
+mutation sweep's default FUN "-" kept, so the weighted alpha is alpha - w instead of alpha * w
+-     let res := (subsetBy rows keep).zipWith (fun r c => r.map (· * c)) kw
++     let res := (subsetBy rows keep).zipWith (fun r c => r.map (· - c)) kw
+
+mutation V >= prior_tol keeps an effect at the threshold (R and pip.rs:54 compare with >)
+-     | some v => (List.range v.length).filter (fun l => (v.getD l none).any (fun x => decide (tol < x)))
++     | some v => (List.range v.length).filter (fun l => (v.getD l none).any (fun x => decide (tol ≤ x)))
+
+mutation an NA or NaN V, or one past V's end, keeps its effect (!(V <= prior_tol) in place of V > prior_tol)
+-     | some v => (List.range v.length).filter (fun l => (v.getD l none).any (fun x => decide (tol < x)))
++     | some v => (List.range v.length).filter (fun l => (v.getD l none).all (fun x => decide (tol < x)))
+
+mutation a V that is not numeric keeps no effect instead of every effect
+-     | none => List.range nRows
++     | none => []
+
+mutation prune_by_cs on a fit without cs_index keeps the V-filtered effects (R 655-657 dropped)
+-     | none => []
+-   else byV
++     | none => byV
++   else byV
+
+mutation no effect kept falls back to every effect instead of R's zero row
+-   if idx = [] then pipMatrixW [List.replicate p 0] [true] none nullIdx p
++   if idx = [] then pipMatrixW rows ((List.range rows.length).map fun _ => true) w nullIdx p
+
+# The stop at R line 665 for a V longer than alpha, added with the pip.rs fix of 2026-12-03.
+mutation V entries past alpha's last row ignored, as pip.rs did before it stopped there
+- def pipStops (nRows : ℕ) (idx : List ℕ) : Bool := idx.any (nRows ≤ ·)
++ def pipStops (nRows : ℕ) (idx : List ℕ) : Bool := false
+
+mutation the stop fires only past the row after the last
+- def pipStops (nRows : ℕ) (idx : List ℕ) : Bool := idx.any (nRows ≤ ·)
++ def pipStops (nRows : ℕ) (idx : List ℕ) : Bool := idx.any (nRows < ·)

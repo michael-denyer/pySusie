@@ -1,0 +1,91 @@
+apply() densifies an S4 matrix: TRUE
+scale.default densifies: TRUE; Matrix has a scale method: FALSE
+susie sparse alpha == dense alpha bitwise: FALSE; max |diff| 1.730838e-12
+== compute_suff_stat(sparse X): value of class list
+== susie_ss(sparse XtX): error: long vectors not supported yet: array.c:2291
+== susie_rss(sparse R): error: long vectors not supported yet: array.c:2291
+   message: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a sign of unstable summary-statistics fitting. To disable this message, explicitly set max_iter = 50 or a
+== susie_rss_lambda(sparse R): error: susie_rss_lambda() requires lambda.
+== susie_rss(sparse X factor): error: X must be a numeric matrix.
+   message: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a sign of unstable summary-statistics fitting. To disable this message, explicitly set max_iter = 50 or a
+== susie_rss_lambda(sparse X factor): error: susie_rss_lambda() requires lambda.
+== susie_auto(sparse X): value of class susie
+== mr.ash(sparse X): error: no method for coercing this S4 class to a vector
+== univariate_regression(sparse X): value of class list
+== calc_z(sparse X): value of class numeric
+== susie(sparse, unmappable inf): value of class susie
+   message: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have a well-defined ELBO.
+== susie(sparse, unmappable ash): error: argument is not a matrix
+   message: HINT: For SuSiE-ash, slot_prior was not specified; using default Beta(a=1, b=2), roughly expecting ~2 of 5 slots to be active. Set slot_prior = slot_prior_betabinom(a, b) to override; for an 
+   message: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have a well-defined ELBO.
+== susie(sparse, compute_univariate_zscore): value of class susie
+   message: HINT: Calculation of univariate regression z-scores is not implemented specifically for sparse or trend filtering matrices, so this step may be slow if the matrix is large; to skip this step 
+== susie(sparse, cs_extension_corr): value of class susie
+   message: HINT: LD extension from a sparse X would require densifying the matrix; skipping extension. Pass Xcorr (or a dense X) to enable it.
+== susie(sparse, refine): value of class susie
+== susie(sparse, track_fit): value of class susie
+== susie(sparse, NIG): value of class susie
+   message: HINT: tol was not specified; setting tol = 1e-6 for the NIG prior to improve convergence.
+   message: HINT: Switching to PIP-based convergence: NIG method with L > 1.
+   message: HINT: NIG method works better with EM. Setting estimate_prior_method='EM'.
+   message: WARNING: IBSS algorithm did not converge in 100 iterations!
+   warning: IBSS algorithm did not converge in 100 iterations!
+== susie(sparse, null_weight): value of class susie
+== susie(sparse, na.rm): value of class susie
+== susie_get_cs(fit, X = sparse): value of class list
+== get_cs_correlation(fit, X = sparse): value of class logical
+== predict(fit, newx = sparse): value of class dgeMatrix
+== susie(dgTMatrix, seed 1): error: missing value where TRUE/FALSE needed
+== susie(dgTMatrix, seed 2): error: missing value where TRUE/FALSE needed
+== susie(dgTMatrix, seed 3): error: missing value where TRUE/FALSE needed
+== susie(dgTMatrix, seed 4): error: missing value where TRUE/FALSE needed
+dgT error call: if (resid_var < 0) {
+colMeans(dgT, na.rm = TRUE) finite: FALSE; first Inf; colMeans(dgC, na.rm = TRUE) first 0.075; colMeans(dgT) first 0.075
+== compute_colSds(dgT): value of class numeric
+compute_colSds(dgT) has NaN: FALSE
+== apply_nonzeros(dgT) class: value of class dgCMatrix
+constant column 0.10000000000000001, n 7: one-pass d 1.7347234759768071e-18, sd 1.4226187315321963e-09
+constant column 0.10000000000000001, n 200: one-pass d -8.6736173798840355e-18, sd NaN
+constant column 0.10000000000000001, n 1000: one-pass d 1.1449174941446927e-16, sd 1.0705435804778782e-08
+constant column 0.10000000000000001, n 4999: one-pass d -2.0834028946481453e-15, sd NaN
+constant column 0.33333333333333331, n 7: one-pass d 2.7755575615628914e-17, sd 5.6904749261287852e-09
+constant column 0.33333333333333331, n 200: one-pass d -7.4940054162198066e-16, sd NaN
+constant column 0.33333333333333331, n 1000: one-pass d 3.1502578323738817e-15, sd 5.6155242352050259e-08
+constant column 0.33333333333333331, n 4999: one-pass d 9.298117831235686e-16, sd 3.0495865619701663e-08
+constant column 0.69999999999999996, n 7: one-pass d -2.2204460492503131e-16, sd NaN
+constant column 0.69999999999999996, n 200: one-pass d -2.4980018054066022e-15, sd NaN
+constant column 0.69999999999999996, n 1000: one-pass d -2.7755575615628914e-15, sd NaN
+constant column 0.69999999999999996, n 4999: one-pass d 5.0515147620444623e-14, sd 2.2477823447299707e-07
+constant column 0.001, n 7: one-pass d 0, sd 0
+constant column 0.001, n 200: one-pass d -3.5998900258307764e-21, sd NaN
+constant column 0.001, n 1000: one-pass d 1.3764285392882381e-20, sd 1.1737999598031482e-10
+constant column 0.001, n 4999: one-pass d 6.6068569885835426e-20, sd 2.5706378369465667e-10
+constant column 2.2000000000000002, n 7: one-pass d 1.7763568394002505e-15, sd 4.5523799409030281e-08
+constant column 2.2000000000000002, n 200: one-pass d 4.0856207306205761e-14, sd 2.0263641055005096e-07
+constant column 2.2000000000000002, n 1000: one-pass d -8.8817841970012523e-15, sd NaN
+constant column 2.2000000000000002, n 4999: one-pass d -2.6556534749033744e-13, sd NaN
+== susie with a constant 0.1 column: value of class susie
+   message: WARNING: X contains 1 constant columns (first few cols: 1).
+== susie with one row: error: missing value where TRUE/FALSE needed
+   message: WARNING: X contains 60 constant columns (first few cols: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10).
+NaN-sd column: compute_colSds first NaN
+== NaN-sd column fit, defaults: error: missing value where TRUE/FALSE needed [if (resid_var < 0) {]
+== NaN-sd column fit, standardize = FALSE: error: missing value where TRUE/FALSE needed [if (resid_var < 0) {]
+== NaN-sd column fit, intercept = FALSE: error: missing value where TRUE/FALSE needed [if (resid_var < 0) {]
+== NaN-sd column fit, max_iter = 1: error: missing value where TRUE/FALSE needed [if (resid_var < 0) {]
+== NaN-sd column fit, EM: error: missing value where TRUE/FALSE needed [if (resid_var < 0) {]
+== NaN-sd column fit, simple: error: missing value where TRUE/FALSE needed [if (resid_var < 0) {]
+== NaN-sd column fit, fixed prior: error: missing value where TRUE/FALSE needed [if (resid_var < 0) {]
+== NaN-sd column fit, fixed residual: value; alpha NaN FALSE; pip NaN FALSE; elbo NaN TRUE; mu NaN FALSE; V NaN FALSE; sigma2 1.173392; niter 2; sets 0
+== NaN-sd column fit, fixed prior and residual, max_iter = 1: value; alpha NaN FALSE; pip NaN FALSE; elbo NaN TRUE; mu NaN FALSE; V NaN FALSE; sigma2 1.173392; niter 1; sets 0
+== NaN-sd column fit, null_weight = 0.1: error: missing value where TRUE/FALSE needed [if (resid_var < 0) {]
+== NaN-sd column fit, NIG: error: missing value where TRUE/FALSE needed [if (V <= 0) {]
+== NaN-sd column fit, null_weight = 1.5: error: Null weight must be between 0 and 1. [normalize_null_weight(null_weight, prior_weights, ncol(X))]
+== NaN-sd column fit, prior_weights of the wrong length: error: Prior weights must have length p. [normalize_prior_weights(prior_weights, p)]
+== susie(sparse, unmappable inf, null_weight = 1.5): error: Null weight must be between 0 and 1.
+== susie(sparse, unmappable inf, prior_weights of the wrong length): error: Prior weights must have length p.
+== susie(sparse, unmappable inf, NIG): error: The combination of unmappable_effects = 'inf' with estimate_residual_method = 'NIG' is not supported. Please use estimate_residual_method = 'MoM' or 'MLE' instead.
+== susie_rss_lambda(sparse R, lambda = 0.1): error: long vectors not supported yet: array.c:2291
+   message: HINT: Setting max_iter = 50 for the SuSiE RSS-lambda model because slow convergence is often a sign of unstable summary-statistics fitting. To disable this message, explicitly set max_iter = 
+== susie_rss_lambda(sparse X factor, lambda = 0.1): value of class susie
+   message: HINT: Setting max_iter = 50 for the SuSiE RSS-lambda model because slow convergence is often a sign of unstable summary-statistics fitting. To disable this message, explicitly set max_iter = 

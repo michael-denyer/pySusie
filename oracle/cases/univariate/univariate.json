@@ -1,0 +1,22 @@
+{
+  "slice": "univariate",
+  "description": "univariate_regression, calc_z, compute_marginal_bhat_shat, compute_suff_stat",
+  "cases": [
+    {"id": "n3-uni", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "univariate_regression", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "n3-suff-stat", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "compute_suff_stat", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "small-uni", "dataset": {"name": "data_small"}, "fn": "univariate_regression", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "small-suff-stat", "dataset": {"name": "data_small"}, "fn": "compute_suff_stat", "args": {"X": "X", "y": "y"}, "seed": 1, "expect": "error", "error": "non-conformable arguments"},
+    {"id": "sim-uni", "dataset": {"name": "simulate_regression", "sim_seed": 6}, "fn": "univariate_regression", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "sim-suff-stat", "dataset": {"name": "simulate_regression", "sim_seed": 6}, "fn": "compute_suff_stat", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "sim-uni-scale", "dataset": {"name": "simulate_regression", "sim_seed": 6}, "fn": "univariate_regression", "args": {"X": "X", "y": "y", "scale": "TRUE"}, "seed": 1},
+    {"id": "sim-uni-nocenter", "dataset": {"name": "simulate_regression", "sim_seed": 6}, "fn": "univariate_regression", "args": {"X": "X", "y": "y", "center": "FALSE"}, "seed": 1},
+    {"id": "sim-uni-covariates", "dataset": {"name": "simulate_regression", "sim_seed": 6}, "setup": ["Z <- matrix(rnorm(2 * nrow(X)), nrow(X), 2)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y", "Z": "Z"}, "seed": 1},
+    {"id": "sim-uni-residuals", "dataset": {"name": "simulate_regression", "sim_seed": 6}, "setup": ["Z <- matrix(rnorm(2 * nrow(X)), nrow(X), 2)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y", "Z": "Z", "return_residuals": "TRUE"}, "seed": 1},
+    {"id": "sim-uni-sumstats", "dataset": {"name": "simulate_regression", "sim_seed": 6}, "fn": "univariate_regression", "args": {"X": "X", "y": "y", "method": "\"sumstats\""}, "seed": 1},
+    {"id": "sim-suff-stat-std", "dataset": {"name": "simulate_regression", "sim_seed": 6}, "fn": "compute_suff_stat", "args": {"X": "X", "y": "y", "standardize": "TRUE"}, "seed": 1},
+    {"id": "sim-calc-z", "dataset": {"name": "simulate_regression", "sim_seed": 6}, "fn": "calc_z", "args": {"X": "X", "Y": "y"}, "seed": 1},
+    {"id": "sim-calc-z-matrix", "dataset": {"name": "simulate_regression", "sim_seed": 6}, "fn": "calc_z", "args": {"X": "X", "Y": "cbind(y, rev(y))"}, "seed": 1},
+    {"id": "sim-marginal", "dataset": {"name": "simulate_regression", "sim_seed": 6}, "fn": "compute_marginal_bhat_shat", "args": {"X": "X", "Y": "y"}, "seed": 1},
+    {"id": "n3-is-symmetric", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susieR:::is_symmetric_matrix", "args": {"x": "R"}, "seed": 1}
+  ]
+}

@@ -1,0 +1,2021 @@
+{
+ "slice": "mrash",
+ "description": "mr.ash on individual data with every option, update.order = \"random\" in a fresh R process, coef, predict and get.full.posterior on a fit, and univar.order, absolute.order and path.order",
+ "cases": [
+  {
+   "id": "default",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "default-verbose",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "wide",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1002,
+    "n": 40,
+    "p": 120,
+    "k": 4
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ar1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1003,
+    "n": 150,
+    "p": 60,
+    "k": 4,
+    "ld": "ar1",
+    "rho": 0.9
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1004,
+    "n": 120,
+    "p": 50,
+    "k": 3,
+    "ld": "block",
+    "rho": 0.9
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "null-signal",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1005,
+    "n": 80,
+    "p": 25,
+    "k": 0
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "X <- unname(X)"
+   ],
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n2",
+   "dataset": {
+    "name": "N2finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "X <- unname(X)"
+   ],
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "max.iter": "60",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-n",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1006,
+    "n": 5,
+    "p": 8,
+    "k": 1
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "one-column",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1007,
+    "n": 30,
+    "p": 1,
+    "k": 1
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "two-columns",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1008,
+    "n": 30,
+    "p": 2,
+    "k": 1
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "standardize": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-intercept",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "intercept": "FALSE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-intercept-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "intercept": "FALSE",
+    "standardize": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "standardize-ar1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1003,
+    "n": 150,
+    "p": 60,
+    "k": 4,
+    "ld": "ar1",
+    "rho": 0.9
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "standardize": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "indep-q",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "method_q": "\"sigma_indep_q\"",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "indep-q-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "method_q": "\"sigma_indep_q\"",
+    "standardize": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "method-q-partial",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "method_q": "\"sigma_i\"",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "method-g-accelerate",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "method_g": "\"accelerate\"",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "method-g-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "method_g": "\"block\"",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sa2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "sa2": "c(0, 0.01, 0.1, 1, 10)",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sa2-two",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "sa2": "c(0, 1)",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sa2-one",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "sa2": "0",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sa2-fine",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "sa2": "(2^((0:39) / 40) - 1)^2",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "max-iter-5",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "max.iter": "5",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "max-iter-1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "max.iter": "1",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "max-iter-integer",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "max.iter": "7L",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "min-iter",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "min.iter": "12",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "min-iter-above-max",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "min.iter": "50",
+    "max.iter": "6",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "tol-convtol",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "tol": "list(convtol = 1e-8)",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "tol-epstol",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "tol": "list(epstol = 1e-8)",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "tol-both",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "tol": "list(epstol = 1e-10, convtol = 1e-2)",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "beta-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "beta.init": "beta + 0.1",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "beta-init-zero",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "beta.init": "numeric(ncol(X))",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "beta-init-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "beta.init": "beta + 0.1",
+    "standardize": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "beta-init-no-intercept",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "beta.init": "beta + 0.1",
+    "intercept": "FALSE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "beta-init-sigma2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "beta.init": "beta + 0.1",
+    "sigma2": "2",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "pi",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "pi": "rev(seq_len(25)) / sum(seq_len(25))",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "pi-beta-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "pi": "rev(seq_len(25)) / sum(seq_len(25))",
+    "beta.init": "beta",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-update-pi",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.pi": "FALSE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-update-pi-given",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.pi": "FALSE",
+    "pi": "c(0.9, rep(0.1 / 24, 24))",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-update-sigma2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.sigma2": "FALSE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sigma2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "sigma2": "0.5",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sigma2-fixed",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "sigma2": "1.5",
+    "update.sigma2": "FALSE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "all-fixed",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "sigma2": "1",
+    "update.sigma2": "FALSE",
+    "update.pi": "FALSE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-rev",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "rev(seq_len(ncol(X)))",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-sample",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "sample(ncol(X))",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-univar",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "univar.order(X, y)",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-absolute",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "absolute.order(bhat)",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-double",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "as.numeric(rev(seq_len(ncol(X)))) + 0.5",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-repeats",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "rep(1:3, 10)",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-long",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "c(seq_len(ncol(X)), 1:5)",
+    "max.iter": "40",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-short-converges",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "1:15",
+    "tol": "list(convtol = 0.5)",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "rev(seq_len(ncol(X)))",
+    "standardize": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "warn-largest-variance",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "sa2": "c(0, 1e-4, 2e-4)",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "warn-two-components",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "sa2": "c(0, 1e-3)",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-column",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "X[, 4] <- 2"
+   ],
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-column-no-intercept",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "X[, 4] <- 2"
+   ],
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "intercept": "FALSE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "duplicate-columns",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "X[, 5] <- X[, 2]"
+   ],
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "large-scale",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "X <- X * 1e3",
+    "y <- y * 1e-3"
+   ],
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "y-integer",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "y <- as.numeric(round(y * 10))"
+   ],
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-sa2-negative",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "sa2": "c(0, -1, 2)",
+    "verbose": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "all the mixture component variances must be non-negative."
+  },
+  {
+   "id": "error-sa2-first",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "sa2": "c(0.1, 1, 2)",
+    "verbose": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "the first mixture component variance sa2[1] must be 0."
+  },
+  {
+   "id": "error-z",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "Z": "matrix(1, nrow(X), 1)",
+    "verbose": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "covariates are not currently fully implemented; Z should be set to NULL"
+  },
+  {
+   "id": "error-method-q",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "method_q": "\"sigma\"",
+    "verbose": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'arg' should be one of"
+  },
+  {
+   "id": "error-method-g",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "method_g": "\"other\"",
+    "verbose": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'arg' should be one of"
+  },
+  {
+   "id": "order-short-period",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "1:3",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-max-iter-fraction",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "max.iter": "2.5",
+    "verbose": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Expected single integer value"
+  },
+  {
+   "id": "error-min-iter-fraction",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "min.iter": "1.5",
+    "verbose": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Expected single integer value"
+  },
+  {
+   "id": "error-beta-init-length",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "beta.init": "c(1, 2)",
+    "verbose": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "non-conformable"
+  },
+  {
+   "id": "error-y-length",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "y <- y[-1]"
+   ],
+   "fn": "mr.ash",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "non-conformable"
+  },
+  {
+   "id": "random",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_fresh",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "\"random\"",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "random-max-iter-3",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_fresh",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "\"random\"",
+    "max.iter": "3",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "random-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_fresh",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "\"random\"",
+    "standardize": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "random-wide",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1002,
+    "n": 40,
+    "p": 120,
+    "k": 4
+   },
+   "fn": "mr_ash_fresh",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "\"random\"",
+    "max.iter": "200",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "random-ar1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1003,
+    "n": 150,
+    "p": 60,
+    "k": 4,
+    "ld": "ar1",
+    "rho": 0.9
+   },
+   "fn": "mr_ash_fresh",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "\"random\"",
+    "max.iter": "300",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "random-after-burn",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_fresh",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "\"random\"",
+    "max.iter": "50",
+    "arma_burn": "list(c(30L, 50L), c(7L, 3L))",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "random-n3",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "X <- unname(X)"
+   ],
+   "fn": "mr_ash_fresh",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "update.order": "\"random\"",
+    "max.iter": "150",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "coef",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "coef-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "standardize": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "coef-no-intercept",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "intercept": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "newx": "X[1:10, ]"
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-new",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "newx": "matrix(rnorm(7 * ncol(X)), 7)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-one-row",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "newx": "X[3, , drop = FALSE]"
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "newx": "X[1:10, ]",
+    "standardize": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-no-intercept",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "newx": "X[1:10, ]",
+    "intercept": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-no-newx",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-coefficients",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "type": "\"coefficients\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-coefficients-partial",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "type": "\"coef\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-error-coefficients-newx",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "newx": "X",
+    "type": "\"coefficients\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Do not supply newx when predicting coefficients"
+  },
+  {
+   "id": "predict-error-type",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "newx": "X",
+    "type": "\"link\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'arg' should be one of"
+  },
+  {
+   "id": "predict-error-columns",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "newx": "X[, 1:5]"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "non-conformable"
+  },
+  {
+   "id": "posterior",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_full_posterior_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "posterior-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_full_posterior_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "standardize": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "posterior-no-intercept",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_full_posterior_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "intercept": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "posterior-wide",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1002,
+    "n": 40,
+    "p": 120,
+    "k": 4
+   },
+   "fn": "mr_ash_full_posterior_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "posterior-sa2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_full_posterior_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "sa2": "c(0, 0.01, 0.1, 1, 10)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "posterior-max-iter-2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "mr_ash_full_posterior_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "verbose": "FALSE",
+    "max.iter": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "univar-order",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "univar.order",
+   "args": {
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "univar-order-wide",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1002,
+    "n": 40,
+    "p": 120,
+    "k": 4
+   },
+   "fn": "univar.order",
+   "args": {
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "univar-order-ar1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1003,
+    "n": 150,
+    "p": 60,
+    "k": 4,
+    "ld": "ar1",
+    "rho": 0.9
+   },
+   "fn": "univar.order",
+   "args": {
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "univar-order-ties",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "setup": [
+    "X[, 7] <- X[, 2]",
+    "X[, 9] <- -X[, 2]"
+   ],
+   "fn": "univar.order",
+   "args": {
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "univar-order-n3",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "X <- unname(X)"
+   ],
+   "fn": "univar.order",
+   "args": {
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "absolute-order",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1001,
+    "n": 100,
+    "p": 30,
+    "k": 3
+   },
+   "fn": "absolute.order",
+   "args": {
+    "beta": "bhat"
+   },
+   "seed": 1
+  },
+  {
+   "id": "absolute-order-ties",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "absolute.order",
+   "args": {
+    "beta": "c(0.5, -2, 2, 0, -0.5, 2, 0, 1e-300, -Inf, Inf)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "absolute-order-na",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "absolute.order",
+   "args": {
+    "beta": "c(0.5, NA, 2, NaN, -3)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "path-order-example",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "p <- 30",
+    "bp <- matrix(0, p + 1, p)",
+    "for (k in 1:p) bp[k + 1, k:p] <- 1"
+   ],
+   "fn": "path.order",
+   "args": {
+    "fit": "list(coefficients = bp)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "path-order-nested",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "p <- 8",
+    "bp <- matrix(0, p + 1, 6)",
+    "bp[4, 2:6] <- 1",
+    "bp[c(2, 9), 3:6] <- -1",
+    "bp[6, 5:6] <- 0.5",
+    "bp[1, ] <- 3"
+   ],
+   "fn": "path.order",
+   "args": {
+    "fit": "list(coefficients = bp)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "path-order-all-new-column",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "p <- 8",
+    "bp <- matrix(0, p + 1, 6)",
+    "bp[4, 1] <- 1",
+    "bp[6, 2] <- 1",
+    "bp[c(4, 3), 3] <- 1",
+    "bp[c(6, 3, 8), 5] <- 2"
+   ],
+   "fn": "path.order",
+   "args": {
+    "fit": "list(coefficients = bp)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "path-order-late-start",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "p <- 8",
+    "bp <- matrix(0, p + 1, 6)",
+    "bp[c(3, 5), 4:6] <- 1",
+    "bp[7, 6] <- 1"
+   ],
+   "fn": "path.order",
+   "args": {
+    "fit": "list(coefficients = bp)"
+   },
+   "seed": 1
+  }
+ ]
+}

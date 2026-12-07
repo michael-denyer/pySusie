@@ -1,0 +1,26 @@
+{
+  "slice": "univariate-extra",
+  "description": "univariate_regression, calc_z, compute_marginal_bhat_shat, compute_suff_stat and is_symmetric_matrix on the branches the locked univariate slice never reaches",
+  "cases": [
+    {"id": "uni-const-col", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(40 * 6), 40, 6)", "X[, 3] <- 1.5", "y <- rnorm(40)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y"}, "seed": 11},
+    {"id": "uni-const-col-sumstats", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(40 * 6), 40, 6)", "X[, 3] <- 1.5", "y <- rnorm(40)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y", "method": "\"sumstats\""}, "seed": 11},
+    {"id": "uni-const-col-nocenter", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(40 * 6), 40, 6)", "X[, 3] <- 1.5", "y <- rnorm(40)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y", "center": "FALSE"}, "seed": 11},
+    {"id": "uni-zero-col-nocenter", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(30 * 4), 30, 4)", "X[, 2] <- 0", "y <- rnorm(30)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y", "center": "FALSE"}, "seed": 12},
+    {"id": "uni-perfect-fit", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(25 * 4), 25, 4)", "X[, 4] <- -2", "y <- 3 * X[, 2]"], "fn": "univariate_regression", "args": {"X": "X", "y": "y"}, "seed": 13},
+    {"id": "uni-y-na", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(30 * 5), 30, 5)", "y <- rnorm(30)", "y[c(4, 17, 29)] <- NA"], "fn": "univariate_regression", "args": {"X": "X", "y": "y"}, "seed": 14},
+    {"id": "uni-x-nan", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(30 * 5), 30, 5)", "X[7, 2] <- NaN", "y <- rnorm(30)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y"}, "seed": 15},
+    {"id": "uni-x-na", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(30 * 5), 30, 5)", "X[7, 2] <- NA", "y <- rnorm(30)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y"}, "seed": 16},
+    {"id": "uni-scale-const", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(30 * 5), 30, 5)", "X[, 5] <- 4", "y <- rnorm(30)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y", "scale": "TRUE"}, "seed": 17},
+    {"id": "uni-covariates-nocenter", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(30 * 5), 30, 5)", "Z <- matrix(rnorm(30 * 2), 30, 2)", "y <- rnorm(30)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y", "Z": "Z", "center": "FALSE", "return_residuals": "TRUE"}, "seed": 18},
+    {"id": "uni-covariates-scale", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(30 * 5), 30, 5)", "Z <- matrix(rnorm(30 * 2), 30, 2)", "y <- rnorm(30)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y", "Z": "Z", "scale": "TRUE", "return_residuals": "TRUE"}, "seed": 19},
+    {"id": "uni-sumstats-scale", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(30 * 5), 30, 5)", "y <- rnorm(30)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y", "scale": "TRUE", "method": "\"sumstats\""}, "seed": 20},
+    {"id": "uni-matrix-y-const", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(20 * 3), 20, 3)", "X[, 1] <- 2", "y <- matrix(rnorm(20), 20, 1)"], "fn": "univariate_regression", "args": {"X": "X", "y": "y"}, "seed": 21},
+    {"id": "calc-z-std", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(40 * 6), 40, 6)", "y <- rnorm(40)"], "fn": "calc_z", "args": {"X": "X", "Y": "y", "center": "TRUE", "scale": "TRUE"}, "seed": 22},
+    {"id": "calc-z-std-const", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(40 * 6), 40, 6)", "X[, 2] <- 0.5", "y <- rnorm(40)"], "fn": "calc_z", "args": {"X": "X", "Y": "y", "center": "TRUE", "scale": "TRUE"}, "seed": 23},
+    {"id": "marginal-matrix-y", "dataset": {"name": "none"}, "setup": ["X <- scale(matrix(rnorm(30 * 4), 30, 4), scale = FALSE)", "attributes(X) <- list(dim = c(30L, 4L))", "Y <- matrix(rnorm(30 * 3), 30, 3)"], "fn": "compute_marginal_bhat_shat", "args": {"X": "X", "Y": "Y"}, "seed": 24},
+    {"id": "marginal-sigma2", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(30 * 4), 30, 4)", "Y <- matrix(rnorm(30 * 2), 30, 2)"], "fn": "compute_marginal_bhat_shat", "args": {"X": "X", "Y": "Y", "sigma2": "0.7"}, "seed": 25},
+    {"id": "marginal-weights", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(30 * 4), 30, 4)", "y <- rnorm(30)", "w <- 1.1 * colSums(X^2)"], "fn": "compute_marginal_bhat_shat", "args": {"X": "X", "Y": "y", "predictor_weights": "w"}, "seed": 26},
+    {"id": "suff-stat-small", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(20 * 4, 1, 2), 20, 4)", "y <- rnorm(20)"], "fn": "compute_suff_stat", "args": {"X": "X", "y": "y", "standardize": "TRUE"}, "seed": 27},
+    {"id": "is-symmetric-false", "dataset": {"name": "none"}, "setup": ["x <- crossprod(matrix(rnorm(12), 4, 3))", "x[3, 1] <- x[3, 1] + 1e-12"], "fn": "susieR:::is_symmetric_matrix", "args": {"x": "x"}, "seed": 28}
+  ]
+}

@@ -1,0 +1,21 @@
+aarch64-apple-darwin20 susieR 2.0.0 
+predict(fit, c(1, 2, 3)) 0.34726110887598477 
+predict(fit, 2) 0.68703063572290823 0.0034975803274276862 0.00016547379140196574 
+posterior b[1, ] 0.43152489799908872 0.37248552663574008 
+mr.ash predict(fit, 2) is intercept + 2 * beta: TRUE 
+mr.ash predict(fit, length 0 vector): non-conformable arguments
+mr.ash predict(fit, length 2 vector): non-conformable arguments
+
+x86_64-pc-linux-gnu susieR 2.0.0 
+
+predict(fit, c(1, 2, 3)) 0.3472611070809149 
+
+predict(fit, 2) 0.68703063199011205 0.0034975803920208361 0.00016547379589200008 
+
+posterior b[1, ] 0.431524895994022 0.37248552478264191 
+
+mr.ash predict(fit, 2) is intercept + 2 * beta: TRUE 
+
+mr.ash predict(fit, length 0 vector): non-conformable arguments
+
+mr.ash predict(fit, length 2 vector): non-conformable arguments

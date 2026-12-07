@@ -1,0 +1,47 @@
+[build-system]
+requires = ["maturin==1.16.0"]
+build-backend = "maturin"
+
+[project]
+name = "susie-rs"
+description = "SuSiE and SuSiE-RSS fine-mapping, a Rust port of susieR 2.0.0 with bit-identical results"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-2.0-or-later"
+license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
+# Keep numpy>=1.23 for compatibility with older scientific Python environments.
+dependencies = ["numpy>=1.23"]
+dynamic = ["version"]
+
+[dependency-groups]
+build = ["maturin==1.16.0"]
+test = ["pytest>=8", "pytest-randomly>=3", "pytest-timeout>=2", "pytest-xdist>=3"]
+dev = [{ include-group = "build" }, { include-group = "test" }, "ruff==0.17.5"]
+
+[tool.maturin]
+manifest-path = "crates/susie-py/Cargo.toml"
+python-source = "python"
+module-name = "susie_rs._core"
+features = ["pyo3/extension-module"]
+locked = true
+
+[tool.uv]
+# Rebuild the extension when the Rust sources change.
+cache-keys = [
+  { file = "pyproject.toml" },
+  { file = "Cargo.lock" },
+  { file = "crates/*/Cargo.toml" },
+  { file = "crates/*/src/**/*.rs" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+pythonpath = ["tools/parity_py"]
+timeout = 600
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint.isort]
+known-first-party = ["susie_parity", "susie_rs"]

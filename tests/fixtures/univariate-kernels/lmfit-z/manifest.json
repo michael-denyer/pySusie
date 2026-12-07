@@ -1,0 +1,123 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "lmfit-z",
+  "call": ".lm.fit(x, y), then crossprod(x), chol, chol2inv and calc_stderr(x, fit$residuals)",
+  "seed": null,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    }
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [20, 2],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [20],
+        "file": "v0002.f64"
+      }
+    ],
+    "names": ["x", "y"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [20, 2],
+            "file": "v0003.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [2],
+            "file": "v0004.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [20],
+            "file": "v0005.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [20],
+            "file": "v0006.f64"
+          },
+          {
+            "kind": "i32",
+            "shape": [1],
+            "file": "v0007.i32"
+          },
+          {
+            "kind": "i32",
+            "shape": [2],
+            "file": "v0008.i32"
+          },
+          {
+            "kind": "f64",
+            "shape": [2],
+            "file": "v0009.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0010.f64"
+          },
+          {
+            "kind": "lgl",
+            "shape": [1],
+            "file": "v0011.lgl"
+          }
+        ],
+        "names": ["qr", "coefficients", "residuals", "effects", "rank", "pivot", "qraux", "tol", "pivoted"]
+      },
+      {
+        "kind": "f64",
+        "shape": [2, 2],
+        "file": "v0012.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [2, 2],
+        "file": "v0013.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [2, 2],
+        "file": "v0014.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [2],
+        "file": "v0015.f64"
+      }
+    ],
+    "names": ["fit", "crossprod", "chol", "chol2inv", "calc_stderr"]
+  },
+  "messages": [],
+  "trace": []
+}

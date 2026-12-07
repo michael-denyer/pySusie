@@ -1,0 +1,15 @@
+{
+  "slice": "ss-datasets",
+  "description": "susie_ss() on FinemappingConvergence, its 1k version, and N3 through compute_suff_stat",
+  "cases": [
+    {"id": "fc-stdT-nw0", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "TRUE", "null_weight": "0"}, "seed": 1},
+    {"id": "fc-stdT-nw0.1", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "TRUE", "null_weight": "0.1"}, "seed": 1},
+    {"id": "fc-stdF-nw0", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "FALSE", "null_weight": "0"}, "seed": 1},
+    {"id": "fc-stdF-nw0.1", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "FALSE", "null_weight": "0.1"}, "seed": 1},
+    {"id": "n3-stdT-nw0", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "TRUE", "null_weight": "0"}, "seed": 1},
+    {"id": "n3-stdT-nw0.1", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "TRUE", "null_weight": "0.1"}, "seed": 1},
+    {"id": "n3-stdF-nw0", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "FALSE", "null_weight": "0"}, "seed": 1},
+    {"id": "n3-stdF-nw0.1", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "standardize": "FALSE", "null_weight": "0.1"}, "seed": 1},
+    {"id": "fc1k", "dataset": {"name": "FinemappingConvergence1k"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n"}, "seed": 1}
+  ]
+}

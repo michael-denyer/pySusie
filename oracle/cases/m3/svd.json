@@ -1,0 +1,659 @@
+{
+ "slice": "svd",
+ "description": "R's svd(x, nu, nv) through dgesdd job \"S\" on the shapes and structures of the PR9 svd gate, the standardized factor matrices susie_rss_lambda decomposes, and R's errors, the dgesdd error code included",
+ "cases": [
+  {
+   "id": "n3-standardized",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "A <- susieR:::standardize_X(X)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A",
+    "nu": "0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-scaled-factor",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "A <- scale(X) / sqrt(nrow(X) - 1)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A",
+    "nu": "0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-w200",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "A <- scale(X[, 1:200])"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-w200-t",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "A <- t(scale(X[, 1:200]))"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sketch-standardized",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch_sketch"
+   },
+   "setup": [
+    "A <- susieR:::standardize_X(X)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A",
+    "nu": "0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sketch-standardized-t",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch_sketch"
+   },
+   "setup": [
+    "A <- t(susieR:::standardize_X(X))"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A",
+    "nu": "0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-1x1",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(1 * 1), 1, 1)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-1x7",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(1 * 7), 1, 7)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-7x1",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(7 * 1), 7, 1)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-2x2",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(2 * 2), 2, 2)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-3x5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(3 * 5), 3, 5)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-5x3",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(5 * 3), 5, 3)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-25x25",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(25 * 25), 25, 25)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-26x26",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(26 * 26), 26, 26)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-30x20",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(30 * 20), 30, 20)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-47x25",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(47 * 25), 47, 25)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-100x60",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(100 * 60), 100, 60)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-109x60",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(109 * 60), 109, 60)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-110x60",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(110 * 60), 110, 60)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-111x60",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(111 * 60), 111, 60)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-60x111",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(60 * 111), 60, 111)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-200x100",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(200 * 100), 200, 100)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-257x129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(257 * 129), 257, 129)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-500x1001",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(500 * 1001), 500, 1001)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-1001x500",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(1001 * 500), 1001, 500)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-30x20-nv0",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(30 * 20), 30, 20)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A",
+    "nv": "0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand-30x20-nu2-nv3",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(30 * 20), 30, 20)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A",
+    "nu": "2",
+    "nv": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "zero-5x3",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(0, 5, 3)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "identity-100",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- diag(100)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ones-200x50",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(1, 200, 50)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "diag-rect-40x30",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- rbind(diag(seq(30, 1)), matrix(0, 10, 30))"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lowrank-300x200-r40",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(300 * 40), 300, 40) %*% matrix(rnorm(40 * 200), 40, 200)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "dupcol-400x150",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(400 * 150), 400, 150)",
+    "A[, 150] <- A[, 1]",
+    "A[, 149] <- A[, 2] + 1e-9 * rnorm(400)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cond1e16-64",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "U <- qr.Q(qr(matrix(rnorm(64 * 64), 64, 64)))",
+    "V <- qr.Q(qr(matrix(rnorm(64 * 64), 64, 64)))",
+    "A <- U %*% (10^seq(0, -16, length.out = 64) * t(V))"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cluster-64",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "U <- qr.Q(qr(matrix(rnorm(64 * 64), 64, 64)))",
+    "V <- qr.Q(qr(matrix(rnorm(64 * 64), 64, 64)))",
+    "A <- U %*% (rep(c(1, 1 + 1e-10, 2, 2 + 1e-14), length.out = 64) * t(V))"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "equal-64",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "U <- qr.Q(qr(matrix(rnorm(64 * 64), 64, 64)))",
+    "V <- qr.Q(qr(matrix(rnorm(64 * 64), 64, 64)))",
+    "A <- U %*% t(V)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "scale-1e-200",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(300 * 120), 300, 120) * 1e-200"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "scale-1e200",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(300 * 120), 300, 120) * 1e200"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "scale-1e-300-3x3",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(2, 1, 0, 1, 2, 1, 0, 1, 2), 3, 3) * 1e-300"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "bidiag-80",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- diag(seq(1, 2, length.out = 80))",
+    "A[cbind(1:79, 2:80)] <- 0.5"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-dgesdd-cluster-1000",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "set.seed(20261118)",
+    "invisible(rnorm(sum(c(1, 7, 7, 4, 15, 15, 625, 676, 600, 1175, 2500, 6000, 6540, 6600, 6660, 20000, 33153, 90000, 500500, 1002001, 2002000), 300 * 40, 40 * 200, 1000 * 50, 50 * 600, 400 * 150, 400, 2 * 64 * 64, 500 * 300, 300 * 300)))",
+    "U <- qr.Q(qr(matrix(rnorm(1000 * 1000), 1000, 1000)))",
+    "V <- qr.Q(qr(matrix(rnorm(1000 * 1000), 1000, 1000)))",
+    "A <- U %*% (rep(c(1, 1 + 1e-10, 2, 2 + 1e-14), length.out = 1000) * t(V))"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A",
+    "nu": "0"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "error code 1 from Lapack routine 'dgesdd'"
+  },
+  {
+   "id": "error-not-finite",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(1, NA, 3, 4), 2, 2)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "infinite or missing values in 'x'"
+  },
+  {
+   "id": "error-infinite",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(1, Inf, 3, 4), 2, 2)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "infinite or missing values in 'x'"
+  },
+  {
+   "id": "error-no-columns",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(0, 3, 0)"
+   ],
+   "fn": "svd",
+   "args": {
+    "x": "A",
+    "nu": "0",
+    "nv": "0"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "a dimension is zero"
+  }
+ ]
+}

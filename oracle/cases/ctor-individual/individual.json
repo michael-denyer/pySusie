@@ -1,0 +1,27 @@
+{
+  "slice": "ctor-individual",
+  "description": "individual_data_constructor through susie(init_only = TRUE)",
+  "cases": [
+    {"id": "n3-stdT-intT-nw0", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "TRUE", "intercept": "TRUE", "null_weight": "0", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-stdT-intT-nw0.1", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "TRUE", "intercept": "TRUE", "null_weight": "0.1", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-stdT-intF-nw0", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "TRUE", "intercept": "FALSE", "null_weight": "0", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-stdT-intF-nw0.1", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "TRUE", "intercept": "FALSE", "null_weight": "0.1", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-stdF-intT-nw0", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "FALSE", "intercept": "TRUE", "null_weight": "0", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-stdF-intT-nw0.1", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "FALSE", "intercept": "TRUE", "null_weight": "0.1", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-stdF-intF-nw0", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "FALSE", "intercept": "FALSE", "null_weight": "0", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-stdF-intF-nw0.1", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "FALSE", "intercept": "FALSE", "null_weight": "0.1", "init_only": "TRUE"}, "seed": 1},
+    {"id": "small-stdT-intT-nw0", "dataset": {"name": "data_small"}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "TRUE", "intercept": "TRUE", "null_weight": "0", "init_only": "TRUE"}, "seed": 1},
+    {"id": "small-stdT-intT-nw0.1", "dataset": {"name": "data_small"}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "TRUE", "intercept": "TRUE", "null_weight": "0.1", "init_only": "TRUE"}, "seed": 1},
+    {"id": "small-stdT-intF-nw0", "dataset": {"name": "data_small"}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "TRUE", "intercept": "FALSE", "null_weight": "0", "init_only": "TRUE"}, "seed": 1},
+    {"id": "small-stdT-intF-nw0.1", "dataset": {"name": "data_small"}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "TRUE", "intercept": "FALSE", "null_weight": "0.1", "init_only": "TRUE"}, "seed": 1},
+    {"id": "small-stdF-intT-nw0", "dataset": {"name": "data_small"}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "FALSE", "intercept": "TRUE", "null_weight": "0", "init_only": "TRUE"}, "seed": 1},
+    {"id": "small-stdF-intT-nw0.1", "dataset": {"name": "data_small"}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "FALSE", "intercept": "TRUE", "null_weight": "0.1", "init_only": "TRUE"}, "seed": 1},
+    {"id": "small-stdF-intF-nw0", "dataset": {"name": "data_small"}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "FALSE", "intercept": "FALSE", "null_weight": "0", "init_only": "TRUE"}, "seed": 1},
+    {"id": "small-stdF-intF-nw0.1", "dataset": {"name": "data_small"}, "fn": "susie", "args": {"X": "X", "y": "y", "standardize": "FALSE", "intercept": "FALSE", "null_weight": "0.1", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n2-default", "dataset": {"name": "N2finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n2-nw0.1", "dataset": {"name": "N2finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "null_weight": "0.1", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-prior-weights", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "prior_weights": "seq_len(ncol(X)) / sum(seq_len(ncol(X)))", "init_only": "TRUE"}, "seed": 1},
+    {"id": "sim-residual-variance", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "residual_variance": "1.5", "init_only": "TRUE"}, "seed": 1},
+    {"id": "sim-na-rm", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "setup": ["y[c(3, 17)] <- NA"], "fn": "susie", "args": {"X": "X", "y": "y", "na.rm": "TRUE", "init_only": "TRUE"}, "seed": 1}
+  ]
+}

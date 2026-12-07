@@ -1,0 +1,183 @@
+== susie
+default                            fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+EM                                 fit niter=51 converged=TRUE tau2=0.00172978 sigma2=0.121858 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+simple                             fit niter=2 converged=TRUE tau2=0.002232116 sigma2=0.135158 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+no prior estimation                fit niter=10 converged=TRUE tau2=0.001644852 sigma2=0.120227 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+MLE                                ERROR: estimate_residual_method = 'MLE' is not supported with unmappable_effects = 'inf': the optimizer-based variance-component update is unstable for SuSiE-inf. Use estimate_residual_method = 'MoM' (the default).
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+NIG                                ERROR: The combination of unmappable_effects = 'inf' with estimate_residual_method = 'NIG' is not supported. Please use estimate_residual_method = 'MoM' or 'MLE' instead.
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with
+refine                             ERROR: Refinement is not supported with unmappable effects (inf/ash) as it relies on ELBO, which is not well-defined for these models. Please set refine = FALSE.
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+L_greedy                           fit niter=8 converged=TRUE tau2=0.001745267 sigma2=0.122223 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+model_init inf fit                 fit niter=8 converged=TRUE tau2=0.001731302 sigma2=0.121876 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+model_init plain fit               fit niter=8 converged=TRUE tau2=0.001731302 sigma2=0.121876 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+track_fit                          fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+slot betabinom                     fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+slot poisson                       fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+prior_variance_grid                fit niter=8 converged=TRUE tau2=0.001659842 sigma2=0.120744 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+grid + mixture_weights             fit niter=9 converged=TRUE tau2=0.001658921 sigma2=0.120506 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+null_weight                        fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+prior_weights                      fit niter=2 converged=TRUE tau2=0.002201998 sigma2=0.132182 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+intercept FALSE                    fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Unmappable effects methods require centered data. Setting intercept=TRUE. | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+standardize FALSE                  fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Unmappable effects methods require scaled data. Setting standardize=TRUE. | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+estimate_residual_variance FALSE   fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+residual_variance given            fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+compute_univariate_zscore          fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+max_iter 1                         fit niter=1 converged=FALSE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     warnings: IBSS algorithm did not converge in 1 iterations!
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | WARNING: IBSS algorithm did not converge in 1 iterations!
+convergence elbo                   fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+cs_extension_corr                  fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+median_abs_corr                    fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: Both min_abs_corr and median_abs_corr are set; a credible set is kept if it clears E
+n > 2p hint                        fit niter=2 converged=TRUE tau2=0.0006192641 sigma2=0.814896 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 40. Consider precomputing sufficient statistics with  | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+wide n < p                         fit niter=3 converged=TRUE tau2=0.002087008 sigma2=0.104157 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+constant column                    fit niter=2 converged=TRUE tau2=0.002170914 sigma2=0.136122 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | WARNING: X contains 1 constant columns (first few cols: 7). | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+L 1                                fit niter=2 converged=TRUE tau2=0.009615622 sigma2=0.25506 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+check_null_threshold               fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+upperbound                         fit niter=12 converged=TRUE tau2=0.001626038 sigma2=0.05 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 120. Consider precomputing sufficient statistics with | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+getters on the default fit
+                                   coef[1:3] = -0.0825642 2.0329e-39 6.74061e-40; intercept -0.0825642; sum(theta) 0
+                                   predict = fitted: TRUE
+                                   names: alpha mu mu2 V KL lbf lbf_variable sigma2 pi omega_var XtOmegay tau2 theta null_index Xr converged convergence_reason elbo niter X_column_scale_factors intercept fitted sets pip
+susie_trendfilter                  fit niter=2 converged=TRUE tau2=0.0001761467 sigma2=1.74237 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: Unmappable effects methods require scaled data. Setting standardize=TRUE. | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+== susie_ss
+default n+1>=p                     fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+default n+1<p (dpstrf)             fit niter=3 converged=TRUE tau2=0.002087008 sigma2=0.104157 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     warnings: the matrix is either rank-deficient or not positive definite
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+NIG                                ERROR: replacement has length zero
+                                     warnings: no non-missing arguments to max; returning -Inf
+                                     messages: HINT: tol was not specified; setting tol = 1e-6 for the NIG prior to improve convergence. | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: NIG method works better with EM. Setting estimate_prior_method='EM'.
+MLE                                ERROR: estimate_residual_method = 'MLE' is not supported with unmappable_effects = 'inf': the optimizer-based variance-component update is unstable for SuSiE-inf. Use estimate_residual_method = 'MoM' (the default).
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+refine                             ERROR: Refinement is not supported with unmappable effects (inf/ash) as it relies on ELBO, which is not well-defined for these models. Please set refine = FALSE.
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+EM                                 fit niter=51 converged=TRUE tau2=0.00172978 sigma2=0.121858 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+L_greedy                           fit niter=8 converged=TRUE tau2=0.001745267 sigma2=0.122223 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+model_init                         fit niter=8 converged=TRUE tau2=0.001731302 sigma2=0.121876 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+track_fit                          fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+slot betabinom                     fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+prior_variance_grid                fit niter=8 converged=TRUE tau2=0.001659842 sigma2=0.120744 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+standardize FALSE                  fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Unmappable effects methods require scaled data. Setting standardize=TRUE. | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+null_weight                        fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+check_prior                        fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+X_colmeans                         fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+zero XtX rank 0                    ERROR: Lapack routine dgesv: system is exactly singular: U[2,2] = 0
+                                     warnings: the matrix is either rank-deficient or not positive definite
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+cs_extension_corr                  fit niter=2 converged=TRUE tau2=0.00220085 sigma2=0.132188 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+                                   names: alpha mu mu2 V KL lbf lbf_variable sigma2 pi tau2 theta null_index XtXr converged convergence_reason elbo niter X_column_scale_factors intercept sets pip
+== susie_rss
+z R n                              fit niter=3 converged=TRUE tau2=0 sigma2=0.383612 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+z R no n                           ERROR: missing value where TRUE/FALSE needed
+                                     warnings: NA/NaN replaced by maximum positive value
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Providing the sample size (n), or even a rough estimate of n, is highly recommended. | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+bhat shat var_y                    fit niter=13 converged=TRUE tau2=0.003890181 sigma2=0.0567233 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+z R n small (n+1<p)                ERROR: missing value where TRUE/FALSE needed
+                                     warnings: NA/NaN replaced by maximum positive value
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+list of panels                     ERROR: error in evaluating the argument 'x' in selecting a method for function 'rowSums': 'dims' cannot be of length 0
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: multi-panel mixture weight updates change R(omeg | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+tall X, which becomes R            fit niter=3 converged=TRUE tau2=0 sigma2=0.383612 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+low-rank X, 40 rows                ERROR: requires numeric/complex matrix/vector arguments
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+low-rank X, 59 rows, n 1000        ERROR: requires numeric/complex matrix/vector arguments
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+R_finite                           fit niter=3 converged=TRUE tau2=0 sigma2=0.383623 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: R uncertainty inflation modifies per-variant SER | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+R_mismatch                         fit niter=3 converged=TRUE tau2=0 sigma2=0.383623 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: R uncertainty inflation modifies per-variant SER | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+NIG                                ERROR: replacement has length zero
+                                     warnings: no non-missing arguments to max; returning -Inf
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: tol was not specified; setting tol = 1e-6 for the NIG prior to improve convergence. | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th | HINT: NIG method works better with EM. Setting estimate_prior_method='EM'.
+lambda                             ERROR: unused argument (lambda = 0.1)
+slot                               fit niter=3 converged=TRUE tau2=0 sigma2=0.383612 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+L_greedy                           fit niter=2 converged=TRUE tau2=0 sigma2=0.393489 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+model_init                         fit niter=2 converged=TRUE tau2=0 sigma2=0.393489 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+prior_variance_grid                fit niter=6 converged=TRUE tau2=0 sigma2=0.38197 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+refine                             ERROR: Refinement is not supported with unmappable effects (inf/ash) as it relies on ELBO, which is not well-defined for these models. Please set refine = FALSE.
+                                     messages: HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a si | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+                                   names: alpha mu mu2 V KL lbf lbf_variable sigma2 pi tau2 theta null_index XtXr converged convergence_reason elbo niter X_column_scale_factors intercept sets pip
+                                     mom_unmappable: sigma2 -0.0168938, tau2 0
+traced: z R n = 30                 ERROR: missing value where TRUE/FALSE needed
+                                     warnings: NA/NaN replaced by maximum positive value
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+                                     mom_unmappable: sigma2 -48.4679, tau2 0
+traced: z R without n              ERROR: missing value where TRUE/FALSE needed
+                                     warnings: NA/NaN replaced by maximum positive value
+                                     messages: HINT: Providing the sample size (n), or even a rough estimate of n, is highly recommended. | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+n = 30, max_iter = 1               fit niter=1 converged=FALSE tau2=0 sigma2=0 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     warnings: IBSS algorithm did not converge in 1 iterations!
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th | WARNING: IBSS algorithm did not converge in 1 iterations!
+                                     theta NaN: FALSE
+n = 30, estimate_prior_method = EM fit niter=4 converged=TRUE tau2=0 sigma2=0.966667 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     warnings: no non-missing arguments to max; returning -Inf
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+                                     theta NaN: TRUE
+n = 30, estimate_prior_method = si fit niter=4 converged=TRUE tau2=0 sigma2=0.966667 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     warnings: no non-missing arguments to max; returning -Inf
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+                                     theta NaN: TRUE
+n = 30, estimate_prior_variance =  fit niter=5 converged=FALSE tau2=0 sigma2=0 theta=TRUE omega_var=FALSE XtOmegay=FALSE
+                                     warnings: no non-missing arguments to max; returning -Inf | IBSS algorithm did not converge in 5 iterations!
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th | WARNING: IBSS algorithm did not converge in 5 iterations!
+                                     theta NaN: FALSE
+susie_ss one variable              ERROR: error in evaluating the argument 'x' in selecting a method for function 'rowSums': 'dims' cannot be of length 0
+                                     messages: HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+susie one variable                 fit niter=2 converged=TRUE tau2=0 sigma2=1.48753 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: nrow(X) = 120 >= 2 * ncol(X) = 2. Consider precomputing sufficient statistics with c | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have 
+"namespace:susieR"
+                                     trendfilter X: ngCMatrix tfmatrix, max |X| 0, squared singular values above 1e-8: 1 of 100
+                                     trendfilter X: ngCMatrix tfmatrix, max |X| 0, squared singular values above 1e-8: 1 of 100
+traced: susie_trendfilter          fit niter=2 converged=TRUE tau2=0.0001761467 sigma2=1.74237 theta=TRUE omega_var=TRUE XtOmegay=TRUE
+                                     messages: HINT: Unmappable effects methods require scaled data. Setting standardize=TRUE. | HINT: Switching to PIP-based convergence: unmappable effects models (inf/ash) do not have  | HINT: unmappable_effects = 'inf' requires estimate_residual_variance = TRUE to estimate th
+"namespace:susieR"

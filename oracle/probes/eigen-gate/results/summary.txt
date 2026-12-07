@@ -1,0 +1,8 @@
+A: 488 of 488 matrices bit-identical to R's eigen() (largest n 1001)
+B: 488 of 488 matrices bit-identical to R's eigen() (largest n 1001)
+Blto: 488 of 488 matrices bit-identical to R's eigen() (largest n 1001)
+V: 488 of 488 matrices bit-identical to R's eigen() (largest n 1001)
+O0: 488 of 488 matrices bit-identical to R's eigen() (largest n 1001)
+O3v3: 488 of 488 matrices bit-identical to R's eigen() (largest n 1001)
+O2fma: 37 of 488 matrices bit-identical to R's eigen() (largest n 1001)
+O2fma: probe exit 1

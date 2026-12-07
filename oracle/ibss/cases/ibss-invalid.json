@@ -1,0 +1,12 @@
+{
+ "slice": "ibss-invalid",
+ "description": "L and max_iter values that R rejects or reports as given",
+ "cases": [
+  {"id": "L-na", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "NA_real_"}, "seed": 1, "expect": "error", "error": "missing value where TRUE/FALSE needed"},
+  {"id": "L-negative", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "-1"}, "seed": 1, "expect": "error", "error": "invalid 'times' argument"},
+  {"id": "max-iter-inf", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "max_iter": "Inf"}, "seed": 1, "expect": "error", "error": "invalid 'times' argument"},
+  {"id": "max-iter-na", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "max_iter": "NA_real_"}, "seed": 1, "expect": "error", "error": "invalid 'times' argument"},
+  {"id": "max-iter-2.5", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "max_iter": "2.5"}, "seed": 1},
+  {"id": "max-iter-0.5", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "max_iter": "0.5"}, "seed": 1, "expect": "error", "error": "argument of length 0"}
+ ]
+}

@@ -1,0 +1,31 @@
+allele_flip: z R n z_clean flip_id causal
+ld_mismatch: z R n B causal z_insample R_insample
+ld_mismatch_sketch: z X n B causal z_insample R_insample R, X 500 by 121
+ser_fallback: z R n B causal z_insample R_insample
+multi_panel: z R n B prop causal
+probe region ld_mismatch_sketch 
+order of ties: 2 5 6 1 3 4 
+baseline                     value: niter 50, pip 0 0 0, cs 4, warnings: IBSS algorithm did not converge in 50 iterations!
+maf keeps none               error: Prior weight should be greater than 0 for at least one variable.
+maf keeps one                error: 'x' must be an array of at least two dimensions
+maf keeps two                value: niter 2, pip 0 0, cs 0, warnings: 
+one variable                 error: 'x' must be an array of at least two dimensions
+one variable estimate        error: 'x' must be an array of at least two dimensions
+NA in X                      error: infinite or missing values in 'x'
+Inf in X                     error: infinite or missing values in 'x'
+list of X                    error: rss_lambda_constructor() accepts only a single X matrix.
+list of R                    error: rss_lambda_constructor() accepts only a single R matrix.
+list X, MoM                  error: RSS-lambda supports estimate_residual_method = "MLE" only.
+R and X                      error: Please provide either R or X, but not both.
+one row                      error: Residual variance sigma2 must be positive (is your var(Y) zero?).
+two rows                     error: Residual variance sigma2 must be positive (is your var(Y) zero?).
+constant column              value: niter 13, pip 0.08662 0.07251 0.07208, cs 1, warnings: 
+integer X                    value: niter 50, pip 0.03432 0.03362 0.03215, cs 4, warnings: IBSS algorithm did not converge in 50 iterations!
+null weight                  value: niter 50, pip 0.01989 0.01988 0.01970, cs 2, warnings: IBSS algorithm did not converge in 50 iterations!
+check_R FALSE                value: niter 50, pip 0.008293 0.008293 0.008263, cs 2, warnings: IBSS algorithm did not converge in 50 iterations!
+check_z TRUE                 value: niter 50, pip 0.008293 0.008293 0.008263, cs 2, warnings: IBSS algorithm did not converge in 50 iterations!
+z wrong length               error: The number of columns of X (121) does not agree with expected (120).
+z NULL                       error: The number of columns of X (121) does not agree with expected (0).
+refine                       value: niter 50, pip 0 0 0, cs 2, warnings: IBSS algorithm did not converge in 50 iterations!
+L_greedy                     value: niter 50, pip 0 0 0, cs 2, warnings: IBSS algorithm did not converge in 50 iterations!
+data frame X                 error: rss_lambda_constructor() accepts only a single X matrix.

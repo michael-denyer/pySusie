@@ -1,0 +1,94 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "err-rss-wide-r-vary",
+  "call": "susie_rss(bhat = bhat from N3finemapping$X[1:100, first 20 varying columns] and $Y[1:100, 1], shat = shat from N3finemapping$X[1:100, first 20 varying columns] and $Y[1:100, 1], R = R from N3finemapping$X[1:100, first 20 varying columns] and $Y[1:100, 1], n = 100L, var_y = 8.02637204083861, init_only = TRUE)",
+  "seed": null,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    }
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [20],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [20],
+        "file": "v0002.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [20, 21],
+        "file": "v0003.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0004.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0005.f64"
+      }
+    ],
+    "names": ["bhat", "shat", "R", "n", "var_y"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "str",
+        "shape": [1],
+        "values": [
+          "non-conformable arrays"
+        ]
+      }
+    ],
+    "names": ["message"],
+    "attrs": {
+      "kind": "list",
+      "names": ["class"],
+      "items": [
+        {
+          "kind": "str",
+          "shape": [3],
+          "values": [
+            "simpleError",
+            "error",
+            "condition"
+          ]
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "class": "message",
+      "text": "HINT: Setting max_iter = 50 for the SuSiE RSS model because slow convergence is often a sign of unstable summary-statistics fitting. To disable this message, explicitly set max_iter = 50 or another value in the susie_rss() call.\n"
+    }
+  ],
+  "trace": []
+}

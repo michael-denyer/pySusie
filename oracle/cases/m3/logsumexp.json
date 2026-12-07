@@ -1,0 +1,342 @@
+{
+ "slice": "logsumexp",
+ "description": "matrixStats::logSumExp(lx) of matrixStats 1.5.0: its edges (lengths 0 and 1, NaN, NA, infinities, ties) and long vectors close to their maximum, where the accumulator shows",
+ "cases": [
+  {
+   "id": "len0",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- numeric(0)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "len1",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- 3.5"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "len1-nan",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- NaN"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "len2",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(1, 2)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ties",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(5, 1, 5)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "nan-first",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(NaN, 1, 2)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "nan-mid",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(1, NaN, 2)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "na-mid",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(1, NA, 2)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "inf-mid",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(1, Inf, 2)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "inf-then-nan",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(Inf, NaN)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "neginf-all",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rep(-Inf, 3)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "neginf-some",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(-Inf, 0, -Inf, 1)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "wide",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(0, -800, -1000, 700)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "near-max-1001",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- 5 + rnorm(1001, sd = 1e-3)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "normal-1001",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(1001, sd = 10)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "near-max-5000",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- 5 + rnorm(5000, sd = 1e-3)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "normal-5000",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(5000, sd = 10)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "near-max-100000",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- 5 + rnorm(100000, sd = 1e-3)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "normal-100000",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(100000, sd = 10)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "objective-1",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- -0.5 * log1p(runif(1001)) + rnorm(1001, sd = 0.3) + log(1 / 1001)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 1
+  },
+  {
+   "id": "objective-2",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- -0.5 * log1p(runif(1001)) + rnorm(1001, sd = 0.3) + log(1 / 1001)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 2
+  },
+  {
+   "id": "objective-3",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- -0.5 * log1p(runif(1001)) + rnorm(1001, sd = 0.3) + log(1 / 1001)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 3
+  },
+  {
+   "id": "objective-4",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- -0.5 * log1p(runif(1001)) + rnorm(1001, sd = 0.3) + log(1 / 1001)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 4
+  },
+  {
+   "id": "objective-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- -0.5 * log1p(runif(1001)) + rnorm(1001, sd = 0.3) + log(1 / 1001)"
+   ],
+   "fn": "matrixStats::logSumExp",
+   "args": {
+    "lx": "x"
+   },
+   "seed": 5
+  }
+ ]
+}

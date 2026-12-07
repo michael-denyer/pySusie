@@ -1,0 +1,15 @@
+susieR 2.0.0 
+max_iter = -0.5, unmappable_effects = none: error: argument must be coercible to non-negative integer
+max_iter = -0.5, unmappable_effects = inf: error: argument must be coercible to non-negative integer
+max_iter = -1, unmappable_effects = none: error: argument must be coercible to non-negative integer
+max_iter = -1, unmappable_effects = inf: error: argument must be coercible to non-negative integer
+max_iter = -1.0000001, unmappable_effects = none: error: argument must be coercible to non-negative integer
+max_iter = -1.0000001, unmappable_effects = inf: error: argument must be coercible to non-negative integer
+max_iter = -1.5, unmappable_effects = none: error: argument must be coercible to non-negative integer
+max_iter = -1.5, unmappable_effects = inf: error: argument must be coercible to non-negative integer
+max_iter = -1.9, unmappable_effects = none: error: argument must be coercible to non-negative integer
+max_iter = -1.9, unmappable_effects = inf: error: argument must be coercible to non-negative integer
+max_iter = -2, unmappable_effects = none: error: invalid 'times' argument
+max_iter = -2, unmappable_effects = inf: error: invalid 'times' argument
+max_iter = -2.5, unmappable_effects = none: error: invalid 'times' argument
+max_iter = -2.5, unmappable_effects = inf: error: invalid 'times' argument

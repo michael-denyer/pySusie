@@ -1,0 +1,95 @@
+# Mutations of ArmaRngLock.tla for mutate.py. Each one plants a plausible bug
+# in the code the model follows and names the one property that must fail on
+# it. `only gil` keeps a mutation to the runs of the standard build.
+
+mutation the lock is taken per draw, not for the whole block
+detects Contiguous
+-            /\ UNCHANGED <<calls, pc, locks>>
++            /\ mutex' = NoThread
++            /\ Goto(t, "lock")
++            /\ UNCHANGED <<calls, gil, poisoned>>
+
+mutation a nested with_arma_rng locks again while the call holds the guard
+detects AllReturn
+-              /\ mutex' = NoThread
+-              /\ Goto(t, "reattach")
+-              /\ UNCHANGED <<calls, mine, base, gil, poisoned, stream>>
++              /\ UNCHANGED mutex
++              /\ Goto(t, "lock")
++              /\ UNCHANGED <<calls, mine, base, gil, poisoned, stream>>
+
+mutation lock().unwrap() instead of recovering the guard from a poisoned mutex
+detects PoisonDoesNotWedge
+-            /\ mutex' = t
+-            /\ Goto(t, IF kind[t] = "Reset" THEN "reset" ELSE "draw")
++            /\ mutex' = IF poisoned THEN NoThread ELSE t
++            /\ Goto(t, IF poisoned THEN "reattach" ELSE IF kind[t] = "Reset" THEN "reset" ELSE "draw")
+
+mutation a panic skips the unlock (a raw lock and unlock pair instead of a guard)
+detects MutexMatchesFrames
+-             /\ poisoned' = TRUE
+-             /\ mutex' = NoThread
++             /\ poisoned' = TRUE
++             /\ mutex' = mutex
+
+mutation the result is built without taking the GIL back
+detects GilMatchesFrames
+only gil
+-                /\ TakeGil(t)
+-                /\ Goto(t, IF kind[t] \in Fits THEN "build" ELSE "ret")
++                /\ UNCHANGED gil
++                /\ Goto(t, IF kind[t] \in Fits THEN "build" ELSE "ret")
+
+mutation an off-by-one draws one value past the block
+detects TypeOK
+-            /\ mine[t] < want[t]
++            /\ mine[t] <= want[t]
+
+mutation a Reset or an Order keeps the GIL and takes the lock with it (with_arma_rng outside py.detach)
+detects NoGilWhileWaiting
+only gil
+-              /\ DropGil
+-              /\ Goto(t, AfterDetach(t))
++              /\ IF kind[t] \in {"Reset", "Order"} THEN UNCHANGED gil ELSE DropGil
++              /\ Goto(t, AfterDetach(t))
+
+mutation a Fit runs the job without py.detach, so it holds the GIL while it waits for the lock
+detects NoGilWhileWaiting
+only gil
+-              /\ DropGil
+-              /\ Goto(t, AfterDetach(t))
++              /\ IF kind[t] = "Fit" THEN UNCHANGED gil ELSE DropGil
++              /\ Goto(t, AfterDetach(t))
+
+mutation a Reset writes the generator without the lock (the model's ResetStream then also clears the mutex, which the code would not)
+detects Contiguous
+-              /\ DropGil
+-              /\ Goto(t, AfterDetach(t))
++              /\ DropGil
++              /\ Goto(t, IF kind[t] = "Reset" THEN "reset" ELSE AfterDetach(t))
+
+mutation _arma_reset leaves the generator where it was, so the next call does not start at 0
+detects StreamCountsSinceReset
+-                   /\ drawn' = 0
++                   /\ drawn' = drawn
+
+mutation recovering a poisoned mutex starts a fresh generator (*guard = None after into_inner) instead of keeping the panicking call's position
+detects StreamCountsSinceReset
+-            /\ Goto(t, IF kind[t] = "Reset" THEN "reset" ELSE "draw")
+-            /\ UNCHANGED <<calls, mine, base, gil, poisoned, stream>>
++            /\ Goto(t, IF kind[t] = "Reset" THEN "reset" ELSE "draw")
++            /\ drawn' = IF poisoned THEN 0 ELSE drawn
++            /\ UNCHANGED <<calls, mine, base, gil, poisoned, sinceReset>>
+
+mutation a Sequential or Listed fit runs under with_arma_rng, as a random-order one does (mrash.rs:234 written like 232)
+detects FixedFitOffLock
+- AfterDetach(t) == IF kind[t] = "FixedFit" THEN "job" ELSE "lock"
++ AfterDetach(t) == "lock"
+
+mutation a Sequential or Listed fit runs its job without py.detach, holding the GIL through the fit
+detects GilMatchesFrames
+only gil
+-              /\ DropGil
+-              /\ Goto(t, AfterDetach(t))
++              /\ IF kind[t] = "FixedFit" THEN UNCHANGED gil ELSE DropGil
++              /\ Goto(t, AfterDetach(t))

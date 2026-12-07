@@ -1,0 +1,15 @@
+chol: 521 inputs (191 fixed, 330 traced), orders 1 to 1025, 21 with R's stop
+chol2inv: 321 inputs (171 fixed, 150 traced), orders 1 to 1025, 4 with R's stop
+backsolve: 726 inputs (340 fixed, 386 traced), orders 1 to 1025, 4 with R's stop
+cov2cor: 247 inputs (183 fixed, 64 traced), orders 1 to 1025, 6 with a warning
+La_library /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0, La_version 3.12.0, BLAS /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0, wall 39 s
+--- fits
+vignette_mp	niter 2 omega 0.4094,0.5906
+vignette_mp_mismatch	niter 2 omega 0.4094,0.5906
+x_panels_short	niter 13 omega 0.5996,0.4004
+x_panels_tall	niter 3 omega 0.5,0.5
+r_panels_three	niter 3 omega 4.37e-09,0,1
+--- test files
+test_susie_rss_multi_panel.R	ok	new chol 29, chol2inv 0, backsolve 120, cov2cor 21
+test_ss_mixture_methods.R	ok	new chol 44, chol2inv 0, backsolve 142, cov2cor 20
+test_rss_utils.R	ok	new chol 150, chol2inv 150, backsolve 4, cov2cor 4

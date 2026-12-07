@@ -1,0 +1,106 @@
+name: ci
+
+# Every gate a change to the port must pass. docs/validation.md says what each job protects and how
+# to run it locally. Values reach shell steps through `env:`, never through `${{ }}` inside `run:`,
+# and the `repo-lints` job fails a workflow that breaks that rule.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install --profile minimal
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Test
+        run: cargo test --workspace --locked
+      # native-probe prepares the inputs for the ignored oracle comparisons.
+
+  repo-lints:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install --profile minimal
+      - name: Format the lint crate
+        run: cargo fmt --manifest-path tools/lint/Cargo.toml --check
+      - name: Clippy the lint crate
+        run: cargo clippy --manifest-path tools/lint/Cargo.toml --all-targets --locked -- -D warnings
+      - name: Test the lint crate
+        run: cargo test --manifest-path tools/lint/Cargo.toml --locked
+      - name: Test the validation runners
+        run: python3 -m unittest discover -s tools/tests -v
+      - name: Repository lints
+        run: cargo run --manifest-path tools/lint/Cargo.toml --locked -- all
+      # The nightly workflows build their job matrices from these. A broken layout fails here, in
+      # review, and not at three in the morning.
+      - name: Fuzz targets are discoverable
+        run: cargo run --manifest-path tools/lint/Cargo.toml --locked -- discover fuzz
+      - name: Kani packages are discoverable
+        run: cargo run --manifest-path tools/lint/Cargo.toml --locked -- discover kani
+
+  supply-chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83  # v2.90.11
+        with:
+          tool: cargo-deny@0.20.2,osv-scanner@2.7.1
+      - name: cargo-deny, port workspace
+        run: cargo deny --manifest-path Cargo.toml --config deny.toml check
+      - name: cargo-deny, lint crate
+        run: cargo deny --manifest-path tools/lint/Cargo.toml --config deny.toml check
+      - name: osv-scanner
+        run: osv-scanner scan source --lockfile Cargo.lock --lockfile tools/lint/Cargo.lock
+
+  # typos, shellcheck, actionlint, ruff, large files and merge markers, from .pre-commit-config.yaml.
+  # The cargo hooks and susie-lint run in the jobs above, so they are skipped here. A hook added to
+  # the config runs here by default.
+  hygiene:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SKIP: cargo-fmt,cargo-fmt-lint-crate,cargo-clippy,cargo-clippy-lint-crate,cargo-test,cargo-test-lint-crate,susie-lint
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # actionlint runs the shellcheck on PATH over every `run:` block, so its version is pinned too.
+      - name: Install pre-commit and shellcheck
+        run: |
+          pipx install pre-commit==4.5.1
+          pipx install shellcheck-py==0.11.0.1
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: pre-commit
+        run: pre-commit run --all-files --show-diff-on-failure

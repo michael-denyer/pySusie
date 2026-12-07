@@ -1,0 +1,472 @@
+{
+ "slice": "chol-pivot",
+ "description": "R's chol(x, pivot = TRUE, tol) through LAPACK's dpstrf: rank-deficient X'X on both sides of the block size of 64, full-rank, structured and non-finite inputs, R's warning, and its stops",
+ "cases": [
+  {
+   "id": "xtx-3x10",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm(3 * 10), 3, 10)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "xtx-20x63",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm(20 * 63), 20, 63)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "xtx-20x65",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm(20 * 65), 20, 65)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "xtx-63x100",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm(63 * 100), 63, 100)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "xtx-64x100",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm(64 * 100), 64, 100)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "xtx-65x100",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm(65 * 100), 65, 100)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "xtx-128x200",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm(128 * 200), 128, 200)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "xtx-129x200",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm(129 * 200), 129, 200)",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "xtx-std-40x129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- crossprod(scale(matrix(rnorm(40 * 129), 40, 129)))"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-xtx-std",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "A <- crossprod(scale(X))"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-cor-w300",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "A <- cor(X[1:150, 1:300])"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "pd-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- crossprod(matrix(rnorm(50), 10, 5))"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "pd-130",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- crossprod(matrix(rnorm(260 * 130), 260, 130))"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "one-1",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(2.5, 1, 1)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "zero-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(0, 5, 5)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ones-90",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(1, 90, 90)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ties-diag",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- diag(c(2, 3, 3, 1, 3, 2))"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "dup-cols",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Z <- matrix(rnorm(30 * 80), 30, 80)",
+    "Z[, 41:80] <- Z[, 1:40]",
+    "A <- crossprod(Z)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "neg-diag",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- diag(c(1, -2, 3))"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "indefinite",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(1, 2, 2, 1), 2)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "nan-diag",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- crossprod(matrix(rnorm(40), 8))",
+    "A[3, 3] <- NaN"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "inf-upper",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- crossprod(matrix(rnorm(40), 8))",
+    "A[2, 5] <- -Inf"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "nonsym",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(36), 6) + diag(10, 6)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "scale-1e-300",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- crossprod(matrix(rnorm(20 * 50), 20, 50)) * 1e-300"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "tol-0",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- crossprod(matrix(rnorm(20 * 50), 20, 50))"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "tol-1e-8",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- crossprod(matrix(rnorm(20 * 50), 20, 50))"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-not-square",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(1, 2, 3)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'a' must be a square matrix"
+  },
+  {
+   "id": "error-empty",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(0, 0, 0)"
+   ],
+   "fn": "chol",
+   "args": {
+    "x": "A",
+    "pivot": "TRUE",
+    "tol": "-1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'a' must have dims > 0"
+  }
+ ]
+}

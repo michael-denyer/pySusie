@@ -1,0 +1,11 @@
+{
+  "slice": "rss-lowrank",
+  "description": "susie_rss() with the low-rank X panel in place of R: N3 z with its 574 by 1001 X, and with 200 of its rows",
+  "cases": [
+    {"id": "n3-x-n", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "X": "X", "n": "n"}, "seed": 1},
+    {"id": "n3-x", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "X": "X"}, "seed": 1},
+    {"id": "n3-x200-n", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["Xp <- X[1:200, ]"], "fn": "susie_rss", "args": {"z": "z", "X": "Xp", "n": "n"}, "seed": 1},
+    {"id": "n3-x200", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["Xp <- X[1:200, ]"], "fn": "susie_rss", "args": {"z": "z", "X": "Xp"}, "seed": 1},
+    {"id": "n3-x-n-init", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "X": "X", "n": "n", "init_only": "TRUE"}, "seed": 1}
+  ]
+}

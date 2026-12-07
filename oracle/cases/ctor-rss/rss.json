@@ -1,0 +1,13 @@
+{
+  "slice": "ctor-rss",
+  "description": "summary_stats_constructor through susie_rss(init_only = TRUE)",
+  "cases": [
+    {"id": "n3-z-n", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "n", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-z", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-bhat-shat-n", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"bhat": "bhat", "shat": "shat", "R": "R", "n": "n", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-bhat-shat-var-y", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"bhat": "bhat", "shat": "shat", "R": "R", "n": "n", "var_y": "var_y", "init_only": "TRUE"}, "seed": 1},
+    {"id": "n3-z-score", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "n", "z_method": "\"score\"", "init_only": "TRUE"}, "seed": 1},
+    {"id": "sc-z", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "init_only": "TRUE"}, "seed": 1},
+    {"id": "sc-z-nw0.1", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "null_weight": "0.1", "init_only": "TRUE"}, "seed": 1}
+  ]
+}

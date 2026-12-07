@@ -1,0 +1,112 @@
+40x7-z0.5-normal nnz 156 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+40x7-z0.5-genotype nnz 158 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+40x7-z0.5-cancel nnz 144 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+40x7-z0.5-wide nnz 140 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=1 dgR=1 lgC=1
+40x7-z0.5-tiny nnz 141 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.5-signed_zero nnz 75 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+40x7-z0.9-normal nnz 34 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+40x7-z0.9-genotype nnz 24 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=1 dgR=1 lgC=1
+40x7-z0.9-cancel nnz 28 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=1 dgR=1 lgC=1
+40x7-z0.9-wide nnz 25 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.9-tiny nnz 29 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.9-signed_zero nnz 10 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.99-normal nnz 3 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.99-genotype nnz 2 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.99-cancel nnz 2 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.99-wide nnz 2 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.99-tiny nnz 2 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.99-signed_zero nnz 1 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.999-normal nnz 0 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.999-genotype nnz 0 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.999-cancel nnz 0 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.999-wide nnz 0 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.999-tiny nnz 0 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+40x7-z0.999-signed_zero nnz 0 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+200x50-z0.5-normal nnz 5065 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.5-genotype nnz 5084 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.5-cancel nnz 5117 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.5-wide nnz 4972 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.5-tiny nnz 5059 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+200x50-z0.5-signed_zero nnz 2525 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.9-normal nnz 994 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.9-genotype nnz 1023 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.9-cancel nnz 964 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.9-wide nnz 1010 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.9-tiny nnz 1006 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+200x50-z0.9-signed_zero nnz 472 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.99-normal nnz 102 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.99-genotype nnz 84 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.99-cancel nnz 104 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=1 dgR=1 lgC=1
+200x50-z0.99-wide nnz 86 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+200x50-z0.99-tiny nnz 79 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+200x50-z0.99-signed_zero nnz 46 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+200x50-z0.999-normal nnz 12 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+200x50-z0.999-genotype nnz 12 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+200x50-z0.999-cancel nnz 9 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+200x50-z0.999-wide nnz 11 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+200x50-z0.999-tiny nnz 7 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+200x50-z0.999-signed_zero nnz 2 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+1000x300-z0.5-normal nnz 149967 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.5-genotype nnz 149662 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.5-cancel nnz 149838 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.5-wide nnz 150109 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.5-tiny nnz 150399 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+1000x300-z0.5-signed_zero nnz 75301 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.9-normal nnz 29829 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.9-genotype nnz 29964 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.9-cancel nnz 29868 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.9-wide nnz 29784 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.9-tiny nnz 29937 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+1000x300-z0.9-signed_zero nnz 14837 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.99-normal nnz 3008 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.99-genotype nnz 2998 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.99-cancel nnz 3079 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.99-wide nnz 3004 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.99-tiny nnz 2992 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+1000x300-z0.99-signed_zero nnz 1554 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.999-normal nnz 276 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.999-genotype nnz 274 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.999-cancel nnz 326 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+1000x300-z0.999-wide nnz 269 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+1000x300-z0.999-tiny nnz 316 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+1000x300-z0.999-signed_zero nnz 135 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+37x1001-z0.5-normal nnz 18605 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.5-genotype nnz 18594 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.5-cancel nnz 18439 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.5-wide nnz 18483 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.5-tiny nnz 18558 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+37x1001-z0.5-signed_zero nnz 9178 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.9-normal nnz 3744 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.9-genotype nnz 3726 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.9-cancel nnz 3670 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.9-wide nnz 3640 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.9-tiny nnz 3645 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+37x1001-z0.9-signed_zero nnz 1865 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.99-normal nnz 369 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.99-genotype nnz 385 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.99-cancel nnz 337 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.99-wide nnz 394 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.99-tiny nnz 401 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+37x1001-z0.99-signed_zero nnz 194 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.999-normal nnz 54 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.999-genotype nnz 36 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.999-cancel nnz 28 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+37x1001-z0.999-wide nnz 45 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=1 dgR=1 lgC=1
+37x1001-z0.999-tiny nnz 44 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+37x1001-z0.999-signed_zero nnz 13 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+empty-cols nnz 60 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=1 ld_xty_differs=1 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+all-zero nnz 0 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=0 reversed_mxt_differs=0 dgR=1 lgC=1
+one-row nnz 3 xb=1 xty=1 mxt=1 colsums=1 colmeans=1 ld_colsums_differs=0 ld_xty_differs=0 dense_xb_differs=0 reversed_xb_differs=1 reversed_mxt_differs=1 dgR=1 lgC=1
+== 99 matrices
+xb 99 of 99
+xty 99 of 99
+mxt 99 of 99
+colsums 99 of 99
+colmeans 99 of 99
+ld_colsums_differs 40 of 99
+ld_xty_differs 46 of 99
+dense_xb_differs 0 of 99
+reversed_xb_differs 50 of 99
+reversed_mxt_differs 59 of 99
+dgR 99 of 99
+lgC 99 of 99

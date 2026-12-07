@@ -1,0 +1,25 @@
+{
+  "slice": "ind-edge",
+  "description": "susie() on degenerate shapes, non-convergence and invalid input",
+  "cases": [
+    {"id": "constant-column", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "setup": ["X[, 3] <- 1"], "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "two-constant-columns", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "setup": ["X[, c(2, 40)] <- 0"], "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "n2", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(10), 2, 5)", "y <- rnorm(2)"], "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "n3-rows", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(15), 3, 5)", "y <- rnorm(3)"], "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "p1", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(50), 50, 1)", "y <- 0.8 * X[, 1] + rnorm(50)"], "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "p1-L5", "dataset": {"name": "none"}, "setup": ["X <- matrix(rnorm(50), 50, 1)", "y <- 0.8 * X[, 1] + rnorm(50)"], "fn": "susie", "args": {"X": "X", "y": "y", "L": "5"}, "seed": 1},
+    {"id": "sim-max-iter3", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "max_iter": "3"}, "seed": 1},
+    {"id": "n3-max-iter3", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "max_iter": "3"}, "seed": 1},
+    {"id": "sim-em-max-iter3", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "estimate_prior_method": "\"EM\"", "max_iter": "3"}, "seed": 1},
+    {"id": "L-above-p", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "60"}, "seed": 1},
+    {"id": "y-na", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "setup": ["y[4] <- NA"], "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1, "expect": "error", "error": "Input y must not contain missing values."},
+    {"id": "y-na-rm", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "setup": ["y[4] <- NA"], "fn": "susie", "args": {"X": "X", "y": "y", "na.rm": "TRUE"}, "seed": 1},
+    {"id": "x-na", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "setup": ["X[2, 5] <- NA"], "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1, "expect": "error", "error": "X contains NA values."},
+    {"id": "null-weight-1", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "null_weight": "1"}, "seed": 1, "expect": "error", "error": "Null weight must be between 0 and 1."},
+    {"id": "prior-weights-length", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "prior_weights": "rep(1, 10)"}, "seed": 1, "expect": "error", "error": "Prior weights must have length p."},
+    {"id": "bad-prior-method", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "estimate_prior_method": "\"bogus\""}, "seed": 1, "expect": "error", "error": "'arg' should be one of"},
+    {"id": "negative-spv", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "scaled_prior_variance": "-1"}, "seed": 1, "expect": "error", "error": "Scaled prior variance should be positive number."},
+    {"id": "zero-y", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "setup": ["y <- rep(0, length(y))"], "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1, "expect": "error", "error": "Residual variance sigma2 must be positive"},
+    {"id": "n-purity-all", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "n_purity": "\"all\""}, "seed": 1, "expect": "error", "error": "n_purity must be \"auto\" or a number"}
+  ]
+}

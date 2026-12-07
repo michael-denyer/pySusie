@@ -1,0 +1,11 @@
+{
+  "slice": "ind-datasets",
+  "description": "susie() with defaults on every shipped individual-level dataset",
+  "cases": [
+    {"id": "n2-y1", "dataset": {"name": "N2finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "n2-y2", "dataset": {"name": "N2finemapping", "y_col": 2}, "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "n3-y1", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "n3-y2", "dataset": {"name": "N3finemapping", "y_col": 2}, "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1},
+    {"id": "small", "dataset": {"name": "data_small"}, "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1}
+  ]
+}

@@ -1,0 +1,2633 @@
+{
+ "slice": "sparse-kernels",
+ "description": "The PR9g gate: Matrix's colSums, colMeans and products with a dense vector or matrix on a dgCMatrix, and susieR's compute_colSds, compute_colstats, compute_Xb, compute_Xty and compute_MXt, on matrices of 50% to 99.9% zeros with values that separate summation orders and accumulators, explicit and signed zeros, constant, empty and all-zero columns, one row, the dgRMatrix and lgCMatrix forms, and every centering and scaling",
+ "cases": [
+  {
+   "id": "40x7-z0.5-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 1,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.5,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.5-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 2,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.5,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.5-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 3,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.5,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.5-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 4,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.5,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.5-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 5,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.5,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.5-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 6,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.5,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.9-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 7,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.9,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.9-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 8,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.9,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.9-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 9,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.9,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.9-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 10,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.9,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.9-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 11,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.9,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.9-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 12,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.9,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.99-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 13,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.99,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.99-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 14,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.99,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.99-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 15,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.99,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.99-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 16,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.99,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.99-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 17,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.99,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.99-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 18,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.99,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.999-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 19,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.999,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.999-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 20,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.999,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.999-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 21,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.999,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.999-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 22,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.999,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.999-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 23,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.999,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "40x7-z0.999-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 24,
+    "n": 40,
+    "p": 7,
+    "zeros": 0.999,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.5-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 25,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.5,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.5-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 26,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.5,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.5-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 27,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.5,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.5-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 28,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.5,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.5-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 29,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.5,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.5-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 30,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.5,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.9-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 31,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.9-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 32,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.9-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 33,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.9-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 34,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.9-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 35,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.9-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 36,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.99-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 37,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.99,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.99-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 38,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.99,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.99-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 39,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.99,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.99-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 40,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.99,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.99-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 41,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.99,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.99-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 42,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.99,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.999-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 43,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.999,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.999-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 44,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.999,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.999-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 45,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.999,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.999-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 46,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.999,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.999-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 47,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.999,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "200x50-z0.999-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 48,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.999,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.5-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 49,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.5,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.5-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 50,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.5,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.5-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 51,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.5,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.5-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 52,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.5,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.5-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 53,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.5,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.5-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 54,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.5,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.9-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 55,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.9,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.9-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 56,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.9,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.9-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 57,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.9,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.9-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 58,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.9,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.9-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 59,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.9,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.9-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 60,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.9,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.99-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 61,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.99,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.99-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 62,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.99,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.99-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 63,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.99,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.99-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 64,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.99,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.99-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 65,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.99,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.99-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 66,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.99,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.999-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 67,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.999,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.999-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 68,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.999,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.999-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 69,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.999,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.999-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 70,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.999,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.999-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 71,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.999,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "1000x300-z0.999-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 72,
+    "n": 1000,
+    "p": 300,
+    "zeros": 0.999,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.5-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 73,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.5,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.5-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 74,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.5,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.5-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 75,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.5,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.5-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 76,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.5,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.5-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 77,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.5,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.5-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 78,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.5,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.9-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 79,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.9,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.9-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 80,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.9,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.9-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 81,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.9,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.9-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 82,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.9,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.9-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 83,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.9,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.9-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 84,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.9,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.99-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 85,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.99,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.99-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 86,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.99,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.99-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 87,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.99,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.99-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 88,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.99,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.99-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 89,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.99,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.99-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 90,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.99,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.999-normal",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 91,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.999,
+    "family": "normal",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.999-genotype",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 92,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.999,
+    "family": "genotype",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.999-cancel",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 93,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.999,
+    "family": "cancel",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.999-wide",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 94,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.999,
+    "family": "wide",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.999-tiny",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 95,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.999,
+    "family": "tiny",
+    "explicit": false
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "37x1001-z0.999-signed_zero",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 96,
+    "n": 37,
+    "p": 1001,
+    "zeros": 0.999,
+    "family": "signed_zero",
+    "explicit": true
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "class-dgRMatrix",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 101,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "genotype"
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "X_class": "\"dgRMatrix\"",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "class-lgCMatrix",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 101,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "genotype"
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "X_class": "\"lgCMatrix\"",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "center-true-scale-false",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 101,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "genotype"
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M",
+    "center": "TRUE",
+    "scale": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cancel-center-true-scale-false",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 102,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "cancel"
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M",
+    "center": "TRUE",
+    "scale": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "center-false-scale-true",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 101,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "genotype"
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M",
+    "center": "FALSE",
+    "scale": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cancel-center-false-scale-true",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 102,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "cancel"
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M",
+    "center": "FALSE",
+    "scale": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "center-false-scale-false",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 101,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "genotype"
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M",
+    "center": "FALSE",
+    "scale": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "cancel-center-false-scale-false",
+   "dataset": {
+    "name": "sparse_gate",
+    "sim_seed": 102,
+    "n": 200,
+    "p": 50,
+    "zeros": 0.9,
+    "family": "cancel"
+   },
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M",
+    "center": "FALSE",
+    "scale": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-0.1-n7",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Xs <- as(cbind(rep(0.1, 7), rbinom(7, 1, 0.1) * 1, 0), 'CsparseMatrix')",
+    "b <- rnorm(3)",
+    "yv <- rnorm(7)",
+    "M <- matrix(rnorm(6 * 3), 6, 3)"
+   ],
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-0.1-n200",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Xs <- as(cbind(rep(0.1, 200), rbinom(200, 1, 0.1) * 1, 0), 'CsparseMatrix')",
+    "b <- rnorm(3)",
+    "yv <- rnorm(200)",
+    "M <- matrix(rnorm(6 * 3), 6, 3)"
+   ],
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-0.1-n1000",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Xs <- as(cbind(rep(0.1, 1000), rbinom(1000, 1, 0.1) * 1, 0), 'CsparseMatrix')",
+    "b <- rnorm(3)",
+    "yv <- rnorm(1000)",
+    "M <- matrix(rnorm(6 * 3), 6, 3)"
+   ],
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-1over3-n200",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Xs <- as(cbind(rep(1/3, 200), rbinom(200, 1, 0.1) * 1, 0), 'CsparseMatrix')",
+    "b <- rnorm(3)",
+    "yv <- rnorm(200)",
+    "M <- matrix(rnorm(6 * 3), 6, 3)"
+   ],
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-0.7-n7",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Xs <- as(cbind(rep(0.7, 7), rbinom(7, 1, 0.1) * 1, 0), 'CsparseMatrix')",
+    "b <- rnorm(3)",
+    "yv <- rnorm(7)",
+    "M <- matrix(rnorm(6 * 3), 6, 3)"
+   ],
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-2.2-n50",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Xs <- as(cbind(rep(2.2, 50), rbinom(50, 1, 0.1) * 1, 0), 'CsparseMatrix')",
+    "b <- rnorm(3)",
+    "yv <- rnorm(50)",
+    "M <- matrix(rnorm(6 * 3), 6, 3)"
+   ],
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "one-row",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Xs <- as(matrix(c(1e16, 0, 1, -1e16), 1, 4), 'CsparseMatrix')",
+    "b <- rnorm(4)",
+    "yv <- rnorm(1)",
+    "M <- matrix(rnorm(24), 6, 4)"
+   ],
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "all-zero",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Xs <- as(matrix(0, 15, 4), 'CsparseMatrix')",
+    "b <- rnorm(4)",
+    "yv <- rnorm(15)",
+    "M <- matrix(rnorm(24), 6, 4)"
+   ],
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "empty-cols",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "Xs <- as(cbind(matrix(0, 20, 3), matrix(rnorm(60), 20, 3)), 'CsparseMatrix')",
+    "b <- rnorm(6)",
+    "yv <- rnorm(20)",
+    "M <- matrix(rnorm(36), 6, 6)"
+   ],
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  },
+  {
+   "id": "vignette",
+   "dataset": {
+    "name": "sparse_vignette"
+   },
+   "setup": [
+    "b <- rnorm(1000)",
+    "yv <- y",
+    "M <- matrix(rnorm(10 * 1000), 10, 1000)"
+   ],
+   "fn": "sparse_kernels_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "b": "b",
+    "y": "yv",
+    "M": "M"
+   },
+   "seed": 1
+  }
+ ]
+}

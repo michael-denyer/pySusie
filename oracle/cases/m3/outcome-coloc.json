@@ -1,0 +1,1694 @@
+{
+ "slice": "outcome-coloc",
+ "description": "susie_post_outcome_configuration with the pairwise coloc mode on susie fits, with its priors, variant alignment and stops",
+ "cases": [
+  {
+   "id": "c2-default",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-named-list",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(a = f1, b = f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-outcome-names",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "outcome_names": "c(\"x\", \"y\")"
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-priors",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "p1": "1e-3",
+    "p2": "1e-5",
+    "p12": "1e-6"
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-priors-large",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "p1": "0.3",
+    "p2": "0.4",
+    "p12": "0.2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-by-outcome",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "by": "\"outcome\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-method-partial",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-cs-only-false",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "cs_only": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-prob-thresh-ignored",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "prob_thresh": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-reversed",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f2, f1)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-repeated-fit",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f1)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-names",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4,
+    "names": true
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-names-partial-overlap",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4,
+    "names": true
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X[, 3:50], Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c2-names-reordered",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4,
+    "names": true
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X[, 50:1], Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c3-default",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 4,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5,
+      20
+     ],
+     [
+      20
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)",
+    "f3 <- susie(X, Y[, 3], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2, f3)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c5-default",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 5,
+    "n": 300,
+    "p": 40,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      12
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      30
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)",
+    "f3 <- susie(X, Y[, 3], L = 5)",
+    "f4 <- susie(X, Y[, 4], L = 5)",
+    "f5 <- susie(X, Y[, 5], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2, f3, f4, f5)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c8-default",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 6,
+    "n": 200,
+    "p": 30,
+    "causal": [
+     [
+      3
+     ],
+     [
+      3
+     ],
+     [
+      3
+     ],
+     [
+      9
+     ],
+     [
+      9
+     ],
+     [
+      3,
+      9
+     ],
+     [
+      20
+     ],
+     [
+      3
+     ]
+    ],
+    "effect": 0.5
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 3)",
+    "f2 <- susie(X, Y[, 2], L = 3)",
+    "f3 <- susie(X, Y[, 3], L = 3)",
+    "f4 <- susie(X, Y[, 4], L = 3)",
+    "f5 <- susie(X, Y[, 5], L = 3)",
+    "f6 <- susie(X, Y[, 6], L = 3)",
+    "f7 <- susie(X, Y[, 7], L = 3)",
+    "f8 <- susie(X, Y[, 8], L = 3)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2, f3, f4, f5, f6, f7, f8)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "c21-traits",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "rep(list(f1, f2), 11)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "ld-default",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 7,
+    "n": 300,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 10,
+    "causal": [
+     [
+      5
+     ],
+     [
+      7
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "ld-names",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 7,
+    "n": 300,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 10,
+    "causal": [
+     [
+      5
+     ],
+     [
+      7
+     ]
+    ],
+    "effect": 0.4,
+    "names": true
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "strong-shared",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 1,
+    "n": 300,
+    "p": 40,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "effect": 2
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 3)",
+    "f2 <- susie(X, Y[, 2], L = 3)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-default",
+   "dataset": {
+    "name": "N3traits"
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 10)",
+    "f2 <- susie(X, Y[, 2], L = 10)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-priors",
+   "dataset": {
+    "name": "N3traits"
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 10)",
+    "f2 <- susie(X, Y[, 2], L = 10)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "p1": "1e-5",
+    "p2": "1e-5",
+    "p12": "1e-7"
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-cs-skipped",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 8,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     []
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)",
+    "f3 <- susie(X, Y[, 3], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2, f3)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-cs-null",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 8,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     []
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f3 <- susie(X, Y[, 3], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f3)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-cs-empty-table",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 8,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     []
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f3 <- susie(X, Y[, 3], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f3)",
+    "method": "\"coloc_pairwise\"",
+    "cs_only": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "single-fit",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "f1",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "no-sets-computed",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)",
+    "f2$sets <- NULL"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "family-ss",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "ss1 <- compute_suff_stat(X, Y[, 1])",
+    "ss2 <- compute_suff_stat(X, Y[, 2])",
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie_ss(ss2$XtX, ss2$Xty, ss2$yty, nrow(X), L = 5, X_colmeans = ss2$X_colmeans, y_mean = ss2$y_mean)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "family-rss",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "u1 <- univariate_regression(X, Y[, 1])",
+    "u2 <- univariate_regression(X, Y[, 2])",
+    "R <- cor(X)",
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie_rss(z = u2$betahat / u2$sebetahat, R = R, n = nrow(X), L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "family-rss-both",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "u1 <- univariate_regression(X, Y[, 1])",
+    "u2 <- univariate_regression(X, Y[, 2])",
+    "R <- cor(X)",
+    "f1 <- susie_rss(z = u1$betahat / u1$sebetahat, R = R, n = nrow(X), L = 5)",
+    "f2 <- susie_rss(z = u2$betahat / u2$sebetahat, R = R, n = nrow(X), L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "family-rss-lambda",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "u1 <- univariate_regression(X, Y[, 1])",
+    "u2 <- univariate_regression(X, Y[, 2])",
+    "R <- cor(X)",
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie_rss_lambda(z = u2$betahat / u2$sebetahat, R = R, n = nrow(X), L = 5, lambda = 0.1)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "family-auto",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie_auto(X, Y[, 2])"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "family-nig",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5, estimate_residual_method = \"NIG\")",
+    "f2 <- susie(X, Y[, 2], L = 5, estimate_residual_method = \"NIG\")"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "family-mixture",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5, prior_variance_grid = c(0.01, 0.1, 0.5), mixture_weights = c(0.2, 0.5, 0.3))"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "family-slot-betabinom",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5, slot_prior = slot_prior_betabinom())",
+    "f2 <- susie(X, Y[, 2], L = 5, slot_prior = slot_prior_betabinom())"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "family-slot-poisson",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5, slot_prior = slot_prior_poisson(C = 2))"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "family-null-weight",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5, null_weight = 0.1)",
+    "f2 <- susie(X, Y[, 2], L = 5, null_weight = 0.1)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "e2e-susie",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "fn": "outcome_case",
+   "args": {
+    "traits": "list(t1 = list(X = X, y = Y[, 1], L = 5), t2 = list(X = X, y = Y[, 2], L = 5))",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "e2e-names",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4,
+    "names": true
+   },
+   "fn": "outcome_case",
+   "args": {
+    "traits": "list(list(X = X, y = Y[, 1], L = 5), list(X = X[, 3:50], y = Y[, 2], L = 5))",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "e2e-rss-lambda",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "u1 <- univariate_regression(X, Y[, 1])",
+    "u2 <- univariate_regression(X, Y[, 2])",
+    "R <- cor(X)"
+   ],
+   "fn": "outcome_case",
+   "args": {
+    "traits": "list(list(X = X, y = Y[, 1], L = 5), list(z = u2$betahat / u2$sebetahat, R = R, n = nrow(X), L = 5, lambda = 0.1, fit_fn = \"susie_rss_lambda\"))",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "e2e-mixture",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "fn": "outcome_case",
+   "args": {
+    "traits": "list(list(X = X, y = Y[, 1], L = 5, prior_variance_grid = c(0.01, 0.1, 0.5)), list(X = X, y = Y[, 2], L = 5))",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "e2e-n3",
+   "dataset": {
+    "name": "N3traits"
+   },
+   "fn": "outcome_case",
+   "args": {
+    "traits": "list(list(X = X, y = Y[, 1], L = 10), list(X = X, y = Y[, 2], L = 10))",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "stop-p1-negative",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "p1": "-1e-4"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`p1` must be a single numeric in (0, 1)."
+  },
+  {
+   "id": "stop-p2-na",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "p2": "NA_real_"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`p2` must be a single numeric in (0, 1)."
+  },
+  {
+   "id": "stop-p12-length",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "p12": "c(1e-6, 1e-6)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`p12` must be a single numeric in (0, 1)."
+  },
+  {
+   "id": "stop-p12-string",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "p12": "\"5e-6\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`p12` must be a single numeric in (0, 1)."
+  },
+  {
+   "id": "stop-prob-thresh",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\"",
+    "prob_thresh": "Inf"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`prob_thresh` must be a single numeric in [0, 1]."
+  },
+  {
+   "id": "stop-unnamed-lengths",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X[, 1:40], Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "coloc_pairwise: cannot align unnamed variant sets with different lengths for traits 'trait_1' and 'trait_2'."
+  },
+  {
+   "id": "stop-one-named-lengths",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4,
+    "names": true
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(unname(X[, 1:40]), Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "coloc_pairwise: cannot align unnamed variant sets with different lengths"
+  },
+  {
+   "id": "stop-no-overlap",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4,
+    "names": true
+   },
+   "setup": [
+    "f1 <- susie(X[, 1:25], Y[, 1], L = 5)",
+    "f2 <- susie(X[, 26:50], Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "coloc_pairwise: no overlapping variants between traits 'trait_1' and 'trait_2'."
+  },
+  {
+   "id": "stop-one-named-no-overlap",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4,
+    "names": true
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(unname(X), Y[, 2], L = 5)"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "coloc_pairwise: no overlapping variants"
+  },
+  {
+   "id": "stop-empty-list",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list()",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "`input` must be a SuSiE-class fit or a non-empty list of fits."
+  },
+  {
+   "id": "stop-mr-ash",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "m <- mr.ash(X, Y[, 2])"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, m)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Element 2 of `input` is not a SuSiE-class fit"
+  },
+  {
+   "id": "stop-no-lbf",
+   "dataset": {
+    "name": "sim_traits",
+    "sim_seed": 3,
+    "n": 300,
+    "p": 50,
+    "causal": [
+     [
+      5,
+      20
+     ],
+     [
+      5,
+      33
+     ]
+    ],
+    "effect": 0.4
+   },
+   "setup": [
+    "f1 <- susie(X, Y[, 1], L = 5)",
+    "f2 <- susie(X, Y[, 2], L = 5)",
+    "f1$lbf_variable <- NULL"
+   ],
+   "fn": "susie_post_outcome_configuration",
+   "args": {
+    "input": "list(f1, f2)",
+    "method": "\"coloc_pairwise\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Trait 'trait_1': both `$alpha` and `$lbf_variable`"
+  }
+ ]
+}

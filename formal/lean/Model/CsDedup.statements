@@ -1,0 +1,567 @@
+{
+  "format": 1,
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "module": "Model.CsDedup",
+  "declarations": [
+    {
+      "name": "CsDedup.Effect",
+      "kind": "inductive",
+      "type": "Type u_2 → Type u_2",
+      "typeHash": "043875a35836149eeb8bfa0b00f1c711c0cd8ce1cbdc601c8f71719a85336e59",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.Effect.casesOn",
+      "kind": "definition",
+      "type": "{α : Type u_2} → {motive : CsDedup.Effect α → Sort u} → (t : CsDedup.Effect α) → ((set : List ℕ) → (vKeep : Bool) → (purity : α × α × α) → motive { set := set, vKeep := vKeep, purity := purity }) → motive t",
+      "typeHash": "01678e06c98de0ec98ce9eee17afdd6ca4de861671321cb0241bfa8203abc347",
+      "valueHash": "f3f1799d81ebd95958f2bc611f8c904d826be9e3540cea77e0fcfb4aefb08a80"
+    },
+    {
+      "name": "CsDedup.Effect.ctorIdx",
+      "kind": "definition",
+      "type": "{α : Type u_2} → CsDedup.Effect α → ℕ",
+      "typeHash": "684e25c55d002f717d55cee54dccbdddba3775f8e8e8f14b79db3ae1134ab1f9",
+      "valueHash": "b07252bbe301056c37e4b0c76349e2480047b81da46aabdd6099de0f196aebc7"
+    },
+    {
+      "name": "CsDedup.Effect.mk",
+      "kind": "constructor",
+      "type": "{α : Type u_2} → List ℕ → Bool → α × α × α → CsDedup.Effect α",
+      "typeHash": "bc1b927c0a38fac992460298e2354833fc261dc0d69da4d4d3b87398490b36cf",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.Effect.mk.inj",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_2} {set : List ℕ} {vKeep : Bool} {purity : α × α × α} {set_1 : List ℕ} {vKeep_1 : Bool} {purity_1 : α × α × α}, { set := set, vKeep := vKeep, purity := purity } = { set := set_1, vKeep := vKeep_1, purity := purity_1 } → set = set_1 ∧ vKeep = vKeep_1 ∧ purity = purity_1",
+      "typeHash": "88206dd805e9e8410ad6d3f71010358c4e6f3e85a43fc7cb04273625cdabd6e6",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.Effect.mk.injEq",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_2} (set : List ℕ) (vKeep : Bool) (purity : α × α × α) (set_1 : List ℕ) (vKeep_1 : Bool) (purity_1 : α × α × α), ({ set := set, vKeep := vKeep, purity := purity } = { set := set_1, vKeep := vKeep_1, purity := purity_1 }) = (set = set_1 ∧ vKeep = vKeep_1 ∧ purity = purity_1)",
+      "typeHash": "6e1f9a1fcb7c9132caaafd83de9bb43372fdb2f23ca2d2aa059f15032384e96d",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.Effect.mk.noConfusion",
+      "kind": "definition",
+      "type": "{α : Type u_2} → {P : Sort u} → {set : List ℕ} → {vKeep : Bool} → {purity : α × α × α} → {set' : List ℕ} → {vKeep' : Bool} → {purity' : α × α × α} → { set := set, vKeep := vKeep, purity := purity } = { set := set', vKeep := vKeep', purity := purity' } → (set = set' → vKeep = vKeep' → purity ≍ purity' → P) → P",
+      "typeHash": "f9fa1391970ade7976ee9f96e4f83201fcfc6c326ec8e7d6891db0daf5f7ed6f",
+      "valueHash": "45eeed79aee2950225609148c4b80e00754fa9355399227870d174b439392cd6"
+    },
+    {
+      "name": "CsDedup.Effect.mk.sizeOf_spec",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_2} [inst : SizeOf α] (set : List ℕ) (vKeep : Bool) (purity : α × α × α), sizeOf { set := set, vKeep := vKeep, purity := purity } = 1 + sizeOf set + sizeOf vKeep + sizeOf purity",
+      "typeHash": "0c123641d1562d50ffbc5be99a821a296f164428627e5c48a93fbbb60fb44fb8",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.Effect.noConfusion",
+      "kind": "definition",
+      "type": "{P : Sort u} → {α : Type u_2} → {t : CsDedup.Effect α} → {α' : Type u_2} → {t' : CsDedup.Effect α'} → α = α' → t ≍ t' → CsDedup.Effect.noConfusionType P t t'",
+      "typeHash": "ed0bd59d1897d95022e8df75c500fcd06fe2f3986577e57673b3b0fdaa22c36e",
+      "valueHash": "17b4839500853616e3a90bdc5fc7814152fffc044c1e7c66c98e734e2fb6937a"
+    },
+    {
+      "name": "CsDedup.Effect.noConfusionType",
+      "kind": "definition",
+      "type": "Sort u → {α : Type u_2} → CsDedup.Effect α → {α' : Type u_2} → CsDedup.Effect α' → Sort u",
+      "typeHash": "a7c8d8b90a14f70ca18bc73732a0e569e617465fa705b0e42612331f8cc26be8",
+      "valueHash": "08ffc4f700f535641c00672da5ca8884f5a5b9206b0322fb9fb0897f6ef6add9"
+    },
+    {
+      "name": "CsDedup.Effect.purity",
+      "kind": "definition",
+      "type": "{α : Type u_2} → CsDedup.Effect α → α × α × α",
+      "typeHash": "ddcb011ec29d607a6401b0d1ee6c60547c3093514e3343f4e05d4fdbfa783bd6",
+      "valueHash": "8db3279bf011765b5d953666c7cb0169e9df214ffbe52334d7dce1ac3c716838"
+    },
+    {
+      "name": "CsDedup.Effect.rec",
+      "kind": "recursor",
+      "type": "{α : Type u_2} → {motive : CsDedup.Effect α → Sort u} → ((set : List ℕ) → (vKeep : Bool) → (purity : α × α × α) → motive { set := set, vKeep := vKeep, purity := purity }) → (t : CsDedup.Effect α) → motive t",
+      "typeHash": "4e72d405bdf4fba913c0744d6b312cf5af1f579c0f57d4932a23fc776866b851",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.Effect.recOn",
+      "kind": "definition",
+      "type": "{α : Type u_2} → {motive : CsDedup.Effect α → Sort u} → (t : CsDedup.Effect α) → ((set : List ℕ) → (vKeep : Bool) → (purity : α × α × α) → motive { set := set, vKeep := vKeep, purity := purity }) → motive t",
+      "typeHash": "01678e06c98de0ec98ce9eee17afdd6ca4de861671321cb0241bfa8203abc347",
+      "valueHash": "ffa0424ac6007f208165cfe849556f1a29cdceff683aadac664fc93989e124fb"
+    },
+    {
+      "name": "CsDedup.Effect.set",
+      "kind": "definition",
+      "type": "{α : Type u_2} → CsDedup.Effect α → List ℕ",
+      "typeHash": "004e9518ee6784123aedaa89cf798f2b7d6f608687ae8153b837051da0c925eb",
+      "valueHash": "71cfd62df61ed0638cbef0be5a11466526f4d96a7c5b738d06039b99edf48e9b"
+    },
+    {
+      "name": "CsDedup.Effect.vKeep",
+      "kind": "definition",
+      "type": "{α : Type u_2} → CsDedup.Effect α → Bool",
+      "typeHash": "bd96d725eedf4396c4d0d237a65d4288f0fa8bf79207b4957e6fdf0e319b2c80",
+      "valueHash": "620d3f0a93e9561c4d3dcf358eb97614c87003759f9c4c3623671ea37df1345b"
+    },
+    {
+      "name": "CsDedup.boundedEffects",
+      "kind": "definition",
+      "type": "List (List (CsDedup.Effect ℚ))",
+      "typeHash": "a184a7035139d8d68e75344216068a8570a640b329e86f21077ae3687fc1a3ad",
+      "valueHash": "5a3cd624c825b160d70e3adaac2eae3017dcb7245854cfda8f200eba4866529a"
+    },
+    {
+      "name": "CsDedup.candidates",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → List (CsDedup.Effect α) → ℕ → Bool → List ℕ",
+      "typeHash": "452cd9020a2c653bc34abe32afcf00edf3623a9c05f9c4b7056de9c7c23b88ba",
+      "valueHash": "cd504c1225f062a1fac493eb1cc278653dfc974b459aa303c5f31f76c4134786"
+    },
+    {
+      "name": "CsDedup.counterGp",
+      "kind": "definition",
+      "type": "ℕ → List ℕ → (ℚ × ℚ × ℚ) × ℕ",
+      "typeHash": "80154986d9cd025188886b749b281a6e52fec8eb751f601f4f79886bca0dc99f",
+      "valueHash": "6978463fc7c572618604ee299ff4cc8cfe86b1950c37005bf9b0e79dba7e3404"
+    },
+    {
+      "name": "CsDedup.duplicate_dropped",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup purity : Bool} {minThr medThr : Option α}, dedup = true → ∀ {out : List ℕ}, CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out → ∀ {i j : ℕ}, i < j → (CsDedup.get es i).set = (CsDedup.get es j).set → j ∉ out",
+      "typeHash": "34fe327ea4f2adf79ee3a2deb22167459a1a639d38f0f36551a318796129ad93",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.duplicate_dropped.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 es nullIdx dedup purity minThr medThr out i j, IsStrictOrderedRing α ∧ dedup = true ∧ CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out ∧ i < j ∧ (CsDedup.get es i).set = (CsDedup.get es j).set",
+      "typeHash": "597705244631a2eecc4201e96dd77df5bec2ebc0411fff18344272c31b75db5f",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.duplicated",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → List (CsDedup.Effect α) → ℕ → Bool",
+      "typeHash": "d06fee03325a1d2cb9c3111e9c6af9bac4ad121f0a0c2a737e28e39b8adc3b25",
+      "valueHash": "0ccd6907b6e47cac7785d19e4a27bebecc3dd8b7c21c065db3164499ba890850"
+    },
+    {
+      "name": "CsDedup.duplicated_iff",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {l : ℕ}, CsDedup.duplicated es l = true ↔ ∃ i < l, (CsDedup.get es i).set = (CsDedup.get es l).set",
+      "typeHash": "29aa50b0893cc738c548bc05fc2e50c8ccbe635c0a143ea502074350aa101f7d",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.duplicated_iff.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3, IsStrictOrderedRing α",
+      "typeHash": "d3fbf9bf38aa426f399050f529d6c78437ebe2722c427a556355643d8cbacfd7",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.effectChoices",
+      "kind": "definition",
+      "type": "List (CsDedup.Effect ℚ)",
+      "typeHash": "c718b85eeefd1dd31f532783fb182cf1b93d2519551323932289b7a0f52f53a0",
+      "valueHash": "a9987966458115fd090fe8515b518468264254837b6636f8d677156f9ea65d36"
+    },
+    {
+      "name": "CsDedup.effectChoicesEmpty",
+      "kind": "definition",
+      "type": "List (CsDedup.Effect ℚ)",
+      "typeHash": "c718b85eeefd1dd31f532783fb182cf1b93d2519551323932289b7a0f52f53a0",
+      "valueHash": "7b84b552867cd00426d2aa3130de1c4cb4efef83391dcd09d1d46c56be7e11b9"
+    },
+    {
+      "name": "CsDedup.effectLists",
+      "kind": "definition",
+      "type": "ℕ → List (List (CsDedup.Effect ℚ))",
+      "typeHash": "b3d4b087ddeae06ccd35b744f79f2ca6fe58519812e46c2ac5e13e6c2547e044",
+      "valueHash": "e3b41a06a5210d0ecfad39d390b1cfee61d65cfc6c61621222c50c46463ed5ad"
+    },
+    {
+      "name": "CsDedup.effectListsOver",
+      "kind": "definition",
+      "type": "List (CsDedup.Effect ℚ) → ℕ → List (List (CsDedup.Effect ℚ))",
+      "typeHash": "6d798c970857eba107b6b2ba4f47b8b2de3a0f668dd4fbf118dbcc7a55352a38",
+      "valueHash": "dbe26470b65f530054fc85469d1b480378d27408a2b1ebac6ee732ac42f92a98"
+    },
+    {
+      "name": "CsDedup.effectsOf",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List (List α) → List (List α) → α → List Bool → List (α × α × α) → List (CsDedup.Effect α)",
+      "typeHash": "977cbcd524c2165fab7a1e7008b1a727276d767ed50240e3bace62e06f3810d8",
+      "valueHash": "7d0c52d15c7fb9a1cc1b9f40c21d382295933b18856f4c7d456d1b50d543636b"
+    },
+    {
+      "name": "CsDedup.extend",
+      "kind": "definition",
+      "type": "(List ℕ → List ℕ) → ℕ → List ℕ → List ℕ",
+      "typeHash": "4dbcb5300568eb29122b2e9691884dab9ec5bb1988321bb13ae9a885c67fa0a6",
+      "valueHash": "ae3a3bccb237a94c409540cd27141790d6c328da19f33600071c360c0c128a72"
+    },
+    {
+      "name": "CsDedup.filter_range_getD",
+      "kind": "theorem",
+      "type": "∀ {β : Type u_2} (C : List ℕ) (f : ℕ → β) (q : β → Bool) (d : β), List.map (fun x => C.getD x 0) (List.filter (fun i => q ((List.map f C).getD i d)) (List.range C.length)) = List.filter (fun l => q (f l)) C",
+      "typeHash": "a11fe388f3d7a7ccf9bee9384cc4785af57bea6cde01e115529b90a57bd313cb",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.filtered_set_vanishes",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup purity : Bool} {minThr medThr : Option α}, dedup = true → ∀ {out : List ℕ}, CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out → ∀ {i j : ℕ}, (CsDedup.get es i).vKeep = false → i < j → (CsDedup.get es i).set = (CsDedup.get es j).set → i ∉ out ∧ j ∉ out",
+      "typeHash": "7442b3b0a7b08b0309cfdc4b391abca87cc67f67f74710c48e71b76c60c6b78b",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.filtered_set_vanishes.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 es nullIdx dedup purity minThr medThr out i j, IsStrictOrderedRing α ∧ dedup = true ∧ CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out ∧ (CsDedup.get es i).vKeep = false ∧ i < j ∧ (CsDedup.get es i).set = (CsDedup.get es j).set",
+      "typeHash": "d7bf384ad1974209c30008a3c5a92bc34433d96da9dcf22662a45e709c82406b",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.get",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → List (CsDedup.Effect α) → ℕ → CsDedup.Effect α",
+      "typeHash": "04c4f2ed4c1fd2e50794cdf87af3e547848f2d9acf9d11a7d829e24ddcf29364",
+      "valueHash": "c8c7ac2f434f4a50fa8378148017f08808cddac6d89ccedc97282a208188930c"
+    },
+    {
+      "name": "CsDedup.getCS",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List (CsDedup.Effect α) → ℕ → Bool → Bool → Option α → Option α → Option (List (ℕ × List ℕ))",
+      "typeHash": "fbbe4f26f94411fd45c484f18ea78a83e8b23289aee896d2fa3edd93d5e1ef47",
+      "valueHash": "82f53ce79b20fb218f9c72d518505ec13ccf649746bbecb411ecefffd08fafc6"
+    },
+    {
+      "name": "CsDedup.getD_lt_of_pairwise",
+      "kind": "theorem",
+      "type": "∀ {l : List ℕ}, List.Pairwise (fun x1 x2 => x1 < x2) l → ∀ {a b : ℕ}, a < b → b < l.length → l.getD a 0 < l.getD b 0",
+      "typeHash": "686f916c9c8544d9e69d2b96e32326ab5500a71055961f9cc0f5922d4be3ccdd",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.getD_map_lt",
+      "kind": "theorem",
+      "type": "∀ {β : Type u_2} {γ : Type u_3} {f : β → γ} {l : List β} {i : ℕ} (d : γ) (d' : β), i < l.length → (List.map f l).getD i d = f (l.getD i d')",
+      "typeHash": "95182e6b88a6f4ed448d318d4e3b2b8637666c4efd0e519b4e332c3442db50d5",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.getD_mem_of_lt",
+      "kind": "theorem",
+      "type": "∀ {l : List ℕ} {i : ℕ}, i < l.length → l.getD i 0 ∈ l",
+      "typeHash": "a65f2e5cd3f7511e78a261ef6168bd22b9fced9ff447072acdaebe4e41810a8e",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.included",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → List (CsDedup.Effect α) → ℕ → Bool → ℕ → Bool",
+      "typeHash": "7d58e8ec5ebd6d84c022c1c5cba5c9b4a848f451d5845165911a1311d498126b",
+      "valueHash": "723c9dc4dd5069dc0d8013208efd6e5ec5908e6e14ce7c2fa46bf538a2d80e3a"
+    },
+    {
+      "name": "CsDedup.insertDesc",
+      "kind": "definition",
+      "type": "(ℕ → ℚ) → ℕ → List ℕ → List ℕ",
+      "typeHash": "c5b9d4880087c290c7fa221d68171391813386774ce96f6d5cca425180745e9c",
+      "valueHash": "f4e9b911a1e670a69347beeec332e12a95bdaa11b0b28077bd3d24c2ace3603f"
+    },
+    {
+      "name": "CsDedup.keep",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [LinearOrder α] → Option α → Option α → α × α × α → Bool",
+      "typeHash": "4f2396b0ea8248df6daf49380886567de18ad2cec889e9fd962c52a23864588e",
+      "valueHash": "6bacf447f582dafcab99579d6bd75ea59a22db3a434dba62f53efb408df168fc"
+    },
+    {
+      "name": "CsDedup.kept",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List (CsDedup.Effect α) → ℕ → Bool → Option α → Option α → List ℕ",
+      "typeHash": "0cd9cf6c3725c24a3092c02625ca5a6c71340e4cc244a539408c709b5d191ee8",
+      "valueHash": "ec0dd178f459bc98bcc46494b6cfb831af8d6828765e7de0bbeb0f0d0efc6e48"
+    },
+    {
+      "name": "CsDedup.key",
+      "kind": "definition",
+      "type": "{α : Type u_1} → Option α → Option α → α × α × α → α",
+      "typeHash": "04c1e7bd6b79e95966dba737c72c4ee835396616d9a1857794f45adae5eaf0ae",
+      "valueHash": "9bff4e1e88712613ef0941d644a9533609213217c9b7372cd4ee416d9c964f3b"
+    },
+    {
+      "name": "CsDedup.keys",
+      "kind": "definition",
+      "type": "{α : Type u_1} → List (CsDedup.Effect α) → Option α → Option α → List α",
+      "typeHash": "6e0dd817aaa746ad338ed4404e9ab3179c16bf827cd387f59c4b80667227f7d9",
+      "valueHash": "38b6c00037151110ade9b1e436033b2bb72858b12b9aed97d54dd877e80f0930"
+    },
+    {
+      "name": "CsDedup.mem_candidates",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup : Bool} {l : ℕ}, l ∈ CsDedup.candidates es nullIdx dedup ↔ l < es.length ∧ CsDedup.included es nullIdx dedup l = true",
+      "typeHash": "32d14d7d1cd0b027903f0404ba91f4f9f5d30b346ccd8ad959f41b8ace35a4c4",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.mem_candidates.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4 x_5, IsStrictOrderedRing α",
+      "typeHash": "a0467230190e49b0646955ed8b3c24898c207a89a8b8a3e5cf4bf4ca08a65de3",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.mem_kept",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup : Bool} {minThr medThr : Option α} {l : ℕ}, l ∈ CsDedup.kept es nullIdx dedup minThr medThr ↔ l ∈ CsDedup.candidates es nullIdx dedup ∧ CsDedup.keep minThr medThr (CsDedup.get es l).purity = true",
+      "typeHash": "b5ed8b257898ed68f70b2e1f54cbeba1c98cb075264907a0cde0307df6ae91da",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.mem_kept.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4 x_5 x_6 x_7, IsStrictOrderedRing α",
+      "typeHash": "887c80d8441524d617d98c042dd13fd13723309b0674cc6666e8d796cf1ac576",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.mem_outIdx",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup purity : Bool} {minThr medThr : Option α} {out : List ℕ}, CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out → ∀ {l : ℕ}, l ∈ out ↔ l < es.length ∧ CsDedup.included es nullIdx dedup l = true ∧ (purity = true → CsDedup.keep minThr medThr (CsDedup.get es l).purity = true)",
+      "typeHash": "432dd597532e9254f2f8d9b0c00b7e82c2459da067180b724afe341329c98d5e",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.mem_outIdx.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 es nullIdx dedup purity minThr medThr out x_2, IsStrictOrderedRing α ∧ CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out",
+      "typeHash": "61b1f04978a488875e1bcfec9c00ad57694eca810cc3bfc959c44f209fa8a525",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.mem_outIdx_iff",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup purity : Bool} {minThr medThr : Option α} {out : List ℕ}, CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out → ∀ {l : ℕ}, l ∈ out ↔ l < es.length ∧ (CsDedup.get es l).vKeep = true ∧ (CsDedup.get es l).set ≠ [] ∧ (0 < nullIdx → nullIdx ∉ (CsDedup.get es l).set) ∧ (dedup = true → ∀ i < l, (CsDedup.get es i).set ≠ (CsDedup.get es l).set) ∧ (purity = true → CsDedup.keep minThr medThr (CsDedup.get es l).purity = true)",
+      "typeHash": "b576eea833f6443eacc9c7726aa9188a065a5a33ff88d3f4251ac220d9d2ab13",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.mem_outIdx_iff.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 es nullIdx dedup purity minThr medThr out x_2, IsStrictOrderedRing α ∧ CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out",
+      "typeHash": "61b1f04978a488875e1bcfec9c00ad57694eca810cc3bfc959c44f209fa8a525",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.mem_rowsR",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {σ : Type u_2} {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup : Bool} {minThr medThr : Option α} {ext : List ℕ → List ℕ} {cov : ℕ → List ℕ → α} {gp : σ → List ℕ → (α × α × α) × σ} {s₀ : σ} {rows : List (ℕ × List ℕ × α × α × α × α)}, CsDedup.rowsR es nullIdx dedup minThr medThr ext cov gp s₀ = some rows → ∀ {r : ℕ × List ℕ × α × α × α × α}, r ∈ rows → ∃ l ∈ CsDedup.candidates es nullIdx dedup, r.1 = l + 1 ∧ r.2.1 = ext (CsDedup.get es l).set",
+      "typeHash": "ced8ef7102beb8a81817ae36e2208762fb74f1b18634497ad4a2f56eb6daa097",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.outIdx",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List (CsDedup.Effect α) → ℕ → Bool → Bool → Option α → Option α → Option (List ℕ)",
+      "typeHash": "2cee9aa275a71eeb18f4a815094e854c91196077c300fade08a3bf8b400f0c8e",
+      "valueHash": "c71af6dd9089c96d58fa568695b4e9f71f6967da2883f10ae3e0f4c08fac6d90"
+    },
+    {
+      "name": "CsDedup.outIdx_effect_order",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup purity : Bool} {minThr medThr : Option α} {out : List ℕ}, purity = false → CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out → List.Pairwise (fun x1 x2 => x1 < x2) out",
+      "typeHash": "782928fe077acc0aaf33641555e0f1caa2995f06328f843166fae0401a558e1d",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.outIdx_effect_order.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 es nullIdx dedup purity minThr medThr out, IsStrictOrderedRing α ∧ purity = false ∧ CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out",
+      "typeHash": "c35966e054bbc53bdb90235122256571986a12e7c2107d4389a2046eaa58f12f",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.outIdx_none_iff",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup purity : Bool} {minThr medThr : Option α}, CsDedup.outIdx es nullIdx dedup purity minThr medThr = none ↔ CsDedup.candidates es nullIdx dedup = [] ∨ purity = true ∧ CsDedup.kept es nullIdx dedup minThr medThr = []",
+      "typeHash": "528e7813afa7d9246ee4cf7750d3460b815216febf36a767374f7338ee56269a",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.outIdx_none_iff.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4 x_5 x_6 x_7, IsStrictOrderedRing α",
+      "typeHash": "396eb5dceafdb0177c6b79ea03238a24c43c58a4e346dcf451593955037187b9",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.outIdx_ordered",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup purity : Bool} {minThr medThr : Option α} {out : List ℕ}, purity = true → CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out → List.Pairwise (CredibleSet.Before (CsDedup.keys es minThr medThr)) out",
+      "typeHash": "bb4d7161625a81c04d14a7187e37b05556580231494a01011a064e6dbc754b02",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.outIdx_ordered.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 es nullIdx dedup purity minThr medThr out, IsStrictOrderedRing α ∧ purity = true ∧ CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out",
+      "typeHash": "10d9af3579e80b08340c2d9e05c763d62292e528924eef56a75512afb117abf3",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.outIdx_some",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup purity : Bool} {minThr medThr : Option α} {out : List ℕ}, CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out → purity = false ∧ out = CsDedup.candidates es nullIdx dedup ∨ purity = true ∧ out = CredibleSet.sortBy (CsDedup.keys es minThr medThr) (CsDedup.kept es nullIdx dedup minThr medThr)",
+      "typeHash": "975b153a7ebc1954f9f95d61d464105c2e2d37b3c51a254437d21305f35d54d5",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.outIdx_some.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 es nullIdx dedup purity minThr medThr out, IsStrictOrderedRing α ∧ CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out",
+      "typeHash": "b19f23837d5a1cda78172f9c1fc55e9afe6b99b73c23387468a2e27c91d2595b",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.profiles",
+      "kind": "definition",
+      "type": "List (ℚ × ℚ × ℚ)",
+      "typeHash": "424a0724b20fde06f54c18c163a3a8697893ac98b05ee79ea0b5a4e8ac0e8b0a",
+      "valueHash": "db0233b72b0a967f3ebd75cdc6a786f88a7bdcf6f84306924cff0d628bffe536"
+    },
+    {
+      "name": "CsDedup.purities",
+      "kind": "definition",
+      "type": "{α : Type u_1} → {σ : Type u_2} → (σ → List ℕ → (α × α × α) × σ) → List (List ℕ) → σ → List (α × α × α)",
+      "typeHash": "ac64c9c9cfc5c90126df64f0bcb0c8f9c1b3be1673730fbb8aef316957f15a3d",
+      "valueHash": "70b583e74a5409387318008ca7daa298dc0c85759e7823831db2f91dbd800852"
+    },
+    {
+      "name": "CsDedup.range_map_getD",
+      "kind": "theorem",
+      "type": "∀ {β : Type u_2} (l : List β) (d : β), List.map (fun i => l.getD i d) (List.range l.length) = l",
+      "typeHash": "523c2e5f95c3da8a9374c5907fa6c5875dd74444ae6b22c210dcc4185d5359de",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.rowsR",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → {σ : Type u_2} → List (CsDedup.Effect α) → ℕ → Bool → Option α → Option α → (List ℕ → List ℕ) → (ℕ → List ℕ → α) → (σ → List ℕ → (α × α × α) × σ) → σ → Option (List (ℕ × List ℕ × α × α × α × α))",
+      "typeHash": "bf2f2d5cf8a1ad11f107b97939f90e787f882ed6561fec21d9c23a94c22f11d3",
+      "valueHash": "e3a75537a227cb17892e45ebe86ff570c53f7c82ae25e4d222a0d4ffe7958f50"
+    },
+    {
+      "name": "CsDedup.rowsR_eq",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {σ : Type u_2} {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup : Bool} {minThr medThr : Option α} {ext : List ℕ → List ℕ} {cov : ℕ → List ℕ → α} {gp : σ → List ℕ → (α × α × α) × σ} {s₀ : σ}, CsDedup.purities gp (List.map (fun l => ext (CsDedup.get es l).set) (CsDedup.candidates es nullIdx dedup)) s₀ = List.map (fun l => (CsDedup.get es l).purity) (CsDedup.candidates es nullIdx dedup) → CsDedup.rowsR es nullIdx dedup minThr medThr ext cov gp s₀ = Option.map (List.map fun l => (l + 1, ext (CsDedup.get es l).set, cov l (ext (CsDedup.get es l).set), (CsDedup.get es l).purity)) (CsDedup.outIdx es nullIdx dedup true minThr medThr)",
+      "typeHash": "fcc71ca22feb815ea3425f848c55988e975575e2317161d4bc27040e5b01bcbc",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.rowsR_eq.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 σ es nullIdx dedup x_2 x_3 ext x_4 gp s₀, IsStrictOrderedRing α ∧ CsDedup.purities gp (List.map (fun l => ext (CsDedup.get es l).set) (CsDedup.candidates es nullIdx dedup)) s₀ = List.map (fun l => (CsDedup.get es l).purity) (CsDedup.candidates es nullIdx dedup)",
+      "typeHash": "69d580d04f4a56f9535df4d49e56cbf9770608c4979a38377efc3516192647bc",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.rowsR_ext_null_free",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {σ : Type u_2} {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup : Bool} {minThr medThr : Option α} {inTight : List ℕ → List ℕ} {cov : ℕ → List ℕ → α} {gp : σ → List ℕ → (α × α × α) × σ} {s₀ : σ} {rows : List (ℕ × List ℕ × α × α × α × α)}, 0 < nullIdx → CsDedup.rowsR es nullIdx dedup minThr medThr (CsDedup.extend inTight nullIdx) cov gp s₀ = some rows → ∀ r ∈ rows, nullIdx ∉ r.2.1",
+      "typeHash": "962542c7a0c0bd87ca48347c9428bc5d0e34def2a215f3ab6ac1312480d542d5",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.rowsR_ext_null_free.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 σ es nullIdx dedup minThr medThr inTight cov gp s₀ rows r, IsStrictOrderedRing α ∧ 0 < nullIdx ∧ CsDedup.rowsR es nullIdx dedup minThr medThr (CsDedup.extend inTight nullIdx) cov gp s₀ = some rows ∧ r ∈ rows",
+      "typeHash": "1cb1e1b43ecb13982a468b701187995610caa6089625f51cdbd94d4f235b5aff",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.rowsR_ext_superset",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {σ : Type u_2} {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup : Bool} {minThr medThr : Option α} {inTight : List ℕ → List ℕ} {cov : ℕ → List ℕ → α} {gp : σ → List ℕ → (α × α × α) × σ} {s₀ : σ} {rows : List (ℕ × List ℕ × α × α × α × α)}, CsDedup.rowsR es nullIdx dedup minThr medThr (CsDedup.extend inTight nullIdx) cov gp s₀ = some rows → ∀ r ∈ rows, ∀ j ∈ (CsDedup.get es (r.1 - 1)).set, j ∈ r.2.1",
+      "typeHash": "809abb66ca543b024696fd7ff3f1526cc5aaca86132c6820924424d287d570c8",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.rowsR_ext_superset.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 σ es nullIdx dedup minThr medThr inTight cov gp s₀ rows r j, IsStrictOrderedRing α ∧ CsDedup.rowsR es nullIdx dedup minThr medThr (CsDedup.extend inTight nullIdx) cov gp s₀ = some rows ∧ r ∈ rows ∧ j ∈ (CsDedup.get es (r.1 - 1)).set",
+      "typeHash": "d43ad86d9e4c053299bb68b4c12e05edc0383805fe17907b4bfcf2b07b20c0a6",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.sets_nodup",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {es : List (CsDedup.Effect α)} {nullIdx : ℕ} {dedup purity : Bool} {minThr medThr : Option α}, dedup = true → ∀ {out : List ℕ}, CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out → (List.map (fun l => (CsDedup.get es l).set) out).Nodup",
+      "typeHash": "3e026472396084c828e40f051c2b5eebc6443679486e80b1dd49126b547e0a31",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.sets_nodup.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 es nullIdx dedup purity minThr medThr out, IsStrictOrderedRing α ∧ dedup = true ∧ CsDedup.outIdx es nullIdx dedup purity minThr medThr = some out",
+      "typeHash": "cfa28e1c2302162f2e7ed1f390d5f219879564d5bf8dd3138174f304f1148679",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.spec",
+      "kind": "definition",
+      "type": "List (CsDedup.Effect ℚ) → ℕ → Bool → Bool → Option ℚ → Option ℚ → Option (List ℕ)",
+      "typeHash": "f771df6de48277b0f2ed262bd92782bc00b8cd37952fb1ed107b3d31e5d29594",
+      "valueHash": "349c6648ec8f457fac297cd2006e8c829f3649a8c4a135699b64f1c383b1b4d9"
+    },
+    {
+      "name": "CsDedup.specKeep",
+      "kind": "definition",
+      "type": "Option ℚ → Option ℚ → ℚ × ℚ × ℚ → Bool",
+      "typeHash": "7d2534dc514139f65ef9b53a65bf042fe76b68381b80c904bf6048d9dbbc2e9c",
+      "valueHash": "c975036adab99fc363d781ccedf58b09c47b061ee4b7acb82b4d2c4d9428f685"
+    },
+    {
+      "name": "CsDedup.specKey",
+      "kind": "definition",
+      "type": "Option ℚ → Option ℚ → ℚ × ℚ × ℚ → ℚ",
+      "typeHash": "7f69d1a11eb21e995568cb588dbe5fd94f9246d8b784e79b129fcc0b4ce8ee99",
+      "valueHash": "0be015acaf68bd15bfb9625f9324f061468e5efd3c0dde8a4314fee90eb5fd21"
+    },
+    {
+      "name": "CsDedup.thresholds",
+      "kind": "definition",
+      "type": "List (Option ℚ × Option ℚ)",
+      "typeHash": "3422f3045419b895615f8be31d6e0b34ec91aeb8eee5a89217c12760a9d0e93d",
+      "valueHash": "7d289a8c466b3a2bb6106b2cc64214861de06453774454ec585d08b99bd7ea84"
+    },
+    {
+      "name": "CsDedup.vKeepOf",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → Option (List α) → α → ℕ → List Bool",
+      "typeHash": "469ac3b16febeaf4a8033e630cc4f24034af9b875d6c27b3cef46700ffdb45b7",
+      "valueHash": "d967cf898952fadd80c12f6f41bffba34aee3439480b9e762e126dc64922e800"
+    },
+    {
+      "name": "CsDedup.vKeepOf_getD",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {V : Option (List α)} {tol : α} {L l : ℕ}, (CsDedup.vKeepOf V tol L).getD l false = true ↔ l < L ∧ ∀ (v : List α), V = some v → tol < v.getD l 0",
+      "typeHash": "d4b4bd10e4ac3b01c5c50cddc4ebd5cef5ee0bec15a9df9e9872d307b2eb310f",
+      "valueHash": null
+    },
+    {
+      "name": "CsDedup.vKeepOf_getD.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4 x_5, IsStrictOrderedRing α",
+      "typeHash": "d48686f9b09de81d851308fe6186fc273f462611c5e2aaa1061841de1502830d",
+      "valueHash": null
+    }
+  ]
+}

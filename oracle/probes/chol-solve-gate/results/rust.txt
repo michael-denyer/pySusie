@@ -1,0 +1,4 @@
+chol gate, Rust: 79 of 79 matrices bit-identical to R's chol(pivot = TRUE), with pivot, rank and warning (R warns on 66)
+solve gate, Rust: 160 of 160 systems bit-identical to R's solve(), with R's stop message (largest order 200; R stops on 15)
+logSumExp gate, Rust: 1430 of 1430 vectors bit-identical to matrixStats::logSumExp()
+logSumExp control, x87 long double accumulator: 950 of 1430 vectors bit-identical

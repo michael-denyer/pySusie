@@ -1,0 +1,74 @@
+{
+  "slice": "vignette-finemapping",
+  "description": "The package calls of susieR's finemapping vignette that the Python package exposes, in the vignette's order. The oracle builds every other value (compute_suff_stat, the second trait's Xty) and records it as an input. The covariate-adjusted fit is left out: its chunk is eval=FALSE and N3finemapping has no Z.",
+  "cases": [
+    {
+      "id": "01-susie-verbose",
+      "dataset": {"name": "N3finemapping", "y_col": 1},
+      "fn": "susie",
+      "args": {"X": "X", "y": "y", "L": "10", "verbose": "TRUE"},
+      "seed": 1
+    },
+    {
+      "id": "02-susie-fixed-prior",
+      "dataset": {"name": "N3finemapping", "y_col": 1},
+      "fn": "susie",
+      "args": {
+        "X": "X",
+        "y": "y",
+        "L": "10",
+        "estimate_residual_variance": "TRUE",
+        "estimate_prior_variance": "FALSE",
+        "scaled_prior_variance": "0.2"
+      },
+      "seed": 1
+    },
+    {
+      "id": "03-susie-ss",
+      "dataset": {"name": "N3finemapping", "y_col": 1},
+      "setup": ["ss <- compute_suff_stat(X, y)"],
+      "fn": "susie_ss",
+      "args": {
+        "XtX": "ss$XtX",
+        "Xty": "ss$Xty",
+        "yty": "ss$yty",
+        "n": "ss$n",
+        "X_colmeans": "ss$X_colmeans",
+        "y_mean": "ss$y_mean",
+        "L": "10",
+        "estimate_residual_variance": "TRUE"
+      },
+      "seed": 1
+    },
+    {
+      "id": "04-susie",
+      "dataset": {"name": "N3finemapping", "y_col": 1},
+      "fn": "susie",
+      "args": {"X": "X", "y": "y", "L": "10"},
+      "seed": 1
+    },
+    {
+      "id": "05-susie-ss-second-trait",
+      "dataset": {"name": "N3finemapping", "y_col": 2},
+      "setup": [
+        "ss <- compute_suff_stat(X, load_shipped('N3finemapping')$Y[, 1])",
+        "y2_centered <- y - mean(y)",
+        "ss2 <- ss",
+        "ss2$Xty <- drop(y2_centered %*% X)",
+        "ss2$yty <- sum(y2_centered^2)",
+        "ss2$y_mean <- mean(y)"
+      ],
+      "fn": "susie_ss",
+      "args": {
+        "XtX": "ss2$XtX",
+        "Xty": "ss2$Xty",
+        "yty": "ss2$yty",
+        "n": "ss2$n",
+        "X_colmeans": "ss2$X_colmeans",
+        "y_mean": "ss2$y_mean",
+        "L": "10"
+      },
+      "seed": 1
+    }
+  ]
+}

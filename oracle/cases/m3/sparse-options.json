@@ -1,0 +1,486 @@
+{
+ "slice": "sparse-options",
+ "description": "susie() and susie_auto() on a sparse X with the NIG method, refine, L_greedy, model_init, track_fit, a mixture grid and both slot priors",
+ "cases": [
+  {
+   "id": "a-nig",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-nig-L1",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "L": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-refine",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "refine": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "b-refine",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 2,
+    "n": 500,
+    "p": 300,
+    "prob": 0.02,
+    "size": 1,
+    "effects": [
+     5,
+     50,
+     120
+    ],
+    "effect": 1.5
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "refine": "TRUE",
+    "L": "5"
+   },
+   "seed": 3
+  },
+  {
+   "id": "a-greedy",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "L_greedy": "2",
+    "L": "8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-model-init",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "setup": [
+    "fit0 <- susie(as.matrix(Xs), y, L = 3)"
+   ],
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "model_init": "fit0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-model-init-coef",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "model_init": "susie_init_coef(c(3, 7), c(1, 1), 60)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-track",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "track_fit": "TRUE",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-grid",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "prior_variance_grid": "c(0.01, 0.1, 1)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-grid-weights",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "prior_variance_grid": "c(0.01, 0.1, 1)",
+    "mixture_weights": "c(0.2, 0.3, 0.5)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-slot-betabinom",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "slot_prior": "slot_prior_betabinom()",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-slot-poisson",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "b-slot-poisson-greedy",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 2,
+    "n": 500,
+    "p": 300,
+    "prob": 0.02,
+    "size": 1,
+    "effects": [
+     5,
+     50,
+     120
+    ],
+    "effect": 1.5
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "slot_prior": "slot_prior_poisson(C = 3)",
+    "L_greedy": "2",
+    "L": "6"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-auto",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_auto_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "b-auto",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 2,
+    "n": 500,
+    "p": 300,
+    "prob": 0.02,
+    "size": 1,
+    "effects": [
+     5,
+     50,
+     120
+    ],
+    "effect": 1.5
+   },
+   "fn": "susie_auto_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-auto-dgR",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_auto_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "X_class": "\"dgRMatrix\"",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-mle",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "estimate_residual_method": "\"MLE\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-nig-alpha-beta",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "estimate_residual_method": "\"NIG\"",
+    "alpha0": "0.1",
+    "beta0": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-check-null",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "check_null_threshold": "0.5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-prior-tol",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "prior_tol": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-resid-bounds",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "residual_variance_lowerbound": "0.95",
+    "residual_variance_upperbound": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-greedy-cutoff",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "L_greedy": "2",
+    "L": "8",
+    "greedy_lbf_cutoff": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "a-s-init",
+   "dataset": {
+    "name": "sparse_sim",
+    "sim_seed": 1,
+    "n": 200,
+    "p": 60
+   },
+   "setup": [
+    "fit0 <- susie(as.matrix(Xs), y, L = 3)"
+   ],
+   "fn": "susie_sparse_case",
+   "args": {
+    "X_i": "Xs@i",
+    "X_p": "Xs@p",
+    "X_x": "Xs@x",
+    "X_dim": "Xs@Dim",
+    "y": "y",
+    "s_init": "fit0"
+   },
+   "seed": 1
+  }
+ ]
+}

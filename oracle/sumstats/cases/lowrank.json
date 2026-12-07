@@ -1,0 +1,278 @@
+{
+ "slice": "sumstats-lowrank",
+ "description": "susie_rss() with a small factor matrix X: low-rank, tall, named, and with var_y and shat",
+ "cases": [
+  {
+   "id": "x30-n",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "Xp <- X[1:30, ]"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xp",
+    "n": "n",
+    "L": "2"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "x30",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "Xp <- X[1:30, ]"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xp"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x30-null",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "Xp <- X[1:30, ]"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xp",
+    "n": "n",
+    "null_weight": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x30-raw",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "Xp <- X[1:30, ]"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xp",
+    "n": "n",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x30-named",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "colnames(X) <- sprintf(\"v%02d\", seq_len(ncol(X)))",
+    "Xp <- X[1:30, ]",
+    "names(z) <- colnames(X)"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xp",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x30-colnames-only",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "colnames(X) <- sprintf(\"v%02d\", seq_len(ncol(X)))",
+    "Xp <- X[1:30, ]"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xp",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x30-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "colnames(X) <- sprintf(\"v%02d\", seq_len(ncol(X)))",
+    "Xp <- X[1:30, ]"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xp",
+    "n": "n",
+    "init_only": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x30-constant",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "Xp <- X[1:30, ]",
+    "Xp[, 3] <- 1"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xp",
+    "n": "n"
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "x30-pip-L3",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "Xp <- X[1:30, ]"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "Xp",
+    "n": "n",
+    "L": "3",
+    "convergence_method": "\"pip\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "x-tall",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x-tall-named",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "colnames(X) <- sprintf(\"v%02d\", seq_len(ncol(X)))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x-tall-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "colnames(X) <- sprintf(\"v%02d\", seq_len(ncol(X)))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "init_only": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x30-needs-r",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "Xp <- X[1:30, ]"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "X": "Xp",
+    "n": "n",
+    "var_y": "var_y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x30-columns",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "Xp <- X[1:30, ]"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z[-1]",
+    "X": "Xp",
+    "n": "n"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "does not agree with expected"
+  },
+  {
+   "id": "x-and-r",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "Xp <- X[1:30, ]"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "X": "Xp",
+    "n": "n"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "but not both"
+  }
+ ]
+}

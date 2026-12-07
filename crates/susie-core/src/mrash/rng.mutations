@@ -1,0 +1,135 @@
+# Off-by-one and slip bugs a careless port of std::sort, arma_rng::randi, the mt19937_64 engine,
+# arma::randperm and susieR's random_order makes, each of which one harness in rng.rs must catch.
+# The ones from "median-of-three picks b" on change only where equal values land, or the stream,
+# so only the harnesses that compare with libstdc++'s or Armadillo's recorded output catch them.
+
+mutation unguarded insert scans past an equal packet
+detects mrash::rng::proofs::sort_of_16_tied_values_is_a_stable_ordered_permutation
+-     while less(val, v[hole - 1]) {
++     while !less(v[hole - 1], val) {
+
+mutation insertion sort sends a packet equal to the first to the front
+detects mrash::rng::proofs::sort_of_16_tied_values_is_a_stable_ordered_permutation
+-         if less(v[i], v[0]) {
++         if !less(v[0], v[i]) {
+
+mutation introsort partitions a range of exactly THRESHOLD
+detects mrash::rng::proofs::sort_body_of_17_tied_values_is_an_ordered_permutation
+-     while last - first > THRESHOLD {
++     while last - first >= THRESHOLD {
+
+mutation partition decrements hi after its scan instead of before
+detects mrash::rng::proofs::sort_body_of_17_tied_values_is_an_ordered_permutation
+-         hi -= 1;
+-         while less(pivot, v[hi]) {
+-             hi -= 1;
+-         }
++         while less(pivot, v[hi]) {
++             hi -= 1;
++         }
++         hi -= 1;
+
+mutation partition's left scan runs past packets equal to the pivot
+detects mrash::rng::proofs::sort_body_of_17_tied_values_is_an_ordered_permutation
+-         while less(v[lo], pivot) {
++         while !less(pivot, v[lo]) {
+
+mutation final insertion sort starts the unguarded tail one late
+detects mrash::rng::proofs::sort_body_of_17_tied_values_is_an_ordered_permutation
+-         for i in THRESHOLD..v.len() {
++         for i in THRESHOLD + 1..v.len() {
+
+mutation comparison by subtraction
+detects mrash::rng::proofs::sort_of_8_values_is_a_stable_ordered_permutation
+-     a.val < b.val
++     a.val - b.val < 0
+
+mutation sift-down bound len / 2 instead of (len - 1) / 2
+detects mrash::rng::proofs::heap_sort_of_8_and_9_tied_values_is_an_ordered_permutation
+-     while child < (len - 1) / 2 {
++     while child < len / 2 {
+
+mutation push-up parent hole / 2 instead of (hole - 1) / 2
+detects mrash::rng::proofs::heap_sort_of_8_and_9_tied_values_is_an_ordered_permutation
+-         let parent = (hole - 1) / 2;
++         let parent = hole / 2;
+
+mutation randi scales by 2^31 / 2^64
+detects mrash::rng::proofs::randi_truncates_a_product_below_two_to_the_31
+-         const SCALE: f64 = i32::MAX as f64 / u64::MAX as f64;
++         const SCALE: f64 = (i32::MAX as f64 + 1.0) / u64::MAX as f64;
+
+mutation tempering assigns instead of xoring
+detects mrash::rng::proofs::tempering_is_injective
+-         x ^= (x >> 29) & 0x5555_5555_5555_5555;
++         x = (x >> 29) & 0x5555_5555_5555_5555;
+
+mutation median-of-three picks b instead of c when b ties c (pivot index differs, value equal, tie order differs)
+detects mrash::rng::proofs::sort_of_17_leaves_ties_where_libstdcxx_does
+-         if less(v[b], v[c]) {
++         if !less(v[c], v[b]) {
+
+mutation sift-down takes the left child on a tie (libstdc++ takes the right child when not less)
+detects mrash::rng::proofs::heap_sort_leaves_ties_where_libstdcxx_partial_sort_does
+-         if less(v[child], v[child - 1]) {
++         if !less(v[child - 1], v[child]) {
+
+mutation push-heap continues past an equal parent
+detects mrash::rng::proofs::heap_sort_leaves_ties_where_libstdcxx_partial_sort_does
+-         if !less(v[parent], value) {
++         if less(value, v[parent]) {
+
+mutation depth is never consumed, so the heap-sort fallback never triggers
+detects mrash::rng::proofs::sort_falls_back_to_heap_sort_where_libstdcxx_does
+-         depth -= 1;
++         depth -= 0;
+
+mutation depth limit is floor(log2 n) instead of 2*floor(log2 n)
+detects mrash::rng::proofs::sort_falls_back_to_heap_sort_where_libstdcxx_does
+-     let depth = 2 * v.len().ilog2() as usize;
++     let depth = v.len().ilog2() as usize;
+
+mutation next_u64 refills one draw too late (at == NN reads out of bounds)
+detects mrash::rng::proofs::next_u64_refills_a_spent_buffer_in_bounds
+-         if self.at >= NN {
++         if self.at > NN {
+
+mutation refill twists with the wrong parity test
+detects mrash::rng::proofs::mt19937_64_draws_match_libstdcxx
+-             let mag = if y & 1 == 1 { MATRIX_A } else { 0 };
++             let mag = if y & 1 == 0 { MATRIX_A } else { 0 };
+
+mutation tempering shift 29 becomes 28
+detects mrash::rng::proofs::mt19937_64_draws_match_libstdcxx
+-         x ^= (x >> 29) & 0x5555_5555_5555_5555;
++         x ^= (x >> 28) & 0x5555_5555_5555_5555;
+
+mutation tempering final shift 43 becomes 42
+detects mrash::rng::proofs::mt19937_64_draws_match_libstdcxx
+-         x ^= x >> 43;
++         x ^= x >> 42;
+
+mutation randperm skips the sort for n == 2
+detects mrash::rng::proofs::randperm_and_random_order_match_armadillo_and_susier
+-         if n >= 2 {
++         if n >= 3 {
+
+mutation randperm returns the sorted values instead of the indices
+detects mrash::rng::proofs::randperm_and_random_order_match_armadillo_and_susier
+-         packets.into_iter().map(|p| p.index).collect()
++         packets.into_iter().map(|p| p.val as usize).collect()
+
+mutation random_order draws one permutation too many
+detects mrash::rng::proofs::randperm_and_random_order_match_armadillo_and_susier
+-         for _ in 0..numiter {
++         for _ in 0..=numiter {
+
+mutation partition's midpoint forgets the start of the range (only a recursion's range differs)
+detects mrash::rng::proofs::sort_of_34_leaves_ties_where_libstdcxx_does
+-     let mid = first + (last - first) / 2;
++     let mid = (last - first) / 2;
+
+mutation seeding shifts by w - 1 = 63 instead of w - 2 = 62
+detects mrash::rng::proofs::from_seed_gives_libstdcxx_default_state
+-                 .wrapping_mul(prev ^ (prev >> 62))
++                 .wrapping_mul(prev ^ (prev >> 63))

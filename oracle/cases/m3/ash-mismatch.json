@@ -1,0 +1,349 @@
+{
+ "slice": "ash-mismatch",
+ "description": "susie_rss with unmappable_effects = \"ash\" and R_finite or R_mismatch: the finite-reference inflation of the residual with theta, every R_mismatch mode, track_fit, a slot prior and the archived masking",
+ "cases": [
+  {
+   "id": "rf-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_finite": "500",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rf-block-b50",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_finite": "50",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rm-eb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_mismatch": "\"eb\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rm-eb-mix",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_mismatch": "\"eb_mix\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rm-eb-ser-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_mismatch": "\"eb_ser_init\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rm-eb-force-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_mismatch": "\"eb_force_init\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rm-eb-no-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_mismatch": "\"eb_no_init\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rf-rm-eb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_finite": "500",
+    "R_mismatch": "\"eb\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rf-track",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_finite": "500",
+    "track_fit": "TRUE",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rf-trace",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_finite": "500",
+    "max_iter": "3",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rf-slot-po",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_finite": "500",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 5)",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rf-archived",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_finite": "500",
+    "unmappable_effects": "\"ash_filter_archived\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rm-eb-archived",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "R_mismatch": "\"eb\"",
+    "unmappable_effects": "\"ash_filter_archived\""
+   },
+   "seed": 1
+  }
+ ]
+}

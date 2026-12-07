@@ -1,0 +1,365 @@
+{
+ "slice": "ash-panels",
+ "description": "susie_rss with a list of R panels and unmappable_effects = \"ash\" or \"ash_filter_archived\": two and three panels and a list of one, the joint fit with and without an estimated residual variance, R_finite and R_mismatch, a slot prior",
+ "cases": [
+  {
+   "id": "r2-default",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "X3 <- draw(300, ar(0.6, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "theta0 <- rnorm(p, sd = 0.01)",
+    "z <- drop(sqrt(n) * Rt %*% (b + theta0) + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Rl3 <- list(cor(X1), cor(X2), cor(X3))",
+    "Rl1 <- list(cor(X1))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "r2-estimate-sigma2",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "X3 <- draw(300, ar(0.6, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "theta0 <- rnorm(p, sd = 0.01)",
+    "z <- drop(sqrt(n) * Rt %*% (b + theta0) + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Rl3 <- list(cor(X1), cor(X2), cor(X3))",
+    "Rl1 <- list(cor(X1))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "L": "5",
+    "estimate_residual_variance": "TRUE",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "r2-archived",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "X3 <- draw(300, ar(0.6, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "theta0 <- rnorm(p, sd = 0.01)",
+    "z <- drop(sqrt(n) * Rt %*% (b + theta0) + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Rl3 <- list(cor(X1), cor(X2), cor(X3))",
+    "Rl1 <- list(cor(X1))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"ash_filter_archived\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "r2-archived-estimate-sigma2",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "X3 <- draw(300, ar(0.6, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "theta0 <- rnorm(p, sd = 0.01)",
+    "z <- drop(sqrt(n) * Rt %*% (b + theta0) + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Rl3 <- list(cor(X1), cor(X2), cor(X3))",
+    "Rl1 <- list(cor(X1))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "L": "5",
+    "estimate_residual_variance": "TRUE",
+    "unmappable_effects": "\"ash_filter_archived\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "r2-slot-po",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "X3 <- draw(300, ar(0.6, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "theta0 <- rnorm(p, sd = 0.01)",
+    "z <- drop(sqrt(n) * Rt %*% (b + theta0) + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Rl3 <- list(cor(X1), cor(X2), cor(X3))",
+    "Rl1 <- list(cor(X1))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 5)",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "r2-r-finite",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "X3 <- draw(300, ar(0.6, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "theta0 <- rnorm(p, sd = 0.01)",
+    "z <- drop(sqrt(n) * Rt %*% (b + theta0) + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Rl3 <- list(cor(X1), cor(X2), cor(X3))",
+    "Rl1 <- list(cor(X1))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "L": "5",
+    "R_finite": "c(400, 250)",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "r2-rm-eb",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "X3 <- draw(300, ar(0.6, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "theta0 <- rnorm(p, sd = 0.01)",
+    "z <- drop(sqrt(n) * Rt %*% (b + theta0) + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Rl3 <- list(cor(X1), cor(X2), cor(X3))",
+    "Rl1 <- list(cor(X1))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "L": "5",
+    "R_finite": "c(400, 250)",
+    "R_mismatch": "\"eb\"",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "r3-default",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "X3 <- draw(300, ar(0.6, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "theta0 <- rnorm(p, sd = 0.01)",
+    "z <- drop(sqrt(n) * Rt %*% (b + theta0) + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Rl3 <- list(cor(X1), cor(X2), cor(X3))",
+    "Rl1 <- list(cor(X1))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl3",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "r1-default",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "X3 <- draw(300, ar(0.6, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "theta0 <- rnorm(p, sd = 0.01)",
+    "z <- drop(sqrt(n) * Rt %*% (b + theta0) + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Rl3 <- list(cor(X1), cor(X2), cor(X3))",
+    "Rl1 <- list(cor(X1))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl1",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "r1-estimate-sigma2",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "X3 <- draw(300, ar(0.6, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "theta0 <- rnorm(p, sd = 0.01)",
+    "z <- drop(sqrt(n) * Rt %*% (b + theta0) + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Rl3 <- list(cor(X1), cor(X2), cor(X3))",
+    "Rl1 <- list(cor(X1))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl1",
+    "n": "n",
+    "L": "5",
+    "estimate_residual_variance": "TRUE",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "r1-archived",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "X3 <- draw(300, ar(0.6, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "theta0 <- rnorm(p, sd = 0.01)",
+    "z <- drop(sqrt(n) * Rt %*% (b + theta0) + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Rl3 <- list(cor(X1), cor(X2), cor(X3))",
+    "Rl1 <- list(cor(X1))"
+   ],
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "Rl1",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"ash_filter_archived\""
+   },
+   "seed": 1
+  }
+ ]
+}

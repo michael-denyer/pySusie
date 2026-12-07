@@ -1,0 +1,163 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "rss-p4",
+  "call": "susieR:::mr_ash_rss_cpp(bhat = bhat, shat = shat, z = bhat / shat, R = R, var_y = var_y, n = as.integer(n), sigma2_e = var_y, s0 = s0, w0 = w0 + 0, mu1_init = numeric(0), tol = 1e-8, max_iter = 25L, update_w0 = TRUE, update_sigma = TRUE, compute_ELBO = TRUE, standardize = FALSE)",
+  "seed": 1,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    },
+    "oracle_hash": "38bf9e6a3edb9460b664e591f9d92e4a2115a875be048939c28f14d0dfe72793"
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [4],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [4],
+        "file": "v0002.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [4],
+        "file": "v0003.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [4, 4],
+        "file": "v0004.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0005.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0006.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0007.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [9],
+        "file": "v0008.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [9],
+        "file": "v0009.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [0],
+        "file": "v0010.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0011.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0012.i32"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0013.lgl"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0014.lgl"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0015.lgl"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0016.lgl"
+      }
+    ],
+    "names": ["bhat", "shat", "z", "R", "var_y", "n", "sigma2_e", "s0", "w0", "mu1_init", "tol", "max_iter", "update_w0", "update_sigma", "compute_ELBO", "standardize"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [25, 1],
+        "file": "v0017.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1, 1],
+        "file": "v0018.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1, 1],
+        "file": "v0019.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [9, 1],
+        "file": "v0020.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1, 1],
+        "file": "v0021.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [4, 9],
+        "file": "v0022.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [4, 1],
+        "file": "v0023.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [4, 1],
+        "file": "v0024.f64"
+      }
+    ],
+    "names": ["varobj", "iter", "ELBO", "w0", "sigma2_e", "w1", "sigma2_1", "mu1"]
+  },
+  "messages": [],
+  "trace": []
+}

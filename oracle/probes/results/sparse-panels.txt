@@ -1,0 +1,8 @@
+susieR 2.0.0 Matrix 1.7.4 
+is.matrix(dgCMatrix) FALSE 
+R list, sparse second    error: Each element of R list must be a numeric matrix.
+R list, sparse first     error: Each element of R list must be a numeric matrix.
+R list of one, sparse    error: Each element of R list must be a numeric matrix.
+X list, sparse second    error: Each element of X list must be a numeric matrix.
+X list, sparse first     error: Each element of X list must be a numeric matrix.
+X list of one, sparse    error: Each element of X list must be a numeric matrix.

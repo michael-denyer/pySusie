@@ -1,0 +1,74 @@
+# Slips in node.rs's f64 parity rule and repeated_names, each of which one harness in
+# node.rs must catch. ec65f004's fix to duplicate_names is replayed on the scan as "NA names
+# are not counted"; 771a228a and 7fddafd2 only added code here.
+
+mutation classify calls infinity a NaN
+detects node::proofs::classify_matches_r_definitions
+-     let is_nan = bits & EXPONENT_MASK == EXPONENT_MASK && bits & MANTISSA_MASK != 0;
++     let is_nan = bits & EXPONENT_MASK == EXPONENT_MASK;
+
+mutation classify tests NA's low word before NaN-ness
+detects node::proofs::classify_matches_r_definitions
+-     if !is_nan {
+-         F64Class::Number
+-     } else if bits as u32 == R_NA_LOW_WORD {
+-         F64Class::Na
+-     } else {
++     if bits as u32 == R_NA_LOW_WORD {
++         F64Class::Na
++     } else if !is_nan {
++         F64Class::Number
++     } else {
+
+mutation same_f64 lets R's NA match any other NaN
+detects node::proofs::same_f64_is_an_equivalence_on_classes
+-     class == classify(actual) && (class != F64Class::Number || golden == actual)
++     (class == F64Class::Number) == (classify(actual) == F64Class::Number)
++         && (class != F64Class::Number || golden == actual)
+
+mutation same_f64 compares numbers by value, so +0.0 matches -0.0
+detects node::proofs::same_f64_compares_numbers_by_bits_and_nan_by_class
+-     class == classify(actual) && (class != F64Class::Number || golden == actual)
++     class == classify(actual)
++         && (class != F64Class::Number || f64::from_bits(golden) == f64::from_bits(actual))
+
+mutation order_key gives -0.0 and +0.0 one key
+detects node::proofs::ulp_distance_is_zero_exactly_when_bits_match
+-         !bits
++         (1 << 63) - (bits & !(1 << 63))
+
+mutation ulp_distance subtracts with wraparound
+detects node::proofs::ulp_distance_is_symmetric
+-     order_key(a).abs_diff(order_key(b))
++     order_key(a).wrapping_sub(order_key(b))
+
+mutation order_key reads the sign one bit too low
+detects node::proofs::ulp_distance_counts_adjacent_doubles_as_one
+-     if bits >> 63 == 1 {
++     if bits >> 62 == 1 {
+
+# Proposed by the independent review of 2026-12-03.
+mutation order_key swaps neighbouring negative doubles, so ulp_distance is wrong by one on the negative side
+detects node::proofs::ulp_distance_counts_adjacent_doubles_as_one
+-         !bits
++         !bits ^ 1
+
+mutation R_NA_LOW_WORD drifts from R's 1954, so R's NA classifies as an ordinary NaN
+detects node::proofs::classify_matches_r_definitions
+- const R_NA_LOW_WORD: u32 = 1954;
++ const R_NA_LOW_WORD: u32 = 1955;
+
+mutation repeated_names does not count NA names, as duplicate_names did before ec65f004
+detects node::proofs::repeated_names_reports_each_repeat_once_at_its_second_appearance
+-     for (i, name) in names.iter().enumerate() {
++     for (i, name) in names.iter().enumerate().filter(|(_, n)| n.is_some()) {
+
+mutation repeated_names reports a name at every repeat
+detects node::proofs::repeated_names_reports_each_repeat_once_at_its_second_appearance
+-         if names[..i].contains(name) && !repeated.contains(name) {
++         if names[..i].contains(name) {
+
+mutation repeated_names reports in order of first appearance
+detects node::proofs::repeated_names_reports_each_repeat_once_at_its_second_appearance
+-         if names[..i].contains(name) && !repeated.contains(name) {
++         if names[i + 1..].contains(name) && !repeated.contains(name) {

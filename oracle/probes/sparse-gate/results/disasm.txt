@@ -1,0 +1,25 @@
+Matrix.so sha256 8837edbc836bea81fb70fcbc08d4cc6a126cde745d951f58bae034ec86a7e23e
+== R_sparse_matmult: 1140 lines
+   floating point: 
+   x87: 0, fused multiply-add: 0
+   calls: CHD2M cholmod_sdmult dense_as_general dense_as_kind dense_as_sparse dgCMatrix_dgCMatrix_matmult get_symmetrized_DimNames M2CHD M2CHS matmultDim matmultDN matrix_as_dense matrix_as_sparse newObject sparse_as_Csparse sparse_as_general sparse_as_kind sparse_diag_U2N sparse_drop0 sparse_transpose 
+== cholmod_sdmult: 3423 lines
+   floating point: addpd 56, addsd 226, mulpd 56, mulsd 343, subpd 28, subsd 54, 
+   x87: 0, fused multiply-add: 0
+   calls: cholmod_error cholmod_free cholmod_malloc cs_cholmod_sdmult_worker.isra.0 rs_cholmod_sdmult_worker.isra.0 zd_cholmod_sdmult_worker zs_cholmod_sdmult_worker 
+== R_sparse_marginsum: 166 lines
+   floating point: 
+   x87: 0, fused multiply-add: 0
+   calls: 
+== sparse_marginsum: 247 lines
+   floating point: 
+   x87: 0, fused multiply-add: 0
+   calls: Csparse_colsum Csparse_rowsum get_symmetrized_DimNames newObject Tsparse_colsum 
+== Csparse_colsum: 1294 lines
+   floating point: addpd 2, addsd 12, divpd 2, divsd 8, 
+   x87: 0, fused multiply-add: 0
+   calls: 
+== Csparse_rowsum: 3114 lines
+   floating point: addpd 6, addsd 24, divpd 4, divsd 16, 
+   x87: 0, fused multiply-add: 0
+   calls: 

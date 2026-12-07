@@ -1,0 +1,161 @@
+id	n	p	tol	status	message	has_rcond	source	md5
+rand2_01	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	3b817dfe145cc5156a4319fc9b4df888
+rand2_02	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	da03b27495fbe140ae09d4fc2ff3e52b
+rand2_03	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	efae659fb02386e9a9053f472fbfbeb1
+rand2_04	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	1e9243d0cd441da22cd9c5853f393bca
+rand2_05	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	90421663afb638172506ce0b1c9a656d
+rand2_06	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	43aa32424e4266ceb1ab02e1c6a3a00f
+rand2_07	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	bc1f6cf68130c3d9ab5830dddb56ab60
+rand2_08	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	8b69d043223df8685a9c152231bdaa0e
+rand2_09	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	cc1020992add53973ba5249eb574db44
+rand2_10	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	c84dd860fd299d1f7870d69cff1ab7d2
+rand2_11	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	b6a80c67b73e58c2b9f78d72959ef352
+rand2_12	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	4a41bd7154f6af5330a99e61340db5e0
+rand2_13	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	b7643cc0892361d063a91cb119f057c9
+rand2_14	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	c4d3d5285114675d8705c0781ebc1e39
+rand2_15	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	b556a46501ed60d38d192e0f39dc778d
+rand2_16	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	ff49a1de8d3d313ed5b0402ed6c2a1cf
+rand2_17	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	2a199a97da85466b591ad35a97cae67f
+rand2_18	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	d141fe5d912da600fca30036cde5895d
+rand2_19	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	ce3762a1750a18942e581a5325ebedc2
+rand2_20	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	77ae8df28a1a0feea45e98dfa5731513
+rand2_21	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	cc3014a580ca3495b9625b3d3ff0f592
+rand2_22	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	30ad9fe19ea2f07980279c4880493ba9
+rand2_23	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	1a586132b93b2bf9937dff5d50afdb13
+rand2_24	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	7f100fe2ae3198a2e6fba8bd136c7796
+rand2_25	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	83b94d284fe380c242cd55a93672b89a
+rand2_26	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	793c728b35c60d6a73efe71e91a285f4
+rand2_27	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	d2cc1f8d321f6bc461747b883a4387ab
+rand2_28	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	cfefd1e0c594862c91fc08f9457c3457
+rand2_29	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	ab5bdefb58c2c2b731819afb695c3097
+rand2_30	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	4b3dc574511b6e091eafbc22cc818581
+rand2_31	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	0fbcd461c14808a03fee253912422f00
+rand2_32	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	e41a2a435c2316ca332ad3346c0bf5e8
+rand2_33	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	29ca52de9a45a7c77dc7da64b7812df9
+rand2_34	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	41ed06a73211aac6ac0a891a8df9e8fc
+rand2_35	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	fcd4416acb0d723701c571c09c0f5c0c
+rand2_36	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	c262a71f79d3b2281ae5d5ca05c4049f
+rand2_37	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	5b7e3ae0e997a956d58de34018f04f77
+rand2_38	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	f5b92052534a0058abcbab0628e8757d
+rand2_39	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	4f1e831304e2d09a6b3f4b284334d9f5
+rand2_40	2	0	2.2204460492503131e-16	0		1	2 by 2 normal, vector b	71c10b4cd187de578b170923c9d0dcf9
+mom_01	2	0	2.2204460492503131e-16	0		1	the moment matrix of mom_unmappable: (n, sum(d), sum(d), sum(d^2))	02be7efd2f8fb119603e6215a849b4d6
+mom_02	2	0	2.2204460492503131e-16	0		1	the moment matrix of mom_unmappable: (n, sum(d), sum(d), sum(d^2))	dfd0c65504d3c11b8ca2869389e70dff
+mom_03	2	0	2.2204460492503131e-16	0		1	the moment matrix of mom_unmappable: (n, sum(d), sum(d), sum(d^2))	02b92caacf97badf8d43f67ab83f5b82
+mom_04	2	0	2.2204460492503131e-16	0		1	the moment matrix of mom_unmappable: (n, sum(d), sum(d), sum(d^2))	9a830b2ffcda094f318dc1d621b9d256
+mom_05	2	0	2.2204460492503131e-16	0		1	the moment matrix of mom_unmappable: (n, sum(d), sum(d), sum(d^2))	e957826a0087e86e1a3afab023104b57
+mom_06	2	0	2.2204460492503131e-16	0		1	the moment matrix of mom_unmappable: (n, sum(d), sum(d), sum(d^2))	57695a0ffd6b2ae5adf87c05438c9ba1
+mom_07	2	0	2.2204460492503131e-16	0		1	the moment matrix of mom_unmappable: (n, sum(d), sum(d), sum(d^2))	ee8adde4fa552ce482f8b0583ff027ca
+mom_08	2	0	2.2204460492503131e-16	0		1	the moment matrix of mom_unmappable: (n, sum(d), sum(d), sum(d^2))	c12a1edbf722ed83d36be6196afe642c
+mom_09	2	0	2.2204460492503131e-16	0		1	the moment matrix of mom_unmappable: (n, sum(d), sum(d), sum(d^2))	d22409af085bd8aba9eb08a07786aeb6
+mom_10	2	0	2.2204460492503131e-16	0		1	the moment matrix of mom_unmappable: (n, sum(d), sum(d), sum(d^2))	80285c51411fddb39142b449e75fe1d9
+singular_exact	2	0	2.2204460492503131e-16	1	Lapack routine dgesv: system is exactly singular: U[2,2] = 0	1	exactly singular, U[2,2] = 0	2b64165ea1fb9e4b5fddc89710c289dd
+singular_zero	2	0	2.2204460492503131e-16	1	Lapack routine dgesv: system is exactly singular: U[1,1] = 0	1	zero, U[1,1] = 0	de00c5717871e270a7487320c9a0f8f8
+singular_col	2	0	2.2204460492503131e-16	1	Lapack routine dgesv: system is exactly singular: U[1,1] = 0	1	zero first column	fb4acc781d8b78875ed59538808115bb
+near_singular_2m40	2	0	2.2204460492503131e-16	0		1	(1, 1; 1, 1 + 2^-40), rcond about 2^-40 / 4	12f20776e245c94535151514807018f2
+near_singular_2m48	2	0	2.2204460492503131e-16	0		1	(1, 1; 1, 1 + 2^-48), rcond about 2^-48 / 4	56b141d03b1dad8e1d52bf9c82cacb11
+near_singular_2m50	2	0	2.2204460492503131e-16	2	system is computationally singular: reciprocal condition number = 2.22045e-16	1	(1, 1; 1, 1 + 2^-50), rcond about 2^-50 / 4	b23c66038372d23d6f3438f1fa1d3895
+near_singular_2m51	2	0	2.2204460492503131e-16	2	system is computationally singular: reciprocal condition number = 1.11022e-16	1	(1, 1; 1, 1 + 2^-51), rcond about 2^-51 / 4	c3cb12c9ca8a4e580ee0c17a99a8baea
+near_singular_2m52	2	0	2.2204460492503131e-16	2	system is computationally singular: reciprocal condition number = 5.55112e-17	1	(1, 1; 1, 1 + 2^-52), rcond about 2^-52 / 4	6e87913a0ad386ff285c7423d1fb6868
+near_singular_2m53	2	0	2.2204460492503131e-16	1	Lapack routine dgesv: system is exactly singular: U[2,2] = 0	1	(1, 1; 1, 1 + 2^-53), rcond about 2^-53 / 4	c3fd189d61e8850c4bc0e19786bfcf7f
+illcond_1e10	2	0	2.2204460492503131e-16	0		1	diag(1, 1e-10)	cb243332f69171389d74d11efb640c4f
+illcond_1e20	2	0	2.2204460492503131e-16	2	system is computationally singular: reciprocal condition number = 1e-20	1	diag(1, 1e-20)	72f7845da15c1e4d6686f88f5ebdb8b9
+illcond_1e30	2	0	2.2204460492503131e-16	2	system is computationally singular: reciprocal condition number = 1e-30	1	diag(1, 1e-30)	a5c7c7d7e742489d7d840d7d61445256
+illcond_1e40	2	0	2.2204460492503131e-16	2	system is computationally singular: reciprocal condition number = 1e-40	1	diag(1, 1e-40)	aaa679e9d33f1cab67c367f3703ac22a
+illcond_1e45	2	0	2.2204460492503131e-16	2	system is computationally singular: reciprocal condition number = 1e-45	1	diag(1, 1e-45)	343ac04ee1e1805bb8cebad899c756e4
+illcond_1e48	2	0	2.2204460492503131e-16	2	system is computationally singular: reciprocal condition number = 1e-48	1	diag(1, 1e-48)	cf9f0cb9479ad6bdfabaf836303e4493
+illcond_1e50	2	0	2.2204460492503131e-16	2	system is computationally singular: reciprocal condition number = 1e-50	1	diag(1, 1e-50)	04884de54d9888cc30ab5ef00fa6ac68
+illcond_1e52	2	0	2.2204460492503131e-16	2	system is computationally singular: reciprocal condition number = 1e-52	1	diag(1, 1e-52)	31285f77dfc50dd3b72940291a5f4dc1
+nan_a	2	0	2.2204460492503131e-16	0		0	NaN in a	fe952cdb3a5d9b77093a774a2de5e146
+inf_a	2	0	2.2204460492503131e-16	0		0	Inf in a	a4cd44116783addc310420d3f90a6be8
+nan_b	2	0	2.2204460492503131e-16	0		1	NaN in b	9bfed507b9602414b654061b31422e0c
+inf_b	2	0	2.2204460492503131e-16	0		1	Inf in b	dabe7c6494369491fbb57f85d967359e
+tol_0_singular	2	0	0	0		1	tol = 0 skips the condition check	3e8fb5dbf45cdbe48781ed458e3d02d9
+tol_big	2	0	0.5	2	system is computationally singular: reciprocal condition number = 0.3125	1	tol = 0.5 stops a well-conditioned system	70fb04403ce535f340d87a91c075c4fd
+order_1	1	0	2.2204460492503131e-16	0		1	1 by 1	c4251bc610dfcfd40db120884fdb6151
+order_3	3	0	2.2204460492503131e-16	0		1	3 by 3 normal, vector b	82a44275745798b8e3456e1aff3ad260
+order_3_mat3	3	3	2.2204460492503131e-16	0		1	3 by 3 normal, 3 right-hand sides	b9331352ea234dbcf2e36772e608db30
+order_10	10	0	2.2204460492503131e-16	0		1	10 by 10 normal, vector b	a2b073f28efd70b93d59dd60319373fa
+order_10_mat3	10	3	2.2204460492503131e-16	0		1	10 by 10 normal, 3 right-hand sides	f0ff336a2de7fe277787cb23748fd3f2
+order_64	64	0	2.2204460492503131e-16	0		1	64 by 64 normal, vector b	fef1db13d47f47da138b42376cd9d2c8
+order_64_mat3	64	3	2.2204460492503131e-16	0		1	64 by 64 normal, 3 right-hand sides	2833d66200a4d08d7fd7ae4d5308f77d
+order_65	65	0	2.2204460492503131e-16	0		1	65 by 65 normal, vector b	9a392ca9697e0b2700b1300cd533fe47
+order_65_mat3	65	3	2.2204460492503131e-16	0		1	65 by 65 normal, 3 right-hand sides	4d9c559a3c8c58068eb3be4dc32a8fe8
+order_129	129	0	2.2204460492503131e-16	0		1	129 by 129 normal, vector b	9c4136ab7fb94cf0e02c63518e100e04
+order_129_mat3	129	3	2.2204460492503131e-16	0		1	129 by 129 normal, 3 right-hand sides	ef8d49045a8a468f03238130e764ff60
+order_200	200	0	2.2204460492503131e-16	0		1	200 by 200 normal, vector b	cf0ffb53972a2da99c520dffb2f1a6fe
+order_200_mat3	200	3	2.2204460492503131e-16	0		1	200 by 200 normal, 3 right-hand sides	1ec084d8fcc51df39c056c6f9c1704ce
+mat_b_2	2	2	2.2204460492503131e-16	0		1	2 by 2 with a matrix b	ffd356babe578d3df6e5d530371e7d3f
+tr_susie_n3_0001	2	0	2.2204460492503131e-16	0		1	traced in susie_n3	3d39863c44d76027e5ff8fdc014c6c50
+tr_susie_n3_0002	2	0	2.2204460492503131e-16	0		1	traced in susie_n3	2329e3cda833f61122153ac1e6cde981
+tr_susie_n3_0003	2	0	2.2204460492503131e-16	0		1	traced in susie_n3	f7914d7cfae1f7d385b88154a3e05a8c
+tr_susie_n3_0004	2	0	2.2204460492503131e-16	0		1	traced in susie_n3	3a0fff2e2d5e34a3216ae23933b816fe
+tr_susie_n3_0005	2	0	2.2204460492503131e-16	0		1	traced in susie_n3	c171b7e7ea629cfef6f580027c418faf
+tr_susie_n3_0006	2	0	2.2204460492503131e-16	0		1	traced in susie_n3	30ddeb5a09e603f81e25285bdde0629e
+tr_susie_n3_0007	2	0	2.2204460492503131e-16	0		1	traced in susie_n3	ab8adbcdc493c14ded3af0ff5051ee7a
+tr_susie_n3_0008	2	0	2.2204460492503131e-16	0		1	traced in susie_n3	b3b24a9dada8d3de747138831c6d1cbf
+tr_ss_n3_0002	2	0	2.2204460492503131e-16	0		1	traced in ss_n3	b153742abe5f31299a794b713cec4663
+tr_ss_n3_0003	2	0	2.2204460492503131e-16	0		1	traced in ss_n3	a447838267d0a8bb0bc00a10611af760
+tr_ss_n3_0004	2	0	2.2204460492503131e-16	0		1	traced in ss_n3	d4c046be6a11c5587eb9eda5b3577b36
+tr_ss_n3_0005	2	0	2.2204460492503131e-16	0		1	traced in ss_n3	7a690baccbee46e186fb11cec74bd215
+tr_ss_n3_0006	2	0	2.2204460492503131e-16	0		1	traced in ss_n3	a2217902ead47873d37a9aff4981ee36
+tr_ss_n3_0007	2	0	2.2204460492503131e-16	0		1	traced in ss_n3	dd7c2e86706ee6bfd53e7d775ef67fc5
+tr_ss_n3_0008	2	0	2.2204460492503131e-16	0		1	traced in ss_n3	a46848176812231ceb7baa25d6497fd4
+tr_ss_n3_0009	2	0	2.2204460492503131e-16	0		1	traced in ss_n3	336e873bc17aa3145e7facb66ba156af
+tr_ss_n3_w300_0001	2	0	2.2204460492503131e-16	0		1	traced in ss_n3_w300	10e8e189d72715d8e2c29e8cb36b0cc7
+tr_ss_n3_w300_0002	2	0	2.2204460492503131e-16	0		1	traced in ss_n3_w300	b8df5756128e930ee7a251c55de2b652
+tr_ss_n3_w300_0003	2	0	2.2204460492503131e-16	0		1	traced in ss_n3_w300	1da9ba64f62994e19669154eb7576c1b
+tr_ss_n3_w300_0004	2	0	2.2204460492503131e-16	0		1	traced in ss_n3_w300	ac10dcaf767f5f41132070795c8d2935
+tr_ss_n3_w300_0005	2	0	2.2204460492503131e-16	0		1	traced in ss_n3_w300	70271aa5acab224585bfcacdfddd43ca
+tr_ss_n3_w300_0006	2	0	2.2204460492503131e-16	0		1	traced in ss_n3_w300	38ce09335addfab79e160e1d3ec2ddc9
+tr_ss_n3_w300_0007	2	0	2.2204460492503131e-16	0		1	traced in ss_n3_w300	c5f243e7a0471da3ae3b4ed5542b8c2f
+tr_ss_n3_w300_0008	2	0	2.2204460492503131e-16	0		1	traced in ss_n3_w300	b51e02fab7449ef16322eb099b32b764
+tr_ss_n3_w300_0009	2	0	2.2204460492503131e-16	0		1	traced in ss_n3_w300	84cc8a146384c0f1c14ecc80a42d16a1
+tr_rss_n3_0002	2	0	2.2204460492503131e-16	0		1	traced in rss_n3	607089128dad5d149a0ff278edf657e6
+tr_rss_n3_small_n_0002	2	0	2.2204460492503131e-16	0		1	traced in rss_n3_small_n	a32132e788ce72468da27377d1bf0c43
+tr_test_susie_utils_0002	2	0	2.2204460492503131e-16	0		1	traced in test_susie_utils	d858e5ab647c5534ba67b669e08807fc
+tr_test_individual_data_methods_0001	2	0	2.2204460492503131e-16	0		1	traced in test_individual_data_methods	788c4d20cffbaa46a9ad30d3f392b248
+tr_test_individual_data_methods_0002	2	0	2.2204460492503131e-16	0		1	traced in test_individual_data_methods	fe1dc4cdcf90e1315356558973b7021b
+tr_test_individual_data_methods_0003	2	0	2.2204460492503131e-16	0		1	traced in test_individual_data_methods	16cdb6559b9b7abb441055790e65fb60
+tr_test_individual_data_methods_0004	2	0	2.2204460492503131e-16	0		1	traced in test_individual_data_methods	82f486bbf8cf79e6567a67539936d8db
+tr_test_individual_data_methods_0005	2	0	2.2204460492503131e-16	0		1	traced in test_individual_data_methods	21fe5b48abeeebf30430a4e991954bae
+tr_test_individual_data_methods_0006	2	0	2.2204460492503131e-16	0		1	traced in test_individual_data_methods	ae075ff12da08aa983a84ff7c5655288
+tr_test_sufficient_stats_methods_0001	2	0	2.2204460492503131e-16	0		1	traced in test_sufficient_stats_methods	b22f119dfa6f2971591142b63aa4cb90
+tr_test_sufficient_stats_methods_0002	2	0	2.2204460492503131e-16	0		1	traced in test_sufficient_stats_methods	a095b6ac1709597d3311787f20b8cf5f
+tr_test_sufficient_stats_methods_0003	2	0	2.2204460492503131e-16	0		1	traced in test_sufficient_stats_methods	4e00d74ad6394fdfd412ac9c15afe8de
+tr_test_sufficient_stats_methods_0004	2	0	2.2204460492503131e-16	0		1	traced in test_sufficient_stats_methods	a75506bf78e8b0324a598c45cd629106
+tr_test_sufficient_stats_methods_0005	2	0	2.2204460492503131e-16	0		1	traced in test_sufficient_stats_methods	061cbb2d653c0cc1b9afac6eb0e8a425
+tr_test_coef_predict_0001	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	9722333fa0a38fa6b10f9d867f5ad6bc
+tr_test_coef_predict_0002	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	f0af4f78cb98553da1f72b0e2af2a21a
+tr_test_coef_predict_0003	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	a39b80e8088fb9bd2d6b1eed8b5b8873
+tr_test_coef_predict_0004	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	b182ef675d64a4ae24f0c3009b4f9c0e
+tr_test_coef_predict_0005	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	8d323c155d271355f10cae0c894124b3
+tr_test_coef_predict_0006	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	e70b3a4c3c243b678886c40a10779a2d
+tr_test_coef_predict_0007	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	2d5114ffc35b0b21c5e05f820d7bb89a
+tr_test_coef_predict_0008	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	95ad0fe217a327912ef6342a9bb8a309
+tr_test_coef_predict_0009	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	a6946f1c1ca4d3bf564b44370d39f222
+tr_test_coef_predict_0010	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	a0e98b9c5c50226b5ddd17a55593ae08
+tr_test_coef_predict_0011	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	1f26d352cb70af20a2df252e653a37eb
+tr_test_coef_predict_0012	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	d57d9d418577bf7b147e5f017b0ec146
+tr_test_coef_predict_0013	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	28faf2ec7ebc8cd49baab446aef0fc95
+tr_test_coef_predict_0014	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	9d627bc808cd4f59e0d114dfa0224e47
+tr_test_coef_predict_0015	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	3472652a95c5b49752261a9ca3548408
+tr_test_coef_predict_0016	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	6aca092daa156a4b4eb059080522dbff
+tr_test_coef_predict_0017	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	c36418b51950162ce025c7cedae954b9
+tr_test_coef_predict_0018	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	2379996a8d985856250c1f857e8a3625
+tr_test_coef_predict_0025	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	1ac27e04a0533c38be610f5249c41757
+tr_test_coef_predict_0026	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	b9f67231fdabf13a0b040dc08b7cf079
+tr_test_coef_predict_0027	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	ed9fe28b59906fbad646bb22b9308df7
+tr_test_coef_predict_0028	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	7224f280fdd96054f73d10ef718dd5f4
+tr_test_coef_predict_0029	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	0781e8d3e21ae9669a34eee132574f6e
+tr_test_coef_predict_0030	2	0	2.2204460492503131e-16	0		1	traced in test_coef_predict	b6795ebf961a6bd1cb4202fae0566a4e
+tr_test_susie_0001	2	0	2.2204460492503131e-16	0		1	traced in test_susie	00e18fff02f16315b41142b56192677e
+tr_test_susie_0002	2	0	2.2204460492503131e-16	0		1	traced in test_susie	dfca449599b17066c6a80a4089a8903e
+tr_test_susie_0003	2	0	2.2204460492503131e-16	0		1	traced in test_susie	4e0d387d9891409672402b1dca853e8e
+tr_test_susie_0004	2	0	2.2204460492503131e-16	0		1	traced in test_susie	3cc40b5fb441c1267b63a50d7bf8e843
+tr_test_susie_0005	2	0	2.2204460492503131e-16	0		1	traced in test_susie	fe992d73e78e33600237db31fce3c283
+tr_test_susie_0006	2	0	2.2204460492503131e-16	0		1	traced in test_susie	51f8d44d10322c83e04dd5a43ed304d6
+tr_test_susie_0007	2	0	2.2204460492503131e-16	0		1	traced in test_susie	62cf95c1109271400561a55f401fed6d
+tr_test_susie_0008	2	0	2.2204460492503131e-16	0		1	traced in test_susie	a76c7083778ece8a5552d61fcf74f057
+tr_test_susie_0009	2	0	2.2204460492503131e-16	0		1	traced in test_susie	21d1d7057391cf70a970d0594c99d1c1
+tr_test_susie_0019	2	0	2.2204460492503131e-16	0		1	traced in test_susie	7cf178ff0c98494f96bfa173ab8941b4

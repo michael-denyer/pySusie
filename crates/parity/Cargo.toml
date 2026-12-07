@@ -1,0 +1,23 @@
+[package]
+name = "parity"
+description = "Reads golden cases (docs/golden-format.md) and compares results against them bit for bit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+# For O_NOFOLLOW and O_NONBLOCK, which std does not expose.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+proptest = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,28 @@
+# susieR.so on the oracle
+sha256 7975f050472de590351f6bfb5eea7246ab663799b682e6161bda888fbd386dc2
+compiler g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+producer GNU C++17 13.3.0 -mtune=generic -march=x86-64 -g -g -O2 -std=gnu++17 -fopenmp -fpic -fstack-protector-strong -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+fused_multiply_add_instructions 0
+ymm_instructions 0
+blas_lapack_imports ddot_ dgemv_ dnrm2_ 
+libm_imports exp@GLIBC_2.29 log@GLIBC_2.29 sqrt@GLIBC_2.2.5 
+openmp_imports GOMP_parallel@GOMP_4.0 omp_get_max_threads@OMP_1.0 omp_get_num_threads@OMP_1.0 omp_get_thread_num@OMP_1.0 omp_in_parallel@OMP_1.0 
+armadillo 14.2.2
+processors 4
+# functions that start an OpenMP region
+      1 bayes_mix_sufficient[abi:cxx11](double, double, double, arma::Col<double> const&, arma::Col<double> const&)
+      1 softmax_rss(arma::Col<double> const&)
+      2 updatebetaj(arma::Col<double> const&, double, double&, arma::Col<double>&, arma::Col<double>&, arma::Col<double>&, double, arma::Col<double> const&, arma::Col<double> const&, double&, double&, int, int, double) [clone .isra.0]
+      1 void arma::eglue_core<arma::eglue_plus>::apply<arma::Mat<double>, arma::subview_col<double>, arma::eOp<arma::Col<double>, arma::eop_log> >(arma::Mat<double>&, arma::eGlue<arma::subview_col<double>, arma::eOp<arma::Col<double>, arma::eop_log>, arma::eglue_plus> const&) [clone .isra.0]
+      1 void arma::eglue_core<arma::eglue_schur>::apply<arma::Mat<double>, arma::eGlue<arma::Col<double>, arma::eOp<arma::Col<double>, arma::eop_sqrt>, arma::eglue_schur>, arma::eOp<arma::Col<double>, arma::eop_scalar_div_pre> >(arma::Mat<double>&, arma::eGlue<arma::eGlue<arma::Col<double>, arma::eOp<arma::Col<double>, arma::eop_sqrt>, arma::eglue_schur>, arma::eOp<arma::Col<double>, arma::eop_scalar_div_pre>, arma::eglue_schur> const&) [clone .isra.0]
+      1 void arma::eop_core<arma::eop_sqrt>::apply<arma::Mat<double>, arma::eOp<arma::Col<double>, arma::eop_scalar_div_post> >(arma::Mat<double>&, arma::eOp<arma::eOp<arma::Col<double>, arma::eop_scalar_div_post>, arma::eop_sqrt> const&) [clone .isra.0]
+      1 void arma::eop_core<arma::eop_sqrt>::apply_inplace_schur<arma::Col<double> >(arma::Mat<arma::Col<double>::elem_type>&, arma::eOp<arma::Col<double>, arma::eop_sqrt> const&)
+# functions that call BLAS
+      1 <ddot_@plt> <bayes_mix_sufficient[abi:cxx11](double, double, double, arma::Col<double> const&, arma::Col<double> const&)>:
+      1 <ddot_@plt> <caisa_cpp(cpp11::matrix<cpp11::r_vector<double>, double, cpp11::by_column> const&, cpp11::r_vector<double> const&, cpp11::r_vector<double> const&, cpp11::r_vector<double> const&, cpp11::r_vector<double> const&, cpp11::r_vector<double> const&, double, cpp11::r_vector<int> const&, int, int, double, double, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, bool, bool)>:
+      2 <ddot_@plt> <mr_ash_sufficient[abi:cxx11](arma::Col<double> const&, arma::Mat<double> const&, double, int, double&, arma::Col<double> const&, arma::Col<double>&, arma::Col<double> const&, double, int, bool, bool, bool)>:
+      2 <ddot_@plt> <updatebetaj(arma::Col<double> const&, double, double&, arma::Col<double>&, arma::Col<double>&, arma::Col<double>&, double, arma::Col<double> const&, arma::Col<double> const&, double&, double&, int, int, double) [clone .isra.0]>:
+      2 <dgemv_@plt> <mr_ash_sufficient[abi:cxx11](arma::Col<double> const&, arma::Mat<double> const&, double, int, double&, arma::Col<double> const&, arma::Col<double>&, arma::Col<double> const&, double, int, bool, bool, bool)>:
+      5 <dgemv_@plt> <void arma::glue_times::apply<double, true, false, false, false, arma::Col<double>, arma::Mat<double>, arma::Col<double> >(arma::Mat<double>&, arma::Col<double> const&, arma::Mat<double> const&, arma::Col<double> const&, double) [clone .isra.0]>:
+      1 <dnrm2_@plt> <caisa_cpp(cpp11::matrix<cpp11::r_vector<double>, double, cpp11::by_column> const&, cpp11::r_vector<double> const&, cpp11::r_vector<double> const&, cpp11::r_vector<double> const&, cpp11::r_vector<double> const&, cpp11::r_vector<double> const&, double, cpp11::r_vector<int> const&, int, int, double, double, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, bool, bool)>:
+      1 <dnrm2_@plt> <mr_ash_sufficient[abi:cxx11](arma::Col<double> const&, arma::Mat<double> const&, double, int, double&, arma::Col<double> const&, arma::Col<double>&, arma::Col<double> const&, double, int, bool, bool, bool)>:

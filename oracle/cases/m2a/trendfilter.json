@@ -1,0 +1,29 @@
+{
+  "slice": "trendfilter",
+  "description": "susie_trendfilter() on simulated changepoint series: orders 0 to 2, the MAD start, and the options passed through to susie()",
+  "cases": [
+    {"id": "cp-default", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y"}, "seed": 1},
+    {"id": "cp-seed2", "dataset": {"name": "changepoint", "sim_seed": 2}, "fn": "susie_trendfilter", "args": {"y": "y"}, "seed": 2},
+    {"id": "cp-no-mad", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "use_mad": "FALSE"}, "seed": 1},
+    {"id": "cp-order1", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "order": "1"}, "seed": 1},
+    {"id": "cp-order2", "dataset": {"name": "changepoint", "sim_seed": 1, "n_rep": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "order": "2"}, "seed": 1},
+    {"id": "cp-order1-no-mad", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "order": "1", "use_mad": "FALSE"}, "seed": 1},
+    {"id": "cp-standardize", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "standardize": "TRUE"}, "seed": 1},
+    {"id": "cp-order1-standardize", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "order": "1", "standardize": "TRUE"}, "seed": 1},
+    {"id": "cp-no-intercept", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "intercept": "FALSE"}, "seed": 1},
+    {"id": "cp-no-intercept-standardize", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "intercept": "FALSE", "standardize": "TRUE"}, "seed": 1},
+    {"id": "cp-L5", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "L": "5"}, "seed": 1},
+    {"id": "cp-zero-purity", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "min_abs_corr": "0"}, "seed": 1},
+    {"id": "cp-zero-purity-sampled", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "min_abs_corr": "0", "n_purity": "2"}, "seed": 1},
+    {"id": "cp-coverage", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "coverage": "0.5", "min_abs_corr": "0"}, "seed": 1},
+    {"id": "cp-model-init", "dataset": {"name": "changepoint", "sim_seed": 1}, "setup": ["fit <- suppressWarnings(suppressMessages(susie_trendfilter(y, L = 4, max_iter = 2)))"], "fn": "susie_trendfilter", "args": {"y": "y", "model_init": "fit"}, "seed": 1},
+    {"id": "cp-max-iter", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "max_iter": "3"}, "seed": 1},
+    {"id": "cp-em", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "estimate_prior_method": "\"EM\""}, "seed": 1},
+    {"id": "cp-greedy", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "L_greedy": "2"}, "seed": 1},
+    {"id": "cp-refine", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "refine": "TRUE"}, "seed": 1},
+    {"id": "cp-track", "dataset": {"name": "changepoint", "sim_seed": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "track_fit": "TRUE"}, "seed": 1},
+    {"id": "cp-short", "dataset": {"name": "changepoint", "sim_seed": 3, "n_rep": 1}, "fn": "susie_trendfilter", "args": {"y": "y"}, "seed": 3},
+    {"id": "cp-trace", "dataset": {"name": "changepoint", "sim_seed": 3, "n_rep": 1}, "fn": "susie_trendfilter", "args": {"y": "y", "L": "3"}, "seed": 3, "trace": true},
+    {"id": "mad-zero", "dataset": {"name": "none"}, "setup": ["y <- c(rep(0, 20), rep(1, 20))"], "fn": "susie_trendfilter", "args": {"y": "y"}, "seed": 1, "expect": "error", "error": "MAD = 0 for the input data"}
+  ]
+}

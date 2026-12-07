@@ -1,0 +1,313 @@
+{
+ "slice": "panels-stage1",
+ "description": "The joint mixture fit of multi-panel susie_rss(), which susie_rss() discards after reading its omega: susie_workhorse() on the ss_mixture data that susie_rss(..., init_only = TRUE) builds (panel_stage1_case), for R and X lists, two and three panels, the reduced evaluator, R_finite and R_mismatch, and traced fits",
+ "cases": [
+  {
+   "id": "vig",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "e <- new.env()",
+    "data(\"rss_mismatch_cases\", package = \"susieR\", envir = e)",
+    "mp <- e$rss_mismatch_cases$multi_panel",
+    "z <- mp$z",
+    "Rl <- mp$R",
+    "n <- mp$n"
+   ],
+   "fn": "panel_stage1_case",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "panel_stage1_case",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-erv",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "panel_stage1_case",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-slot",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "panel_stage1_case",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "slot_prior": "slot_prior_betabinom(1, 4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-rf",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "panel_stage1_case",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "R_finite": "c(400, 250)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-eb",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "panel_stage1_case",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n",
+    "R_finite": "c(400, 250)",
+    "R_mismatch": "\"eb\""
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "k3",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 50",
+    "X1 <- draw(300, ar(0.85, p))",
+    "X2 <- draw(200, ar(0.2, p))",
+    "X3 <- draw(250, ar(0.55, p))",
+    "b <- rep(0, p)",
+    "b[c(8, 33)] <- c(0.1, -0.12)",
+    "n <- 3000",
+    "Rt <- 0.4 * cor(X1) + 0.35 * cor(X2) + 0.25 * cor(X3)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2), cor(X3))",
+    "Xl <- list(X1, X2, X3)",
+    "Xs <- list(X1[1:15, ], X2[1:12, ], X3[1:10, ])"
+   ],
+   "fn": "panel_stage1_case",
+   "args": {
+    "z": "z",
+    "R": "Rl",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x-short",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "panel_stage1_case",
+   "args": {
+    "z": "z",
+    "X": "Xs",
+    "n": "n"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "x-gate",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "X1 <- matrix(rnorm(300 * 120), 300, 120)",
+    "X2 <- matrix(rnorm(150 * 120), 150, 120)",
+    "z <- rnorm(120)",
+    "z[c(10, 70)] <- c(6, -5)",
+    "n <- 5000",
+    "Xs <- list(X1[1:40, ], X2[1:30, ])",
+    "Xl <- list(X1, X2)"
+   ],
+   "fn": "panel_stage1_case",
+   "args": {
+    "z": "z",
+    "X": "Xs",
+    "n": "n",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "x-short-eb",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "panel_stage1_case",
+   "args": {
+    "z": "z",
+    "X": "Xs",
+    "n": "n",
+    "R_finite": "TRUE",
+    "R_mismatch": "\"eb\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "x-tall",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "ar <- function(rho, p) rho^abs(outer(1:p, 1:p, \"-\"))",
+    "draw <- function(n, R) matrix(rnorm(n * ncol(R)), n, ncol(R)) %*% chol(R)",
+    "p <- 60",
+    "X1 <- draw(400, ar(0.8, p))",
+    "X2 <- draw(250, ar(0.3, p))",
+    "b <- rep(0, p)",
+    "b[c(12, 40)] <- c(0.12, -0.1)",
+    "n <- 2000",
+    "Rt <- 0.65 * cor(X1) + 0.35 * cor(X2)",
+    "z <- drop(sqrt(n) * Rt %*% b + t(chol(Rt + diag(1e-8, p))) %*% rnorm(p))",
+    "Rl <- list(cor(X1), cor(X2))",
+    "Xl <- list(X1, X2)",
+    "Xs <- list(X1[1:25, ], X2[1:20, ])"
+   ],
+   "fn": "panel_stage1_case",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n"
+   },
+   "seed": 1
+  }
+ ]
+}

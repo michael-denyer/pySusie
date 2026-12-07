@@ -1,0 +1,14 @@
+{
+  "slice": "ind-trace",
+  "description": "susie() with a trace record after every single_effect_update()",
+  "cases": [
+    {"id": "n3-y1", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1, "trace": true},
+    {"id": "n2-y1", "dataset": {"name": "N2finemapping", "y_col": 1}, "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1, "trace": true},
+    {"id": "sim01-optim", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 1, "trace": true},
+    {"id": "sim02-optim", "dataset": {"name": "simulate_regression", "sim_seed": 2}, "fn": "susie", "args": {"X": "X", "y": "y"}, "seed": 2, "trace": true},
+    {"id": "sim01-em-max10", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "estimate_prior_method": "\"EM\"", "max_iter": "10"}, "seed": 1, "trace": true},
+    {"id": "sim01-simple", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "estimate_prior_method": "\"simple\""}, "seed": 1, "trace": true},
+    {"id": "sim01-none", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "estimate_prior_variance": "FALSE"}, "seed": 1, "trace": true},
+    {"id": "sim01-L3", "dataset": {"name": "simulate_regression", "sim_seed": 1}, "fn": "susie", "args": {"X": "X", "y": "y", "L": "3"}, "seed": 1, "trace": true}
+  ]
+}

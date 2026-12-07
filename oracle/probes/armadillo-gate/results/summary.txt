@@ -1,0 +1,20 @@
+producer GNU C++17 13.3.0 -mtune=generic -march=x86-64 -g -g -O2 -std=gnu++17 -fopenmp -fpic -fstack-protector-strong -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+fused_multiply_add_instructions 0
+blas_lapack_imports ddot_ dgemv_ dnrm2_ 
+libm_imports exp@GLIBC_2.29 log@GLIBC_2.29 sqrt@GLIBC_2.2.5 
+openmp_imports GOMP_parallel@GOMP_4.0 omp_get_max_threads@OMP_1.0 omp_get_num_threads@OMP_1.0 omp_get_thread_num@OMP_1.0 omp_in_parallel@OMP_1.0 
+processors 4
+threads 2 against 1: 3 of 117 outputs differ
+threads 3 against 1: 2 of 117 outputs differ
+threads 4 against 1: 2 of 117 outputs differ
+threads 8 against 1: 2 of 117 outputs differ
+outputs that differ at any thread count:
+  rss n=60 p=20 K=320	varobj
+  rss n=60 p=20 K=700	ELBO
+  rss n=60 p=20 K=700	varobj
+10 more runs at 4 threads: all equal the first
+build same (-g -O2 -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2; 0 fused multiply-adds; libm exp log sqrt ): 0 of 117 outputs differ from the installed library
+build O0 (-g -O0; 0 fused multiply-adds; libm exp log pow sqrt ): 12 of 117 outputs differ from the installed library
+build O3v3 (-g -O3 -march=x86-64-v3 -ffp-contract=off; 0 fused multiply-adds; libm exp log sqrt ): 0 of 117 outputs differ from the installed library
+build fma (-g -O2 -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -march=x86-64-v3; 129 fused multiply-adds; libm exp log sqrt ): 85 of 117 outputs differ from the installed library
+mrash-kernels: 95 of 95 cases match, 0 refused, 0 fail, 0 trace records compared

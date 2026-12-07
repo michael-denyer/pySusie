@@ -1,0 +1,46 @@
+# Runs of LdEigen.tla for tlc-matrix.sh. A label holds "gil" exactly when
+# UseGil=TRUE, so a mutation's `only gil` keeps it to the standard build.
+# `fail=` names the attempts on each object that fail: none, the first, the
+# first two, or every one (as for a matrix with a NaN entry). `copy` marks the
+# runs where a thread may copy or pickle the LD, and `supplied` the runs where
+# the LD starts with a decomposition the caller supplied (Supplied=TRUE). A
+# supplied label puts `supplied` right after the build, so no substring of the
+# other labels, such as `gil n=2 calls=2 copy`, selects it.
+
+spec LdEigen.tla
+check INVARIANTS TypeOK LockMatchesFrames GilMatchesFrames NoGilWhileWaiting ComputesDetached AtMostOnce OneEigen Published ComputedMeansFinished ComputedTellsTruth ComputedNeverWaits SuppliedUsedAsIs FailureNotCached CopyOwnLock
+check PROPERTIES CallsReturn FastPathUnlocked CopyKeepsState
+reach WaiterBlocked | gil n=2 calls=2 fail=none
+reach LateWaiter | gil n=2 calls=2 fail=none
+reach ToldDuringRun | gil n=2 calls=2 fail=none
+reach ToldComputed | gil n=2 calls=2 fail=none
+reach WaiterBehindFailure | gil n=2 calls=2 fail=first
+reach RetriedAfterFailure | gil n=2 calls=2 fail=first
+reach HolderAwaitsGil | gil n=2 calls=2 copy
+reach BothComputing | gil n=2 calls=2 copy
+reach CopyHoldsOriginals | gil n=2 calls=2 copy
+reach CopyReturnsSupplied | gil supplied n=2 calls=2 copy
+# The standard build: one, two and three threads, one to three calls each.
+run gil n=1 calls=3 fail=none | N=1 Calls=3 Kinds={"eigen","computed"} FailAt={} UseGil=TRUE Supplied=FALSE
+run gil n=1 calls=3 fail=first | N=1 Calls=3 Kinds={"eigen","computed"} FailAt={1} UseGil=TRUE Supplied=FALSE
+run gil n=2 calls=2 fail=none | N=2 Calls=2 Kinds={"eigen","computed"} FailAt={} UseGil=TRUE Supplied=FALSE
+run gil n=2 calls=2 fail=first | N=2 Calls=2 Kinds={"eigen","computed"} FailAt={1} UseGil=TRUE Supplied=FALSE
+run gil n=2 calls=2 fail=every | N=2 Calls=2 Kinds={"eigen","computed"} FailAt={1,2,3,4} UseGil=TRUE Supplied=FALSE
+run gil n=3 calls=1 fail=none | N=3 Calls=1 Kinds={"eigen","computed"} FailAt={} UseGil=TRUE Supplied=FALSE
+run gil n=3 calls=1 fail=first-two | N=3 Calls=1 Kinds={"eigen","computed"} FailAt={1,2} UseGil=TRUE Supplied=FALSE
+run gil n=3 calls=2 fail=first | N=3 Calls=2 Kinds={"eigen","computed"} FailAt={1} UseGil=TRUE Supplied=FALSE
+# A copy or pickle of the LD, made by one of the threads at any point.
+run gil n=2 calls=2 copy fail=first | N=2 Calls=2 Kinds={"eigen","computed","copy"} FailAt={1} UseGil=TRUE Supplied=FALSE
+run gil n=3 calls=2 copy fail=none | N=3 Calls=2 Kinds={"eigen","computed","copy"} FailAt={} UseGil=TRUE Supplied=FALSE
+# The free-threaded build, where the GIL steps take nothing.
+run free-threaded n=2 calls=2 fail=first | N=2 Calls=2 Kinds={"eigen","computed"} FailAt={1} UseGil=FALSE Supplied=FALSE
+run free-threaded n=2 calls=2 fail=every | N=2 Calls=2 Kinds={"eigen","computed"} FailAt={1,2,3,4} UseGil=FALSE Supplied=FALSE
+run free-threaded n=3 calls=2 fail=first | N=3 Calls=2 Kinds={"eigen","computed"} FailAt={1} UseGil=FALSE Supplied=FALSE
+run free-threaded n=2 calls=2 copy fail=first | N=2 Calls=2 Kinds={"eigen","computed","copy"} FailAt={1} UseGil=FALSE Supplied=FALSE
+run free-threaded n=3 calls=2 copy fail=none | N=3 Calls=2 Kinds={"eigen","computed","copy"} FailAt={} UseGil=FALSE Supplied=FALSE
+# An LD made with a supplied decomposition, as parity.py:372 makes one, on a
+# matrix where every attempt would fail, so a recomputation shows.
+run gil supplied n=2 calls=2 fail=every | N=2 Calls=2 Kinds={"eigen","computed"} FailAt={1,2,3,4} UseGil=TRUE Supplied=TRUE
+run gil supplied n=2 calls=2 copy fail=every | N=2 Calls=2 Kinds={"eigen","computed","copy"} FailAt={1,2,3,4} UseGil=TRUE Supplied=TRUE
+run gil supplied n=3 calls=2 copy fail=every | N=3 Calls=2 Kinds={"eigen","computed","copy"} FailAt={1,2,3,4,5,6} UseGil=TRUE Supplied=TRUE
+run free-threaded supplied n=2 calls=2 copy fail=every | N=2 Calls=2 Kinds={"eigen","computed","copy"} FailAt={1,2,3,4} UseGil=FALSE Supplied=TRUE

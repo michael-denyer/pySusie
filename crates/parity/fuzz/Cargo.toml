@@ -1,0 +1,23 @@
+[package]
+name = "parity-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "GPL-2.0-or-later"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+parity = { path = ".." }
+
+# Its own workspace, so the nightly-only fuzz build never joins the stable root workspace.
+[workspace]
+
+[[bin]]
+name = "load_case"
+path = "fuzz_targets/load_case.rs"
+test = false
+doc = false
+bench = false

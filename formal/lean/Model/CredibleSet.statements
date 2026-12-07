@@ -1,0 +1,602 @@
+{
+  "format": 1,
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "module": "Model.CredibleSet",
+  "declarations": [
+    {
+      "name": "CredibleSet.Before",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List α → ℕ → ℕ → Prop",
+      "typeHash": "f28c6e64b829e2f5712e75dae5d82a9e7ac758a4a58f6499f704c093c1ce7dc3",
+      "valueHash": "c505facdc8dbcad11c6c9286f6e064080430bf977a467083c0c5ae3a703cc042"
+    },
+    {
+      "name": "CredibleSet.Before.antisymm'",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {x : List α} {i j : ℕ}, CredibleSet.Before x i j → CredibleSet.Before x j i → i = j",
+      "typeHash": "285917bb871463703ad0190b35ae2237b004ed4216cfa960f31ea88fb6ca6453",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.Before.antisymm'.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 i j, IsStrictOrderedRing α ∧ CredibleSet.Before x_2 i j ∧ CredibleSet.Before x_2 j i",
+      "typeHash": "314f6b7c73f6c956c373adfe63a96474d87c4e7bc54f49933bfdd4133eddc58f",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.Before.total",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (x : List α) (i j : ℕ), CredibleSet.Before x i j ∨ CredibleSet.Before x j i",
+      "typeHash": "56eae25815165fa803d78d5a48b83fc57fb10b094be9235720b45e0044ccba62",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.Before.total.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4, IsStrictOrderedRing α",
+      "typeHash": "31640b11631a6c94e9f3847b6f7a1bd9285ad2eccb972e795a88181ee4995fef",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.Before.trans'",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {x : List α} {i j k : ℕ}, CredibleSet.Before x i j → CredibleSet.Before x j k → CredibleSet.Before x i k",
+      "typeHash": "a9a280feb6285ad5ff7ad2765e44f6ac63de4d1b853a5b42f5e731a7955d90f9",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.Before.trans'.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 i j k, IsStrictOrderedRing α ∧ CredibleSet.Before x_2 i j ∧ CredibleSet.Before x_2 j k",
+      "typeHash": "c10141045b3287afafda127431fe71e3f41e89688ab18154bbbb91cf27cf30b8",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.all_selected_of_short",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {x : List α} {c : α}, (∀ v ∈ x, 0 ≤ v) → x.sum < c → CredibleSet.nInCS x c = x.length + 1 ∧ (CredibleSet.members x c).length = x.length",
+      "typeHash": "06bf1829f0d4329f376c4c4b6b8cfc69176e16ad0a012f14c5883538db98a829",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.all_selected_of_short.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 c, IsStrictOrderedRing α ∧ (∀ v ∈ x_2, 0 ≤ v) ∧ x_2.sum < c",
+      "typeHash": "67ff3ba81198540f93c4d4279120c35c27534fe6eda11182f9d38db73851b24b",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.boundedInputs",
+      "kind": "definition",
+      "type": "List (List ℚ × ℚ)",
+      "typeHash": "943cb4a6f39428b3882279e8bbdda97b97ee1d34db256e75cdde24110d8db4cb",
+      "valueHash": "addb2744b01d5f5e655ed8188e13e0b62a70a88d5a2efcc597e85d209de1047d"
+    },
+    {
+      "name": "CredibleSet.bySearch",
+      "kind": "definition",
+      "type": "List ℚ → ℚ → List ℕ",
+      "typeHash": "57350ae6f2e85294e2e770d7d201538c545b8b89652e6e5169aa14cd08be7118",
+      "valueHash": "f25a83b31708afef7dc9504dac3d81030288938eae1389fee1c1869da028bf74"
+    },
+    {
+      "name": "CredibleSet.countP_ge_of_lt",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {l : List α}, List.Pairwise (fun x1 x2 => x1 ≤ x2) l → ∀ {c : α} {n : ℕ} (hn : n ≤ l.length), (∀ (h : 0 < n), l[n - 1] < c) → n ≤ List.countP (fun s => decide (s < c)) l",
+      "typeHash": "a63d2cff514c889d0818a4c14979bd43d18e9246884516e14a44733e1d87082b",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.cumsum",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → List α → List α",
+      "typeHash": "e0ea5c8288733fb6e82439ab3d773169362c0154dc744be90fb6098be5e189a3",
+      "valueHash": "8ad71579e6b8fb1a50260309a8cbd5c195a02cf5c2abcbfef0ef3de5c46cd687"
+    },
+    {
+      "name": "CredibleSet.cumsum_getElem",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (s : List α) (k : ℕ) (hk : k < (CredibleSet.cumsum s).length), (CredibleSet.cumsum s)[k] = (List.take (k + 1) s).sum",
+      "typeHash": "e741fc1e61ffc7f4e2cbdab1e868ab59afbb1d741a57090dbdfd86975a8cfe29",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.cumsum_getElem.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 s k, IsStrictOrderedRing α ∧ k < (CredibleSet.cumsum s).length",
+      "typeHash": "2176b22de77dffe1147849a1ed42dfbae014b027d6f6236f6c1f91a90a7bff31",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.cumsum_length",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (s : List α), (CredibleSet.cumsum s).length = s.length",
+      "typeHash": "ea53cdcb209a8eb0bac907990fe5317eeaa266f39291481fa498a6d6477de7f1",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.cumsum_length.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2, IsStrictOrderedRing α",
+      "typeHash": "902ed39d04d5949f996ff9c6e644bf4b1e8650a2285376a37b1e095f83369d99",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.cumsum_pairwise",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {s : List α}, (∀ v ∈ s, 0 ≤ v) → List.Pairwise (fun x1 x2 => x1 ≤ x2) (CredibleSet.cumsum s)",
+      "typeHash": "a012c64a0a1bd7b7e31bf92e1deab1535a17a7ae34d3e6b4dd6cccb94646b5b9",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.cumsum_pairwise.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 s, IsStrictOrderedRing α ∧ ∀ v ∈ s, 0 ≤ v",
+      "typeHash": "e21f2a14a3b15a7121477ec62f0cc98748c3db3ea8a62d22922f743feefb692c",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.instDecidableBefore",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [inst : Field α] → [inst_1 : LinearOrder α] → (x : List α) → (i j : ℕ) → Decidable (CredibleSet.Before x i j)",
+      "typeHash": "fd75e597479c75e8793e294599c391b14604e4e262c2e27f488dbec639b106ec",
+      "valueHash": "3139bdd65020caf66976c47726f3ff98b19e30c55e59fa13b39adf720255db20"
+    },
+    {
+      "name": "CredibleSet.larger_first",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {cums x : List α} {c : α} {i j : ℕ}, i < x.length → CredibleSet.val x j < CredibleSet.val x i → j ∈ CredibleSet.membersWith cums x c → i ∈ CredibleSet.membersWith cums x c",
+      "typeHash": "2efae6eb3d6d2054fcc99f371cf212c4d1486338b40fb768ef236dd43664abfb",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.larger_first.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 cums x_2 c i j, IsStrictOrderedRing α ∧ i < x_2.length ∧ CredibleSet.val x_2 j < CredibleSet.val x_2 i ∧ j ∈ CredibleSet.membersWith cums x_2 c",
+      "typeHash": "0414adcd13d65fe0e65f6d684a34c47ce932b5fcf866f3ce5eafea9d0e5b9d3e",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.listsOfLength",
+      "kind": "definition",
+      "type": "ℕ → List (List ℚ)",
+      "typeHash": "757a399d6d486eff03a36f66ed5a6691df503160cd7f661ad3e33225170f979d",
+      "valueHash": "3aaae53d94c0882123ccf6e3d01e7823fc18cad3d02de88aa64f63d9b7cd5fb3"
+    },
+    {
+      "name": "CredibleSet.lt_of_lt_countP",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {l : List α}, List.Pairwise (fun x1 x2 => x1 ≤ x2) l → ∀ {c : α} {k : ℕ}, k < List.countP (fun s => decide (s < c)) l → ∃ (h : k < l.length), l[k] < c",
+      "typeHash": "54fd0eccd791886bd4dad73d963ba0dbce04a433b22ea656f4adce09be0c2ceb",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.mem_membersWith",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {cums x : List α} {c : α} {i : ℕ}, i ∈ CredibleSet.membersWith cums x c ↔ i ∈ CredibleSet.selectedWith cums x c",
+      "typeHash": "5a74f625d8cc60fa225436b9fd3c1702308f11486d452f80cdc80c13a5a7357a",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.mem_membersWith.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4 x_5, IsStrictOrderedRing α",
+      "typeHash": "f634de787c3d30e81f14dea153c33ce6f02f4c3ef3e41d33bad0154f8db8b2f1",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.mem_order",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (x : List α) (i : ℕ), i ∈ CredibleSet.order x ↔ i < x.length",
+      "typeHash": "5dc7d240c69f9c33c007dde6eb7479d9b6b1a98576c4804b300619fdbd1b852d",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.mem_order.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3, IsStrictOrderedRing α",
+      "typeHash": "628d61955377e68b7c2949324f12b911aa746456dcd16067f4de436300b3a70b",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.members",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List α → α → List ℕ",
+      "typeHash": "b639446e06d1cb4498941e97e00518e100499633dbd7a8559908e42719798813",
+      "valueHash": "b0ebca2936748cfd8dee383d5b1caae95a306988b9416e01f8d28da9d7660a07"
+    },
+    {
+      "name": "CredibleSet.membersWith",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List α → List α → α → List ℕ",
+      "typeHash": "62ad999782dcb40dc84defc8841447f8268ca1f51ee53993fe06ee76e8e83141",
+      "valueHash": "46bd4c22b38644cf5ca5eb61bc397945d9efda158efb2dbb77ced86d14d7e428"
+    },
+    {
+      "name": "CredibleSet.membersWith_eq_nil_iff",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {cums x : List α} {c : α}, CredibleSet.membersWith cums x c = [] ↔ x = []",
+      "typeHash": "8a0bc857ebe4d7ec817bb54038d7f115b95c4d148c323a48f03a6105345e8508",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.membersWith_eq_nil_iff.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4, IsStrictOrderedRing α",
+      "typeHash": "74a0cc13965e8d003d1bd6a2f9d5ac8df3a60b09d80f42e74d09c06481c71805",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.membersWith_length",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (cums x : List α) (c : α), (CredibleSet.membersWith cums x c).length = min (CredibleSet.nWith cums c) x.length",
+      "typeHash": "ecd5d32956b148f6850df450775a08213f6802cc4111377a2392cae2ed48209a",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.membersWith_length.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4, IsStrictOrderedRing α",
+      "typeHash": "74a0cc13965e8d003d1bd6a2f9d5ac8df3a60b09d80f42e74d09c06481c71805",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.membersWith_of_length_le",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {cums x : List α} {c : α}, x.length ≤ CredibleSet.nWith cums c → CredibleSet.membersWith cums x c = List.range x.length",
+      "typeHash": "27bb943c851df4fb1bec5694e69e903f97885f0f96df0b49c718914ea978590f",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.membersWith_of_length_le.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 cums x_2 c, IsStrictOrderedRing α ∧ x_2.length ≤ CredibleSet.nWith cums c",
+      "typeHash": "655ad543c4dd15d5452c52cdcfbb72c7c3a3e68b7cf93dedcb072f5fe4f610ad",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.membersWith_perm",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (cums x : List α) (c : α), (CredibleSet.membersWith cums x c).Perm (CredibleSet.selectedWith cums x c)",
+      "typeHash": "dfbe2040643fc9c39f5612288bcba3943a93279b78c763070f7f790eb80ae268",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.membersWith_perm.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4, IsStrictOrderedRing α",
+      "typeHash": "74a0cc13965e8d003d1bd6a2f9d5ac8df3a60b09d80f42e74d09c06481c71805",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.membersWith_sorted",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (cums x : List α) (c : α), List.Pairwise (fun x1 x2 => x1 < x2) (CredibleSet.membersWith cums x c)",
+      "typeHash": "33d331ec22614202ab100b817795e088ce40105c4aa9e38396d0acdd8dfd430d",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.membersWith_sorted.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4, IsStrictOrderedRing α",
+      "typeHash": "74a0cc13965e8d003d1bd6a2f9d5ac8df3a60b09d80f42e74d09c06481c71805",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.membersWith_sum",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (cums x : List α) (c : α), (List.map (CredibleSet.val x) (CredibleSet.membersWith cums x c)).sum = (List.take (CredibleSet.nWith cums c) (CredibleSet.sortDesc x)).sum",
+      "typeHash": "d5ee3e1606d7893dd1b7a65be79a0c5c35fa621075b51ca3e2375246d12d3f16",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.membersWith_sum.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3 x_4, IsStrictOrderedRing α",
+      "typeHash": "74a0cc13965e8d003d1bd6a2f9d5ac8df3a60b09d80f42e74d09c06481c71805",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.members_shortest",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {x : List α} {c : α}, (∀ v ∈ x, 0 ≤ v) → x ≠ [] → c ≤ x.sum → c ≤ (List.map (CredibleSet.val x) (CredibleSet.members x c)).sum ∧ ∀ (k : ℕ), 1 ≤ k → k < (CredibleSet.members x c).length → (List.take k (CredibleSet.sortDesc x)).sum < c",
+      "typeHash": "cde8ac60fca72dee9495a7be851a526e7ae74035eb537dc02c8dc5bcc71dd2ec",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.members_shortest.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 c, IsStrictOrderedRing α ∧ (∀ v ∈ x_2, 0 ≤ v) ∧ x_2 ≠ [] ∧ c ≤ x_2.sum",
+      "typeHash": "bab57c321b56fdcc9bbd38b312c778fe6f2705863d1df0332feff58a74f4e35e",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.nInCS",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List α → α → ℕ",
+      "typeHash": "7c1805fa42437e6cfbc3e9610e0e803e1109259c2b7960fe1368d53df9dfc6fc",
+      "valueHash": "5eb4fe8d08797a8fdd43ede9116479c807b75d5a62c88e042c1edb260e529198"
+    },
+    {
+      "name": "CredibleSet.nInCS_le",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {x : List α} {c : α}, CredibleSet.nInCS x c ≤ x.length + 1",
+      "typeHash": "e45067e43293a6d689392d4a75a734682cf4fe9c29fc077ba2fce1f9d3706350",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.nInCS_le.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3, IsStrictOrderedRing α",
+      "typeHash": "43c7dea780913337268075ec93140c2e00cb3f5cad96387d89c9229dece305f0",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.nInCS_pos",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {x : List α} {c : α}, 1 ≤ CredibleSet.nInCS x c",
+      "typeHash": "69563255529bdddf45b1f6c7bc452cd0696fdd9cec888180b2134e8fc42c8293",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.nInCS_pos.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3, IsStrictOrderedRing α",
+      "typeHash": "43c7dea780913337268075ec93140c2e00cb3f5cad96387d89c9229dece305f0",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.nWith",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [LinearOrder α] → List α → α → ℕ",
+      "typeHash": "26b6b42145929b54224af2bd5c952e89d7fdfd887115d7723d523d8059272819",
+      "valueHash": "b599c56b1cac4c6d39500d818cc15ffc5e321f1eb905fafe73d1f29b855e235b"
+    },
+    {
+      "name": "CredibleSet.order",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List α → List ℕ",
+      "typeHash": "67b7350c79418437bf4f27256c62dd2b4e450e06ccbbe7a70b36fa568b9a6fb4",
+      "valueHash": "66a3244d8fe24d4d42c6d8cd8a75be23ebad5acf76be3676cc4b8c3227fe386f"
+    },
+    {
+      "name": "CredibleSet.order_nodup",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (x : List α), (CredibleSet.order x).Nodup",
+      "typeHash": "e54d1f3eb407a53796a8e4f1a6fdedb8956b564c07e2a96aa9e0aaefe2db7a60",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.order_nodup.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2, IsStrictOrderedRing α",
+      "typeHash": "902ed39d04d5949f996ff9c6e644bf4b1e8650a2285376a37b1e095f83369d99",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.order_pairwise",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (x : List α), List.Pairwise (CredibleSet.Before x) (CredibleSet.order x)",
+      "typeHash": "1d318c1a5de4a012064b23f6689911549d358116d2005fd90692a479c7d939f1",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.order_pairwise.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2, IsStrictOrderedRing α",
+      "typeHash": "902ed39d04d5949f996ff9c6e644bf4b1e8650a2285376a37b1e095f83369d99",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.order_perm",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (x : List α), (CredibleSet.order x).Perm (List.range x.length)",
+      "typeHash": "fe575ff3bee9f645d18607a9e41eeaa6bc7b42b37bd8f7addf0bc36e10591125",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.order_perm.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2, IsStrictOrderedRing α",
+      "typeHash": "902ed39d04d5949f996ff9c6e644bf4b1e8650a2285376a37b1e095f83369d99",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.range_map_val",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (x : List α), List.map (CredibleSet.val x) (List.range x.length) = x",
+      "typeHash": "9f54fc8389f5f4c632006103ee621b8ad893f6b5df5a7bbf983ad2f26d59b808",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.range_map_val.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2, IsStrictOrderedRing α",
+      "typeHash": "902ed39d04d5949f996ff9c6e644bf4b1e8650a2285376a37b1e095f83369d99",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.rank",
+      "kind": "definition",
+      "type": "List ℚ → ℕ → ℕ",
+      "typeHash": "c1515a9f3ee86cb3f19d991227604a0d659afe7f425a9106662e6498e049de47",
+      "valueHash": "193d886a32fdb64909b455d61e50deec238e2e6b247500a50d464b5b42b979ce"
+    },
+    {
+      "name": "CredibleSet.selectedWith",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List α → List α → α → List ℕ",
+      "typeHash": "62ad999782dcb40dc84defc8841447f8268ca1f51ee53993fe06ee76e8e83141",
+      "valueHash": "939ce9169d205cacc90dbe098810460a3e711338358672df437eb7b2e9706ac2"
+    },
+    {
+      "name": "CredibleSet.selected_prefix_reaches",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {x : List α} {c : α}, (∀ v ∈ x, 0 ≤ v) → x ≠ [] → c ≤ x.sum → CredibleSet.nInCS x c ≤ x.length ∧ c ≤ (List.take (CredibleSet.nInCS x c) (CredibleSet.sortDesc x)).sum",
+      "typeHash": "4dea6353dd93bdc48daa994ba7acc07ecb4112b9fc19a2961a438098e09aeb44",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.selected_prefix_reaches.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 c, IsStrictOrderedRing α ∧ (∀ v ∈ x_2, 0 ≤ v) ∧ x_2 ≠ [] ∧ c ≤ x_2.sum",
+      "typeHash": "bab57c321b56fdcc9bbd38b312c778fe6f2705863d1df0332feff58a74f4e35e",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.shorter_prefix_below",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {x : List α} {c : α}, (∀ v ∈ x, 0 ≤ v) → ∀ {k : ℕ}, 1 ≤ k → k < CredibleSet.nInCS x c → (List.take k (CredibleSet.sortDesc x)).sum < c",
+      "typeHash": "5ac85a896558e0e5c5c38b96498cf3e103ea8540d53a67f78ee5115b9e70ee26",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.shorter_prefix_below.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 c k, IsStrictOrderedRing α ∧ (∀ v ∈ x_2, 0 ≤ v) ∧ 1 ≤ k ∧ k < CredibleSet.nInCS x_2 c",
+      "typeHash": "43bae6252ff3b9491bf978998ad9135f6f058796a4761be2c8a4b4244bf0d901",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.sortBy",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List α → List ℕ → List ℕ",
+      "typeHash": "00682fa2d8a13e13570dd6eba161834126810655220163a7b17b1f0b26e35d5f",
+      "valueHash": "365fc7a6a9958679ebf6d2b2c4288adfcdc8bdbe0116384e26c65ba9a7ff3c4e"
+    },
+    {
+      "name": "CredibleSet.sortBy_pairwise",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (x : List α) (l : List ℕ), List.Pairwise (CredibleSet.Before x) (CredibleSet.sortBy x l)",
+      "typeHash": "8a6484d48a6ec9c5c3f3928ca627b3d53f2fd20d4471150705e81e4425ccac90",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.sortBy_pairwise.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3, IsStrictOrderedRing α",
+      "typeHash": "130a77df0ba53e9df4e39f41dae6f326e87c3e085ad48cc211c8d9904e364432",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.sortBy_perm",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (x : List α) (l : List ℕ), (CredibleSet.sortBy x l).Perm l",
+      "typeHash": "6c47296a1a3afa216298f8ae3d04fb956588425a70fa84f62686d2be85d293d6",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.sortBy_perm.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 x_3, IsStrictOrderedRing α",
+      "typeHash": "130a77df0ba53e9df4e39f41dae6f326e87c3e085ad48cc211c8d9904e364432",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.sortDesc",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → [LinearOrder α] → List α → List α",
+      "typeHash": "d416086d40dfea48f1b600c96618498062b8b8b374d62dd9dd12a2fda0a11b9c",
+      "valueHash": "2736158091d0db15f32c280b0e240c05bfccf3d1d4d794a4d1fd18dbe3090605"
+    },
+    {
+      "name": "CredibleSet.sortDesc_length",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (x : List α), (CredibleSet.sortDesc x).length = x.length",
+      "typeHash": "bf50b194ce09f152cac08cb73abed619b08d2bcc370d01c040e1c2091a2ce062",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.sortDesc_nonneg",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {x : List α}, (∀ v ∈ x, 0 ≤ v) → ∀ v ∈ CredibleSet.sortDesc x, 0 ≤ v",
+      "typeHash": "4ccdb8a46c267b2fa7670e8ad8e459522321414762b8545a630ad916bca92e1e",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.sortDesc_pairwise",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (x : List α), List.Pairwise (fun x1 x2 => x1 ≥ x2) (CredibleSet.sortDesc x)",
+      "typeHash": "555adbfeb389dfd065f1d40c6b96ef19bbb155c0fd152d395615c81747bd94a7",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.sortDesc_pairwise.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2, IsStrictOrderedRing α",
+      "typeHash": "902ed39d04d5949f996ff9c6e644bf4b1e8650a2285376a37b1e095f83369d99",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.sortDesc_perm",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (x : List α), (CredibleSet.sortDesc x).Perm x",
+      "typeHash": "a940d149e5fcb3f68ef885edbbcf4a47928b8ed7d950b519199af822b2683a6d",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.sortDesc_perm.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2, IsStrictOrderedRing α",
+      "typeHash": "902ed39d04d5949f996ff9c6e644bf4b1e8650a2285376a37b1e095f83369d99",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.sum_take_mono",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {s : List α}, (∀ v ∈ s, 0 ≤ v) → ∀ {k m : ℕ}, k ≤ m → (List.take k s).sum ≤ (List.take m s).sum",
+      "typeHash": "19d4190416b4080bf05b069e450178c9f2ad647c229a2f695e3e6228f4015ce0",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.take_closed",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {x : List α} {n i j : ℕ}, CredibleSet.Before x i j → i < x.length → j ∈ List.take n (CredibleSet.order x) → i ∈ List.take n (CredibleSet.order x)",
+      "typeHash": "e5715eb79dd4b8aa71271093f0606d1d6928aebebe91849a809c9432861c5ee0",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.take_closed.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 x_2 n i j, IsStrictOrderedRing α ∧ CredibleSet.Before x_2 i j ∧ i < x_2.length ∧ j ∈ List.take n (CredibleSet.order x_2)",
+      "typeHash": "0d166bcc4dd4961ea96e6ed6abd69acee60d7c99fad593747f6bca34b3452de6",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.tieSplit",
+      "kind": "definition",
+      "type": "List ℚ → ℚ → Bool",
+      "typeHash": "4e2d386c71f102fa79ebccc325f54caef9e8c3bfee1cfd131dafe2a2f7f98269",
+      "valueHash": "6d72a4a947cddfbb25aaf74c518e170785a13c5052b8bd277b161e8e02b51da2"
+    },
+    {
+      "name": "CredibleSet.tie_rule",
+      "kind": "theorem",
+      "type": "∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] {cums x : List α} {c : α} {i j : ℕ}, i < x.length → CredibleSet.val x i = CredibleSet.val x j → i < j → j ∈ CredibleSet.membersWith cums x c → i ∈ CredibleSet.membersWith cums x c",
+      "typeHash": "0bab55f39d685fe9ba38b66e4e9d3c5e71f81b6d930666ca55171919ef60f715",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.tie_rule.witness",
+      "kind": "theorem",
+      "type": "∃ α x x_1 cums x_2 c i j, IsStrictOrderedRing α ∧ i < x_2.length ∧ CredibleSet.val x_2 i = CredibleSet.val x_2 j ∧ i < j ∧ j ∈ CredibleSet.membersWith cums x_2 c",
+      "typeHash": "726eaa94e9bc5a75e3c3681ca1f8e73abb0a4d9e29ca539466b236190e1895e8",
+      "valueHash": null
+    },
+    {
+      "name": "CredibleSet.topSum",
+      "kind": "definition",
+      "type": "List ℚ → ℕ → ℚ",
+      "typeHash": "85bb9266022d9ac426d69491ef199aef70c83f00fd42097e9857579eeab6b2d6",
+      "valueHash": "92673effb82f5a650debf468799a8a1c79b1766e6eb44497930b92cb29d61f54"
+    },
+    {
+      "name": "CredibleSet.val",
+      "kind": "definition",
+      "type": "{α : Type u_1} → [Field α] → List α → ℕ → α",
+      "typeHash": "65ab761136fbeacaf6df4587c9b98bb9ee4f16a477e731e06caeb3e27451ef53",
+      "valueHash": "06de4195978c4bee6eee3431f7f780305b42e6fa50f81e832901da413621c0e6"
+    }
+  ]
+}

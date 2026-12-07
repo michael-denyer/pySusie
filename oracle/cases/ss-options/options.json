@@ -1,0 +1,19 @@
+{
+  "slice": "ss-options",
+  "description": "susie_ss() options on FinemappingConvergence and a simulate_regression draw",
+  "cases": [
+    {"id": "fc-em", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "estimate_prior_method": "\"EM\""}, "seed": 1},
+    {"id": "fc-simple", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "estimate_prior_method": "\"simple\""}, "seed": 1},
+    {"id": "fc-none", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "estimate_prior_variance": "FALSE"}, "seed": 1},
+    {"id": "fc-L1", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "L": "1"}, "seed": 1},
+    {"id": "fc-L5", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "L": "5"}, "seed": 1},
+    {"id": "fc-L20", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "L": "20"}, "seed": 1},
+    {"id": "fc-max-iter3", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "max_iter": "3"}, "seed": 1},
+    {"id": "fc-conv-pip", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "convergence_method": "\"pip\""}, "seed": 1},
+    {"id": "fc-resid-fixed", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "residual_variance": "1", "estimate_residual_variance": "FALSE"}, "seed": 1},
+    {"id": "fc-prior-weights", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "prior_weights": "seq_len(ncol(XtX)) / sum(seq_len(ncol(XtX)))"}, "seed": 1},
+    {"id": "sim-colmeans", "dataset": {"name": "simulate_regression", "sim_seed": 4}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "X_colmeans": "X_colmeans", "y_mean": "y_mean"}, "seed": 1},
+    {"id": "sim-default", "dataset": {"name": "simulate_regression", "sim_seed": 4}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n"}, "seed": 1},
+    {"id": "fc-check-prior-huge-v", "dataset": {"name": "FinemappingConvergence"}, "fn": "susie_ss", "args": {"XtX": "XtX", "Xty": "Xty", "yty": "yty", "n": "n", "check_prior": "TRUE", "estimate_prior_variance": "FALSE", "scaled_prior_variance": "1e8"}, "seed": 1, "expect": "error", "error": "Estimated prior variance is unreasonably large."}
+  ]
+}

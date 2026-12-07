@@ -1,0 +1,90 @@
+name: fuzz
+
+# Fuzzes every cargo-fuzz target under crates/*/fuzz for a bounded time. The job matrix is built from
+# the repository, so a new target runs the night after it merges. With no targets the run ends green
+# after the discovery job, and the log says so.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds to fuzz each target, 1 to 3600
+        required: false
+        default: "120"
+        type: string
+
+permissions:
+  contents: read
+
+# `shell: bash` runs steps with `-eo pipefail`, so a failing command before a pipe fails the step.
+defaults:
+  run:
+    shell: bash
+
+env:
+  FUZZ_TOOLCHAIN: nightly-2026-08-21
+  CARGO_FUZZ_VERSION: 0.13.2
+  FUZZ_SECONDS: ${{ inputs.seconds || '120' }}
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.discover.outputs.matrix }}
+      count: ${{ steps.discover.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install --profile minimal
+      - name: Discover fuzz targets
+        id: discover
+        run: cargo run --manifest-path tools/lint/Cargo.toml --locked -- discover fuzz | tee -a "$GITHUB_OUTPUT"
+      - name: Report an empty matrix
+        if: steps.discover.outputs.count == '0'
+        run: echo "::notice::No fuzz targets under crates/*/fuzz yet, so nothing was fuzzed."
+
+  fuzz:
+    needs: discover
+    if: needs.discover.outputs.count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    env:
+      FUZZ_CRATE: ${{ matrix.crate }}
+      FUZZ_TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the nightly toolchain
+        run: rustup toolchain install "$FUZZ_TOOLCHAIN" --profile minimal
+      - name: Restore cargo-fuzz
+        id: cargo-fuzz
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-fuzz
+          key: cargo-fuzz-${{ env.CARGO_FUZZ_VERSION }}-${{ env.FUZZ_TOOLCHAIN }}
+      - name: Install cargo-fuzz
+        if: steps.cargo-fuzz.outputs.cache-hit != 'true'
+        run: cargo "+$FUZZ_TOOLCHAIN" install --locked cargo-fuzz --version "$CARGO_FUZZ_VERSION"
+      - name: Restore the corpus
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ matrix.crate }}/fuzz/corpus/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.crate }}-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: fuzz-corpus-${{ matrix.crate }}-${{ matrix.target }}-
+      - name: Fuzz
+        run: tools/lint/scripts/run-fuzz.sh "$FUZZ_CRATE" "$FUZZ_TARGET" "$FUZZ_SECONDS"
+      - name: Keep the crashing input
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: fuzz-artifacts-${{ strategy.job-index }}
+          path: ${{ matrix.crate }}/fuzz/artifacts/${{ matrix.target }}
+          if-no-files-found: warn

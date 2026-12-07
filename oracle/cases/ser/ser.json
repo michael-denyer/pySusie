@@ -1,0 +1,18 @@
+{
+  "slice": "ser",
+  "description": "susie_ser() from z, from bhat and shat, with n and var_y",
+  "cases": [
+    {"id": "sc-z", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_ser", "args": {"z": "z"}, "seed": 1},
+    {"id": "n3-z-n", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_ser", "args": {"z": "z", "n": "n"}, "seed": 1},
+    {"id": "n3-bhat-shat", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_ser", "args": {"bhat": "bhat", "shat": "shat"}, "seed": 1},
+    {"id": "n3-bhat-shat-n-var-y", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_ser", "args": {"bhat": "bhat", "shat": "shat", "n": "n", "var_y": "var_y"}, "seed": 1},
+    {"id": "n3-shat-scalar", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_ser", "args": {"bhat": "bhat", "shat": "1"}, "seed": 1},
+    {"id": "sc-nw0.1", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_ser", "args": {"z": "z", "null_weight": "0.1"}, "seed": 1},
+    {"id": "sc-prior-weights", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_ser", "args": {"z": "z", "prior_weights": "seq_along(z) / sum(seq_along(z))"}, "seed": 1},
+    {"id": "sc-simple", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_ser", "args": {"z": "z", "estimate_prior_method": "\"simple\""}, "seed": 1},
+    {"id": "sc-coverage-null", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_ser", "args": {"z": "z", "coverage": "NULL"}, "seed": 1},
+    {"id": "sc-null-threshold", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_ser", "args": {"z": "z", "check_null_threshold": "1000"}, "seed": 1},
+    {"id": "sc-prior-variance10", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_ser", "args": {"z": "z", "prior_variance": "10", "estimate_prior_method": "\"simple\""}, "seed": 1},
+    {"id": "sc-z-and-bhat", "dataset": {"name": "SummaryConsistency"}, "fn": "susie_ser", "args": {"z": "z", "bhat": "z", "shat": "1"}, "seed": 1, "expect": "error", "error": "Please provide either z or (bhat, shat), but not both."}
+  ]
+}

@@ -1,0 +1,2974 @@
+{
+ "slice": "mixture",
+ "description": "prior_variance_grid and mixture_weights on susie, susie_ss, susie_rss and susie_rss_lambda, the options the fixed mixture overrides, what resolve_mixture_prior stops on, the outer loops, and the z scores of a fit whose y is a one-column matrix",
+ "cases": [
+  {
+   "id": "n3-l10",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-default",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2)"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-default-l",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-l1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-one-point",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * 0.2",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-one-point-fixed-reference",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "3",
+    "estimate_prior_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-two-points",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(0.5, 4)",
+    "L": "3",
+    "mixture_weights": "c(0.9, 0.1)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-wide-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * 2^(-12:6)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-tiny-and-huge",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(1e-300, 1e-12, 1, 1e12, 1e300)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-zero-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0, 0.5, 0.5)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-zero-weight-largest",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.5, 0)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-one-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0, 1, 0)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-weights-near-one-below",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2 - 5e-9)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-weights-near-one-above",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2 + 5e-9)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-unsorted-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.2, 0.01, 0.05)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-repeated-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(0.3, 0.3, 0.3)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-integer-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "1:3",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-em-asked",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_prior_method": "\"EM\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-simple-asked",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_prior_method": "\"simple\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bogus-method",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_prior_method": "\"bogus\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-bogus-method-no-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "3",
+    "estimate_prior_method": "\"bogus\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'arg' should be one of"
+  },
+  {
+   "id": "sim-prior-variance-fixed-asked",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_prior_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-spv",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "scaled_prior_variance": "0.9"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-spv-each",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "scaled_prior_variance": "c(0.1, 0.2, 0.4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-null-threshold",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "check_null_threshold": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-weights-without-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-weights-without-grid-bad",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "3",
+    "mixture_weights": "c(2, -1)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-init-only",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2)",
+    "init_only": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-init-only-weights-without-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2)",
+    "init_only": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-no-intercept",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "intercept": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-no-standardize",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-residual-fixed",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_residual_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-residual-variance",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "residual_variance": "2",
+    "estimate_residual_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-mle",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_residual_method": "\"MLE\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-prior-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "prior_weights": "seq_len(ncol(X))"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-pip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "convergence_method": "\"pip\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-max-iter",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "max_iter": "2"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-track",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-prior-tol-trims",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(1e-12, 1e-11)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-prior-tol-high",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "prior_tol": "10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-coverage",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "coverage": "0.5",
+    "min_abs_corr": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-zscore",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "compute_univariate_zscore": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-extension",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(y) * c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "cs_extension_corr": "0.9"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(y) * c(0.01, 0.05, 0.2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "weak",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(y) * c(0.001, 0.01, 0.1)",
+    "L": "5",
+    "mixture_weights": "c(0.8, 0.15, 0.05)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "small-l1",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-n30-p100",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 3,
+    "n": 30,
+    "p": 100,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "4"
+   },
+   "seed": 1
+  },
+  {
+   "id": "one-column",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X[, 1, drop = FALSE]",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-refine",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "refine": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "blocks-refine",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(y) * c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "refine": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "decoy-refine",
+   "dataset": {
+    "name": "sim_decoy",
+    "sim_seed": 5
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(y) * c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "refine": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-greedy",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "6",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-greedy-step1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "L_greedy": "1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sim-model-init",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 3, prior_variance_grid = var(drop(y)) * c(0.01, 0.05, 0.2), max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "model_init": "fit0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-model-init-plain",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 3, max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "model_init": "fit0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-model-init-wider",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 4, prior_variance_grid = var(drop(y)) * c(0.01, 0.05, 0.2), max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "2",
+    "model_init": "fit0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-model-init-narrower",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 2, prior_variance_grid = var(drop(y)) * c(0.01, 0.05, 0.2), max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "model_init": "fit0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-model-init-other-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- suppressMessages(suppressWarnings(susie(X, y, L = 3, prior_variance_grid = var(drop(y)) * c(0.01, 0.05, 0.2), max_iter = 2)))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(0.5, 4)",
+    "L": "3",
+    "model_init": "fit0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-auto",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_auto",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "trendfilter-no-mad",
+   "dataset": {
+    "name": "changepoint",
+    "sim_seed": 2,
+    "n_rep": 1
+   },
+   "fn": "susie_trendfilter",
+   "args": {
+    "y": "y",
+    "order": "1",
+    "use_mad": "FALSE",
+    "prior_variance_grid": "c(0.1, 1, 5)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "zscore-matrix-y",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "2",
+    "compute_univariate_zscore": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "zscore-matrix-y-mixture",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "2",
+    "compute_univariate_zscore": "TRUE",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "zscore-matrix-y-sim",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "matrix(y, ncol = 1)",
+    "L": "2",
+    "compute_univariate_zscore": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "zscore-matrix-y-named",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "setup": [
+    "Xn <- X",
+    "colnames(Xn) <- paste0(\"v\", seq_len(ncol(X)))",
+    "yn <- matrix(y, ncol = 1, dimnames = list(NULL, \"trait\"))"
+   ],
+   "fn": "susie",
+   "args": {
+    "X": "Xn",
+    "y": "yn",
+    "L": "2",
+    "compute_univariate_zscore": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "zscore-matrix-y-no-intercept",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "matrix(y, ncol = 1)",
+    "L": "2",
+    "compute_univariate_zscore": "TRUE",
+    "intercept": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "zscore-matrix-y-null-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "matrix(y, ncol = 1)",
+    "L": "2",
+    "compute_univariate_zscore": "TRUE",
+    "null_weight": "0.2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "ss-sim-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-default-l",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-one-point",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * 0.2",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-no-standardize",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-residual-fixed",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_residual_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-colmeans",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "X_colmeans": "X_colmeans",
+    "y_mean": "y_mean"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-prior-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "prior_weights": "seq_len(ncol(XtX))"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-track",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-refine",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "refine": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-greedy",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "6",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-check-prior",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "c(50, 100)",
+    "L": "3",
+    "check_prior": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-small",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-blocks-extension",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "cs_extension_corr": "0.9"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-convergence",
+   "dataset": {
+    "name": "FinemappingConvergence"
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.1, 1)",
+    "L": "5",
+    "max_iter": "20"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-em-asked",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_prior_method": "\"EM\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-sim-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-default-l",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-one-point",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "0.2",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-bogus-method",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_prior_method": "\"bogus\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-check-prior",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(50, 100)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-sim-bogus-method",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_prior_method": "\"bogus\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "trendfilter-order1",
+   "dataset": {
+    "name": "changepoint",
+    "sim_seed": 2,
+    "n_rep": 1
+   },
+   "fn": "susie_trendfilter",
+   "args": {
+    "y": "y",
+    "order": "1",
+    "prior_variance_grid": "c(0.1, 1, 5)",
+    "max_iter": "20"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-no-n",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-bhat",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "n": "n",
+    "var_y": "var_y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-bhat-no-var-y",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-residual-estimated",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-lowrank-x",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-refine",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "4",
+    "refine": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-greedy",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "6",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-track",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-max-iter",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "max_iter": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-small",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-finite",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "R_finite": "500"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-blocks-finite-true",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "R_finite": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-finite-false",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "R_finite": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-mismatch-eb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "R_finite": "500",
+    "R_mismatch": "\"eb\""
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-weak-mismatch-eb-mix",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "R_finite": "300",
+    "R_mismatch": "\"eb_mix\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-mismatch-ser-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "R_finite": "500",
+    "R_mismatch": "\"eb_ser_init\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-mismatch-force-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "R_finite": "500",
+    "R_mismatch": "\"eb_force_init\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-blocks-mismatch-no-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "5",
+    "R_finite": "500",
+    "R_mismatch": "\"eb_no_init\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-n3",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "max_iter": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lambda-sim-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2)",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-zero",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "lambda": "0"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lambda-sim-default-l",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-one-point",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "50",
+    "L": "3",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-residual-estimated",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "estimate_residual_variance": "TRUE",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-prior-weights",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "prior_weights": "seq_len(ncol(R))",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-track",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "track_fit": "TRUE",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-em-asked",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "estimate_prior_method": "\"EM\"",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-sim-estimate",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "lambda": "\"estimate\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-blocks",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-blocks-extension",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "5",
+    "cs_extension_corr": "0.9",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-small",
+   "dataset": {
+    "name": "data_small",
+    "cols": 300
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-weights-without-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2)",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-weights-length",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.5)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-grid-zero",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(0, 1, 2)",
+    "L": "3"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-grid-negative",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(-1, 1, 2)",
+    "L": "3"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-weights-negative",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(-0.1, 0.6, 0.5)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-weights-sum",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.1)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-weights-sum-near",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.3, 0.2 + 2e-8)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-grid-empty",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "numeric(0)",
+    "L": "3"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-grid-na",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(1, NA, 2)",
+    "L": "3"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-grid-nan",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(1, NaN, 2)",
+    "L": "3"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-weights-na",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, NA, 0.5)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-weights-inf",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(0.5, Inf, 0.5)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-both",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(-1, 1)",
+    "L": "3",
+    "mixture_weights": "c(0.5, 0.2, 0.3)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-bogus-residual-method-before-grid",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(-1, 1)",
+    "L": "3",
+    "estimate_residual_method": "\"bogus\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "'arg' should be one of"
+  },
+  {
+   "id": "error-grid-before-negative-prior-tol",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "c(-1, 1)",
+    "L": "3",
+    "prior_tol": "-1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-ss-grid-zero",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "prior_variance_grid": "c(0, 1)",
+    "L": "3"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-rss-weights-sum",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "mixture_weights": "c(1, 1, 1)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-lambda-weights-length",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "mixture_weights": "c(1)",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-rss-nig-no-n",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "requires a valid sample size"
+  },
+  {
+   "id": "error-nig-alpha0",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "prior_variance_grid": "var(drop(y)) * c(0.01, 0.05, 0.2)",
+    "L": "3",
+    "estimate_residual_method": "\"NIG\"",
+    "alpha0": "-1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "requires alpha0 > 0 and beta0 > 0"
+  },
+  {
+   "id": "error-lambda-nig",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "L": "3",
+    "estimate_residual_method": "\"NIG\"",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "RSS-lambda supports"
+  },
+  {
+   "id": "error-lambda-nig-null-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "3",
+    "estimate_residual_method": "\"NIG\"",
+    "null_weight": "0.2",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "RSS-lambda supports"
+  },
+  {
+   "id": "error-lambda-grid-before-nig",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7,
+    "n": 100,
+    "p": 50,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "prior_variance_grid": "c(-1, 1)",
+    "L": "3",
+    "estimate_residual_method": "\"NIG\"",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  },
+  {
+   "id": "error-trendfilter-grid",
+   "dataset": {
+    "name": "changepoint",
+    "sim_seed": 2,
+    "n_rep": 1
+   },
+   "fn": "susie_trendfilter",
+   "args": {
+    "y": "y",
+    "prior_variance_grid": "c(-1, 1)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not TRUE"
+  }
+ ]
+}

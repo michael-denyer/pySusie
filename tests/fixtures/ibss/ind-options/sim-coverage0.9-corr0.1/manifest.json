@@ -1,0 +1,272 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "sim-coverage0.9-corr0.1",
+  "call": "susie(X = X, y = y, coverage = 0.9, min_abs_corr = 0.1)",
+  "seed": 3,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    },
+    "oracle_hash": "38bf9e6a3edb9460b664e591f9d92e4a2115a875be048939c28f14d0dfe72793"
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [100, 50],
+        "file": "v0001.f64",
+        "attrs": {
+          "kind": "list",
+          "names": ["scaled:center", "scaled:scale"],
+          "items": [
+            {
+              "kind": "f64",
+              "shape": [50],
+              "file": "v0002.f64"
+            },
+            {
+              "kind": "f64",
+              "shape": [50],
+              "file": "v0003.f64"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "f64",
+        "shape": [100],
+        "file": "v0004.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0005.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0006.f64"
+      }
+    ],
+    "names": ["X", "y", "coverage", "min_abs_corr"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [10, 50],
+        "file": "v0007.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10, 50],
+        "file": "v0008.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10, 50],
+        "file": "v0009.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0010.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0011.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0012.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10, 50],
+        "file": "v0013.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0014.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [50],
+        "file": "v0015.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0016.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [100],
+        "file": "v0017.f64"
+      },
+      {
+        "kind": "lgl",
+        "shape": [1],
+        "file": "v0018.lgl"
+      },
+      {
+        "kind": "f64",
+        "shape": [6],
+        "file": "v0019.f64"
+      },
+      {
+        "kind": "i32",
+        "shape": [1],
+        "file": "v0020.i32"
+      },
+      {
+        "kind": "f64",
+        "shape": [50],
+        "file": "v0021.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0022.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [100],
+        "file": "v0023.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0024.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0025.i32"
+              },
+              {
+                "kind": "i32",
+                "shape": [1],
+                "file": "v0026.i32"
+              }
+            ],
+            "names": ["L1", "L2", "L3"]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "kind": "f64",
+                "shape": [3],
+                "file": "v0027.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [3],
+                "file": "v0028.f64"
+              },
+              {
+                "kind": "f64",
+                "shape": [3],
+                "file": "v0029.f64"
+              }
+            ],
+            "names": ["min.abs.corr", "mean.abs.corr", "median.abs.corr"],
+            "attrs": {
+              "kind": "list",
+              "names": ["row.names", "class"],
+              "items": [
+                {
+                  "kind": "str",
+                  "shape": [3],
+                  "values": [
+                    "L1",
+                    "L2",
+                    "L3"
+                  ]
+                },
+                {
+                  "kind": "str",
+                  "shape": [1],
+                  "values": [
+                    "data.frame"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "i32",
+            "shape": [3],
+            "file": "v0030.i32"
+          },
+          {
+            "kind": "f64",
+            "shape": [3],
+            "file": "v0031.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0032.f64"
+          }
+        ],
+        "names": ["cs", "purity", "cs_index", "coverage", "requested_coverage"]
+      },
+      {
+        "kind": "f64",
+        "shape": [50],
+        "file": "v0033.f64"
+      }
+    ],
+    "names": ["alpha", "mu", "mu2", "V", "KL", "lbf", "lbf_variable", "sigma2", "pi", "null_index", "Xr", "converged", "elbo", "niter", "X_column_scale_factors", "intercept", "fitted", "sets", "pip"],
+    "attrs": {
+      "kind": "list",
+      "names": ["class"],
+      "items": [
+        {
+          "kind": "str",
+          "shape": [1],
+          "values": [
+            "susie"
+          ]
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "class": "message",
+      "text": "HINT: nrow(X) = 100 >= 2 * ncol(X) = 100. Consider precomputing sufficient statistics with compute_suff_stat() and fitting with susie_ss() instead -- this avoids holding X in memory at every iteration and lets you reuse XtX across multiple y.\n"
+    }
+  ],
+  "trace": []
+}

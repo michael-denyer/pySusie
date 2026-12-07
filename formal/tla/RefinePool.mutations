@@ -1,0 +1,134 @@
+# Mutations for mutate.py. Each one swaps a piece of RefinePool.tla for a
+# plausible bug in refine.rs `candidates` or the gate of `refine_step`, or
+# restores a bug a fix removed, and names the one property that must
+# fail on it. The text after `- ` must occur exactly once in the spec; `+ `
+# lines replace it.
+
+mutation the claim is a load then a store, not one fetch_add
+detects NoDoubleFit
+only w=2 len=2
+- Claim(w) == /\ wpc[w] = "claim"
+-             /\ next' = next + 1
+-             /\ Took(w, next)
+-             /\ UNCHANGED <<mine, caller, failed, dropped>>
++ Claim(w) == \/ /\ wpc[w] = "claim"
++                /\ wpc' = [wpc EXCEPT ![w] = "bump"]
++                /\ at' = [at EXCEPT ![w] = next]
++                /\ UNCHANGED <<next, mine, caller, ghost>>
++             \/ /\ wpc[w] = "bump"
++                /\ next' = at[w] + 1
++                /\ Took(w, at[w])
++                /\ UNCHANGED <<mine, caller, failed, dropped>>
+
+mutation the join loop stops before the last handle
+detects Complete
+only w=2 len=2
+- ScopeReturn == /\ cpc = "join" /\ joined = W /\ AllStopped
++ ScopeReturn == /\ cpc = "join" /\ joined >= 1 /\ AllStopped
+
+mutation the collected results are returned without the sort
+detects InOrder
+only w=2 len=2
+- /\ done' = SortSeq(done)
++ /\ UNCHANGED done
+
+mutation a join takes the results without waiting for the worker
+detects NoEarlyRead
+only w=2 len=2
+- /\ Finished(joined + 1)
++ /\ TRUE
+
+mutation a join swallows the panic, as Err(_) => Vec::new()
+detects PanicNeverReturns
+only w=2 len=2
+- THEN /\ cpc' = "unwinding"
+-                   /\ done' = <<>>
+-                   /\ dropped' = Drop(done)
++ THEN UNCHANGED <<cpc, done, dropped>>
+
+mutation the panic leaves the scope without waiting for the workers
+detects UnwindAfterStop
+only w=2 len=2
+- ScopeUnwind == /\ cpc = "unwinding" /\ AllStopped
++ ScopeUnwind == /\ cpc = "unwinding"
+
+mutation a join copies the results and leaves them with the worker
+detects Ownership
+only w=2 len=2
+- /\ mine' = [mine EXCEPT ![joined + 1] = <<>>]
++ /\ UNCHANGED mine
+
+mutation the unwinding scope keeps the results of the handles not joined
+detects NoLeak
+only w=2 len=2
+- /\ mine' = [w \in Workers |-> <<>>]
+-                /\ dropped' = [i \in Idx |-> dropped[i] + InMine(i)]
++ /\ UNCHANGED <<mine, dropped>>
+
+mutation every worker runs under the whole budget, not budget / workers
+detects BudgetSplit
+only w=2 len=2
+- WorkerBudget == IF Budget \div W >= 1 THEN Budget \div W ELSE 1
++ WorkerBudget == Budget
+
+mutation a worker claims again after a miss instead of returning
+detects TypeOK
+only w=2 len=2
+- ELSE /\ wpc' = [wpc EXCEPT ![w] = "returned"]
++ ELSE /\ UNCHANGED wpc
+
+mutation a worker spins for more work once the indices run out
+detects WorkersStop
+only w=2 len=2
+- Claim(w) == /\ wpc[w] = "claim"
+-             /\ next' = next + 1
+-             /\ Took(w, next)
+-             /\ UNCHANGED <<mine, caller, failed, dropped>>
++ Claim(w) == \/ /\ wpc[w] = "claim" /\ next < Weights
++                /\ next' = next + 1
++                /\ Took(w, next)
++                /\ UNCHANGED <<mine, caller, failed, dropped>>
++             \/ /\ wpc[w] = "claim" /\ next >= Weights
++                /\ UNCHANGED vars
+
+mutation the scope waits for every worker to return Ok, so a panic hangs it
+detects CallerReturns
+only w=2 len=2
+- ScopeUnwind == /\ cpc = "unwinding" /\ AllStopped
++ ScopeUnwind == /\ cpc = "unwinding" /\ \A w \in 1..spawned : wpc[w] = "returned"
+
+mutation the caller joins only once every worker has stopped
+detects reach:PanicWaits
+only w=2 len=2
+- /\ Finished(joined + 1)
++ /\ AllStopped
+
+mutation workers split the budget by rounding up (budget.div_ceil(workers)), oversubscribing
+detects BudgetSplit
+only w=3 len=3 budget=8
+- WorkerBudget == IF Budget \div W >= 1 THEN Budget \div W ELSE 1
++ WorkerBudget == (Budget + W - 1) \div W
+
+mutation a9136bc9 undone: refine_step sends every candidate to `candidates`, with no SER gate
+detects StreamGate
+only ser
+- /\ cpc = IF SerStart THEN "serial" ELSE IF Threaded THEN "spawn" ELSE "seq"
++ /\ cpc = IF Threaded THEN "spawn" ELSE "seq"
+
+mutation the serial loop returns before it fits any candidate
+detects Complete
+only ser
+- /\ cpc = IF SerStart THEN "serial" ELSE IF Threaded THEN "spawn" ELSE "seq"
++ /\ cpc = IF SerStart THEN "returned" ELSE IF Threaded THEN "spawn" ELSE "seq"
+
+mutation each worker reads max_threads() in its closure, where no budget is set, and splits the machine's threads
+detects BudgetSplit
+only threads=
+- WorkerBudget == IF Budget \div W >= 1 THEN Budget \div W ELSE 1
++ WorkerBudget == IF MaxThreads(0) \div W >= 1 THEN MaxThreads(0) \div W ELSE 1
+
+mutation the gate takes the serial loop for every refine, so the pool never runs
+detects reach:JoinWaits
+only w=2 len=2
+- /\ cpc = IF SerStart THEN "serial" ELSE IF Threaded THEN "spawn" ELSE "seq"
++ /\ cpc = "serial"

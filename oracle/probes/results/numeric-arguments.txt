@@ -1,0 +1,647 @@
+aarch64-apple-darwin20 susieR 2.0.0 
+susie: no error, pip sum 2
+susie, null_weight = TRUE: error: Null weight must be numeric.
+susie, null_weight = FALSE: error: Null weight must be numeric.
+susie, null_weight = "0.5": error: Null weight must be numeric.
+susie, null_weight = c(0.5, 0.5): error: Null weight must be numeric.
+susie, null_weight = NULL: no error, pip sum 2
+susie, null_weight = NA_real_: error: Null weight must be numeric.
+susie, null_weight = numeric(0): error: Null weight must be numeric.
+susie, null_weight = c(a = 0.5): no error, pip sum 2
+susie, residual_variance = TRUE: error: Input residual variance sigma2 must be numeric.
+susie, residual_variance = FALSE: error: Input residual variance sigma2 must be numeric.
+susie, residual_variance = "0.5": error: Input residual variance sigma2 must be numeric.
+susie, residual_variance = c(0.5, 0.5): error: Input residual variance sigma2 must be a scalar.
+susie, residual_variance = NULL: no error, pip sum 2
+susie, residual_variance = NA_real_: error: missing value where TRUE/FALSE needed
+susie, residual_variance = numeric(0): error: Input residual variance sigma2 must be a scalar.
+susie, residual_variance = c(a = 0.5): no error, pip sum 2
+susie, X = X > 0: error: Input X must be a double-precision matrix, or a sparse matrix, or a trend filtering matrix.
+susie, X = (X > 0) + 0L: error: Input X must be a double-precision matrix, or a sparse matrix, or a trend filtering matrix.
+susie, X = matrix(as.character(X), 50): error: Input X must be a double-precision matrix, or a sparse matrix, or a trend filtering matrix.
+susie, X = X[, 1]: error: Input X must be a double-precision matrix, or a sparse matrix, or a trend filtering matrix.
+susie, prior_tol = TRUE: error: prior_tol must be a numeric scalar.
+susie, prior_tol = FALSE: error: prior_tol must be a numeric scalar.
+susie, prior_tol = "0.5": error: prior_tol must be a numeric scalar.
+susie, prior_tol = c(0.5, 0.5): error: prior_tol must be a numeric scalar.
+susie, prior_tol = NULL: error: prior_tol must be a numeric scalar.
+susie, prior_tol = NA_real_: error: missing value where TRUE/FALSE needed
+susie, prior_tol = numeric(0): error: prior_tol must be a numeric scalar.
+susie, prior_tol = c(a = 0.5): no error, pip sum 0
+susie, min_abs_corr = TRUE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie, min_abs_corr = FALSE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie, min_abs_corr = "0.5": error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie, min_abs_corr = c(0.5, 0.5): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie, min_abs_corr = NULL: no error, pip sum 2
+susie, min_abs_corr = NA_real_: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie, min_abs_corr = numeric(0): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie, min_abs_corr = c(a = 0.5): no error, pip sum 2
+susie, median_abs_corr = TRUE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie, median_abs_corr = FALSE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie, median_abs_corr = "0.5": error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie, median_abs_corr = c(0.5, 0.5): error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie, median_abs_corr = NULL: no error, pip sum 2
+susie_ss: no error, pip sum 2
+susie_ss, null_weight = TRUE: error: Null weight must be numeric.
+susie_ss, null_weight = FALSE: error: Null weight must be numeric.
+susie_ss, null_weight = "0.5": error: Null weight must be numeric.
+susie_ss, null_weight = c(0.5, 0.5): error: Null weight must be numeric.
+susie_ss, null_weight = NULL: no error, pip sum 2
+susie_ss, null_weight = NA_real_: error: Null weight must be numeric.
+susie_ss, null_weight = numeric(0): error: Null weight must be numeric.
+susie_ss, null_weight = c(a = 0.5): no error, pip sum 2
+susie_ss, residual_variance = TRUE: error: Input residual variance sigma2 must be numeric.
+susie_ss, residual_variance = FALSE: error: Input residual variance sigma2 must be numeric.
+susie_ss, residual_variance = "0.5": error: Input residual variance sigma2 must be numeric.
+susie_ss, residual_variance = c(0.5, 0.5): error: Input residual variance sigma2 must be a scalar.
+susie_ss, residual_variance = NULL: no error, pip sum 2
+susie_ss, residual_variance = NA_real_: error: missing value where TRUE/FALSE needed
+susie_ss, residual_variance = numeric(0): error: Input residual variance sigma2 must be a scalar.
+susie_ss, residual_variance = c(a = 0.5): no error, pip sum 2
+susie_ss, n = TRUE: error: n must be greater than 1.
+susie_ss, n = FALSE: error: n must be greater than 1.
+susie_ss, n = "0.5": error: n must be greater than 1.
+susie_ss, n = c(0.5, 0.5): error: the condition has length > 1
+susie_ss, n = NULL: error: argument is of length zero
+susie_ss, n = "50": error: non-numeric argument to binary operator
+susie_ss, n = NA_real_: error: missing value where TRUE/FALSE needed
+susie_ss, n = numeric(0): error: argument is of length zero
+susie_ss, n = c(a = 0.5): error: n must be greater than 1.
+susie_ss, XtX = XtX > 0: error: XtX must be a numeric dense or sparse matrix.
+susie_ss, XtX = (XtX > 0) + 0L: error: XtX must be a numeric dense or sparse matrix.
+susie_ss, XtX = replace(XtX > 0, 2, !(XtX[2] > 0)): error: XtX must be a numeric dense or sparse matrix.
+susie_ss, XtX = matrix(as.character(XtX), 10): error: XtX must be a numeric dense or sparse matrix.
+susie_ss, min_abs_corr = TRUE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, min_abs_corr = FALSE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, min_abs_corr = "0.5": error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, min_abs_corr = c(0.5, 0.5): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, min_abs_corr = NULL: no error, pip sum 2
+susie_ss, min_abs_corr = NA_real_: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, min_abs_corr = numeric(0): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, min_abs_corr = c(a = 0.5): no error, pip sum 2
+susie_ss, median_abs_corr = TRUE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, median_abs_corr = FALSE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, median_abs_corr = "0.5": error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, median_abs_corr = c(0.5, 0.5): error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_ss, median_abs_corr = NULL: no error, pip sum 2
+susie_rss: no error, pip sum 1
+susie_rss, null_weight = TRUE: error: Null weight must be numeric.
+susie_rss, null_weight = FALSE: error: Null weight must be numeric.
+susie_rss, null_weight = "0.5": error: Null weight must be numeric.
+susie_rss, null_weight = c(0.5, 0.5): error: Null weight must be numeric.
+susie_rss, null_weight = NULL: no error, pip sum 1
+susie_rss, null_weight = NA_real_: error: Null weight must be numeric.
+susie_rss, null_weight = numeric(0): error: Null weight must be numeric.
+susie_rss, null_weight = c(a = 0.5): no error, pip sum 0.999836
+susie_rss, residual_variance = TRUE: error: Input residual variance sigma2 must be numeric.
+susie_rss, residual_variance = FALSE: error: Input residual variance sigma2 must be numeric.
+susie_rss, residual_variance = "0.5": error: Input residual variance sigma2 must be numeric.
+susie_rss, residual_variance = c(0.5, 0.5): error: Input residual variance sigma2 must be a scalar.
+susie_rss, residual_variance = NULL: no error, pip sum 1
+susie_rss, residual_variance = NA_real_: error: missing value where TRUE/FALSE needed
+susie_rss, residual_variance = numeric(0): error: Input residual variance sigma2 must be a scalar.
+susie_rss, residual_variance = c(a = 0.5): no error, pip sum 1
+susie_rss, n = TRUE: error: n must be greater than 1.
+susie_rss, n = FALSE: error: n must be greater than 1.
+susie_rss, n = "0.5": error: n must be greater than 1.
+susie_rss, n = c(0.5, 0.5): error: 'length = 2' in coercion to 'logical(1)'
+susie_rss, n = NULL: no error, pip sum 1
+susie_rss, n = "50": error: non-numeric argument to binary operator
+susie_rss, n = NA_real_: error: missing value where TRUE/FALSE needed
+susie_rss, n = numeric(0): error: missing value where TRUE/FALSE needed
+susie_rss, n = c(a = 0.5): error: n must be greater than 1.
+susie_rss, R_finite = TRUE: error: R_finite = TRUE requires X input. When using precomputed R, provide the reference sample size explicitly.
+susie_rss, R_finite = FALSE: no error, pip sum 1
+susie_rss, R_finite = "0.5": error: R_finite must be NULL, FALSE, TRUE, or positive numeric value(s).
+susie_rss, R_finite = c(0.5, 0.5): error: R_finite must be NULL, FALSE, TRUE, or a single positive number.
+susie_rss, R_finite = NULL: no error, pip sum 1
+susie_rss, R_finite = NA_real_: error: R_finite must be NULL, FALSE, TRUE, or positive numeric value(s).
+susie_rss, R_finite = numeric(0): error: R_finite must be NULL, FALSE, TRUE, or a single positive number.
+susie_rss, R_finite = c(a = 0.5): no error, pip sum 1
+susie_rss, z = TRUE: error: The dimension of R (10 x 10) does not agree with expected (1 x 1).
+susie_rss, z = FALSE: error: The dimension of R (10 x 10) does not agree with expected (1 x 1).
+susie_rss, z = "0.5": error: non-numeric argument to binary operator
+susie_rss, z = c(0.5, 0.5): error: The dimension of R (10 x 10) does not agree with expected (2 x 2).
+susie_rss, z = NULL: error: Please provide either z or (bhat, shat).
+susie_rss, z = rep(TRUE, 10): no error, pip sum 0
+susie_rss, z = rep("0.5", 10): error: non-numeric argument to binary operator
+susie_rss, R = abs(R) > 0.5: no error, pip sum 1.99179
+susie_rss, R = (abs(R) > 0.5) + 0L: no error, pip sum 1.99179
+susie_rss, R = matrix(as.character(R), 10): error: non-numeric argument to binary operator
+susie_rss, R = R[, 1]: error: argument is of length zero
+susie_rss, min_abs_corr = TRUE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, min_abs_corr = FALSE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, min_abs_corr = "0.5": error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, min_abs_corr = c(0.5, 0.5): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, min_abs_corr = NULL: no error, pip sum 1
+susie_rss, min_abs_corr = NA_real_: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, min_abs_corr = numeric(0): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, min_abs_corr = c(a = 0.5): no error, pip sum 1
+susie_rss, median_abs_corr = TRUE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, median_abs_corr = FALSE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, median_abs_corr = "0.5": error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, median_abs_corr = c(0.5, 0.5): error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, median_abs_corr = NULL: no error, pip sum 1
+susie_rss, one panel: no error, pip sum 1
+susie_rss, one panel, null_weight = TRUE: error: Null weight must be numeric.
+susie_rss, one panel, null_weight = FALSE: error: Null weight must be numeric.
+susie_rss, one panel, null_weight = "0.5": error: Null weight must be numeric.
+susie_rss, one panel, null_weight = c(0.5, 0.5): error: Null weight must be numeric.
+susie_rss, one panel, null_weight = NULL: no error, pip sum 1
+susie_rss, one panel, null_weight = NA_real_: error: Null weight must be numeric.
+susie_rss, one panel, null_weight = numeric(0): error: Null weight must be numeric.
+susie_rss, one panel, null_weight = c(a = 0.5): no error, pip sum 0.999967
+susie_rss, one panel, residual_variance = TRUE: error: Input residual variance sigma2 must be numeric.
+susie_rss, one panel, residual_variance = FALSE: error: Input residual variance sigma2 must be numeric.
+susie_rss, one panel, residual_variance = "0.5": error: Input residual variance sigma2 must be numeric.
+susie_rss, one panel, residual_variance = c(0.5, 0.5): error: Input residual variance sigma2 must be a scalar.
+susie_rss, one panel, residual_variance = NULL: no error, pip sum 1
+susie_rss, one panel, residual_variance = NA_real_: error: missing value where TRUE/FALSE needed
+susie_rss, one panel, residual_variance = numeric(0): error: Input residual variance sigma2 must be a scalar.
+susie_rss, one panel, residual_variance = c(a = 0.5): no error, pip sum 1
+susie_rss, one panel, n = TRUE: error: Sample size 'n' is required for multi-panel mode.
+susie_rss, one panel, n = FALSE: error: Sample size 'n' is required for multi-panel mode.
+susie_rss, one panel, n = "0.5": error: Sample size 'n' is required for multi-panel mode.
+susie_rss, one panel, n = c(0.5, 0.5): error: 'length = 2' in coercion to 'logical(1)'
+susie_rss, one panel, n = NULL: error: Sample size 'n' is required for multi-panel mode.
+susie_rss, one panel, n = "50": error: non-numeric argument to binary operator
+susie_rss, one panel, n = NA_real_: error: missing value where TRUE/FALSE needed
+susie_rss, one panel, n = numeric(0): error: missing value where TRUE/FALSE needed
+susie_rss, one panel, n = c(a = 0.5): error: Sample size 'n' is required for multi-panel mode.
+susie_rss, one panel, R = list(abs(R) > 0.5): error: Each element of R list must be a numeric matrix.
+susie_rss, one panel, R = list((abs(R) > 0.5) + 0L): no error, pip sum 1.99179
+susie_rss, one panel, R = list(matrix(as.character(R), 10)): error: Each element of R list must be a numeric matrix.
+susie_rss, one panel, min_abs_corr = TRUE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, min_abs_corr = FALSE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, min_abs_corr = "0.5": error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, min_abs_corr = c(0.5, 0.5): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, min_abs_corr = NULL: no error, pip sum 1
+susie_rss, one panel, min_abs_corr = NA_real_: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, min_abs_corr = numeric(0): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, min_abs_corr = c(a = 0.5): no error, pip sum 1
+susie_rss, one panel, median_abs_corr = TRUE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, median_abs_corr = FALSE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, median_abs_corr = "0.5": error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, median_abs_corr = c(0.5, 0.5): error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, one panel, median_abs_corr = NULL: no error, pip sum 1
+susie_rss, two panels: no error, pip sum 1
+susie_rss, two panels, null_weight = TRUE: error: Null weight must be numeric.
+susie_rss, two panels, null_weight = FALSE: error: Null weight must be numeric.
+susie_rss, two panels, null_weight = "0.5": error: Null weight must be numeric.
+susie_rss, two panels, null_weight = c(0.5, 0.5): error: Null weight must be numeric.
+susie_rss, two panels, null_weight = NULL: no error, pip sum 1
+susie_rss, two panels, null_weight = NA_real_: error: Null weight must be numeric.
+susie_rss, two panels, null_weight = numeric(0): error: Null weight must be numeric.
+susie_rss, two panels, null_weight = c(a = 0.5): no error, pip sum 0.999836
+susie_rss, two panels, residual_variance = TRUE: error: Input residual variance sigma2 must be numeric.
+susie_rss, two panels, residual_variance = FALSE: error: Input residual variance sigma2 must be numeric.
+susie_rss, two panels, residual_variance = "0.5": error: Input residual variance sigma2 must be numeric.
+susie_rss, two panels, residual_variance = c(0.5, 0.5): error: Input residual variance sigma2 must be a scalar.
+susie_rss, two panels, residual_variance = NULL: no error, pip sum 1
+susie_rss, two panels, residual_variance = NA_real_: error: missing value where TRUE/FALSE needed
+susie_rss, two panels, residual_variance = numeric(0): error: Input residual variance sigma2 must be a scalar.
+susie_rss, two panels, residual_variance = c(a = 0.5): no error, pip sum 1
+susie_rss, two panels, n = TRUE: error: Sample size 'n' is required for multi-panel mode.
+susie_rss, two panels, n = FALSE: error: Sample size 'n' is required for multi-panel mode.
+susie_rss, two panels, n = "0.5": error: Sample size 'n' is required for multi-panel mode.
+susie_rss, two panels, n = c(0.5, 0.5): error: 'length = 2' in coercion to 'logical(1)'
+susie_rss, two panels, n = NULL: error: Sample size 'n' is required for multi-panel mode.
+susie_rss, two panels, n = "50": error: non-numeric argument to binary operator
+susie_rss, two panels, n = NA_real_: error: missing value where TRUE/FALSE needed
+susie_rss, two panels, n = numeric(0): error: missing value where TRUE/FALSE needed
+susie_rss, two panels, n = c(a = 0.5): error: Sample size 'n' is required for multi-panel mode.
+susie_rss, two panels, R = list(R, abs(R) > 0.5): error: Each element of R list must be a numeric matrix.
+susie_rss, two panels, R = list(R, (abs(R) > 0.5) + 0L): no error, pip sum 1
+susie_rss, two panels, R = list(R, matrix(as.character(R), 10)): error: Each element of R list must be a numeric matrix.
+susie_rss, two panels, R = list(R, R[, 1]): error: Each element of R list must be a numeric matrix.
+susie_rss, two panels, min_abs_corr = TRUE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, min_abs_corr = FALSE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, min_abs_corr = "0.5": error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, min_abs_corr = c(0.5, 0.5): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, min_abs_corr = NULL: no error, pip sum 1
+susie_rss, two panels, min_abs_corr = NA_real_: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, min_abs_corr = numeric(0): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, min_abs_corr = c(a = 0.5): no error, pip sum 1
+susie_rss, two panels, median_abs_corr = TRUE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, median_abs_corr = FALSE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, median_abs_corr = "0.5": error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, median_abs_corr = c(0.5, 0.5): error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss, two panels, median_abs_corr = NULL: no error, pip sum 1
+susie_rss_lambda: no error, pip sum 1
+susie_rss_lambda, null_weight = TRUE: error: Null weight must be numeric.
+susie_rss_lambda, null_weight = FALSE: error: Null weight must be numeric.
+susie_rss_lambda, null_weight = "0.5": error: Null weight must be numeric.
+susie_rss_lambda, null_weight = c(0.5, 0.5): error: Null weight must be numeric.
+susie_rss_lambda, null_weight = NULL: no error, pip sum 1
+susie_rss_lambda, null_weight = NA_real_: error: Null weight must be numeric.
+susie_rss_lambda, null_weight = numeric(0): error: Null weight must be numeric.
+susie_rss_lambda, null_weight = c(a = 0.5): no error, pip sum 0.999939
+susie_rss_lambda, residual_variance = TRUE: no error, pip sum 1
+susie_rss_lambda, residual_variance = FALSE: error: Residual variance sigma2 must be positive (is your var(Y) zero?).
+susie_rss_lambda, residual_variance = "0.5": error: non-numeric argument to binary operator
+susie_rss_lambda, residual_variance = c(0.5, 0.5): error: Input residual variance sigma2 must be a scalar.
+susie_rss_lambda, residual_variance = NULL: no error, pip sum 1
+susie_rss_lambda, residual_variance = NA_real_: error: missing value where TRUE/FALSE needed
+susie_rss_lambda, residual_variance = numeric(0): error: Input residual variance sigma2 must be a scalar.
+susie_rss_lambda, residual_variance = c(a = 0.5): no error, pip sum 1
+susie_rss_lambda, n = TRUE: no error, pip sum 1
+susie_rss_lambda, n = FALSE: no error, pip sum 1
+susie_rss_lambda, n = "0.5": no error, pip sum 1
+susie_rss_lambda, n = c(0.5, 0.5): no error, pip sum 1
+susie_rss_lambda, n = NULL: no error, pip sum 1
+susie_rss_lambda, n = "50": no error, pip sum 1
+susie_rss_lambda, n = NA_real_: no error, pip sum 1
+susie_rss_lambda, n = numeric(0): no error, pip sum 1
+susie_rss_lambda, n = c(a = 0.5): no error, pip sum 1
+susie_rss_lambda, prior_variance = TRUE: error: Scaled prior variance should be positive number.
+susie_rss_lambda, prior_variance = FALSE: error: Scaled prior variance should be positive number.
+susie_rss_lambda, prior_variance = "0.5": error: Scaled prior variance should be positive number.
+susie_rss_lambda, prior_variance = c(0.5, 0.5): no error, pip sum 1
+susie_rss_lambda, prior_variance = NULL: error: Scaled prior variance should be positive number.
+susie_rss_lambda, prior_variance = NA_real_: error: missing value where TRUE/FALSE needed
+susie_rss_lambda, prior_variance = numeric(0): error: scaled_prior_variance must be a scalar or a vector of length L.
+susie_rss_lambda, prior_variance = c(a = 0.5): no error, pip sum 1
+susie_rss_lambda, z = TRUE: error: The dimension of correlation matrix (10 by 10) does not agree with expected (1 by 1).
+susie_rss_lambda, z = FALSE: error: The dimension of correlation matrix (10 by 10) does not agree with expected (1 by 1).
+susie_rss_lambda, z = "0.5": error: non-numeric argument to binary operator
+susie_rss_lambda, z = c(0.5, 0.5): error: The dimension of correlation matrix (10 by 10) does not agree with expected (2 by 2).
+susie_rss_lambda, z = NULL: error: The dimension of correlation matrix (10 by 10) does not agree with expected (0 by 0).
+susie_rss_lambda, z = rep(TRUE, 10): no error, pip sum 0
+susie_rss_lambda, z = rep("0.5", 10): error: non-numeric argument to binary operator
+susie_rss_lambda, R = abs(R) > 0.5: error: Input R must be a double-precision matrix or a sparse matrix.
+susie_rss_lambda, R = (abs(R) > 0.5) + 0L: error: Input R must be a double-precision matrix or a sparse matrix.
+susie_rss_lambda, R = replace(abs(R) > 0.5, 2, !(abs(R)[2] > 0.5)): error: The correlation matrix (10 by 10) is not a positive semidefinite matrix. The smallest eigenvalue is -0.744644285905034. You can bypass this by "check_R = FALSE" which instead sets negative eigenvalues to 0 to allow for continued computations.
+susie_rss_lambda, R = matrix(as.character(R), 10): error: Input R must be a double-precision matrix or a sparse matrix.
+susie_rss_lambda, R = replace(matrix(as.character(R), 10), 2, "0"): error: non-numeric argument to binary operator
+susie_rss_lambda, R = replace(abs(R) > 0.5, c(2, 11), NA): error: Input R must be a double-precision matrix or a sparse matrix.
+susie_rss_lambda, R = R[, 1]: error: argument is of length zero
+susie_rss_lambda, min_abs_corr = TRUE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, min_abs_corr = FALSE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, min_abs_corr = "0.5": error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, min_abs_corr = c(0.5, 0.5): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, min_abs_corr = NULL: no error, pip sum 1
+susie_rss_lambda, min_abs_corr = NA_real_: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, min_abs_corr = numeric(0): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, min_abs_corr = c(a = 0.5): no error, pip sum 1
+susie_rss_lambda, median_abs_corr = TRUE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, median_abs_corr = FALSE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, median_abs_corr = "0.5": error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, median_abs_corr = c(0.5, 0.5): error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_rss_lambda, median_abs_corr = NULL: no error, pip sum 1
+susie_trendfilter: no error, pip sum 0
+susie_trendfilter, null_weight = TRUE: error: Null weight must be numeric.
+susie_trendfilter, null_weight = FALSE: error: Null weight must be numeric.
+susie_trendfilter, null_weight = "0.5": error: Null weight must be numeric.
+susie_trendfilter, null_weight = c(0.5, 0.5): error: Null weight must be numeric.
+susie_trendfilter, null_weight = NULL: no error, pip sum 0
+susie_trendfilter, null_weight = NA_real_: error: Null weight must be numeric.
+susie_trendfilter, null_weight = numeric(0): error: Null weight must be numeric.
+susie_trendfilter, null_weight = c(a = 0.5): no error, pip sum 0
+susie_trendfilter, min_abs_corr = TRUE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, min_abs_corr = FALSE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, min_abs_corr = "0.5": error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, min_abs_corr = c(0.5, 0.5): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, min_abs_corr = NULL: no error, pip sum 0
+susie_trendfilter, min_abs_corr = NA_real_: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, min_abs_corr = numeric(0): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, min_abs_corr = c(a = 0.5): no error, pip sum 0
+susie_trendfilter, median_abs_corr = TRUE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, median_abs_corr = FALSE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, median_abs_corr = "0.5": error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, median_abs_corr = c(0.5, 0.5): error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_trendfilter, median_abs_corr = NULL: no error, pip sum 0
+susie_auto: no error, pip sum 5.99943
+susie_auto, null_weight = TRUE: error: Null weight must be numeric.
+susie_auto, null_weight = FALSE: error: Null weight must be numeric.
+susie_auto, null_weight = "0.5": error: Null weight must be numeric.
+susie_auto, null_weight = c(0.5, 0.5): error: Null weight must be numeric.
+susie_auto, null_weight = NULL: no error, pip sum 5.99943
+susie_auto, null_weight = NA_real_: error: Null weight must be numeric.
+susie_auto, null_weight = numeric(0): error: Null weight must be numeric.
+susie_auto, null_weight = c(a = 0.5): no error, pip sum 5.99871
+susie_auto, min_abs_corr = TRUE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, min_abs_corr = FALSE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, min_abs_corr = "0.5": error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, min_abs_corr = c(0.5, 0.5): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, min_abs_corr = NULL: no error, pip sum 5.99943
+susie_auto, min_abs_corr = NA_real_: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, min_abs_corr = numeric(0): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, min_abs_corr = c(a = 0.5): no error, pip sum 5.99943
+susie_auto, median_abs_corr = TRUE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, median_abs_corr = FALSE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, median_abs_corr = "0.5": error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, median_abs_corr = c(0.5, 0.5): error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_auto, median_abs_corr = NULL: no error, pip sum 5.99943
+susie_ss, NIG: no error, pip sum 1.98928
+susie_ss, NIG, n = TRUE: error: n must be greater than 1.
+susie_ss, NIG, n = FALSE: error: n must be greater than 1.
+susie_ss, NIG, n = "0.5": error: n must be greater than 1.
+susie_ss, NIG, n = c(0.5, 0.5): error: the condition has length > 1
+susie_ss, NIG, n = NULL: error: argument is of length zero
+susie_ss, NIG, n = "50": error: non-numeric argument to binary operator
+susie_ss, NIG, n = NA_real_: error: missing value where TRUE/FALSE needed
+susie_ss, NIG, n = numeric(0): error: argument is of length zero
+susie_ss, NIG, n = c(a = 0.5): error: n must be greater than 1.
+susie_rss, NIG: no error, pip sum 1.90083
+susie_rss, NIG, n = TRUE: error: estimate_residual_method = "NIG" requires a valid sample size `n` (got n = TRUE). For susie_rss(), pass `n` explicitly.
+susie_rss, NIG, n = FALSE: error: estimate_residual_method = "NIG" requires a valid sample size `n` (got n = FALSE). For susie_rss(), pass `n` explicitly.
+susie_rss, NIG, n = "0.5": error: estimate_residual_method = "NIG" requires a valid sample size `n` (got n = 0.5). For susie_rss(), pass `n` explicitly.
+susie_rss, NIG, n = c(0.5, 0.5): error: estimate_residual_method = "NIG" requires a valid sample size `n` (got n = 0.50.5). For susie_rss(), pass `n` explicitly.
+susie_rss, NIG, n = NULL: error: estimate_residual_method = "NIG" requires a valid sample size `n` (got n = ). For susie_rss(), pass `n` explicitly.
+susie_rss, NIG, n = "50": error: estimate_residual_method = "NIG" requires a valid sample size `n` (got n = 50). For susie_rss(), pass `n` explicitly.
+susie_rss, NIG, n = NA_real_: error: estimate_residual_method = "NIG" requires a valid sample size `n` (got n = NA). For susie_rss(), pass `n` explicitly.
+susie_rss, NIG, n = numeric(0): error: estimate_residual_method = "NIG" requires a valid sample size `n` (got n = ). For susie_rss(), pass `n` explicitly.
+susie_rss, NIG, n = c(a = 0.5): error: estimate_residual_method = "NIG" requires a valid sample size `n` (got n = 0.5). For susie_rss(), pass `n` explicitly.
+susie_rss, no n: no error, pip sum 1
+susie_rss, no n, z = TRUE: error: z must be numeric.
+susie_rss, no n, z = FALSE: error: z must be numeric.
+susie_rss, no n, z = "0.5": error: z must be numeric.
+susie_rss, no n, z = c(0.5, 0.5): error: The dimension of R (10 x 10) does not agree with expected (2 x 2).
+susie_rss, no n, z = NULL: error: Please provide either z or (bhat, shat).
+susie_rss, no n, z = rep(TRUE, 10): error: z must be numeric.
+susie_rss, no n, z = rep("0.5", 10): error: z must be numeric.
+susie_rss, no n, R = abs(R) > 0.5: error: XtX must be a numeric dense or sparse matrix.
+susie_rss, no n, R = matrix(as.character(R), 10): error: XtX must be a numeric dense or sparse matrix.
+susie_rss, no n, R = replace(matrix(as.character(R), 10), 2, "0"): error: XtX must be a numeric dense or sparse matrix.
+susie_rss, bhat: no error, pip sum 1
+susie_rss, bhat, bhat = TRUE: error: bhat and shat must be numeric.
+susie_rss, bhat, bhat = FALSE: error: bhat and shat must be numeric.
+susie_rss, bhat, bhat = "0.5": error: bhat and shat must be numeric.
+susie_rss, bhat, bhat = c(0.5, 0.5): error: The lengths of bhat and shat do not agree.
+susie_rss, bhat, bhat = NULL: error: Please provide either z or (bhat, shat).
+susie_rss, bhat, bhat = rep(TRUE, 10): error: bhat and shat must be numeric.
+susie_rss, bhat, bhat = rep("0.5", 10): error: bhat and shat must be numeric.
+susie_rss, bhat, shat = TRUE: error: bhat and shat must be numeric.
+susie_rss, bhat, shat = FALSE: error: bhat and shat must be numeric.
+susie_rss, bhat, shat = "0.5": error: bhat and shat must be numeric.
+susie_rss, bhat, shat = c(0.5, 0.5): error: The lengths of bhat and shat do not agree.
+susie_rss, bhat, shat = NULL: error: Please provide either z or (bhat, shat).
+susie_rss, bhat, shat = rep(TRUE, 10): error: bhat and shat must be numeric.
+susie_rss, bhat, shat = rep("0.5", 10): error: bhat and shat must be numeric.
+susie_rss, X: no error, pip sum 1
+susie_rss, X, X = X > 0: error: X must be a numeric matrix.
+susie_rss, X, X = (X > 0) + 0L: no error, pip sum 1
+susie_rss, X, X = matrix(as.character(X), 50): error: X must be a numeric matrix.
+susie_rss, X, X = X[, 1]: error: X must be a numeric matrix.
+susie_rss_lambda, X: no error, pip sum 1
+susie_rss_lambda, X, X = X > 0: no error, pip sum 1
+susie_rss_lambda, X, X = (X > 0) + 0L: no error, pip sum 1
+susie_rss_lambda, X, X = matrix(as.character(X), 50): error: 'x' must be numeric or complex
+susie_rss_lambda, X, X = matrix(as.character(X[, -1]), 50): error: The number of columns of X (9) does not agree with expected (10).
+susie_rss_lambda, X, X = X[, 1]: error: argument is of length zero
+susie_rss, control: no error, pip sum 1
+susie_rss, control, mixture_reference_p = TRUE: error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control, mixture_reference_p = FALSE: error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control, mixture_reference_p = "0.5": error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control, mixture_reference_p = c(0.5, 0.5): error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control, mixture_reference_p = NULL: error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control, mixture_reference_p = NA_real_: error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control, mixture_reference_p = numeric(0): error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control, mixture_reference_p = c(a = 0.5): no error, pip sum 1
+susie_rss, control, qc_eigen_tol_rel = TRUE: error: qc_eigen_tol_rel must be a single nonnegative finite numeric value.
+susie_rss, control, qc_eigen_tol_rel = FALSE: error: qc_eigen_tol_rel must be a single nonnegative finite numeric value.
+susie_rss, control, qc_eigen_tol_rel = "0.5": error: qc_eigen_tol_rel must be a single nonnegative finite numeric value.
+susie_rss, control, qc_eigen_tol_rel = c(0.5, 0.5): error: qc_eigen_tol_rel must be a single nonnegative finite numeric value.
+susie_rss, control, qc_eigen_tol_rel = NULL: error: qc_eigen_tol_rel must be a single nonnegative finite numeric value.
+susie_rss, control, qc_eigen_tol_abs = TRUE: error: qc_eigen_tol_abs must be a single nonnegative finite numeric value.
+susie_rss, control, qc_eigen_tol_abs = FALSE: error: qc_eigen_tol_abs must be a single nonnegative finite numeric value.
+susie_rss, control, qc_eigen_tol_abs = "0.5": error: qc_eigen_tol_abs must be a single nonnegative finite numeric value.
+susie_rss, control, qc_eigen_tol_abs = c(0.5, 0.5): error: qc_eigen_tol_abs must be a single nonnegative finite numeric value.
+susie_rss, control, qc_eigen_tol_abs = NULL: error: qc_eigen_tol_abs must be a single nonnegative finite numeric value.
+susie_rss, control, artifact_threshold = TRUE: error: artifact_threshold must be a single finite numeric value in [0, 1].
+susie_rss, control, artifact_threshold = FALSE: error: artifact_threshold must be a single finite numeric value in [0, 1].
+susie_rss, control, artifact_threshold = "0.5": error: artifact_threshold must be a single finite numeric value in [0, 1].
+susie_rss, control, artifact_threshold = c(0.5, 0.5): error: artifact_threshold must be a single finite numeric value in [0, 1].
+susie_rss, control, artifact_threshold = NULL: error: artifact_threshold must be a single finite numeric value in [0, 1].
+susie_rss, control, sensitivity_threshold = TRUE: error: sensitivity_threshold must be a single nonnegative finite numeric value.
+susie_rss, control, sensitivity_threshold = FALSE: error: sensitivity_threshold must be a single nonnegative finite numeric value.
+susie_rss, control, sensitivity_threshold = "0.5": error: sensitivity_threshold must be a single nonnegative finite numeric value.
+susie_rss, control, sensitivity_threshold = c(0.5, 0.5): error: sensitivity_threshold must be a single nonnegative finite numeric value.
+susie_rss, control, sensitivity_threshold = NULL: error: sensitivity_threshold must be a single nonnegative finite numeric value.
+susie_rss, control, r_tol = TRUE: error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control, r_tol = FALSE: error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control, r_tol = "0.5": error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control, r_tol = c(0.5, 0.5): error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control, r_tol = NULL: error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control, r_tol = NA_real_: error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control, r_tol = numeric(0): error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control, r_tol = c(a = 0.5): no error, pip sum 1
+susie_rss, control, check_input = TRUE: no error, pip sum 1
+susie_rss, control, check_input = FALSE: no error, pip sum 1
+susie_rss, control, check_input = "0.5": error: check_input must be TRUE or FALSE.
+susie_rss, control, check_input = c(0.5, 0.5): error: check_input must be TRUE or FALSE.
+susie_rss, control, check_input = NULL: error: check_input must be TRUE or FALSE.
+susie_rss, control, check_prior = TRUE: no error, pip sum 1
+susie_rss, control, check_prior = FALSE: no error, pip sum 1
+susie_rss, control, check_prior = "0.5": error: check_prior must be TRUE or FALSE.
+susie_rss, control, check_prior = c(0.5, 0.5): error: check_prior must be TRUE or FALSE.
+susie_rss, control, check_prior = NULL: error: check_prior must be TRUE or FALSE.
+susie_rss, control list, mixture_reference_p = TRUE: error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control list, mixture_reference_p = FALSE: error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control list, mixture_reference_p = "0.5": error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control list, mixture_reference_p = c(0.5, 0.5): error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control list, mixture_reference_p = NULL: error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control list, mixture_reference_p = NA_real_: error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control list, mixture_reference_p = numeric(0): error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control list, mixture_reference_p = c(a = 0.5): no error, pip sum 1
+susie_rss, control list, qc_eigen_tol_rel = TRUE: error: qc_eigen_tol_rel must be a single nonnegative finite numeric value.
+susie_rss, control list, qc_eigen_tol_rel = FALSE: error: qc_eigen_tol_rel must be a single nonnegative finite numeric value.
+susie_rss, control list, qc_eigen_tol_rel = "0.5": error: qc_eigen_tol_rel must be a single nonnegative finite numeric value.
+susie_rss, control list, qc_eigen_tol_rel = c(0.5, 0.5): error: qc_eigen_tol_rel must be a single nonnegative finite numeric value.
+susie_rss, control list, qc_eigen_tol_rel = NULL: error: qc_eigen_tol_rel must be a single nonnegative finite numeric value.
+susie_rss, control list, qc_eigen_tol_abs = TRUE: error: qc_eigen_tol_abs must be a single nonnegative finite numeric value.
+susie_rss, control list, qc_eigen_tol_abs = FALSE: error: qc_eigen_tol_abs must be a single nonnegative finite numeric value.
+susie_rss, control list, qc_eigen_tol_abs = "0.5": error: qc_eigen_tol_abs must be a single nonnegative finite numeric value.
+susie_rss, control list, qc_eigen_tol_abs = c(0.5, 0.5): error: qc_eigen_tol_abs must be a single nonnegative finite numeric value.
+susie_rss, control list, qc_eigen_tol_abs = NULL: error: qc_eigen_tol_abs must be a single nonnegative finite numeric value.
+susie_rss, control list, artifact_threshold = TRUE: error: artifact_threshold must be a single finite numeric value in [0, 1].
+susie_rss, control list, artifact_threshold = FALSE: error: artifact_threshold must be a single finite numeric value in [0, 1].
+susie_rss, control list, artifact_threshold = "0.5": error: artifact_threshold must be a single finite numeric value in [0, 1].
+susie_rss, control list, artifact_threshold = c(0.5, 0.5): error: artifact_threshold must be a single finite numeric value in [0, 1].
+susie_rss, control list, artifact_threshold = NULL: error: artifact_threshold must be a single finite numeric value in [0, 1].
+susie_rss, control list, sensitivity_threshold = TRUE: error: sensitivity_threshold must be a single nonnegative finite numeric value.
+susie_rss, control list, sensitivity_threshold = FALSE: error: sensitivity_threshold must be a single nonnegative finite numeric value.
+susie_rss, control list, sensitivity_threshold = "0.5": error: sensitivity_threshold must be a single nonnegative finite numeric value.
+susie_rss, control list, sensitivity_threshold = c(0.5, 0.5): error: sensitivity_threshold must be a single nonnegative finite numeric value.
+susie_rss, control list, sensitivity_threshold = NULL: error: sensitivity_threshold must be a single nonnegative finite numeric value.
+susie_rss, control list, r_tol = TRUE: error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control list, r_tol = FALSE: error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control list, r_tol = "0.5": error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control list, r_tol = c(0.5, 0.5): error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control list, r_tol = NULL: error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control list, r_tol = NA_real_: error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control list, r_tol = numeric(0): error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control list, r_tol = c(a = 0.5): no error, pip sum 1
+susie_rss, control list, check_input = TRUE: no error, pip sum 1
+susie_rss, control list, check_input = FALSE: no error, pip sum 1
+susie_rss, control list, check_input = "0.5": error: check_input must be TRUE or FALSE.
+susie_rss, control list, check_input = c(0.5, 0.5): error: check_input must be TRUE or FALSE.
+susie_rss, control list, check_input = NULL: error: check_input must be TRUE or FALSE.
+susie_rss, control list, check_prior = TRUE: no error, pip sum 1
+susie_rss, control list, check_prior = FALSE: no error, pip sum 1
+susie_rss, control list, check_prior = "0.5": error: check_prior must be TRUE or FALSE.
+susie_rss, control list, check_prior = c(0.5, 0.5): error: check_prior must be TRUE or FALSE.
+susie_rss, control list, check_prior = NULL: error: check_prior must be TRUE or FALSE.
+susie_get_cs: no error
+susie_get_cs, min_abs_corr = TRUE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, min_abs_corr = FALSE: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, min_abs_corr = "0.5": error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, min_abs_corr = c(0.5, 0.5): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, min_abs_corr = NULL: no error
+susie_get_cs, min_abs_corr = NA_real_: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, min_abs_corr = numeric(0): error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, min_abs_corr = c(a = 0.5): no error
+susie_get_cs, median_abs_corr = TRUE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, median_abs_corr = FALSE: error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, median_abs_corr = "0.5": error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, median_abs_corr = c(0.5, 0.5): error: median_abs_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, median_abs_corr = NULL: no error
+susie_get_cs, cs_extension_corr = TRUE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, cs_extension_corr = FALSE: error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, cs_extension_corr = "0.5": error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, cs_extension_corr = c(0.5, 0.5): error: cs_extension_corr must be NULL or a single numeric value in [0, 1].
+susie_get_cs, cs_extension_corr = NULL: no error
+susie_get_cs, n_purity = TRUE: error: n_purity must be "auto" or a number
+susie_get_cs, n_purity = FALSE: error: n_purity must be "auto" or a number
+susie_get_cs, n_purity = "0.5": error: n_purity must be "auto" or a number
+susie_get_cs, n_purity = c(0.5, 0.5): error: n_purity must be "auto" or a number
+susie_get_cs, n_purity = NULL: error: n_purity must be "auto" or a number
+susie, model_init: no error, pip sum 2
+susie, model_init, V = TRUE: error: length(model_init$V) (1) does not equal nrow(model_init$alpha) (2)
+susie, model_init, V = FALSE: error: length(model_init$V) (1) does not equal nrow(model_init$alpha) (2)
+susie, model_init, V = "0.5": error: model_init$V contains NA/Inf values
+susie, model_init, V = c(0.5, 0.5): no error, pip sum 2
+susie, model_init, V = NULL: error: non-numeric argument to mathematical function
+susie, model_init, V = numeric(0): error: length(model_init$V) (0) does not equal nrow(model_init$alpha) (2)
+susie, model_init, sigma2 = TRUE: error: model_init$sigma2 must be numeric
+susie, model_init, sigma2 = FALSE: error: model_init$sigma2 must be numeric
+susie, model_init, sigma2 = "0.5": error: model_init$sigma2 contains NA/Inf
+susie, model_init, sigma2 = c(0.5, 0.5): error: the condition has length > 1
+susie, model_init, sigma2 = NULL: error: replacement has length zero
+susie, model_init, sigma2 = numeric(0): error: argument is of length zero
+susie_post_outcome_configuration: no error
+susie_post_outcome_configuration, prob_thresh = TRUE: error: `prob_thresh` must be a single numeric in [0, 1].
+susie_post_outcome_configuration, prob_thresh = FALSE: error: `prob_thresh` must be a single numeric in [0, 1].
+susie_post_outcome_configuration, prob_thresh = "0.5": error: `prob_thresh` must be a single numeric in [0, 1].
+susie_post_outcome_configuration, prob_thresh = c(0.5, 0.5): error: `prob_thresh` must be a single numeric in [0, 1].
+susie_post_outcome_configuration, prob_thresh = NULL: error: `prob_thresh` must be a single numeric in [0, 1].
+susie_post_outcome_configuration, single_effect_lfsr_cutoff = TRUE: error: `single_effect_lfsr_cutoff` must be a single numeric in [0, 1].
+susie_post_outcome_configuration, single_effect_lfsr_cutoff = FALSE: error: `single_effect_lfsr_cutoff` must be a single numeric in [0, 1].
+susie_post_outcome_configuration, single_effect_lfsr_cutoff = "0.5": error: `single_effect_lfsr_cutoff` must be a single numeric in [0, 1].
+susie_post_outcome_configuration, single_effect_lfsr_cutoff = c(0.5, 0.5): error: `single_effect_lfsr_cutoff` must be a single numeric in [0, 1].
+susie_post_outcome_configuration, single_effect_lfsr_cutoff = NULL: error: `single_effect_lfsr_cutoff` must be a single numeric in [0, 1].
+susie_post_outcome_configuration, p1 = TRUE: error: `p1` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p1 = FALSE: error: `p1` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p1 = "0.5": error: `p1` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p1 = c(0.5, 0.5): error: `p1` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p1 = NULL: error: `p1` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p2 = TRUE: error: `p2` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p2 = FALSE: error: `p2` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p2 = "0.5": error: `p2` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p2 = c(0.5, 0.5): error: `p2` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p2 = NULL: error: `p2` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p12 = TRUE: error: `p12` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p12 = FALSE: error: `p12` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p12 = "0.5": error: `p12` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p12 = c(0.5, 0.5): error: `p12` must be a single numeric in (0, 1).
+susie_post_outcome_configuration, p12 = NULL: error: `p12` must be a single numeric in (0, 1).
+summary.susie_post_outcome_configuration: no error
+summary.susie_post_outcome_configuration, prob_thresh = TRUE: error: `prob_thresh` must be a single numeric in [0, 1].
+summary.susie_post_outcome_configuration, prob_thresh = FALSE: error: `prob_thresh` must be a single numeric in [0, 1].
+summary.susie_post_outcome_configuration, prob_thresh = "0.5": error: `prob_thresh` must be a single numeric in [0, 1].
+summary.susie_post_outcome_configuration, prob_thresh = c(0.5, 0.5): error: `prob_thresh` must be a single numeric in [0, 1].
+summary.susie_post_outcome_configuration, prob_thresh = NULL: error: `prob_thresh` must be a single numeric in [0, 1].
+summary.susie_post_outcome_configuration, ambiguous_lower = TRUE: error: `ambiguous_lower` must be a single numeric in [0, prob_thresh].
+summary.susie_post_outcome_configuration, ambiguous_lower = FALSE: error: `ambiguous_lower` must be a single numeric in [0, prob_thresh].
+summary.susie_post_outcome_configuration, ambiguous_lower = "0.5": error: `ambiguous_lower` must be a single numeric in [0, prob_thresh].
+summary.susie_post_outcome_configuration, ambiguous_lower = c(0.5, 0.5): error: `ambiguous_lower` must be a single numeric in [0, prob_thresh].
+summary.susie_post_outcome_configuration, ambiguous_lower = NULL: error: `ambiguous_lower` must be a single numeric in [0, prob_thresh].
+slot_prior_betabinom: no error
+slot_prior_betabinom, a_beta = TRUE: error: is.numeric(a_beta) is not TRUE
+slot_prior_betabinom, a_beta = FALSE: error: is.numeric(a_beta) is not TRUE
+slot_prior_betabinom, a_beta = "0.5": error: is.numeric(a_beta) is not TRUE
+slot_prior_betabinom, a_beta = c(0.5, 0.5): error: length(a_beta) == 1 is not TRUE
+slot_prior_betabinom, a_beta = NULL: no error
+slot_prior_betabinom, b_beta = TRUE: error: is.numeric(b_beta) is not TRUE
+slot_prior_betabinom, b_beta = FALSE: error: is.numeric(b_beta) is not TRUE
+slot_prior_betabinom, b_beta = "0.5": error: is.numeric(b_beta) is not TRUE
+slot_prior_betabinom, b_beta = c(0.5, 0.5): error: length(b_beta) == 1 is not TRUE
+slot_prior_betabinom, b_beta = NULL: no error
+slot_prior_poisson: no error
+slot_prior_poisson, nu = TRUE: error: is.numeric(nu) is not TRUE
+slot_prior_poisson, nu = FALSE: error: is.numeric(nu) is not TRUE
+slot_prior_poisson, nu = "0.5": error: is.numeric(nu) is not TRUE
+slot_prior_poisson, nu = c(0.5, 0.5): error: length(nu) == 1 is not TRUE
+slot_prior_poisson, nu = NULL: no error
+slot_prior_poisson, C, C = TRUE: error: is.numeric(C) is not TRUE
+slot_prior_poisson, C, C = FALSE: error: is.numeric(C) is not TRUE
+slot_prior_poisson, C, C = "0.5": error: is.numeric(C) is not TRUE
+slot_prior_poisson, C, C = c(0.5, 0.5): error: length(C) == 1 is not TRUE
+slot_prior_poisson, C, C = NULL: error: is.numeric(C) is not TRUE
+susie, null_weight = TRUE & prior_tol = -1: error: Null weight must be numeric.
+susie, null_weight = TRUE & estimate_prior_method = "bogus": error: 'arg' should be one of “optim”, “EM”, “simple”
+susie, residual_variance = TRUE & prior_tol = -1: error: prior_tol must be non-negative.
+susie, residual_variance = TRUE & null_weight = TRUE: error: Null weight must be numeric.
+susie, min_abs_corr = TRUE & prior_tol = -1: error: prior_tol must be non-negative.
+susie, median_abs_corr = TRUE & max_iter = -5: error: invalid 'times' argument
+susie_rss, R_finite = "0.5" & prior_tol = -1: error: R_finite must be NULL, FALSE, TRUE, or positive numeric value(s).
+susie_rss, R_finite = "0.5" & null_weight = TRUE: error: R_finite must be NULL, FALSE, TRUE, or positive numeric value(s).
+susie_rss, NIG, n = TRUE & prior_tol = -1: error: estimate_residual_method = "NIG" requires a valid sample size `n` (got n = TRUE). For susie_rss(), pass `n` explicitly.
+susie_rss, NIG, n = TRUE & null_weight = TRUE: error: estimate_residual_method = "NIG" requires a valid sample size `n` (got n = TRUE). For susie_rss(), pass `n` explicitly.
+susie_rss, two panels, n = "0.5" & null_weight = TRUE: error: Sample size 'n' is required for multi-panel mode.
+susie_rss, two panels, n = "0.5" & R_mismatch = "bogus": error: 'arg' should be one of “none”, “eb”, “eb_mix”, “eb_ser_init”, “eb_force_init”, “eb_no_init”
+susie_rss, bhat, bhat = TRUE & null_weight = TRUE: error: bhat and shat must be numeric.
+susie_rss, bhat, bhat = TRUE & prior_tol = -1: error: bhat and shat must be numeric.
+susie_rss_lambda, prior_variance = TRUE & prior_tol = -1: error: prior_tol must be non-negative.
+susie_rss_lambda, prior_variance = TRUE & null_weight = TRUE: error: Null weight must be numeric.
+susie_rss, control, r_tol = TRUE & mixture_reference_p = 2: error: mixture_reference_p must be a single finite numeric value in (0, 1].
+susie_rss, control, artifact_threshold = TRUE & r_tol = -1: error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control, check_input = "0.5" & r_tol = -1: error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, control, check_prior = NULL & check_input = "0.5": error: check_input must be TRUE or FALSE.
+susie_get_cs, min_abs_corr = TRUE & Xcorr = R: error: Only one of X or Xcorr should be specified
+susie_get_cs, median_abs_corr = TRUE & min_abs_corr = 2: error: min_abs_corr must be NULL or a single numeric value in [0, 1].
+susie, X = X > 0 & unmappable_effects = "bogus": error: 'arg' should be one of “none”, “inf”, “ash”, “ash_filter_archived”
+susie_rss, X, X = X > 0 & R_finite = "0.5": error: R_finite must be NULL, FALSE, TRUE, or positive numeric value(s).
+susie_rss, X, X = X > 0 & R_mismatch = "bogus": error: 'arg' should be one of “none”, “eb”, “eb_mix”, “eb_ser_init”, “eb_force_init”, “eb_no_init”
+susie_rss, R = list(R, abs(R) > 0.5) & n = NULL: error: Sample size 'n' is required for multi-panel mode.
+susie_rss, R = list(R, R[, -1]) & n = TRUE: error: Each element of R list must be square.
+susie_rss, n = "50" & R_finite = "0.5": error: non-numeric argument to binary operator
+susie_rss, two panels, z = rep(TRUE, 10) & z_method = "score": error: z must be numeric.
+susie_rss, z = rep("0.5", 10) & z_method = "score": error: z must be numeric.
+susie_rss, one panel, z = rep("0.5", 10) & z_method = "score": error: non-numeric argument to binary operator
+susie_rss, two panels, z = rep("0.5", 10) & z_method = "score": error: non-numeric argument to binary operator
+susie_rss, control list, mismatch_estimator = "bogus" & r_tol = TRUE: error: 'arg' should be one of “mle”, “map”
+susie_rss, estimate_prior_method = "bogus" & control = list(r_tol = TRUE): error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, estimate_residual_method = "bogus" & control = susie_rss_control(r_tol = TRUE): error: r_tol must be a single nonnegative finite numeric value.
+susie_rss, estimate_residual_method = "bogus" & control = list(r_tol = TRUE): error: 'arg' should be one of “MoM”, “MLE”, “NIG”
+susie_rss, R = abs(R) > 0.5 & maf = rep(0.3, 10): no error, pip sum 1.99179
+susie_rss, R = matrix(as.character(R), 10) & maf = rep(0.3, 10): error: non-numeric argument to binary operator
+susie_rss, no n, R = abs(R) > 0.5 & maf = rep(0.3, 10): error: XtX must be a numeric dense or sparse matrix.
+susie_rss, no n, R = matrix(as.character(R), 10) & maf = rep(0.3, 10): error: XtX must be a numeric dense or sparse matrix.
+susie_rss, X, X = X > 0 & maf = rep(0.3, 10): error: X must be a numeric matrix.
+susie_rss_lambda, X, X = matrix(as.character(X), 50) & null_weight = TRUE: error: Null weight must be numeric.
+names of null_weight: kept in pi by susie; pi by susie_ss; pi by susie_rss; pi and single_panel_fits by susie_rss, one panel; pi and single_panel_fits by susie_rss, two panels; pi by susie_rss_lambda; pi by susie_trendfilter; pi by susie_auto; pi by susie_rss, no n; pi by susie_rss, bhat; pi by susie_rss, X; pi by susie_rss_lambda, X
+names of scaled_prior_variance: kept in V by susie; V by susie_ss; V by susie_rss; V and single_panel_fits by susie_rss, one panel; V and single_panel_fits by susie_rss, two panels; V by susie_trendfilter; V by susie_ss, NIG; V by susie_rss, NIG; V by susie_rss, bhat; V by susie_rss, X
+names of prior_variance: kept in V by susie_rss_lambda; V by susie_rss_lambda, X
+names of residual_variance: dropped in 15 calls
+names of residual_variance_upperbound: dropped in 15 calls
+names of residual_variance_lowerbound: dropped in 17 calls
+names of prior_tol: dropped in 17 calls
+names of tol: dropped in 17 calls
+names of coverage: kept in sets by susie; sets by susie_ss; sets by susie_rss; sets and single_panel_fits by susie_rss, one panel; sets and single_panel_fits by susie_rss, two panels; sets by susie_rss_lambda; sets by susie_trendfilter; sets by susie_auto; sets by susie_ss, NIG; sets by susie_rss, NIG; sets by susie_rss, no n; sets by susie_rss, bhat; sets by susie_rss, X; sets by susie_rss_lambda, X; requested_coverage by susie_get_cs
+names of min_abs_corr: dropped in 18 calls
+names of median_abs_corr: dropped in 18 calls
+names of greedy_lbf_cutoff: dropped in 17 calls
+names of cs_extension_corr: dropped in 18 calls
+names of n_purity: dropped in 18 calls
+names of n: dropped in 15 calls
+names of R_finite: dropped in 10 calls
+names of maf: dropped in 14 calls
+names of prior_variance_grid: dropped in 16 calls
+names of mixture_weights: dropped in 16 calls
+names of mixture_reference_p: dropped in 4 calls
+names of qc_eigen_tol_rel: dropped in 4 calls
+names of qc_eigen_tol_abs: dropped in 4 calls
+names of artifact_threshold: dropped in 4 calls
+names of sensitivity_threshold: dropped in 4 calls
+names of r_tol: dropped in 8 calls

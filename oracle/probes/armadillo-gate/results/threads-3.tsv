@@ -1,0 +1,117 @@
+caisa n=60 p=20 K=25	beta	c945c5c0f02768d5fda8acd945c0b562
+caisa n=60 p=20 K=25	sigma2	a13d0e8be12dc63c0f7fbdc5d6c90e4b
+caisa n=60 p=20 K=25	pi	8d4157233346b41c2e939bb608c66ddf
+caisa n=60 p=20 K=25	iter	6a5e06cc8a995a2e6290ca40033d20b9
+caisa n=60 p=20 K=25	varobj	8f033c28226e7987ba216fbb017ee11f
+caisa n=20 p=30 K=10	beta	84278ab3012573cbbc5b0a03ca55f9e1
+caisa n=20 p=30 K=10	sigma2	3e19e51d8f574e4ee8c697746f2ead85
+caisa n=20 p=30 K=10	pi	df8225e7cd26805f339c3cbb86cbb7b3
+caisa n=20 p=30 K=10	iter	6a5e06cc8a995a2e6290ca40033d20b9
+caisa n=20 p=30 K=10	varobj	775c5c3b31e6ad09d76cdef73d078ca8
+caisa n=60 p=20 K=319	beta	be8bcc57806e46a0c04503fdd34b1ab1
+caisa n=60 p=20 K=319	sigma2	6ecbf9937853b2d3ddbdf96e4b86965e
+caisa n=60 p=20 K=319	pi	c1a4196ed769498cf7434401137bb54b
+caisa n=60 p=20 K=319	iter	6a5e06cc8a995a2e6290ca40033d20b9
+caisa n=60 p=20 K=319	varobj	24c1e08cd0026ddde363e661c3812040
+caisa n=60 p=20 K=320	beta	35cc540ce9c2b1062dbdb8f0c1973012
+caisa n=60 p=20 K=320	sigma2	128f5a4e477ad2a63c8a37c5c5e8d50b
+caisa n=60 p=20 K=320	pi	207b766cacd6afcd6a7455f38d583e2b
+caisa n=60 p=20 K=320	iter	6a5e06cc8a995a2e6290ca40033d20b9
+caisa n=60 p=20 K=320	varobj	570267ae86b189770c44675784a6cdc2
+caisa n=60 p=20 K=700	beta	bc028032a5a086a7615c71931e969ac3
+caisa n=60 p=20 K=700	sigma2	796d9d265ee34873239de1099c4c49a7
+caisa n=60 p=20 K=700	pi	efb32f7796354ac738ec79890e439ea9
+caisa n=60 p=20 K=700	iter	6a5e06cc8a995a2e6290ca40033d20b9
+caisa n=60 p=20 K=700	varobj	00a0fb2261f33174ae3e75f3a3fec1e4
+caisa n=500 p=400 K=25	beta	0aaeef1960b42158cea6c8d805723d13
+caisa n=500 p=400 K=25	sigma2	8a278745bc7e2d7010fbb388df9cc1a2
+caisa n=500 p=400 K=25	pi	416114a05ba33c2eb516a834c30c15a2
+caisa n=500 p=400 K=25	iter	6a5e06cc8a995a2e6290ca40033d20b9
+caisa n=500 p=400 K=25	varobj	008fa322a8c1a1ab7999ba47b2ef3d58
+caisa n=60 p=20 K=25 indep_q	beta	0cdf1385a933bf07c86ac3bfdf276499
+caisa n=60 p=20 K=25 indep_q	sigma2	584cf7dac5a88adfbb520c4a4deb0c75
+caisa n=60 p=20 K=25 indep_q	pi	6355c0bbb31a8fb749cbbc6e1e74445e
+caisa n=60 p=20 K=25 indep_q	iter	6a5e06cc8a995a2e6290ca40033d20b9
+caisa n=60 p=20 K=25 indep_q	varobj	c6b5e68d09ca50b5f63f5dd259755bad
+rss n=60 p=20 K=25	mu1	6805ed1526b7736555e26bd9a3109711
+rss n=60 p=20 K=25	sigma2_1	daec90d607bc8b9c90585c347b25d034
+rss n=60 p=20 K=25	w1	6d78e2f877de33fd0ca7f43fd3b02e1c
+rss n=60 p=20 K=25	w0	835b341d15f0de02f360fd8c545ba06e
+rss n=60 p=20 K=25	sigma2_e	b38bff3a1355aa332b227d1c99ca6a73
+rss n=60 p=20 K=25	iter	8f54f3a26b401c6c816e844a3c46aee3
+rss n=60 p=20 K=25	ELBO	dca93b937ea49f96626b7cb70f647af6
+rss n=60 p=20 K=25	varobj	944ccf99bdacdd4aee6b816fc7967912
+rss n=60 p=3 K=9	mu1	55d6201ac5859d12d02ac7b30fb7c98b
+rss n=60 p=3 K=9	sigma2_1	402ea26296124d42fa98c185212bc844
+rss n=60 p=3 K=9	w1	f307d124f89028ae37b37c613d968bd4
+rss n=60 p=3 K=9	w0	e0d39e01be54b6fa7cdaae85aaeb8bc3
+rss n=60 p=3 K=9	sigma2_e	6f57451ad38d1f4190399deeeed3dc6d
+rss n=60 p=3 K=9	iter	8f54f3a26b401c6c816e844a3c46aee3
+rss n=60 p=3 K=9	ELBO	4bc179ece59ce4a68cddf7e21f987656
+rss n=60 p=3 K=9	varobj	62603e664bd94dd692a3154f4a2cf942
+rss n=60 p=20 K=319	mu1	7b7ae3979d303c34f05d14799b3fb69c
+rss n=60 p=20 K=319	sigma2_1	4f3b54c1d3c052b87b4a8dd025153d3c
+rss n=60 p=20 K=319	w1	8f6e3baa3ce2c4eaa969f7ac23f6829c
+rss n=60 p=20 K=319	w0	19a459c5dd9649624ab0101c67563b39
+rss n=60 p=20 K=319	sigma2_e	55e59a05ec5c5c811a2281cb3c502ba5
+rss n=60 p=20 K=319	iter	8f54f3a26b401c6c816e844a3c46aee3
+rss n=60 p=20 K=319	ELBO	b3e780a99b7af53162c5557c58a1f9d5
+rss n=60 p=20 K=319	varobj	81169a4c19d6fb7a4e2de6e27af78902
+rss n=60 p=20 K=320	mu1	7a2d3c22b04545a2cd33a91081e0a605
+rss n=60 p=20 K=320	sigma2_1	3a101aca28e2fb58a3a9b5af41a8406a
+rss n=60 p=20 K=320	w1	788907d9a93a85c37a7af76d8287fbf7
+rss n=60 p=20 K=320	w0	d0dc946d2759eab0d1a2585184dea47c
+rss n=60 p=20 K=320	sigma2_e	5eae513c872a05459086164ee768481f
+rss n=60 p=20 K=320	iter	8f54f3a26b401c6c816e844a3c46aee3
+rss n=60 p=20 K=320	ELBO	a32b1d13b62af175aae34e789e68c840
+rss n=60 p=20 K=320	varobj	88993880bf43a45fc4c04016b661b691
+rss n=60 p=20 K=700	mu1	59b6d89444864fae0a44ab82b32c084c
+rss n=60 p=20 K=700	sigma2_1	7443d7a1800d9a8e92947e53ccee471c
+rss n=60 p=20 K=700	w1	7f8208d9542361cad908cd83c207f871
+rss n=60 p=20 K=700	w0	00f64b17e19565523b8fbec80872e0c0
+rss n=60 p=20 K=700	sigma2_e	02d085246e5a1b6eb7fd109112f84aee
+rss n=60 p=20 K=700	iter	8f54f3a26b401c6c816e844a3c46aee3
+rss n=60 p=20 K=700	ELBO	b3f90fba2029db0dde35d6eb43c3fa4f
+rss n=60 p=20 K=700	varobj	f2c4b576aedd4ef9856dbb5b38089e71
+rss n=500 p=400 K=25	mu1	a40f3bdda4795396bdbdd8d816f48f52
+rss n=500 p=400 K=25	sigma2_1	9d35f1fda2c56c1ca3905344e92bfdf2
+rss n=500 p=400 K=25	w1	ddcbc2e87849a5c6fcbd611c50b82f2e
+rss n=500 p=400 K=25	w0	8bcfa702b0a751f0b5ed1f324a48fb40
+rss n=500 p=400 K=25	sigma2_e	0140c2d999fdabd4e16721f99fd74d83
+rss n=500 p=400 K=25	iter	8f54f3a26b401c6c816e844a3c46aee3
+rss n=500 p=400 K=25	ELBO	d971b07cce44a62c4467d02484bb2cb6
+rss n=500 p=400 K=25	varobj	bd60b1249b84afd8558b7442daf20c7c
+rss n=700 p=330 K=5	mu1	dda6d789dcea899592179ad16ee6b4c9
+rss n=700 p=330 K=5	sigma2_1	acbd33b85fab905d5d8b2ddb91629fb6
+rss n=700 p=330 K=5	w1	98e7fb00cc839d595f43be642ed3a05d
+rss n=700 p=330 K=5	w0	b4156052691a044f3180ccd91173d304
+rss n=700 p=330 K=5	sigma2_e	1e15a9d8971bdfb87daebe68d1d7a1c9
+rss n=700 p=330 K=5	iter	8f54f3a26b401c6c816e844a3c46aee3
+rss n=700 p=330 K=5	ELBO	17375c3a9ed61bb5d5529337238d16ea
+rss n=700 p=330 K=5	varobj	67a5c353281b33e7b20ab4739938fffc
+rss n=60 p=20 K=320 no-elbo	mu1	91c1465bd4de0bf1a46ec120fcbe4554
+rss n=60 p=20 K=320 no-elbo	sigma2_1	d19c8589c0c3b9de91b5c1bc94204309
+rss n=60 p=20 K=320 no-elbo	w1	0e0446b8bbf97d01b112d1c1d05ac071
+rss n=60 p=20 K=320 no-elbo	w0	0743a4c540d8709b774f31d8e85b22ce
+rss n=60 p=20 K=320 no-elbo	sigma2_e	e912c81faef6ab1510f71d8656a67d1b
+rss n=60 p=20 K=320 no-elbo	iter	8f54f3a26b401c6c816e844a3c46aee3
+rss n=60 p=20 K=320 no-elbo	ELBO	7dea362b3fac8e00956a4952a3d4f474
+rss n=60 p=20 K=320 no-elbo	varobj	cea67ffae620e6410ed0590dc6ec9b92
+rss n=60 p=20 K=700 no-elbo	mu1	49c632e1c82003d4042d4fcd2ca1f11a
+rss n=60 p=20 K=700 no-elbo	sigma2_1	5c00b511dd9058cdb1f22514ed7d2ea1
+rss n=60 p=20 K=700 no-elbo	w1	2c67d10407c51292058590acbb5fec02
+rss n=60 p=20 K=700 no-elbo	w0	f2a4983e87afc7766dc2e4ab535905cd
+rss n=60 p=20 K=700 no-elbo	sigma2_e	c599e25e1219c78cde37f3422766d6fd
+rss n=60 p=20 K=700 no-elbo	iter	8f54f3a26b401c6c816e844a3c46aee3
+rss n=60 p=20 K=700 no-elbo	ELBO	7dea362b3fac8e00956a4952a3d4f474
+rss n=60 p=20 K=700 no-elbo	varobj	cea67ffae620e6410ed0590dc6ec9b92
+rss n=60 p=20 K=25 standardize	mu1	babfb627f9371602f72b308fbe5ac323
+rss n=60 p=20 K=25 standardize	sigma2_1	e9c8e9702765d5b51d269f81bd4132a4
+rss n=60 p=20 K=25 standardize	w1	8e49d6c8e6b10d9f022c6ccd652f516c
+rss n=60 p=20 K=25 standardize	w0	aac383f8d65cae1c16afef87663d58aa
+rss n=60 p=20 K=25 standardize	sigma2_e	f2ac9f539ae59f50f90e0a91a7ab9398
+rss n=60 p=20 K=25 standardize	iter	8f54f3a26b401c6c816e844a3c46aee3
+rss n=60 p=20 K=25 standardize	ELBO	aaabf37adfaf16e7c5fad533859e463b
+rss n=60 p=20 K=25 standardize	varobj	cdce15d090a10dcf109641831089ff36
+random_order	first	38f5efaeb1b04023ff6c5b7744ca8563
+random_order	second	257de55d861d6e7bc7b8a831827b83f4

@@ -1,0 +1,80 @@
+id	n	tol	rank	warned	source	md5
+xtx_raw_3x10	10	-1	3	1	crossprod of a 3 by 10 normal matrix	178b51a2cebf2e8ce5b7cf0ec72d8bbd
+xtx_std_3x10	10	-1	2	1	crossprod(scale(Z)), Z 3 by 10	2e5918c7e019834939688bf9290a87a4
+xtx_raw_10x30	30	-1	10	1	crossprod of a 10 by 30 normal matrix	073deedd0e283a16a3ecfbcbc90a0290
+xtx_std_10x30	30	-1	9	1	crossprod(scale(Z)), Z 10 by 30	f4681e4d85517da9d2b65ea4aa5cc4b6
+xtx_raw_20x63	63	-1	20	1	crossprod of a 20 by 63 normal matrix	6a3149585224b36641d7e70697321c28
+xtx_std_20x63	63	-1	19	1	crossprod(scale(Z)), Z 20 by 63	503813b740cae1a0c927ccb041606c2c
+xtx_raw_20x64	64	-1	20	1	crossprod of a 20 by 64 normal matrix	72b3d11553f08e98e3930a6f91ea3ee6
+xtx_std_20x64	64	-1	19	1	crossprod(scale(Z)), Z 20 by 64	d0cfa653514b8f960ce2054aad3777d2
+xtx_raw_20x65	65	-1	20	1	crossprod of a 20 by 65 normal matrix	0adf93248f53ef8be83986a2a9956c74
+xtx_std_20x65	65	-1	19	1	crossprod(scale(Z)), Z 20 by 65	58ca76b2d7dfb2dccbaaa4cc64b5193d
+xtx_raw_40x128	128	-1	40	1	crossprod of a 40 by 128 normal matrix	3b53e92e47b8520192fe1818f174095a
+xtx_std_40x128	128	-1	39	1	crossprod(scale(Z)), Z 40 by 128	e251ed82f4cfd8c5b38bb6e68f3e1817
+xtx_raw_40x129	129	-1	40	1	crossprod of a 40 by 129 normal matrix	ba0088e810341f038b26ea9ed039c0d9
+xtx_std_40x129	129	-1	39	1	crossprod(scale(Z)), Z 40 by 129	d1e1d12af245f94cd53b5d8d2845b6a6
+xtx_raw_63x100	100	-1	63	1	crossprod of a 63 by 100 normal matrix	470fd82abc95e0a2e3ffb266c3c3a03d
+xtx_std_63x100	100	-1	62	1	crossprod(scale(Z)), Z 63 by 100	af01b93f91880cbf510a33ace40b66ac
+xtx_raw_64x100	100	-1	64	1	crossprod of a 64 by 100 normal matrix	19228ef729ee05938edd9bb6e11222f4
+xtx_std_64x100	100	-1	63	1	crossprod(scale(Z)), Z 64 by 100	d83c75f9791ebe3aa55478dfa5cd1462
+xtx_raw_65x100	100	-1	65	1	crossprod of a 65 by 100 normal matrix	817993931cc299cb4c07c50253363b97
+xtx_std_65x100	100	-1	64	1	crossprod(scale(Z)), Z 65 by 100	9c250aaad38ecb358ea5f11f9264763a
+xtx_raw_63x200	200	-1	63	1	crossprod of a 63 by 200 normal matrix	c747ee0b15e132f107657be93a0cd02d
+xtx_std_63x200	200	-1	62	1	crossprod(scale(Z)), Z 63 by 200	b3a7f15d5cd642565032a0e8356ee933
+xtx_raw_64x200	200	-1	64	1	crossprod of a 64 by 200 normal matrix	52d5ab9abf1b468a971ac501434ac6c3
+xtx_std_64x200	200	-1	63	1	crossprod(scale(Z)), Z 64 by 200	b6e1cfa39ed37cf2cee59acc7f5b8c2e
+xtx_raw_65x200	200	-1	65	1	crossprod of a 65 by 200 normal matrix	1f9c7e993dcbab183d08b48c2f024cf0
+xtx_std_65x200	200	-1	64	1	crossprod(scale(Z)), Z 65 by 200	6c92a41afbf2631daa7b4a53f31d4959
+xtx_raw_127x200	200	-1	127	1	crossprod of a 127 by 200 normal matrix	a77c65ad40a813944547f99a97e2ee27
+xtx_std_127x200	200	-1	126	1	crossprod(scale(Z)), Z 127 by 200	3580c5997e1a3796a762061aa850040d
+xtx_raw_128x200	200	-1	128	1	crossprod of a 128 by 200 normal matrix	d51c9118d5c146bd923818b1350fe5f5
+xtx_std_128x200	200	-1	127	1	crossprod(scale(Z)), Z 128 by 200	08319343a78a0e69f267f8425fda0df8
+xtx_raw_129x200	200	-1	129	1	crossprod of a 129 by 200 normal matrix	ed05dfb5a2cf8abb27a6bf5a87fcfea0
+xtx_std_129x200	200	-1	128	1	crossprod(scale(Z)), Z 129 by 200	a59dcd844238455d6dc93f55b0f91c30
+xtx_raw_100x300	300	-1	100	1	crossprod of a 100 by 300 normal matrix	8d6a98dd0f64a3e6777d2b515e932d5b
+xtx_std_100x300	300	-1	99	1	crossprod(scale(Z)), Z 100 by 300	21ddc29893e2e168f4939dc3bf73f72d
+xtx_raw_300x600	600	-1	300	1	crossprod of a 300 by 600 normal matrix	81fe07374c42b57b351c0a12e487a0ab
+xtx_std_300x600	600	-1	299	1	crossprod(scale(Z)), Z 300 by 600	930c93d3ab25e415d3e0319a23436831
+xtx_raw_500x1001	1001	-1	500	1	crossprod of a 500 by 1001 normal matrix	41509a8f2ae8e0715522332ae30421c5
+xtx_std_500x1001	1001	-1	499	1	crossprod(scale(Z)), Z 500 by 1001	05fcdaeb5932522214aa86ac0921b8d1
+n3_xtx	1001	-1	573	1	crossprod(N3finemapping$X), 1001 by 1001, rank 574	4a2648fc0dd29c6853f4c4c36ea93f28
+n3_xtx_std	1001	-1	573	1	crossprod(scale(N3finemapping$X)), rank 573	d0ef09b96f28a1ae8eb6a52b4903ee3c
+n3_cor	1001	-1	573	1	cor(N3finemapping$X), rank 573	aaa72104528df0c582018ae879b822d7
+n3_cor_w200	200	-1	127	1	cor of the first 150 rows, 200 columns	dce89c6d47cb858af7838cafa8052ce3
+pd_1	1	-1	1	0	crossprod of a 2 by 1 normal matrix, full rank	b5720f5d9311ff2256c7aa60990997af
+pd_2	2	-1	2	0	crossprod of a 4 by 2 normal matrix, full rank	d62cad84892eb7b788d032f805aff26e
+pd_5	5	-1	5	0	crossprod of a 10 by 5 normal matrix, full rank	3b22a6b21d00b3c7f26f397c4a931598
+pd_64	64	-1	64	0	crossprod of a 128 by 64 normal matrix, full rank	f4b7945f7b51137d01535b22582c07d7
+pd_65	65	-1	65	0	crossprod of a 130 by 65 normal matrix, full rank	5003ad208d1fc36d0760e53b4f923aa3
+pd_130	130	-1	130	0	crossprod of a 260 by 130 normal matrix, full rank	1c31f91ce3fa14edf1ec819f14dce2e0
+pd_300	300	-1	300	0	crossprod of a 600 by 300 normal matrix, full rank	f5de847ff4b8f06efc791b058d448793
+zero_1	1	-1	0	1	1 by 1 zero	c278fdfa9d5637e07c02b0ea1cc2a3d0
+one_1	1	-1	1	0	2.5	8b3937cc4177ccd713b385b21615c9b7
+neg_1	1	-1	0	1	-1	aa2c0c9719815941c1018ddac05ddbe1
+zero_5	5	-1	0	1	5 by 5 zeros	e0d305cbe19939b4d043da480f9e7028
+zero_100	100	-1	0	1	100 by 100 zeros	bbcd74ee4e8b33fcbaa3f1b2fc014426
+identity_70	70	-1	70	0	identity of order 70	8e92667551df82d4bc7bd8605774b0e0
+ones_10	10	-1	1	1	all ones, rank 1	1fd2028ad00ecf1e3b595d37b6461b72
+ones_90	90	-1	1	1	all ones, rank 1, blocked	3ecb1ab517770b815c9f3157846845f3
+ties_diag	6	-1	6	0	diagonal with tied maxima	1ed906ae10ab33a5e4d444dd8420dd68
+ties_dense	3	-1	3	0	small integer X'X with tied diagonal	1edbc4df0205d1eab8176757b1d7eb06
+dup_cols	80	-1	30	1	X'X of 40 columns repeated twice	3de3acf496ed8e7d3274ebfd988bce25
+neardup_cols	80	-1	30	1	X'X of 40 columns and near-duplicates	aa110ffee7cfb3a993ef057cd84b4326
+scaled_tiny	50	-1	20	1	X'X times 1e-300	1d99cbd395fc38b3aeea26e19c5a286a
+scaled_huge	50	-1	20	1	X'X times 1e200	a834a4462ad99dd2d4eb688460be4846
+neg_diag	3	-1	2	1	a negative diagonal entry	1d7ae9eb4e6a12b48d2ad5f2b3bd6a5f
+indefinite	2	-1	1	1	indefinite 2 by 2	a480f7d4e203da9922858673c2596e90
+negdef	3	-1	0	1	negative definite	a2f9cfb5417e7865b6dc1b74b40274a0
+nan_diag	5	-1	4	1	NaN on the diagonal	7906bf87bca82d7e33527e733d75982c
+nan_upper	5	-1	4	1	NaN above the diagonal	5914d94f0dd7afa0866f694ab8bc33c8
+nan_lower	5	-1	5	0	NaN below the diagonal, which La_chol zeroes	5b713653f9365319be852b2adb903f17
+inf_diag	5	-1	1	1	Inf on the diagonal	fc5ae332fb0f50754f861a933dda72ee
+inf_upper	5	-1	4	1	-Inf above the diagonal	8a5eedc81fc5ceadcdf6ecfc870e5841
+nonsym	6	-1	6	0	not symmetric	7bf7dad3b96b5aefe3b781a28269bb77
+tol_0	50	0	26	1	tol = 0	12815d3cfc641c59efb6b38eda0e8c5d
+tol_1e-8	50	1e-08	20	1	tol = 1e-8	f7d337304ada204caebaff534c6a0f48
+tol_big	50	10	14	1	tol = 10	ac8e50dabb3ad321b9e877431d337141
+tr_ss_n3_001	1001	-1	573	1	traced in ss_n3	5dd55a575d2ec89ae8da13ad2669cbd3
+tr_rss_n3_001	1001	-1	573	1	traced in rss_n3	4aa67a51b9b2afac089ee4ced5aad168
+tr_rss_n3_small_n_001	200	-1	177	1	traced in rss_n3_small_n	e9999156cd687c59369efc4c8cf690e4
+tr_test_susie_utils_001	50	-1	30	1	traced in test_susie_utils	d698fcffb6002c857bbb64386bcfcb27

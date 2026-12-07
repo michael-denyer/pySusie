@@ -1,0 +1,132 @@
+R R version 4.5.2 (2025-10-31); Matrix 1.7.4; susieR 2.0.0
+Matrix.so: /usr/local/lib/R/library/Matrix/libs/Matrix.so
+== compute_Xb: tcrossprod(dgCMatrix, matrix)
+  defined for: CsparseMatrix, matrix
+  | function (x, y = NULL, ...) 
+  | {
+  |     .local <- function (x, y = NULL, boolArith = NA, ...) 
+  |     .Call(R_sparse_matmult, x, y, FALSE, TRUE, FALSE, boolArith)
+  |     .local(x, y, ...)
+  | }
+== compute_Xty: crossprod(numeric, dgCMatrix)
+  defined for: vector, CsparseMatrix
+  | function (x, y = NULL, ...) 
+  | {
+  |     .local <- function (x, y = NULL, boolArith = NA, ...) 
+  |     .Call(R_sparse_matmult, y, x, TRUE, FALSE, TRUE, boolArith)
+  |     .local(x, y, ...)
+  | }
+== compute_MXt: %*%(dgCMatrix, matrix)
+  defined for: CsparseMatrix, matrix
+  | function (x, y) 
+  | .Call(R_sparse_matmult, x, y, FALSE, FALSE, FALSE, FALSE)
+== compute_MXt t(): t(dgeMatrix)
+  defined for: denseMatrix
+  | function (x) 
+  | .Call(R_dense_transpose, x)
+== compute_colSds/colMeans: colMeans(dgCMatrix)
+  defined for: CsparseMatrix
+  | function (x, na.rm = FALSE, dims = 1L, ...) 
+  | {
+  |     .local <- function (x, na.rm = FALSE, dims = 1L, sparseResult = FALSE, 
+  |         ...) 
+  |     .Call(R_sparse_marginsum, x, 1L, na.rm, TRUE, sparseResult)
+  |     .local(x, na.rm, dims, ...)
+  | }
+== colSums: colSums(dgCMatrix)
+  defined for: CsparseMatrix
+  | function (x, na.rm = FALSE, dims = 1L, ...) 
+  | {
+  |     .local <- function (x, na.rm = FALSE, dims = 1L, sparseResult = FALSE, 
+  |         ...) 
+  |     .Call(R_sparse_marginsum, x, 1L, na.rm, FALSE, sparseResult)
+  |     .local(x, na.rm, dims, ...)
+  | }
+== summary: summary(dgCMatrix)
+  defined for: sparseMatrix
+  | function (object, ...) 
+  | {
+  |     .local <- function (object, uniqT = FALSE, ...) 
+  |     {
+  |         d <- object@Dim
+  |         r <- as.data.frame(mat2triplet(object, uniqT = uniqT))
+  |         attr(r, "header") <- sprintf("%d x %d sparse Matrix of class \"%s\", with %d entries", 
+  |             d[1L], d[2L], class(object), nrow(r))
+  |         class(r) <- c("sparseSummary", oldClass(r))
+  |         r
+  |     }
+  |     .local(object, ...)
+  | }
+== anyNA: anyNA(dgCMatrix)
+  defined for: sparseMatrix
+  | function (x, recursive = FALSE) 
+  | .M.kind(x) != "n" && anyNA(x@x)
+== cbind null column: cbind2(dgCMatrix, numeric)
+  defined for: Matrix, vector
+  | function (x, y, ...) 
+  | cbind.Matrix(x, y, deparse.level = 0L)
+== row subset: [(dgCMatrix, numeric, missing, logical)
+  defined for: Matrix, index, missing, logical
+  | function (x, i, j, ..., drop = TRUE) 
+  | {
+  |     na <- nargs()
+  |     if (na == 3L) 
+  |         .subscript.1ary(x, i)
+  |     else if (na == 4L) 
+  |         .subscript.2ary(x, i, , drop = drop)
+  |     else stop("incorrect number of dimensions")
+  | }
+== R function tcrossprod in Matrix namespace
+  | .Primitive("tcrossprod")
+== R function crossprod in Matrix namespace
+  | .Primitive("crossprod")
+== Matrix:::.sparse.colSums? FALSE
+== class dgCMatrix: class dgCMatrix; is sparseMatrix TRUE; nrow 30
+  susie: fit; elbo -42.258652381081973
+  compute_Xb: numeric 30
+  compute_Xty: numeric 12
+  colMeans method defined for: CsparseMatrix
+  colSums method defined for: CsparseMatrix
+== class dgTMatrix: class dgTMatrix; is sparseMatrix TRUE; nrow 30
+  susie: error: missing value where TRUE/FALSE needed
+  compute_Xb: numeric 30
+  compute_Xty: numeric 12
+  colMeans method defined for: TsparseMatrix
+  colSums method defined for: TsparseMatrix
+== class dgRMatrix: class dgRMatrix; is sparseMatrix TRUE; nrow 30
+  susie: fit; elbo -42.258652381081973
+  compute_Xb: numeric 30
+  compute_Xty: numeric 12
+  colMeans method defined for: RsparseMatrix
+  colSums method defined for: RsparseMatrix
+== class lgCMatrix: class lgCMatrix; is sparseMatrix TRUE; nrow 30
+  susie: fit; elbo -42.483519236214576
+  compute_Xb: numeric 30
+  compute_Xty: numeric 12
+  colMeans method defined for: CsparseMatrix
+  colSums method defined for: CsparseMatrix
+== class ngCMatrix: class ngCMatrix; is sparseMatrix TRUE; nrow 30
+  susie: error: invalid class “dgTMatrix” object: 'i' and 'x' slots do not have equal length
+  compute_Xb: numeric 30
+  compute_Xty: numeric 12
+  colMeans method defined for: CsparseMatrix
+  colSums method defined for: CsparseMatrix
+== class dsCMatrix: class dsCMatrix; is sparseMatrix TRUE; nrow 12
+  susie: error: est_residual_variance() failed: the estimated value is negative
+  compute_Xb: numeric 12
+  compute_Xty: numeric 12
+  colMeans method defined for: CsparseMatrix
+  colSums method defined for: CsparseMatrix
+== class ddiMatrix: class ddiMatrix; is sparseMatrix TRUE; nrow 12
+  susie: error: $ operator is invalid for atomic vectors
+  compute_Xb: numeric 12
+  compute_Xty: numeric 12
+  colMeans method defined for: diagonalMatrix
+  colSums method defined for: diagonalMatrix
+== explicit zero: validObject TRUE; nnz 140
+== unsorted (new): invalid class “dgCMatrix” object: 'i' slot is not increasing within columns
+== unsorted (slot surgery): validObject 'i' slot is not increasing within columns
+  susie: error: invalid class "dgCMatrix" object: 'i' slot is not increasing within columns
+== duplicated (new): invalid class “dgCMatrix” object: 'i' slot is not increasing within columns
+== duplicated (sparseMatrix): class dgCMatrix; x 3 3
+== duplicated (triplet): class dgTMatrix; x 1 2 3

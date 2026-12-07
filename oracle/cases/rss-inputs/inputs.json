@@ -1,0 +1,14 @@
+{
+  "slice": "rss-inputs",
+  "description": "susie_rss() input forms: z with and without n, bhat and shat, var_y, z_method, named z",
+  "cases": [
+    {"id": "n3-bhat-shat-n", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"bhat": "bhat", "shat": "shat", "R": "R", "n": "n"}, "seed": 1},
+    {"id": "n3-bhat-shat-var-y", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"bhat": "bhat", "shat": "shat", "R": "R", "n": "n", "var_y": "var_y"}, "seed": 1},
+    {"id": "n3-bhat-shat", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"bhat": "bhat", "shat": "shat", "R": "R"}, "seed": 1},
+    {"id": "n3-z-score", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "n", "z_method": "\"score\""}, "seed": 1},
+    {"id": "n3-named-z", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["z <- setNames(z, sprintf(\"rs%04d\", seq_along(z)))", "dimnames(R) <- list(names(z), names(z))"], "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "n"}, "seed": 1},
+    {"id": "n3-resid-estimated", "dataset": {"name": "N3finemapping", "y_col": 1}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "n", "estimate_residual_variance": "TRUE"}, "seed": 1},
+    {"id": "sim-z-n", "dataset": {"name": "simulate_regression", "sim_seed": 5, "n": 500, "p": 80, "k": 2}, "fn": "susie_rss", "args": {"z": "z", "R": "R", "n": "n"}, "seed": 1},
+    {"id": "sim-bhat-shat-var-y", "dataset": {"name": "simulate_regression", "sim_seed": 5, "n": 500, "p": 80, "k": 2}, "fn": "susie_rss", "args": {"bhat": "bhat", "shat": "shat", "R": "R", "n": "n", "var_y": "var_y"}, "seed": 1}
+  ]
+}

@@ -1,0 +1,71 @@
+name: oracle-fuzz
+
+# Nightly R-in-the-loop fuzzing on native x86_64: draw random fine-mapping problems, run them
+# through the pinned oracle twice, require identical hashes, keep the cases as an artifact, and
+# diff the installed wheel's fits against them bit for bit (oracle/python/lanes.sh, step fuzz).
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Fuzz seed, below 2^31 (default: today's UTC date as YYYYMMDD)"
+        required: false
+        default: ""
+      count:
+        description: "Number of cases"
+        required: false
+        default: "100"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SUSIE_RS_MEMORY: 5g
+      SEED_INPUT: ${{ inputs.seed }}
+      COUNT_INPUT: ${{ inputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the oracle image
+        run: docker build --platform linux/amd64 -t susie-oracle:dev oracle
+      - name: Check the oracle against oracle.lock
+        run: oracle/run.sh oracle/manifest.R
+      - name: Pick seed and count
+        run: |
+          seed=${SEED_INPUT:-$(date -u +%Y%m%d)}
+          count=${COUNT_INPUT:-100}
+          [[ $seed =~ ^[0-9]{1,10}$ && $count =~ ^[0-9]{1,6}$ ]] || { echo "seed and count must be integers" >&2; exit 1; }
+          ((10#$seed < 2147483648 && 10#$count > 0)) || { echo "seed must be below 2^31 and count must be positive" >&2; exit 1; }
+          # Base 10 drops leading zeros, so the lock path matches the one gen_fuzz.R writes.
+          echo "SEED=$((10#$seed))" >> "$GITHUB_ENV"
+          echo "COUNT=$((10#$count))" >> "$GITHUB_ENV"
+      - name: Generate fuzz cases twice
+        run: |
+          SUSIE_ORACLE_OUT="$RUNNER_TEMP/fuzz-1" oracle/run.sh oracle/fuzz/gen_fuzz.R "$SEED" "$COUNT"
+          SUSIE_ORACLE_OUT="$RUNNER_TEMP/fuzz-2" oracle/run.sh oracle/fuzz/gen_fuzz.R "$SEED" "$COUNT"
+          diff "$RUNNER_TEMP/fuzz-1/fuzz/seed-$SEED.lock" "$RUNNER_TEMP/fuzz-2/fuzz/seed-$SEED.lock"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: oracle-fuzz-${{ env.SEED }}
+          path: ${{ runner.temp }}/fuzz-1/fuzz
+          retention-days: 14
+      - name: Start the Rust container
+        run: SUSIE_STREAM_CORPUS=0 oracle/kernels/test-linux.sh --version
+      - name: Diff the port against the cases
+        run: oracle/python/lanes.sh "$RUNNER_TEMP/fuzz-1/fuzz" "$RUNNER_TEMP/report" build corpus fuzz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: oracle-fuzz-report-${{ env.SEED }}
+          path: ${{ runner.temp }}/report
+          retention-days: 14

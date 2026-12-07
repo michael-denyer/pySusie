@@ -1,0 +1,3318 @@
+{
+ "slice": "mrash-kernels",
+ "description": "The Armadillo gate of PR9k: susieR's compiled caisa_cpp and mr_ash_rss_cpp called directly on sizes either side of every threshold Armadillo branches on, and random_order in a fresh R process",
+ "cases": [
+  {
+   "id": "caisa-n5",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 105,
+    "n": 5,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-n31",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 131,
+    "n": 31,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-n32",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 132,
+    "n": 32,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-n33",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 133,
+    "n": 33,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-n34",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 134,
+    "n": 34,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-n100",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 200,
+    "n": 100,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-k2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 202,
+    "n": 60,
+    "p": 15,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 2L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 12L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "12L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-k3",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 203,
+    "n": 60,
+    "p": 15,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 3L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 12L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "12L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-k31",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 231,
+    "n": 60,
+    "p": 15,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 31L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 12L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "12L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-k32",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 232,
+    "n": 60,
+    "p": 15,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 32L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 12L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "12L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-k33",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 233,
+    "n": 60,
+    "p": 15,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 33L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 12L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "12L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-k34",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 234,
+    "n": 60,
+    "p": 15,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 34L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 12L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "12L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-k319",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 519,
+    "n": 60,
+    "p": 15,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 319L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 12L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "12L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-k320",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 520,
+    "n": 60,
+    "p": 15,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 320L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 12L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "12L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-k400",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 600,
+    "n": 60,
+    "p": 15,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 400L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 12L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "12L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-p1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 301,
+    "n": 50,
+    "p": 1,
+    "k": 1
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 10L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 15L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "15L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-p2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 302,
+    "n": 50,
+    "p": 2,
+    "k": 1
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 10L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 15L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "15L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-p4",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 304,
+    "n": 50,
+    "p": 4,
+    "k": 1
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 10L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 15L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "15L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-p5",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 305,
+    "n": 50,
+    "p": 5,
+    "k": 1
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 10L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 15L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "15L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-p33",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 333,
+    "n": 50,
+    "p": 33,
+    "k": 1
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 10L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 15L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "15L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-p330",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 630,
+    "n": 50,
+    "p": 330,
+    "k": 1
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 10L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 15L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "15L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-indep-q",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 401,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_indep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-indep-q-no-pi",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 402,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_indep_q\"",
+    "updatepi": "FALSE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-no-pi",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 403,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "FALSE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-no-sigma",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 404,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "FALSE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-fixed",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 405,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "FALSE",
+    "updatesigma": "FALSE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-miniter",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 406,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "8L",
+    "convtol": "1e-2",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-loose",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 407,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "0.5",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-objective-rises",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 408,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 400L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "400L",
+    "miniter": "1L",
+    "convtol": "0",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-objective-rises-indep",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 409,
+    "n": 120,
+    "p": 30,
+    "k": 5,
+    "ld": "ar1",
+    "rho": 0.9
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 20L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 400L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "400L",
+    "miniter": "1L",
+    "convtol": "0",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_indep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-one-sweep",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 410,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 1L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "1L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-beta-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 411,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- beta + 0.1",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-order-perm",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 412,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(sample.int(p) - 1L, 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-order-fresh-each-sweep",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 413,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- as.integer(unlist(lapply(1:30, function(i) sample.int(p) - 1L)))"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-order-repeats",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 414,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- sample.int(p, 30L * p, replace = TRUE) - 1L"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-ar1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 415,
+    "n": 150,
+    "p": 60,
+    "k": 4,
+    "ld": "ar1",
+    "rho": 0.95
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 100L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "100L",
+    "miniter": "1L",
+    "convtol": "1e-6",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 416,
+    "n": 150,
+    "p": 60,
+    "k": 4,
+    "ld": "block",
+    "rho": 0.9
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 100L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "100L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-null-signal",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 417,
+    "n": 80,
+    "p": 20,
+    "k": 0
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-zero-y",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 418,
+    "n": 40,
+    "p": 8,
+    "k": 2
+   },
+   "setup": [
+    "y <- numeric(length(y))",
+    "p <- ncol(X)",
+    "K <- 6L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "1",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-huge",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 419,
+    "n": 40,
+    "p": 8,
+    "k": 2
+   },
+   "setup": [
+    "X <- X * 1e-120",
+    "y <- y * 1e60",
+    "p <- ncol(X)",
+    "K <- 6L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 6L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "6L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-tiny",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 420,
+    "n": 40,
+    "p": 8,
+    "k": 2
+   },
+   "setup": [
+    "X <- X * 1e-80",
+    "y <- y * 1e-90",
+    "p <- ncol(X)",
+    "K <- 6L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 6L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "6L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-weights",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 421,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 5L",
+    "w <- colSums(X^2)",
+    "sa2 <- c(0, 0.01, 0.1, 1, 10)",
+    "pi0 <- c(0.9, 0.04, 0.03, 0.02, 0.01)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 30L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "30L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-sa2-zero-inside",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 422,
+    "n": 80,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "p <- ncol(X)",
+    "K <- 4L",
+    "w <- colSums(X^2)",
+    "sa2 <- c(0, 0.5, 0, 2)",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 5L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "5L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "caisa-n3",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "X <- scale(X, center = TRUE, scale = FALSE)",
+    "y <- y - mean(y)",
+    "X <- X[, 1:300]",
+    "p <- ncol(X)",
+    "K <- 25L",
+    "w <- colSums(X^2)",
+    "sa2 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "pi0 <- rep(1 / K, K)",
+    "b0 <- numeric(p)",
+    "r0 <- drop(y - X %*% b0)",
+    "o <- rep(0:(p - 1), 20L)"
+   ],
+   "fn": "susieR:::caisa_cpp",
+   "args": {
+    "X": "X",
+    "w": "w",
+    "sa2": "sa2",
+    "pi_init": "pi0",
+    "beta_init": "b0",
+    "r_init": "r0",
+    "sigma2": "mean(y^2)",
+    "o_r": "o",
+    "maxiter": "20L",
+    "miniter": "1L",
+    "convtol": "1e-8",
+    "epstol": "1e-12",
+    "method_q": "\"sigma_dep_q\"",
+    "updatepi": "TRUE",
+    "updatesigma": "TRUE",
+    "verbose": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-p1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 501,
+    "n": 120,
+    "p": 1,
+    "k": 1
+   },
+   "setup": [
+    "K <- 9L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "25L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-p2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 502,
+    "n": 120,
+    "p": 2,
+    "k": 2
+   },
+   "setup": [
+    "K <- 9L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "25L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-p3",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 503,
+    "n": 120,
+    "p": 3,
+    "k": 3
+   },
+   "setup": [
+    "K <- 9L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "25L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-p4",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 504,
+    "n": 120,
+    "p": 4,
+    "k": 3
+   },
+   "setup": [
+    "K <- 9L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "25L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-p5",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 505,
+    "n": 120,
+    "p": 5,
+    "k": 3
+   },
+   "setup": [
+    "K <- 9L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "25L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-p31",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 531,
+    "n": 120,
+    "p": 31,
+    "k": 3
+   },
+   "setup": [
+    "K <- 9L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "25L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-p32",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 532,
+    "n": 120,
+    "p": 32,
+    "k": 3
+   },
+   "setup": [
+    "K <- 9L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "25L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-p33",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 533,
+    "n": 120,
+    "p": 33,
+    "k": 3
+   },
+   "setup": [
+    "K <- 9L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "25L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-p34",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 534,
+    "n": 120,
+    "p": 34,
+    "k": 3
+   },
+   "setup": [
+    "K <- 9L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "25L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-p330",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 830,
+    "n": 400,
+    "p": 330,
+    "k": 3
+   },
+   "setup": [
+    "K <- 9L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "8L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-k2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 602,
+    "n": 100,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "K <- 2L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "15L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-k3",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 603,
+    "n": 100,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "K <- 3L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "15L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-k31",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 631,
+    "n": 100,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "K <- 31L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "15L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-k32",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 632,
+    "n": 100,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "K <- 32L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "15L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-k33",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 633,
+    "n": 100,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "K <- 33L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "15L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-k34",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 634,
+    "n": 100,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "K <- 34L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "15L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-k319",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 919,
+    "n": 100,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "K <- 319L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "15L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-k320-no-elbo",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 920,
+    "n": 100,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "K <- 320L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "15L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "FALSE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-k400-no-elbo",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 1000,
+    "n": 100,
+    "p": 12,
+    "k": 3
+   },
+   "setup": [
+    "K <- 400L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "15L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "FALSE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 701,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-standardize-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 702,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "beta * 0.5 + 0.01",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 703,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "beta * 0.5 + 0.01",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-var-y-inf",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 704,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "Inf",
+    "n": "as.integer(n)",
+    "sigma2_e": "1",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-var-y-inf-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 705,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "Inf",
+    "n": "as.integer(n)",
+    "sigma2_e": "1",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-no-shat",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 706,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "zz <- bhat / shat",
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "numeric(0)",
+    "z": "zz",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "1",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-no-w0",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 707,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "FALSE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-no-sigma",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 708,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "FALSE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-no-elbo",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 709,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "FALSE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-fixed",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 710,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "FALSE",
+    "update_sigma": "FALSE",
+    "compute_ELBO": "FALSE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-max-iter-1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 711,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "1L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-max-iter-2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 712,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "2L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-loose",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 713,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "0.5",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-converges",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 714,
+    "n": 300,
+    "p": 15,
+    "k": 2
+   },
+   "setup": [
+    "K <- 9L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-4",
+    "max_iter": "2000L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-ar1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 715,
+    "n": 200,
+    "p": 50,
+    "k": 4,
+    "ld": "ar1",
+    "rho": 0.95
+   },
+   "setup": [
+    "K <- 15L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-6",
+    "max_iter": "60L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 716,
+    "n": 200,
+    "p": 50,
+    "k": 4,
+    "ld": "block",
+    "rho": 0.9
+   },
+   "setup": [
+    "K <- 15L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "60L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-null-signal",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 717,
+    "n": 150,
+    "p": 20,
+    "k": 0
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-weights",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 718,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 5L",
+    "s0 <- c(0, 0.01, 0.1, 1, 10)",
+    "w0 <- c(0.9, 0.04, 0.03, 0.02, 0.01)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-no-null-component",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 719,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 4L",
+    "s0 <- c(0.001, 0.1, 0.5, 5)",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-n-large",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 720,
+    "n": 150,
+    "p": 20,
+    "k": 3
+   },
+   "setup": [
+    "K <- 12L",
+    "s0 <- (2^((0:(K - 1)) / K) - 1)^2",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "100000L",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-8",
+    "max_iter": "40L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-n3",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "setup": [
+    "X <- X[, 1:300]",
+    "u <- univariate_regression(X, y)",
+    "bhat <- u$betahat",
+    "shat <- u$sebetahat",
+    "R <- cor(X)",
+    "K <- 25L",
+    "s0 <- (2^((0:24) / 25) - 1)^2 * n / (n - 1)",
+    "w0 <- rep(1 / K, K)"
+   ],
+   "fn": "susieR:::mr_ash_rss_cpp",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "z": "bhat / shat",
+    "R": "R",
+    "var_y": "var_y",
+    "n": "as.integer(n)",
+    "sigma2_e": "var_y",
+    "s0": "s0",
+    "w0": "w0 + 0",
+    "mu1_init": "numeric(0)",
+    "tol": "1e-4",
+    "max_iter": "6L",
+    "update_w0": "TRUE",
+    "update_sigma": "TRUE",
+    "compute_ELBO": "TRUE",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-p1",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "random_order_fresh",
+   "args": {
+    "p": "1L",
+    "numiter": "3L"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-p2",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "random_order_fresh",
+   "args": {
+    "p": "2L",
+    "numiter": "5L"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-p10",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "random_order_fresh",
+   "args": {
+    "p": "10L",
+    "numiter": "2L"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-p16",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "random_order_fresh",
+   "args": {
+    "p": "16L",
+    "numiter": "4L"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-p17",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "random_order_fresh",
+   "args": {
+    "p": "17L",
+    "numiter": "4L"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-p100",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "random_order_fresh",
+   "args": {
+    "p": "100L",
+    "numiter": "20L"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-p1001",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "random_order_fresh",
+   "args": {
+    "p": "1001L",
+    "numiter": "50L"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-p100000",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "random_order_fresh",
+   "args": {
+    "p": "100000L",
+    "numiter": "3L"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-p1000000",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "random_order_fresh",
+   "args": {
+    "p": "1000000L",
+    "numiter": "1L"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-after-burn",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "random_order_fresh",
+   "args": {
+    "p": "50L",
+    "numiter": "3L",
+    "burn": "list(c(10L, 2L), c(7L, 1L))"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-after-long-burn",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "random_order_fresh",
+   "args": {
+    "p": "33L",
+    "numiter": "2L",
+    "burn": "list(c(1001L, 1000L))"
+   },
+   "seed": 1
+  }
+ ]
+}

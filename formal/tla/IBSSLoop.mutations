@@ -1,0 +1,136 @@
+# Mutations for the agent-formal-verify mutation runner (scripts/mutate.py). Each swaps a piece of
+# IBSSLoop.tla for a plausible bug and names the one property that must fail on it. The port
+# bugs that the R vectors must reject live in formal/vectors/ibss_replay.mutations.
+
+mutation sigma2 counted twice per update
+detects TypeOK
+-   /\ updates' = updates + 1
++   /\ updates' = updates + 2
+
+mutation the loop runs past max_iter
+detects IterBound
+-   /\ pc' = IF iter = CaseMaxIter THEN "finish" ELSE "fit"
++   /\ pc' = IF iter > CaseMaxIter THEN "finish" ELSE "fit"
+
+mutation a converged check still updates the variance and keeps looping
+detects StepOrder
+-         /\ pc' = IF conv THEN "finish" ELSE "variance"
++         /\ pc' = IF conv THEN "variance" ELSE "variance"
+
+mutation the first variance update is skipped
+detects VarianceCount
+-   /\ updates' = updates + 1
++   /\ updates' = IF iter = 1 THEN updates ELSE updates + 1
+
+mutation iteration 1 compares alpha with prev_alpha
+detects NoConvergenceAtIter1
+-          raw == IF iter = 1 THEN FALSE
++          raw == IF iter = 1 THEN CloseAtLag(<<prevAlpha>>, 1)
+
+mutation the ELBO rule converges on any diff that is not a decrease
+detects ElboRule
+-                 ELSE IF usePip THEN lag >= 1 ELSE d = "conv"
++                 ELSE IF usePip THEN lag >= 1 ELSE d \in {"conv", "other"}
+
+mutation the ELBO rule never converges
+detects ElboConverse
+-                 ELSE IF usePip THEN lag >= 1 ELSE d = "conv"
++                 ELSE IF usePip THEN lag >= 1 ELSE FALSE
+
+mutation the lambda_bias_diff guard is skipped on the PIP path
+detects PipRule
+only pip lambda
+-          conv == raw /\ ~lam
++          conv == IF usePip THEN raw ELSE raw /\ ~lam
+
+mutation a fixed point does not converge on the PIP path
+detects PipConverse
+-                 ELSE IF usePip THEN lag >= 1 ELSE d = "conv"
++                 ELSE IF usePip THEN lag >= 2 ELSE d = "conv"
+
+mutation prev_elbo is not updated on PIP-path iterations
+detects PrevElboIsLastElbo
+-         /\ prevElbo' = elbo
++         /\ prevElbo' = IF usePip THEN prevElbo ELSE elbo
+
+mutation the longest matching lag wins
+detects AveragingOnlyOnCycle
+only non-transitive
+-        IN IF lags = {} THEN 0 ELSE MinOf(lags)
++        IN IF lags = {} THEN 0 ELSE CHOOSE x \in lags : \A y \in lags : x >= y
+
+mutation the history is appended on ELBO-path iterations too
+detects HistoryGrowth
+-          hist1 == IF usePip THEN Trim(Append(H0, alpha1)) ELSE hist
++          hist1 == IF iter > 1 THEN Trim(Append(H0, alpha1)) ELSE hist
+
+mutation settle_average does not recompute er2: the variance update reads the alpha before the average (ablation failed 8 cycle cases)
+detects VarianceReadsCheckedAlpha
+only pip lambda
+-         /\ er2' = IF avgd THEN ER2Of(kept') ELSE er2
++         /\ er2' = er2
+
+mutation settle_average keeps the products of the alpha before the average (ablation failed 11 cases)
+detects SweepReadsCurrentAlpha
+only pip lambda
+-      IN /\ kept' = IF avgd THEN NoProducts ELSE kept
++      IN /\ kept' = kept
+
+mutation get_ER2 after an average reads fitted values recomputed for the averaged alpha
+detects VarianceReadsCheckedAlpha
+only pip lambda
+- ER2Of(k) == [prod |-> ProductsOf(k), fit |-> fitted]
++ ER2Of(k) == [prod |-> ProductsOf(k), fit |-> alpha]
+
+mutation the non-finite ELBO message also fires under convergence_method pip
+detects MessageRule
+only window=1
+-          new == (IF iter > 1 /\ d = "fail" /\ CaseMethod = "elbo"
++          new == (IF iter > 1 /\ d = "fail"
+
+mutation the non-convergence warning fires even after convergence
+detects WarningRule
+-   /\ msgs' = IF converged THEN msgs
++   /\ msgs' = IF FALSE THEN msgs
+
+mutation no fairness: the loop may stall before finishing
+detects Termination
+only elbo max_iter=1
+- Spec == Init /\ [][Next]_vars /\ WF_vars(Next)
++ Spec == Init /\ [][Next]_vars
+
+mutation a NaN state diff compares as not close, as Rust's < does without r_lt
+detects NaNStops
+only NaN inputs pip
+-          stop == IF usePip /\ MeetsNaN(iter, alpha, H0) THEN "nan-diff"
++          stop == IF FALSE THEN "nan-diff"
+
+mutation a NaN lambda_bias_diff does not stop a converging check, as Rust's > does alone
+detects NaNStops
+only NaN inputs
+-                  ELSE IF raw /\ lamNaN THEN "nan-lambda"
++                  ELSE IF FALSE THEN "nan-lambda"
+
+mutation a NaN lambda_bias_diff stops a check that would not converge
+detects NaNStops
+only NaN inputs
+-                  ELSE IF raw /\ lamNaN THEN "nan-lambda"
++                  ELSE IF iter > 1 /\ lamNaN THEN "nan-lambda"
+
+mutation an error ends the loop with the non-convergence warning
+detects NaNStops
+only NaN inputs
+-                 /\ pc' = "stopped"
++                 /\ pc' = "finish"
+
+mutation an error drops the non-finite ELBO message emitted before it
+detects NaNStops
+only NaN inputs elbo
+-      IN /\ msgs' = msgs \o new
++      IN /\ msgs' = IF stop = "" THEN msgs \o new ELSE msgs
+
+mutation no fairness with NaN inputs: the loop may stall before it returns or stops
+detects TerminationOrStop
+only NaN inputs pip
+- Spec == Init /\ [][Next]_vars /\ WF_vars(Next)
++ Spec == Init /\ [][Next]_vars

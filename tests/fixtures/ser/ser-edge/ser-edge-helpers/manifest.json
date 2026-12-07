@@ -1,0 +1,311 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "ser-edge-helpers",
+  "call": "the SER helpers on edge values",
+  "seed": null,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    }
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [17],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [17],
+        "file": "v0002.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [5],
+        "file": "v0003.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [17],
+        "file": "v0004.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [3],
+            "file": "v0005.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [4],
+            "file": "v0006.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [2],
+            "file": "v0007.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [2],
+            "file": "v0008.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [2],
+            "file": "v0009.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0010.f64"
+          }
+        ],
+        "names": ["nan", "na", "nan_na", "zeros", "inf", "single"]
+      },
+      {
+        "kind": "str",
+        "shape": [10],
+        "values": [
+          "nan_above",
+          "quad",
+          "quad",
+          "quad",
+          "quad",
+          "quad",
+          "quad",
+          "quad",
+          "nan",
+          "nan"
+        ]
+      },
+      {
+        "kind": "str",
+        "shape": [10],
+        "values": [
+          "optim",
+          "optim",
+          "optim",
+          "optim",
+          "optim",
+          "simple",
+          "simple",
+          "none",
+          "simple",
+          "optim"
+        ]
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0011.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0012.f64"
+      }
+    ],
+    "names": ["betahat", "shat2", "V", "prior_weights", "lpo_cases", "prior_lbf_model", "prior_method", "prior_V_init", "prior_threshold"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [10],
+        "file": "v0013.f64"
+      },
+      {
+        "kind": "str",
+        "shape": [10],
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "missing value where TRUE/FALSE needed",
+          "missing value where TRUE/FALSE needed"
+        ]
+      },
+      {
+        "kind": "i32",
+        "shape": [40],
+        "file": "v0014.i32"
+      },
+      {
+        "kind": "str",
+        "shape": [40],
+        "values": [
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value",
+          "NA/NaN replaced by maximum positive value"
+        ]
+      },
+      {
+        "kind": "f64",
+        "shape": [17, 5],
+        "file": "v0015.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [17],
+        "file": "v0016.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [17],
+        "file": "v0017.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [17],
+        "file": "v0018.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0019.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [17, 5],
+        "file": "v0020.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [17, 5],
+        "file": "v0021.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0022.f64"
+      },
+      {
+        "kind": "list",
+        "items": [
+          {
+            "kind": "f64",
+            "shape": [3],
+            "file": "v0023.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [4],
+            "file": "v0024.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [2],
+            "file": "v0025.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [2],
+            "file": "v0026.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [2],
+            "file": "v0027.f64"
+          },
+          {
+            "kind": "f64",
+            "shape": [1],
+            "file": "v0028.f64"
+          }
+        ],
+        "names": ["nan", "na", "nan_na", "zeros", "inf", "single"]
+      },
+      {
+        "kind": "f64",
+        "shape": [6],
+        "file": "v0029.f64",
+        "attrs": {
+          "kind": "list",
+          "names": ["names"],
+          "items": [
+            {
+              "kind": "str",
+              "shape": [6],
+              "values": [
+                "nan",
+                "na",
+                "nan_na",
+                "zeros",
+                "inf",
+                "single"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "names": ["prior_V", "prior_error", "prior_warn_call", "prior_warn_text", "lbf", "stab_lbf", "stab_lpo", "alpha", "lbf_model", "post_mean", "post_mean2", "e_loglik", "lpo_alpha", "lpo_lbf_model"]
+  },
+  "messages": [],
+  "trace": []
+}

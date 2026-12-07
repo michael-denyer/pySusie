@@ -1,0 +1,954 @@
+{
+ "slice": "mismatch2",
+ "description": "susie_rss() with control$mixture_reference_p and with the residual variance estimated under inflation; susie_rss_lambda() with a negative diagonal of R",
+ "cases": [
+  {
+   "id": "lm-refp-1e-6",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 1e-6)"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lm-refp-1e-3",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 1e-3)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-refp-half",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 0.5)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-refp-one",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 1)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-refp-1e-300",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 1e-300)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-refp-default-explicit",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 5e-8)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-refp-integer",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 1L)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-refp-eb-unread",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "control": "susie_rss_control(mixture_reference_p = 1e-6)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-refp-none-unread",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "control": "susie_rss_control(mixture_reference_p = 1e-6)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-refp-finite-only",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "control": "susie_rss_control(mixture_reference_p = 1e-6)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-refp-no-finite",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 1e-4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sf-refp-1e-6",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 1e-6)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sf-refp-1e-2",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 1e-2)",
+    "max_iter": "6"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sk-refp-1e-6",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch_sketch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 1e-6)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "af-refp-1e-10",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "allele_flip"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 1e-10)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-refp-map",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 1e-6, mismatch_estimator = \"map\")"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-refp-zero",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "control": "list(mixture_reference_p = 0)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "mixture_reference_p must be"
+  },
+  {
+   "id": "error-refp-negative",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "control": "list(mixture_reference_p = -1e-6)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "mixture_reference_p must be"
+  },
+  {
+   "id": "error-refp-na",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "control": "list(mixture_reference_p = NA_real_)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "mixture_reference_p must be"
+  },
+  {
+   "id": "error-refp-inf",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "list(mixture_reference_p = Inf)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "mixture_reference_p must be"
+  },
+  {
+   "id": "error-refp-min-gate",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "control": "susie_rss_control(mixture_reference_p = 5e-324)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "z_ref must be"
+  },
+  {
+   "id": "error-refp-min-gate-max-iter-1",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "max_iter": "1",
+    "control": "susie_rss_control(mixture_reference_p = 5e-324)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "z_ref must be"
+  },
+  {
+   "id": "lm-refp-min-eb-unread",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "control": "susie_rss_control(mixture_reference_p = 5e-324)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-track-eb-ser-init-no-finite",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_mismatch": "\"eb_ser_init\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-resid-eb-full",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "estimate_residual_variance": "TRUE",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lm-resid-eb",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "estimate_residual_variance": "TRUE",
+    "L": "5",
+    "max_iter": "8"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lm-resid-eb-mix",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "estimate_residual_variance": "TRUE",
+    "L": "5",
+    "max_iter": "8"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lm-resid-finite",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "estimate_residual_variance": "TRUE",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "blocks-resid-eb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "R_mismatch": "\"eb\"",
+    "estimate_residual_variance": "TRUE",
+    "L": "5"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "blocks-resid-eb-slot-bb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "R_mismatch": "\"eb\"",
+    "estimate_residual_variance": "TRUE",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "blocks-resid-eb-mix-slot-po",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "400",
+    "R_mismatch": "\"eb_mix\"",
+    "estimate_residual_variance": "TRUE",
+    "L": "5",
+    "slot_prior": "slot_prior_poisson(C = 2)"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "weak-resid-eb-no-finite",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_mismatch": "\"eb\"",
+    "estimate_residual_variance": "TRUE",
+    "L": "4"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "weak-resid-finite-slot-bb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "150",
+    "estimate_residual_variance": "TRUE",
+    "L": "4",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "weak-resid-eb-mom",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "150",
+    "R_mismatch": "\"eb\"",
+    "estimate_residual_variance": "TRUE",
+    "L": "4",
+    "estimate_residual_method": "\"MoM\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "weak-resid-eb-tol",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "150",
+    "R_mismatch": "\"eb\"",
+    "estimate_residual_variance": "TRUE",
+    "L": "4",
+    "tol": "1e-8",
+    "max_iter": "30"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "lambda-negative-diag-l2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "setup": [
+    "R2 <- R",
+    "R2[60, 60] <- -0.5"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R2",
+    "n": "n",
+    "L": "2",
+    "lambda": "0.1",
+    "check_R": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-negative-diag-two-l2",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "setup": [
+    "R2 <- R",
+    "R2[59, 59] <- -0.5",
+    "R2[60, 60] <- -1"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R2",
+    "n": "n",
+    "L": "2",
+    "lambda": "0.1",
+    "check_R": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "lambda-negative-diag-null-data",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 3,
+    "n": 100,
+    "p": 30,
+    "k": 0
+   },
+   "setup": [
+    "R2 <- R",
+    "R2[30, 30] <- -0.5"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R2",
+    "n": "n",
+    "L": "5",
+    "lambda": "0.1",
+    "check_R": "FALSE"
+   },
+   "seed": 3
+  },
+  {
+   "id": "lambda-negative-diag-outside-sets",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "setup": [
+    "R2 <- R",
+    "R2[60, 60] <- -0.5"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R2",
+    "n": "n",
+    "L": "5",
+    "lambda": "0.1",
+    "check_R": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "get_purity returned NaN/NA"
+  },
+  {
+   "id": "lambda-negative-diag-two",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "setup": [
+    "R2 <- R",
+    "R2[59, 59] <- -0.5",
+    "R2[60, 60] <- -1"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R2",
+    "n": "n",
+    "L": "5",
+    "lambda": "0.1",
+    "check_R": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "get_purity returned NaN/NA"
+  },
+  {
+   "id": "lambda-negative-diag-in-set",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "setup": [
+    "R2 <- R",
+    "j <- which.max(abs(z))",
+    "R2[j, j] <- -0.5"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R2",
+    "n": "n",
+    "L": "5",
+    "lambda": "0.1",
+    "check_R": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "get_purity returned NaN/NA"
+  },
+  {
+   "id": "lambda-negative-diag-extension",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "setup": [
+    "R2 <- R",
+    "R2[60, 60] <- -0.5"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R2",
+    "n": "n",
+    "L": "5",
+    "lambda": "0.1",
+    "check_R": "FALSE",
+    "cs_extension_corr": "0.9"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "get_purity returned NaN/NA"
+  },
+  {
+   "id": "lambda-negative-diag-l3-extension",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "setup": [
+    "R2 <- R",
+    "R2[60, 60] <- -0.5"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R2",
+    "n": "n",
+    "L": "3",
+    "lambda": "0.1",
+    "check_R": "FALSE",
+    "cs_extension_corr": "0.9"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "get_purity returned NaN/NA"
+  },
+  {
+   "id": "lambda-negative-diag-checked",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "setup": [
+    "R2 <- R",
+    "R2[60, 60] <- -0.5"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R2",
+    "n": "n",
+    "L": "5",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "is not a positive semidefinite matrix"
+  },
+  {
+   "id": "lambda-zero-diag",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "setup": [
+    "R2 <- R",
+    "R2[60, 60] <- 0"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "R2",
+    "n": "n",
+    "L": "5",
+    "lambda": "0.1",
+    "check_R": "FALSE"
+   },
+   "seed": 1
+  }
+ ]
+}

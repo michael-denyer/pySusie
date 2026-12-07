@@ -1,0 +1,63 @@
+name: native-probe
+
+# Reruns the kernel probe, regenerates the committed fixture and the corpus, and runs the corpus
+# lanes and generated dump suites on native x86_64, where the oracle's verdicts count. Local runs on
+# Apple Silicon go through Rosetta and never replace this job.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      # The fit lanes create the container that also compiles the Python extension.
+      SUSIE_RS_MEMORY: 5g
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          version: "0.11.32"
+      - name: Set the scratch path
+        run: echo "SUSIE_REPRODUCE_OUT=$RUNNER_TEMP/reproduce" >> "$GITHUB_ENV"
+      - name: Reproduce oracle, probe and fixture
+        run: tools/reproduce.sh
+      - name: Test the freshly generated corpus
+        run: |
+          for lane in ibss sumstats univariate m2a m2b m3; do
+            python3 tools/require-tests.py 1 "oracle/$lane/lanes.sh" \
+              "$SUSIE_REPRODUCE_OUT/corpus/corpus" "$SUSIE_REPRODUCE_OUT/report/$lane"
+          done
+      - name: Compare the installed Python wheel with the same corpus
+        run: |
+          oracle/python/lanes.sh "$SUSIE_REPRODUCE_OUT/corpus/corpus" \
+            "$SUSIE_REPRODUCE_OUT/report/python" build corpus pytest regress vignette layouts loci \
+            lane4-m2b control control-m1 control-m2a control-m2b control-m3 links
+      - name: Build and verify the shipped manylinux_2_28 wheel against the same corpus
+        run: |
+          SUSIE_WHEEL_OUT="$SUSIE_REPRODUCE_OUT/wheels" tools/wheel/build.sh
+          SUSIE_WHEEL_OUT="$SUSIE_REPRODUCE_OUT/wheels" \
+            oracle/python/lanes.sh "$SUSIE_REPRODUCE_OUT/corpus/corpus" \
+            "$SUSIE_REPRODUCE_OUT/report/manylinux" install-wheel corpus links pytest regress
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: python-oracle-reports
+          path: |
+            ${{ runner.temp }}/reproduce/report/python
+            ${{ runner.temp }}/reproduce/report/manylinux
+          if-no-files-found: warn
+      - name: Generate and test kernel, constructor, SER, post-processing and LAPACK cases
+        run: bash oracle/test-generated.sh

@@ -1,0 +1,1778 @@
+{
+ "slice": "lambda-x",
+ "description": "susie_rss_lambda() with a factor matrix X: its options on a low-rank and a full-rank panel, the shipped sketch panel and N3finemapping, the edges of eigen_from_X, and the errors of the X route",
+ "cases": [
+  {
+   "id": "low-l01",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-l0",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-estimate",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "\"estimate\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-estimate-resid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "\"estimate\"",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-l05-resid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.5",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-em",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "estimate_prior_method": "\"EM\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-simple",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "estimate_prior_method": "\"simple\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-fixed-prior",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "estimate_prior_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-prior-variance-10",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "prior_variance": "10"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-null-weight",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "null_weight": "0.3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-null-weight-estimate",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "\"estimate\"",
+    "null_weight": "0.2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-prior-weights",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "prior_weights": "seq_len(50)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-no-n",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-score",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "z_method": "\"score\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-maf",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "maf": "seq(0.01, 0.5, length.out = 50)",
+    "maf_thresh": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-L1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "L": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-L3-coverage",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "L": "3",
+    "coverage": "0.8",
+    "min_abs_corr": "0.2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-median-abs-corr",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "median_abs_corr": "0.6"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-n-purity",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "n_purity": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-cs-extension",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "cs_extension_corr": "0.9"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-track",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "track_fit": "TRUE",
+    "L": "4"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-resid-lowerbound",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "estimate_residual_variance": "TRUE",
+    "residual_variance_lowerbound": "0.95"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-residual-variance",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "residual_variance": "0.8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-check-null-threshold",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "check_null_threshold": "0.5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-prior-tol",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "prior_tol": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-check-prior-off",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "check_prior": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-r-tol",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "\"estimate\"",
+    "r_tol": "1e-3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-check-R-off",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "check_R": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-check-z",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "check_z": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-intercept-value",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "intercept_value": "0.5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-max-iter-3",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "max_iter": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-tol",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "tol": "1e-6"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-pip-convergence",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "convergence_method": "\"pip\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-grid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "prior_variance_grid": "c(1, 10, 50)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-grid-weights",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "prior_variance_grid": "c(1, 10, 50)",
+    "mixture_weights": "c(0.2, 0.3, 0.5)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-slot-bb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-slot-po",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "slot_prior": "slot_prior_poisson(2)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-refine",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "refine": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-L-greedy",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-model-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]",
+    "fit0 <- suppressMessages(suppressWarnings(susie_rss_lambda(z, X = Xl, n = n, L = 1, lambda = 0.1, max_iter = 2)))"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "model_init": "fit0",
+    "L": "5"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-model-init-slot",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]",
+    "fit0 <- suppressMessages(suppressWarnings(susie_rss_lambda(z, X = Xl, n = n, L = 1, lambda = 0.1, max_iter = 2)))"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "model_init": "fit0",
+    "L": "5",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-trace",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "estimate_residual_variance": "TRUE",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "low-z-na",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]",
+    "zna <- z",
+    "zna[3] <- NA"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "zna",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-constant-column",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]",
+    "Xc <- Xl",
+    "Xc[, 5] <- 3"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xc",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "low-named",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]",
+    "zn <- setNames(z, paste0(\"v\", seq_along(z)))",
+    "Xn <- Xl",
+    "colnames(Xn) <- paste0(\"x\", seq_len(ncol(Xn)))"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "zn",
+    "X": "Xn",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "full-estimate",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "lambda": "\"estimate\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "full-l01-resid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "lambda": "0.1",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "full-l0",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "lambda": "0",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "one-row",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X[1, , drop = FALSE]",
+    "n": "n",
+    "lambda": "\"estimate\""
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "two-rows",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X[1:2, ]",
+    "n": "n",
+    "lambda": "\"estimate\""
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "maf-keeps-two",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "maf": "c(0.3, 0.3, rep(0.01, 48))",
+    "maf_thresh": "0.1"
+   },
+   "seed": 1,
+   "expect": "any"
+  },
+  {
+   "id": "maf-keeps-none",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xl <- X[1:30, ]"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xl",
+    "n": "n",
+    "lambda": "0.1",
+    "maf": "rep(0.01, 50)",
+    "maf_thresh": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Prior weight should be greater than 0 for at least one variable."
+  },
+  {
+   "id": "sketch-estimate",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch_sketch"
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "lambda": "\"estimate\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "sketch-l01-resid",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch_sketch"
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "lambda": "0.1",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sketch-rows60-estimate",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch_sketch"
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X[1:60, ]",
+    "n": "n",
+    "lambda": "\"estimate\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "sketch-rows60-estimate-resid",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ld_mismatch_sketch"
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X[1:60, ]",
+    "n": "n",
+    "lambda": "\"estimate\"",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-estimate",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "L": "10",
+    "lambda": "\"estimate\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3-w300-estimate",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z[1:300]",
+    "X": "X[, 1:300]",
+    "n": "n",
+    "lambda": "\"estimate\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-z-null",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "NULL",
+    "X": "X",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "The number of columns of X (50) does not agree with expected (0)."
+  },
+  {
+   "id": "error-x-columns",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z[-1]",
+    "X": "X",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "The number of columns of X (50) does not agree with expected (49)."
+  },
+  {
+   "id": "error-list-of-x",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "list(X, X)",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "rss_lambda_constructor() accepts only a single X matrix."
+  },
+  {
+   "id": "error-list-of-r",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "list(cor(X), cor(X))",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "rss_lambda_constructor() accepts only a single R matrix."
+  },
+  {
+   "id": "error-data-frame-x",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "as.data.frame(X)",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "rss_lambda_constructor() accepts only a single X matrix."
+  },
+  {
+   "id": "error-list-of-x-mom",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "list(X, X)",
+    "n": "n",
+    "lambda": "0.1",
+    "estimate_residual_method": "\"MoM\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "RSS-lambda supports estimate_residual_method"
+  },
+  {
+   "id": "error-r-and-x",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "R": "cor(X)",
+    "X": "X",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Please provide either R or X, but not both."
+  },
+  {
+   "id": "error-x-na",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xna <- X",
+    "Xna[3, 4] <- NA"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xna",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "infinite or missing values in 'x'"
+  },
+  {
+   "id": "error-x-infinite",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "Xinf <- X",
+    "Xinf[3, 4] <- Inf"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "Xinf",
+    "n": "n",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "infinite or missing values in 'x'"
+  },
+  {
+   "id": "error-z-infinite",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "setup": [
+    "zi <- z",
+    "zi[2] <- Inf"
+   ],
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "zi",
+    "X": "X",
+    "lambda": "0.1"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "z contains infinite values."
+  },
+  {
+   "id": "error-resid-method",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "lambda": "0.1",
+    "estimate_residual_method": "\"MoM\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "RSS-lambda supports estimate_residual_method"
+  },
+  {
+   "id": "error-no-lambda",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "susie_rss_lambda() requires lambda."
+  },
+  {
+   "id": "error-maf-length",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 100,
+    "p": 50,
+    "ld": "block",
+    "rho": 0.7,
+    "block_size": 10,
+    "k": 3,
+    "effect_sd": 0.6
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "z": "z",
+    "X": "X",
+    "n": "n",
+    "lambda": "0.1",
+    "maf": "rep(0.2, 5)"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "The length of maf does not agree with expected 50."
+  }
+ ]
+}

@@ -1,0 +1,375 @@
+{
+ "slice": "solve",
+ "description": "R's solve(a, b, tol) through LAPACK's dgesv, dlange and dgecon: SuSiE-inf's 2 by 2 moment system, larger orders, non-finite values, and R's exact and computational singularity stops",
+ "cases": [
+  {
+   "id": "rand2-1",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(4), 2)",
+    "b <- rnorm(2)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rand2-2",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(4), 2)",
+    "b <- rnorm(2)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 2
+  },
+  {
+   "id": "rand2-3",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(4), 2)",
+    "b <- rnorm(2)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 3
+  },
+  {
+   "id": "rand2-4",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(4), 2)",
+    "b <- rnorm(2)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 4
+  },
+  {
+   "id": "rand2-5",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(4), 2)",
+    "b <- rnorm(2)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 5
+  },
+  {
+   "id": "mom-shape",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "d <- rexp(50)",
+    "A <- matrix(c(500, sum(d), sum(d), sum(d^2)), 2)",
+    "b <- rnorm(2, 100, 10)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1
+  },
+  {
+   "id": "mat-b",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(4, 1, 2, 3), 2)",
+    "b <- matrix(rnorm(6), 2)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-1",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(3, 1, 1)",
+    "b <- 2"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-3",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(3 * 3), 3)",
+    "b <- rnorm(3)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-65",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(65 * 65), 65)",
+    "b <- rnorm(65)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1
+  },
+  {
+   "id": "order-129",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(rnorm(129 * 129), 129)",
+    "b <- rnorm(129)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1
+  },
+  {
+   "id": "near-2m48",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(1, 1, 1, 1 + 2^-48), 2)",
+    "b <- c(1, 2)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1
+  },
+  {
+   "id": "nan-a",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(1, NaN, 2, 3), 2)",
+    "b <- c(1, 1)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1
+  },
+  {
+   "id": "inf-b",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(2, 1, 1, 3), 2)",
+    "b <- c(Inf, 1)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1
+  },
+  {
+   "id": "tol-0",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(1, 1, 1, 1 + 2^-52), 2)",
+    "b <- c(1, 2)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b",
+    "tol": "0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-exact",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(1, 2, 2, 4), 2)",
+    "b <- c(1, 1)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "system is exactly singular: U[2,2] = 0"
+  },
+  {
+   "id": "error-zero",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(0, 2, 2)",
+    "b <- c(1, 1)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "system is exactly singular: U[1,1] = 0"
+  },
+  {
+   "id": "error-computational",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(1, 1, 1, 1 + 2^-51), 2)",
+    "b <- c(1, 2)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "system is computationally singular"
+  },
+  {
+   "id": "error-illcond",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(1, 0, 0, 1e-17), 2)",
+    "b <- c(1, 1)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "reciprocal condition number = 1e-17"
+  },
+  {
+   "id": "error-tol",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(c(2, 1, 1, 3), 2)",
+    "b <- c(1, 2)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b",
+    "tol": "0.5"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "reciprocal condition number = 0.3125"
+  },
+  {
+   "id": "error-not-square",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- matrix(1, 2, 3)",
+    "b <- c(1, 1)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "must be square"
+  },
+  {
+   "id": "error-b-length",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "A <- diag(2)",
+    "b <- c(1, 1, 1)"
+   ],
+   "fn": "solve",
+   "args": {
+    "a": "A",
+    "b": "b"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "must be compatible"
+  }
+ ]
+}

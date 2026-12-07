@@ -1,0 +1,68 @@
+{
+  "format": "susie-golden",
+  "format_version": 1,
+  "case_id": "rmultinom-last-class",
+  "call": "rmultinom_draws(n = 50, size = 3, prob = c(0, 0, 1))",
+  "seed": 1,
+  "oracle": {
+    "r_version": "R version 4.5.2 (2025-10-31)",
+    "platform": "x86_64-pc-linux-gnu",
+    "sizeof_longdouble": 16,
+    "blas": "/usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0",
+    "lapack": "/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.7) 2.39",
+    "susier_sha": "4134b03dceb0e7c0e1a8885a926781ba4b0d6743",
+    "repos": "@CRAN@",
+    "rng_kind": ["Mersenne-Twister", "Inversion", "Rejection"],
+    "packages": {
+      "susieR": "2.0.0",
+      "Matrix": "1.7.4",
+      "matrixStats": "1.5.0",
+      "mixsqp": "0.3.54",
+      "Rfast": "2.1.5.2",
+      "reshape": "0.8.10",
+      "crayon": "1.5.3",
+      "cpp11armadillo": "0.5.4"
+    },
+    "oracle_hash": "38bf9e6a3edb9460b664e591f9d92e4a2115a875be048939c28f14d0dfe72793"
+  },
+  "inputs": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0001.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [1],
+        "file": "v0002.f64"
+      },
+      {
+        "kind": "f64",
+        "shape": [3],
+        "file": "v0003.f64"
+      }
+    ],
+    "names": ["n", "size", "prob"]
+  },
+  "output": {
+    "kind": "list",
+    "items": [
+      {
+        "kind": "i32",
+        "shape": [3, 50],
+        "file": "v0004.i32"
+      },
+      {
+        "kind": "i32",
+        "shape": [625],
+        "file": "v0005.i32"
+      }
+    ],
+    "names": ["value", "seed_after"]
+  },
+  "messages": [],
+  "trace": []
+}

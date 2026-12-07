@@ -1,0 +1,4 @@
+chol gate, Rust: 521 of 521 matrices bit-identical to R's chol(), with R's stop message (R stops on 21)
+chol2inv gate, Rust: 321 of 321 matrices bit-identical to R's chol2inv(), with R's stop message (R stops on 4)
+backsolve gate, Rust: 726 of 726 systems bit-identical to R's backsolve(), with R's stop message (R stops on 4)
+cov2cor gate, Rust: 247 of 247 matrices bit-identical to R's cov2cor() and safe_cov2cor(), with the warnings (R warns on 6)

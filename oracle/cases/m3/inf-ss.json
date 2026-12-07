@@ -1,0 +1,811 @@
+{
+ "slice": "inf-ss",
+ "description": "susie_ss and susie_rss with unmappable_effects = \"inf\": the eigen branch, the pivoted Cholesky branch with R's warning, each prior family and option the port has, and susieR's stops",
+ "cases": [
+  {
+   "id": "n3-default",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "10",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-default",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 11,
+    "n": 120,
+    "p": 60,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "sim-trace",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 11,
+    "n": 120,
+    "p": 60,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "wide-dpstrf",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 12,
+    "n": 50,
+    "p": 100,
+    "ld": "ar1",
+    "rho": 0.6,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "wide-dpstrf-trace",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 12,
+    "n": 50,
+    "p": 100,
+    "ld": "ar1",
+    "rho": 0.6,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "3",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "block-default",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-em",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "estimate_prior_method": "\"EM\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-no-prior",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "estimate_prior_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-standardize-false",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "standardize": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-colmeans",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "X_colmeans": "X_colmeans",
+    "y_mean": "y_mean"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-null-weight",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "null_weight": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-check-prior",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "check_prior": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-max-iter-1",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "max_iter": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-tol",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "block-cs-ext",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "cs_extension_corr": "0.9"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-slot-bb",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "slot_prior": "slot_prior_betabinom(1, 4)",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-slot-po",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "slot_prior": "slot_prior_poisson(C = 2, nu = 5)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-grid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "prior_variance_grid": "c(0.01, 0.1, 0.5)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-lgreedy",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "6",
+    "unmappable_effects": "\"inf\"",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-model-init",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "fit0 <- susie_ss(XtX, Xty, yty, n, L = 5, unmappable_effects = \"inf\")"
+   ],
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "model_init": "fit0"
+   },
+   "seed": 1
+  },
+  {
+   "id": "opt-track",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "track_fit": "TRUE",
+    "tol": "1e-8"
+   },
+   "seed": 1
+  },
+  {
+   "id": "error-rank0",
+   "dataset": {
+    "name": "none"
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "matrix(0, 50, 50)",
+    "Xty": "rep(0, 50)",
+    "yty": "1",
+    "n": "20",
+    "L": "2",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Lapack routine dgesv: system is exactly singular: U[2,2] = 0"
+  },
+  {
+   "id": "error-mle",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "estimate_residual_method": "\"MLE\""
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "estimate_residual_method = 'MLE' is not supported with unmappable_effects = 'inf'"
+  },
+  {
+   "id": "error-refine",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "refine": "TRUE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Refinement is not supported with unmappable effects"
+  },
+  {
+   "id": "rss-sim",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 11,
+    "n": 120,
+    "p": 60,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-sim-trace",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 11,
+    "n": 120,
+    "p": 60,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-bhat-shat",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "bhat": "bhat",
+    "shat": "shat",
+    "var_y": "var_y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-slot",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "slot_prior": "slot_prior_betabinom(1, 4)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-grid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "prior_variance_grid": "c(0.01, 0.1, 0.5)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-lgreedy",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "6",
+    "unmappable_effects": "\"inf\"",
+    "L_greedy": "2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-track",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-n30-max-iter-1",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 11,
+    "n": 120,
+    "p": 60,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "30",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "max_iter": "1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-n30-no-prior",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 11,
+    "n": 120,
+    "p": 60,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "30",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "max_iter": "5",
+    "estimate_prior_variance": "FALSE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-error-refine",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "L": "5",
+    "unmappable_effects": "\"inf\"",
+    "refine": "TRUE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Refinement is not supported with unmappable effects"
+  }
+ ]
+}

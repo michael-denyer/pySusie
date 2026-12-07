@@ -1,0 +1,27 @@
+[workspace]
+resolver = "3"
+members = ["crates/susie-core", "crates/susie-lapack", "crates/parity", "crates/susie-py", "crates/test-harness"]
+exclude = ["oracle/probes"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97"
+license = "GPL-2.0-or-later"
+repository = "https://github.com/michael-denyer/pySusie"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)", "cfg(fuzzing)"] }
+
+# Turns on Kani's `#[kani::stub]` for `cargo kani --package` from the root, as run-kani.sh runs
+# it. A run from a member's manifest reads that member's `[package.metadata.kani.unstable]` instead.
+[workspace.metadata.kani.unstable]
+stubbing = true
+
+[workspace.lints.clippy]
+# Both lints recommend mul_add or fused library calls. Fusing changes results against the oracle,
+# so only the per-profile kernels in rmath decide where a fused operation is allowed.
+suboptimal_flops = "allow"
+imprecise_flops = "allow"

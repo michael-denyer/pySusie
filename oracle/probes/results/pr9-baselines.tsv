@@ -1,0 +1,19 @@
+split	probe	median_s	min_s	max_s	niter	converged	status	peak_mb	call
+PR9a	nig_small	0.1440	0.1430	0.1470	5	TRUE	ok	283	susie(data_small$X, data_small$y, L = 1, estimate_residual_method = "NIG")
+PR9a	nig_n3	2.6060	2.4600	2.7280	100	FALSE	ok	319	susie(X, y, L = 10, estimate_residual_method = "NIG") on N3finemapping
+PR9a	nig_rss	1.6660	1.6420	1.7420	50	FALSE	ok	343	susie_rss(z, cor(X), n, L = 10, estimate_residual_method = "NIG") on N3finemapping
+PR9b	samples	0.4050	0.3940	0.4130	NA	NA	ok	320	susie_get_posterior_samples(fit, 1000) after set.seed(1)
+PR9b	attainable	0.0030	0.0020	0.0040	NA	NA	ok	325	susie_get_cs_attainable(fit, coverage = 0.95), fit with L = 20 and a fixed prior
+PR9b	cs_extension	0.4840	0.4740	0.5030	6	TRUE	ok	311	susie(X, y, L = 10, cs_extension_corr = 0.99) on N3finemapping
+PR9c	mixture	0.6680	0.6470	0.6830	9	TRUE	ok	354	susie(X, y, L = 10, prior_variance_grid = var(y) * c(0.01, 0.05, 0.2)) on N3finemapping
+PR9d	slot	0.5220	0.5210	0.5480	7	TRUE	ok	298	susie(X, y, L = 10, slot_prior = slot_prior_betabinom()) on N3finemapping
+PR9e	mismatch_track	0.0650	0.0610	0.0660	2	TRUE	ok	274	susie_rss(z, R, n, R_finite = B, R_mismatch = "eb_mix", track_fit = TRUE, control = susie_rss_control(mixture_reference_p = 1e-6)) on ld_mismatch
+PR9f	outcome	0.0050	0.0050	0.0060	NA	NA	ok	320	susie_post_outcome_configuration(list(t1, t2), method = "coloc_pairwise"), two N3finemapping traits
+PR9g	sparse	0.5370	0.5060	0.5990	6	TRUE	ok	324	susie(X.sparse, y) at 1000 by 1000 and 99% zeros, as sparse_susie_eval.Rmd
+PR9h	lambda_x	7.2400	7.2100	7.3330	50	FALSE	ok	357	susie_rss_lambda(z, X = X, n = 574, L = 10, lambda = "estimate") on N3finemapping
+PR9i	inf_ind	1.7820	1.7190	1.9040	9	TRUE	ok	331	susie(X, y, L = 10, unmappable_effects = "inf") on N3finemapping
+PR9i	inf_ss	1.8270	1.7720	1.8490	9	TRUE	ok	360	susie_ss(XtX, Xty, yty, n, L = 10, unmappable_effects = "inf") on N3finemapping
+PR9j	multi_panel	1.1040	1.0660	1.1950	2	TRUE	ok	316	susie_rss(z, R = <two panels>, n) on multi_panel
+PR9k	mr_ash	0.2160	0.2130	0.2240	114	NA	ok	292	mr.ash(X, y) on N3finemapping
+PR9k	mr_ash_rss	2.1480	2.0970	2.1870	213	NA	ok	303	mr.ash.rss(bhat, shat, cor(X), var(y), n, s0, w0, tol = 1e-4) on N3finemapping
+PR9l	ash	0.7110	0.7040	0.7560	12	TRUE	ok	375	susie(X[, 1:300], y, L = 10, unmappable_effects = "ash", max_iter = 30) on unmappable_data

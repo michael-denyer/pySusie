@@ -1,0 +1,6 @@
+susiex, two traits named x: error: duplicate row.names: x
+coloc, two traits named x: coloc table of 1 rows, 0 holding NaN
+susiex, NaN lbf row of a set: susiex of 1 tuples, 4 probabilities NaN
+coloc, NaN lbf row of a set: error: arguments imply differing number of rows: 1, 0
+susiex, NaN in an alpha row of a set: susiex of 1 tuples, 0 probabilities NaN
+coloc, Inf in an lbf row of a set: coloc table of 1 rows, 1 holding NaN

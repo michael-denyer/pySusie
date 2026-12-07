@@ -1,0 +1,1 @@
+svd gate, Rust: 106 of 106 matrices bit-identical to R's La.svd() (largest n 2000, largest p 5000; R stops with an error code on 1, which count when the port stops with the same message)

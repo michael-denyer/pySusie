@@ -1,0 +1,8 @@
+FC: GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+A: system liblapack.so.3 and libblas.so.3
+B: FFLAGS=-O2 -fPIC -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -fcf-protection -frecursive | dlamch=-O0 -fPIC -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -fcf-protection -frecursive | link=-O2
+Blto: FFLAGS=-O2 -fPIC -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -fcf-protection -frecursive | dlamch=-O0 -fPIC -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -fcf-protection -frecursive | link=-O2 -flto=auto
+V: FFLAGS=-O2 -frecursive -fPIC -ffp-contract=off | dlamch=-O0 -frecursive -fPIC -ffp-contract=off | link=-O2
+O0: FFLAGS=-O0 -frecursive | dlamch=-O0 -frecursive | link=-O0
+O3v3: FFLAGS=-O3 -march=x86-64-v3 -ffp-contract=off -frecursive | dlamch=-O0 -frecursive | link=-O2
+O2fma: FFLAGS=-O2 -march=x86-64-v3 -frecursive | dlamch=-O0 -frecursive | link=-O2

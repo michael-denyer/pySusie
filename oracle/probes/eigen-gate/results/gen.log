@@ -1,0 +1,31 @@
+fixed matrices: 58, traced: 430, total: 488, wall 158 s
+--- vignette chunks
+```{r load, message = FALSE}	ok
+```{r helpers}	ok
+```{r kriging-flip}	ok
+```{r kriging-clean}	ok
+```{r fit-flip}	ok
+```{r plot-flip}	ok
+```{r kriging-lm}	ok
+```{r fit-lm}	ok
+```{r fit-lm-eb}	ok
+```{r plot-lm}	ok
+```{r kriging-sk}	ok
+```{r fit-sk}	ok
+```{r plot-sk}	ok
+```{r kriging-sf}	ok
+```{r fit-sf}	ok
+```{r bf-attenuation}	ok
+```{r plot-ser}	ok
+```{r final-fit}	ok
+```{r fit-mp}	ok
+```{r single-panel}	ok
+```{r session-info}	ok
+--- test files
+test_rss_mismatch.R	ok	tests ok 71 skip 0 error 0	eigen calls 116	new matrices 97	1 s
+test_rss_lambda_methods.R	ok	tests ok 55 skip 0 error 0	eigen calls 119	new matrices 84	1 s
+test_rss_utils.R	ok	tests ok 44 skip 1 error 0	eigen calls 31	new matrices 28	1 s
+test_susie_constructors.R	ok	tests ok 152 skip 0 error 0	eigen calls 38	new matrices 19	1 s
+test_susie_utils.R	ok	tests ok 87 skip 1 error 1	eigen calls 23	new matrices 17	2 s
+test_susie_rss_multi_panel.R	ok	tests ok 4 skip 0 error 0	eigen calls 240	new matrices 92	1 s
+test_sparse_multiplication.R	ok	tests ok 21 skip 0 error 0	eigen calls 1	new matrices 1	0 s

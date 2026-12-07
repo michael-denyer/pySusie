@@ -1,0 +1,28 @@
+{
+  "slice": "getters",
+  "description": "PIP, posterior, lfsr, objective and variance getters, coef, predict and summary",
+  "cases": [
+    {"id": "n3-pip", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_pip", "args": {"res": "fit"}, "seed": 1},
+    {"id": "weak-pip", "dataset": {"name": "sim_ld", "sim_seed": 11, "n": 200, "p": 60, "ld": "ar1", "rho": 0.5, "k": 3, "effect_sd": 0.25}, "setup": ["fit <- susie(X, y, L = 5, estimate_prior_variance = FALSE, scaled_prior_variance = 0.05)"], "fn": "susie_get_pip", "args": {"res": "fit"}, "seed": 1},
+    {"id": "weak-pip-prune", "dataset": {"name": "sim_ld", "sim_seed": 11, "n": 200, "p": 60, "ld": "ar1", "rho": 0.5, "k": 3, "effect_sd": 0.25}, "setup": ["fit <- susie(X, y, L = 5, estimate_prior_variance = FALSE, scaled_prior_variance = 0.05)"], "fn": "susie_get_pip", "args": {"res": "fit", "prune_by_cs": "TRUE"}, "seed": 1},
+    {"id": "n3-posterior-mean", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_posterior_mean", "args": {"res": "fit"}, "seed": 1},
+    {"id": "n3-posterior-sd", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_posterior_sd", "args": {"res": "fit"}, "seed": 1},
+    {"id": "n3-lfsr", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_lfsr", "args": {"res": "fit"}, "seed": 1},
+    {"id": "n3-objective", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_objective", "args": {"res": "fit"}, "seed": 1},
+    {"id": "n3-objective-all", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_objective", "args": {"res": "fit", "last_only": "FALSE"}, "seed": 1},
+    {"id": "n3-niter", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_niter", "args": {"res": "fit"}, "seed": 1},
+    {"id": "n3-prior-variance", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_prior_variance", "args": {"res": "fit"}, "seed": 1},
+    {"id": "n3-residual-variance", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "susie_get_residual_variance", "args": {"res": "fit"}, "seed": 1},
+    {"id": "n3-coef", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "coef", "args": {"object": "fit"}, "seed": 1},
+    {"id": "n3-predict", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "predict", "args": {"object": "fit"}, "seed": 1},
+    {"id": "n3-predict-newx", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "predict", "args": {"object": "fit", "newx": "X[1:20, ]"}, "seed": 1},
+    {"id": "n3-predict-coef", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "predict", "args": {"object": "fit", "type": "\"coefficients\""}, "seed": 1},
+    {"id": "n3-summary", "dataset": {"name": "N3finemapping", "y_col": 1}, "setup": ["fit <- susie(X, y, L = 10)"], "fn": "summary", "args": {"object": "fit"}, "seed": 1},
+    {"id": "sim-nw-pip", "dataset": {"name": "simulate_regression", "sim_seed": 8}, "setup": ["fit <- susie(X, y, L = 10, null_weight = 0.2)"], "fn": "susie_get_pip", "args": {"res": "fit"}, "seed": 1},
+    {"id": "sim-nw-posterior-mean", "dataset": {"name": "simulate_regression", "sim_seed": 8}, "setup": ["fit <- susie(X, y, L = 10, null_weight = 0.2)"], "fn": "susie_get_posterior_mean", "args": {"res": "fit"}, "seed": 1},
+    {"id": "sim-nw-lfsr", "dataset": {"name": "simulate_regression", "sim_seed": 8}, "setup": ["fit <- susie(X, y, L = 10, null_weight = 0.2)"], "fn": "susie_get_lfsr", "args": {"res": "fit"}, "seed": 1},
+    {"id": "sim-nw-coef", "dataset": {"name": "simulate_regression", "sim_seed": 8}, "setup": ["fit <- susie(X, y, L = 10, null_weight = 0.2)"], "fn": "coef", "args": {"object": "fit"}, "seed": 1},
+    {"id": "sc-rss-pip", "dataset": {"name": "SummaryConsistency"}, "setup": ["fit <- susie_rss(z, R, L = 10)"], "fn": "susie_get_pip", "args": {"res": "fit"}, "seed": 1},
+    {"id": "sc-rss-summary", "dataset": {"name": "SummaryConsistency"}, "setup": ["fit <- susie_rss(z, R, L = 10)"], "fn": "summary", "args": {"object": "fit"}, "seed": 1}
+  ]
+}

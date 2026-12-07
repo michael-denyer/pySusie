@@ -1,0 +1,42 @@
+# typos configuration. Pre-commit and CI both run `typos` with this file.
+
+[files]
+extend-exclude = [
+    # Golden cases are binary data and JSON manifests of generated numbers.
+    "tests/fixtures/",
+    "corpus/",
+    # Fuzz seeds, corpora and crash inputs are binary files with no extension.
+    "crates/*/fuzz/seeds/",
+    "crates/*/fuzz/corpus/",
+    "crates/*/fuzz/artifacts/",
+    # LAPACK's Fortran, vendored unmodified, and the probe's dumps of matrix names and flags.
+    "crates/susie-lapack/fortran/",
+    "crates/susie-lapack/fortran-macos/",
+    "oracle/probes/eigen-gate/results/",
+    # The Armadillo gate's dumps of symbols, flags and digests.
+    "oracle/probes/armadillo-gate/results/",
+    # The formal models' vectors hold R's numbers as hex bit patterns.
+    "formal/vectors/*.json",
+    "*.f64",
+    "*.i32",
+    "*.lgl",
+]
+
+[default.extend-words]
+# SER is single-effect regression, and `ser` is its identifier in susieR and in this port.
+ser = "ser"
+# `nd` and `ba` are register and mnemonic fragments in disassembly, not words.
+nd = "nd"
+ba = "ba"
+# `writeable` is the name of numpy's array flag.
+writeable = "writeable"
+# `nin` is the trial count of R's `rbinom` in `src/nmath/rbinom.c`.
+nin = "nin"
+# "mis-aligned LINKEDIT string pool" is the error dyld prints for ld-27106's dylibs.
+mis = "mis"
+
+[default.extend-identifiers]
+# `Thr` abbreviates threshold. The credible-set model's `minThr` and `medThr` are susie_get_cs's
+# `min_abs_corr` and `median_abs_corr`.
+minThr = "minThr"
+medThr = "medThr"

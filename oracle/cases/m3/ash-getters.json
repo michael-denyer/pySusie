@@ -1,0 +1,253 @@
+{
+ "slice": "ash-getters",
+ "description": "coef, predict with and without newx, susie_get_pip, the posterior mean and sd and susie_get_cs on SuSiE-ash fits, whose total effect adds theta",
+ "cases": [
+  {
+   "id": "coef-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "coef-ss",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "coef_case",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "5",
+    "X_colmeans": "X_colmeans",
+    "y_mean": "y_mean",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "coef-archived",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "coef_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"ash_filter_archived\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "newx": "X[1:20, ]",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "predict-fitted",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "predict_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "pip-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "pip_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "pip-prune",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "pip_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "prune_by_cs": "TRUE",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "posterior-mean",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "posterior_mean_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "posterior-sd",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "posterior_sd_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "cs-block",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 13,
+    "n": 200,
+    "p": 80,
+    "ld": "block",
+    "rho": 0.9,
+    "block_size": 8,
+    "k": 3
+   },
+   "setup": [
+    "y <- y + drop(X %*% rnorm(ncol(X), sd = 0.06))"
+   ],
+   "fn": "get_cs_case",
+   "args": {
+    "X": "X",
+    "y": "y",
+    "L": "5",
+    "coverage": "0.9",
+    "unmappable_effects": "\"ash\""
+   },
+   "seed": 1
+  }
+ ]
+}

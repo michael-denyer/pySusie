@@ -1,0 +1,342 @@
+{
+ "slice": "spearman",
+ "description": "R's cor(method = \"spearman\") with rank, mean, median, sd and max, as one row of the R_mismatch trace reads them, ties included",
+ "cases": [
+  {
+   "id": "normal-1000",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(1000)",
+    "y <- 0.3 * x + rnorm(1000)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "normal-1001",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(1001)",
+    "y <- -0.6 * x + rnorm(1001)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "squares-chisq",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(1001)^2",
+    "y <- x * runif(1001) + rchisq(1001, 1)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ties-rounded",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- round(rnorm(500), 1)",
+    "y <- round(0.5 * x + rnorm(500), 1)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ties-heavy",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- as.numeric(sample.int(5, 400, replace = TRUE))",
+    "y <- as.numeric(sample.int(3, 400, replace = TRUE))"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ties-one-side",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(300)",
+    "y <- as.numeric(x > 0) + as.numeric(x > 1)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ties-zeros",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- pmax(rnorm(600), 0)",
+    "y <- pmax(x + rnorm(600), 0)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "monotone",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(200)",
+    "y <- exp(x)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "antimonotone",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(200)",
+    "y <- -x^3"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n2",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(0.3, -1.2)",
+    "y <- c(5, 7)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n2-tie",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(0.3, -1.2)",
+    "y <- c(5, 5)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n3",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(0.3, -1.2, 4)",
+    "y <- c(5, 7, 6)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n4-even-median",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(0.1, 0.2, 0.30000000000000004, 1e-17)",
+    "y <- c(3, 1, 4, 1)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-y",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(50)",
+    "y <- rep(2, 50)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "constant-both",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rep(1, 10)",
+    "y <- rep(2, 10)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "tiny-scale",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(777) * 1e-150",
+    "y <- x^2 + rnorm(777) * 1e-300"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "huge-scale",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(778) * 1e150",
+    "y <- abs(x) * rlnorm(778)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "wide-range",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- 10^runif(2000, -12, 12)",
+    "y <- x * 10^rnorm(2000)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "n5000",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- rnorm(5000)^2",
+    "y <- x / 5000 + mean(x) + rexp(5000) * 0.1"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "integers",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- as.numeric(1:999)",
+    "y <- as.numeric((1:999 * 7919) %% 1000)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "negative-zero",
+   "dataset": {
+    "name": "none"
+   },
+   "setup": [
+    "x <- c(0, -0, 1, -1, 0, 2)",
+    "y <- c(-0, 0, 1, 2, 3, -0)"
+   ],
+   "fn": "spearman_case",
+   "args": {
+    "x": "x",
+    "y": "y"
+   },
+   "seed": 1
+  }
+ ]
+}

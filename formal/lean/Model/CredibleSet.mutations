@@ -1,0 +1,65 @@
+# Mutations for the agent-formal-verify mutation runner (scripts/mutate.py). Each swaps a piece of
+# CredibleSet.lean for a plausible port bug; the runner reports the theorems and #guard lines
+# that fail on it.
+
+mutation n_in_CS_x without the + 1
+- def nWith (cums : List α) (c : α) : ℕ := cums.countP (fun s => decide (s < c)) + 1
++ def nWith (cums : List α) (c : α) : ℕ := cums.countP (fun s => decide (s < c))
+
+mutation a prefix sum equal to the coverage counts as short of it
+- def nWith (cums : List α) (c : α) : ℕ := cums.countP (fun s => decide (s < c)) + 1
++ def nWith (cums : List α) (c : α) : ℕ := cums.countP (fun s => decide (s ≤ c)) + 1
+
+mutation ties go to the higher index
+- def Before (x : List α) (i j : ℕ) : Prop := val x j < val x i ∨ (val x i = val x j ∧ i ≤ j)
++ def Before (x : List α) (i j : ℕ) : Prop := val x j < val x i ∨ (val x i = val x j ∧ j ≤ i)
+
+mutation ascending instead of descending order
+- def Before (x : List α) (i j : ℕ) : Prop := val x j < val x i ∨ (val x i = val x j ∧ i ≤ j)
++ def Before (x : List α) (i j : ℕ) : Prop := val x i < val x j ∨ (val x i = val x j ∧ i ≤ j)
+
+mutation members reported in selection order instead of index order
+-   (List.range x.length).filter (fun i => decide (i ∈ selectedWith cums x c))
++   selectedWith cums x c
+
+mutation the tie-break not guarded by equal alphas (v_i > v_j || i <= j), so the sort keeps index order
+- def Before (x : List α) (i j : ℕ) : Prop := val x j < val x i ∨ (val x i = val x j ∧ i ≤ j)
++ def Before (x : List α) (i j : ℕ) : Prop := val x j < val x i ∨ i ≤ j
+
+mutation order(x, decreasing = TRUE) ported as rev(order(x)), so ties go to the higher index
+- def sortBy (x : List α) (l : List ℕ) : List ℕ := l.mergeSort (fun i j => decide (Before x i j))
++ def sortBy (x : List α) (l : List ℕ) : List ℕ :=
++   (l.mergeSort (fun i j => decide (val x i < val x j ∨ (val x i = val x j ∧ i ≤ j)))).reverse
+
+mutation o recovered as match(sort(x, decreasing = TRUE), x), so tied alphas all get the first index
+- def order (x : List α) : List ℕ := sortBy x (List.range x.length)
++ def order (x : List α) : List ℕ := (sortBy x (List.range x.length)).map (fun i => x.idxOf (val x i))
+
+mutation x[i] read as x[i - 1], R's 1-based offset applied to a 0-based index
+- def val (x : List α) (i : ℕ) : α := x.getD i 0
++ def val (x : List α) (i : ℕ) : α := x.getD (i - 1) 0
+
+mutation sort(x) left ascending, R's default, with decreasing = TRUE dropped
+- def sortDesc (x : List α) : List α := (order x).map (val x)
++ def sortDesc (x : List α) : List α := (order x).reverse.map (val x)
+
+mutation cumsum seeded with a leading 0, an exclusive scan of n + 1 sums
+- def cumsum (l : List α) : List α := (List.range l.length).map (fun k => (l.take (k + 1)).sum)
++ def cumsum (l : List α) : List α := (List.range (l.length + 1)).map (fun k => (l.take k).sum)
+
+mutation cumsum's running total overwritten instead of accumulated (acc = v for acc += v)
+- def cumsum (l : List α) : List α := (List.range l.length).map (fun k => (l.take (k + 1)).sum)
++ def cumsum (l : List α) : List α := (List.range l.length).map (fun k => l.getD k 0)
+
+mutation o[1:n] ported as the inclusive range o[0..=n], one variable too many
+- def selectedWith (cums x : List α) (c : α) : List ℕ := (order x).take (nWith cums c)
++ def selectedWith (cums x : List α) (c : α) : List ℕ := (order x).take (nWith cums c + 1)
+
+mutation in_cs_x's running sum taken over x in index order, not over the sorted alphas
+- def members (x : List α) (c : α) : List ℕ := membersWith (cumsum (sortDesc x)) x c
++ def members (x : List α) (c : α) : List ℕ := membersWith (cumsum x) x c
+
+# Proposed by the independent review of 2026-12-03 (findings 3 and 4).
+mutation o[1:n] ported as o[1:(n - 1)], so coverage 0 gives a non-empty row an empty set
+- def selectedWith (cums x : List α) (c : α) : List ℕ := (order x).take (nWith cums c)
++ def selectedWith (cums x : List α) (c : α) : List ℕ := (order x).take (nWith cums c - 1)

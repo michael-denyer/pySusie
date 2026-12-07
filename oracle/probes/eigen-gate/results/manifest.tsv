@@ -1,0 +1,489 @@
+id	n	source	md5
+n3_cor_p1001	1001	cor(N3finemapping$X), 574 x 1001	f2f61cff548cbb0f9bf856d635b127a6
+n3_cor_w200	200	cor(N3finemapping$X[, 1:200])	f3e0acc45c5ef54aac808162addd47c8
+case_allele_flip_R	121	rss_mismatch_cases$allele_flip$R	8430fa423dad87a5036c356507d2285d
+case_ld_mismatch_R	121	rss_mismatch_cases$ld_mismatch$R	ca736da007d9fb61be0e9f3c1e481993
+case_ld_mismatch_R_insample	121	rss_mismatch_cases$ld_mismatch$R_insample	9dc7a938cde027714bb68ae3f1acdebb
+case_ld_mismatch_sketch_R	121	rss_mismatch_cases$ld_mismatch_sketch$R	bcd3f0acd92e8f5ad517b9549f08fc72
+case_ld_mismatch_sketch_corX	121	cor(rss_mismatch_cases$ld_mismatch_sketch$X)	7c7f944ff1e4c9fe47ef39138d83551a
+case_ser_fallback_R	121	rss_mismatch_cases$ser_fallback$R	f6aaee47c53e73289723e39494e73a6f
+case_ser_fallback_R_insample	121	rss_mismatch_cases$ser_fallback$R_insample	506b6f8d8867d9060f2880c22f0b1e65
+case_multi_panel_R_AFR	121	rss_mismatch_cases$multi_panel$R$AFR	45d752dbcde30a960f885dc1c581b93c
+case_multi_panel_R_EUR	121	rss_mismatch_cases$multi_panel$R$EUR	f2ddac8906fda68f034e5810b8ead1d6
+rand_spd_p50	50	crossprod(G)/(2p), G 100 x 50 N(0,1)	8136deba1e6c4faa7eb00203ae9ef421
+rand_rankdef_p50	50	cor(X), X 25 x 50 N(0,1), rank 24	80347ae1bdf663325be581b5cfe064b4
+rand_nearsing_p50	50	cor(X), X 100 x 50 N(0,1), X[,p] = X[,1] + 1e-7 noise	41f1a83922236444756e7a08f805826f
+rand_spd_p200	200	crossprod(G)/(2p), G 400 x 200 N(0,1)	8eb6b732edbbb576ef4b058b583c7111
+rand_rankdef_p200	200	cor(X), X 100 x 200 N(0,1), rank 99	b792c84b578838a9ff97371665ef9f5e
+rand_nearsing_p200	200	cor(X), X 400 x 200 N(0,1), X[,p] = X[,1] + 1e-7 noise	46ebb7858482564fa758e0449bb477ce
+rand_spd_p1001	1001	crossprod(G)/(2p), G 2002 x 1001 N(0,1)	0eca45bccbb9de765af0537c125f4680
+rand_rankdef_p1001	1001	cor(X), X 500 x 1001 N(0,1), rank 499	84394689ecba325ece7bfd363b52833e
+rand_nearsing_p1001	1001	cor(X), X 2002 x 1001 N(0,1), X[,p] = X[,1] + 1e-7 noise	0761674b1d6c9a0f42b223fc5a6e117c
+tiny_1x1	1	1 x 1	30207fc7b959959a730c0d9f84293515
+tiny_2x2	2	2 x 2	91d00bdd1b78738d3d42cf1482893240
+zero_p5	5	zero matrix, p = 5	991bb9cdb9383f11d18ca1c04d6565bd
+identity_p100	100	identity, p = 100	0667fbfa48a701dab50738af71b86cf5
+diag_p300	300	diagonal, mixed sign, p = 300	5156dc643daeda2eddef9fdd305643c5
+ar1_p1000_rho0.5	1000	AR(1) correlation, p = 1000, rho = 0.5	65f6dc1c4b0242362fab4f43639e8c77
+ar1_p1000_rho0.99	1000	AR(1) correlation, p = 1000, rho = 0.99	7243f619db385f05678e781ae384c2cd
+ar1_p1000_rho0.9999	1000	AR(1) correlation, p = 1000, rho = 0.9999	7ed6252d7d14cef5971e1a2d96e498f2
+equicor_p30	30	equicorrelation 0.7, p = 30 (p - 1 equal eigenvalues)	e8dd4b779ee8ebf0ed3634bec6e6ab5a
+ones_p30	30	all ones, rank 1, p = 30	6e60bb096963138c22c3775aaaa71c4c
+equicor_p400	400	equicorrelation 0.7, p = 400 (p - 1 equal eigenvalues)	5f44387e69e68cd2a2f338f72206d804
+ones_p400	400	all ones, rank 1, p = 400	0e2377eff8e6ab4dc5e696c8c042920f
+equicor_p1000	1000	equicorrelation 0.7, p = 1000 (p - 1 equal eigenvalues)	202921af39e80d32595323cbf3ae0719
+ones_p1000	1000	all ones, rank 1, p = 1000	adc2a994101208b41bae5567fbdedc6b
+block_p1000_perfect	1000	block diagonal with perfectly correlated blocks, p = 1000, rank 40	a9cdcaa5cde05c7046d488918fc877c5
+block_p600_rho095	600	block diagonal, within-block 0.95, p = 600	13b2e1f336aabb6b60a3c5e1766c5568
+wilkinson_p21	21	Wilkinson W21+, tridiagonal with close eigenvalue pairs	53d2dce6ac4178d83e11c92f86d51113
+wilkinson_p401	401	Wilkinson tridiagonal, p = 401	fde45c75c84014c215b9740adba32d62
+cond1e16_p64	64	Q diag(1 .. 1e-16) Q', p = 64	4cf797306ac428180a79010b0ccb1ada
+cluster_p64	64	four clusters of near-equal eigenvalues, p = 64	209084515ff0932262f5dea3fe5ed9f6
+indef_p64	64	indefinite, p = 64	afc774bd2b2ba904766e000230135613
+cond1e16_p500	500	Q diag(1 .. 1e-16) Q', p = 500	507143436d1c84dc210ab89af8a31111
+cluster_p500	500	four clusters of near-equal eigenvalues, p = 500	44241017cf9d40b8063cae2b8fd6f722
+indef_p500	500	indefinite, p = 500	b609b4b09577bed10a926da2388e7e12
+cond1e16_p1000	1000	Q diag(1 .. 1e-16) Q', p = 1000	8f0ee203d2a0f2c89fdbe32a87067da0
+cluster_p1000	1000	four clusters of near-equal eigenvalues, p = 1000	458056601b275b7178b1505fe24c5a7f
+indef_p1000	1000	indefinite, p = 1000	24c795df1ac617c5529b474fd65f2bba
+scale_1e-200_p200	200	SPD scaled by 1e-200 (below dsyevr's rmin)	cebe42c0f676b3d753f0150958f19eef
+scale_1e200_p200	200	SPD scaled by 1e200 (above dsyevr's rmax)	04ea1cea2a3ac72f57688a981a892822
+scale_1e-300_p3	3	3 x 3 scaled by 1e-300	680423f33a8d15ad18f5c03575da783f
+rand_sym_p2	2	(A + A')/2, A N(0,1), p = 2	f91b5098b88f97dce48966abdf580883
+rand_sym_p3	3	(A + A')/2, A N(0,1), p = 3	a85741b1a50d33d1ffd9c018b94827af
+rand_sym_p5	5	(A + A')/2, A N(0,1), p = 5	e41d0704c0bd7bda36659c2e7099bbaa
+rand_sym_p17	17	(A + A')/2, A N(0,1), p = 17	00158d913dfee912bfc28208f486983e
+rand_sym_p33	33	(A + A')/2, A N(0,1), p = 33	e492a10d8be4597a8502079fce7ec224
+rand_sym_p65	65	(A + A')/2, A N(0,1), p = 65	1dccb1d1b1b6c8bfe2d1ffc6d69e3bc7
+rand_sym_p129	129	(A + A')/2, A N(0,1), p = 129	358df8c935e534c1a7d07e64c00971e7
+rand_sym_p257	257	(A + A')/2, A N(0,1), p = 257	47b4fd9ee4a683510529ee02d61c7acf
+selfcheck_susieR_get_R_mismatch_eigen_1	2	selfcheck, eigen() called from susieR_get_R_mismatch_eigen	ab55eb5521366c628a79ea17fe52cdb8
+vig_summary_stats_constructor_7	121	vig, eigen() called from summary_stats_constructor	2a00b39edfb79a236531b8065ae39ab6
+vig_eval_omega_eloglik_R_10	121	vig, eigen() called from eval_omega_eloglik_R	29c9510094161decf32841d8b058a188
+vig_eval_omega_eloglik_R_12	121	vig, eigen() called from eval_omega_eloglik_R	43ab5a0d47576b0778f5c95ba5fab3ec
+vig_eval_omega_eloglik_R_13	121	vig, eigen() called from eval_omega_eloglik_R	e0a3ae818005f9fcd00c3580a2e8206e
+vig_eval_omega_eloglik_R_14	121	vig, eigen() called from eval_omega_eloglik_R	fa09fa9d0b05326ec96b7805b3b12e89
+vig_eval_omega_eloglik_R_15	121	vig, eigen() called from eval_omega_eloglik_R	06d4d3bc888a815e73f8726f39f47f55
+vig_eval_omega_eloglik_R_16	121	vig, eigen() called from eval_omega_eloglik_R	8e61e2c8fcc25eac184b27f0a623ac97
+vig_eval_omega_eloglik_R_17	121	vig, eigen() called from eval_omega_eloglik_R	4955176d895d9a962a73f574f94264f6
+vig_eval_omega_eloglik_R_18	121	vig, eigen() called from eval_omega_eloglik_R	59ff84b3793f72d78a056fa917c40c17
+vig_eval_omega_eloglik_R_19	121	vig, eigen() called from eval_omega_eloglik_R	934044a0ce8acf42307cd6e146e8378f
+vig_eval_omega_eloglik_R_20	121	vig, eigen() called from eval_omega_eloglik_R	5c40057c149715e901faf98da92693ed
+vig_eval_omega_eloglik_R_21	121	vig, eigen() called from eval_omega_eloglik_R	0c4f8f790ff8823d8484398818950c01
+vig_eval_omega_eloglik_R_22	121	vig, eigen() called from eval_omega_eloglik_R	267168cb97fc5a87ae9b11bd04c36ec2
+vig_eval_omega_eloglik_R_23	121	vig, eigen() called from eval_omega_eloglik_R	92af2eee86b78a8257bdbb0cf1d9b1f2
+vig_eval_omega_eloglik_R_24	121	vig, eigen() called from eval_omega_eloglik_R	6e8f3be89381f9928358c2cb9cc49d8c
+vig_eval_omega_eloglik_R_28	121	vig, eigen() called from eval_omega_eloglik_R	3da683556fdbeba0cac69dba9ab5cf92
+vig_eval_omega_eloglik_R_29	121	vig, eigen() called from eval_omega_eloglik_R	0fc398a45c99d6d7ce24ce74b064087f
+vig_eval_omega_eloglik_R_30	121	vig, eigen() called from eval_omega_eloglik_R	d53d9b39bdbe4eb9c6e2acb1cbe32768
+vig_eval_omega_eloglik_R_31	121	vig, eigen() called from eval_omega_eloglik_R	63b33eb1ebad20def0ff16be3ef59dd0
+vig_eval_omega_eloglik_R_32	121	vig, eigen() called from eval_omega_eloglik_R	d93cffa3d113f6f2d39a16dcd9ff4ff9
+vig_eval_omega_eloglik_R_33	121	vig, eigen() called from eval_omega_eloglik_R	e03192b0ad71de395990cd431223aa7c
+vig_eval_omega_eloglik_R_34	121	vig, eigen() called from eval_omega_eloglik_R	489febe63c339b3f6d438c760aeb4106
+vig_eval_omega_eloglik_R_35	121	vig, eigen() called from eval_omega_eloglik_R	0c600d885b6e262051a71113a024799c
+vig_eval_omega_eloglik_R_36	121	vig, eigen() called from eval_omega_eloglik_R	9718125607b3f7955d5e25ede6535792
+vig_eval_omega_eloglik_R_37	121	vig, eigen() called from eval_omega_eloglik_R	b05b1c18dc6e88094f68078462f4dcac
+vig_eval_omega_eloglik_R_38	121	vig, eigen() called from eval_omega_eloglik_R	b98f83129cab231923c57a84c61a0da0
+vig_eval_omega_eloglik_R_39	121	vig, eigen() called from eval_omega_eloglik_R	382695122c2ec771dc11595e102685df
+vig_eval_omega_eloglik_R_40	121	vig, eigen() called from eval_omega_eloglik_R	6d779cc0b49bbee9774fc0c61cc414c1
+vig_eval_omega_eloglik_R_41	121	vig, eigen() called from eval_omega_eloglik_R	dacd30386aaabd0c3bea010b46f42000
+vig_eval_omega_eloglik_R_42	121	vig, eigen() called from eval_omega_eloglik_R	1ed48da28462cb9324f405caec66a49b
+vig_eval_omega_eloglik_R_43	121	vig, eigen() called from eval_omega_eloglik_R	b464d237d0af71a1d15e1ed14fb59bc1
+vig_eval_omega_eloglik_R_44	121	vig, eigen() called from eval_omega_eloglik_R	e6b6a1f77126f634b3fa93d266489442
+vig_eval_omega_eloglik_R_45	121	vig, eigen() called from eval_omega_eloglik_R	4fed2c7bd212776a52d693259e66de20
+vig_eval_omega_eloglik_R_46	121	vig, eigen() called from eval_omega_eloglik_R	fc256a07e01361cea463a7aafa853b52
+vig_eval_omega_eloglik_R_47	121	vig, eigen() called from eval_omega_eloglik_R	ef56f35f249a220225b9b962b959f049
+vig_eval_omega_eloglik_R_58	121	vig, eigen() called from eval_omega_eloglik_R	29ba65f7cd1d061e68b636f7e32a48b0
+vig_eval_omega_eloglik_R_59	121	vig, eigen() called from eval_omega_eloglik_R	47c544dbe4e04356fcadc6d0cbbf4d2e
+vig_eval_omega_eloglik_R_60	121	vig, eigen() called from eval_omega_eloglik_R	14e0139efb444009527bbb36a0752023
+vig_eval_omega_eloglik_R_61	121	vig, eigen() called from eval_omega_eloglik_R	807bab6d9a8e9bab46903b07206beeae
+vig_eval_omega_eloglik_R_62	121	vig, eigen() called from eval_omega_eloglik_R	b2a79cc1488fd8bdd9163615dd249f86
+vig_eval_omega_eloglik_R_63	121	vig, eigen() called from eval_omega_eloglik_R	88637f521711c64f26dcfab3bf68deab
+vig_eval_omega_eloglik_R_64	121	vig, eigen() called from eval_omega_eloglik_R	f157bb3ad348659cdc6bd31e8116cf57
+vig_eval_omega_eloglik_R_65	121	vig, eigen() called from eval_omega_eloglik_R	24c9390583bd451b1dfee2a8618dd557
+vig_eval_omega_eloglik_R_69	121	vig, eigen() called from eval_omega_eloglik_R	4c443746df9f045719b7ee78441ceea8
+vig_eval_omega_eloglik_R_70	121	vig, eigen() called from eval_omega_eloglik_R	426cb5a883d873fd7355e1be21ad706f
+vig_eval_omega_eloglik_R_71	121	vig, eigen() called from eval_omega_eloglik_R	58d495e2e8d9e8f5d933b0607bdc3927
+vig_eval_omega_eloglik_R_72	121	vig, eigen() called from eval_omega_eloglik_R	7eed3dad037a89a0044b70f86585a7ab
+vig_eval_omega_eloglik_R_73	121	vig, eigen() called from eval_omega_eloglik_R	9f1dc459d529fe44d56d942f67741bdf
+vig_eval_omega_eloglik_R_74	121	vig, eigen() called from eval_omega_eloglik_R	b8e067750b0c7940683048f3f170cedb
+vig_eval_omega_eloglik_R_75	121	vig, eigen() called from eval_omega_eloglik_R	4a41ccc31afcd1653d9d07712046e11b
+vig_eval_omega_eloglik_R_76	121	vig, eigen() called from eval_omega_eloglik_R	92270e4b20b96e45d43d080b2f5f8473
+vig_eval_omega_eloglik_R_77	121	vig, eigen() called from eval_omega_eloglik_R	98098c174a52cfd9585997782bd8e753
+vig_eval_omega_eloglik_R_78	121	vig, eigen() called from eval_omega_eloglik_R	b8f94f838cc2fd01bb4264827a707345
+vig_eval_omega_eloglik_R_79	121	vig, eigen() called from eval_omega_eloglik_R	eaca4b0c6ad47872b46c8096c540ceb8
+vig_eval_omega_eloglik_R_80	121	vig, eigen() called from eval_omega_eloglik_R	025c67bd0dda42b518ece26609b3a55a
+vig_eval_omega_eloglik_R_81	121	vig, eigen() called from eval_omega_eloglik_R	a1acc303136562d40b9a191b7a57c74f
+vig_eval_omega_eloglik_R_82	121	vig, eigen() called from eval_omega_eloglik_R	6ca570360a1b505a653a45488ab944d6
+vig_eval_omega_eloglik_R_83	121	vig, eigen() called from eval_omega_eloglik_R	54c58f145426865b293ab4fce0048d16
+vig_eval_omega_eloglik_R_84	121	vig, eigen() called from eval_omega_eloglik_R	80601ff71209ad3ff64aea92b33aba9d
+vig_eval_omega_eloglik_R_85	121	vig, eigen() called from eval_omega_eloglik_R	1926b3c5ef000bb5656057348565a464
+vig_eval_omega_eloglik_R_86	121	vig, eigen() called from eval_omega_eloglik_R	ed20ca4ee3fd2fca0116102933db783b
+vig_eval_omega_eloglik_R_87	121	vig, eigen() called from eval_omega_eloglik_R	0fdc4865174921e3b7866c7c685a1d93
+vig_eval_omega_eloglik_R_88	121	vig, eigen() called from eval_omega_eloglik_R	2dcbd78f60f5cbc25a827322ef59acee
+vig_eval_omega_eloglik_R_99	121	vig, eigen() called from eval_omega_eloglik_R	a9ba964fe42a3632dfc800445cc39915
+vig_eval_omega_eloglik_R_100	121	vig, eigen() called from eval_omega_eloglik_R	2351391f0fd21b51bbe752e2ac70a713
+vig_eval_omega_eloglik_R_101	121	vig, eigen() called from eval_omega_eloglik_R	3ed558b5ba45c42e12a12518b0c29e6e
+vig_eval_omega_eloglik_R_102	121	vig, eigen() called from eval_omega_eloglik_R	b97b84050cdb51044a50e4f446477b87
+vig_eval_omega_eloglik_R_103	121	vig, eigen() called from eval_omega_eloglik_R	50c1ed1ec1257700cfd4127ab757f667
+vig_eval_omega_eloglik_R_104	121	vig, eigen() called from eval_omega_eloglik_R	eee3e5463ec25a8596371590f1e90ad2
+vig_eval_omega_eloglik_R_105	121	vig, eigen() called from eval_omega_eloglik_R	bf15175cb06b470f9050815e87917eed
+vig_eval_omega_eloglik_R_106	121	vig, eigen() called from eval_omega_eloglik_R	afd5e26876605530dc91599ef4b465e6
+vig_eval_omega_eloglik_R_110	121	vig, eigen() called from eval_omega_eloglik_R	b8d268fd54a58d3d076b5e7cf9d8eee4
+vig_eval_omega_eloglik_R_111	121	vig, eigen() called from eval_omega_eloglik_R	3a3a2646a4985fb9be19e88fcfc4111d
+vig_eval_omega_eloglik_R_112	121	vig, eigen() called from eval_omega_eloglik_R	5e8404393fa0db1b0a2c30ff3b785ccb
+vig_eval_omega_eloglik_R_113	121	vig, eigen() called from eval_omega_eloglik_R	08070dd50bfeb288976000bea9449ba7
+vig_eval_omega_eloglik_R_114	121	vig, eigen() called from eval_omega_eloglik_R	08166cabc46cf345e0084950d0097b31
+vig_eval_omega_eloglik_R_115	121	vig, eigen() called from eval_omega_eloglik_R	67554d6d550bed485f0234de6f6e62d0
+vig_eval_omega_eloglik_R_116	121	vig, eigen() called from eval_omega_eloglik_R	ebbaffef62facde7d91cb8473ec18f15
+vig_eval_omega_eloglik_R_117	121	vig, eigen() called from eval_omega_eloglik_R	4bc7c5f4b50b0dd1662785dfa6acb3f7
+vig_eval_omega_eloglik_R_118	121	vig, eigen() called from eval_omega_eloglik_R	de3c71c8826759a01f65cdb5cc0a8087
+vig_eval_omega_eloglik_R_119	121	vig, eigen() called from eval_omega_eloglik_R	1c4b652600985f8cbf2195f8d2cb6743
+vig_eval_omega_eloglik_R_120	121	vig, eigen() called from eval_omega_eloglik_R	d442130bcff47fe0e9a8109e7b48f871
+vig_eval_omega_eloglik_R_121	121	vig, eigen() called from eval_omega_eloglik_R	240df1bc7a714447c6392ccff7922a8b
+vig_eval_omega_eloglik_R_122	121	vig, eigen() called from eval_omega_eloglik_R	a471e7a802ae959f8e595d1deb2a83f7
+vig_eval_omega_eloglik_R_123	121	vig, eigen() called from eval_omega_eloglik_R	387e18553e03cec0c74743e164d62181
+vig_eval_omega_eloglik_R_124	121	vig, eigen() called from eval_omega_eloglik_R	4324fc7433780882dbab7885b5db77c3
+vig_eval_omega_eloglik_R_125	121	vig, eigen() called from eval_omega_eloglik_R	af1c84dc2961db4116badaed3a999c6b
+vig_eval_omega_eloglik_R_126	121	vig, eigen() called from eval_omega_eloglik_R	5c6901fb098fa36cc8949e24cc872ae7
+vig_eval_omega_eloglik_R_127	121	vig, eigen() called from eval_omega_eloglik_R	2cdbcbc440825cf35aca5c192e3c1628
+vig_eval_omega_eloglik_R_128	121	vig, eigen() called from eval_omega_eloglik_R	74a9f41ea09a8b9eb1dd9b17bb268f46
+vig_eval_omega_eloglik_R_129	121	vig, eigen() called from eval_omega_eloglik_R	73e15f4afb29029d73c317188983ab6a
+test_rss_mismatch_summary_stats_constructor_131	20	test_rss_mismatch, eigen() called from summary_stats_constructor	eaaf2cc46b60ad1e484f4eb73a874ffc
+test_rss_mismatch_summary_stats_constructor_132	20	test_rss_mismatch, eigen() called from summary_stats_constructor	ae0269d888c35d03c00263610bd2a311
+test_rss_mismatch_summary_stats_constructor_133	2	test_rss_mismatch, eigen() called from summary_stats_constructor	11d673b8c62a9c77553fd375ada98040
+test_rss_mismatch_summary_stats_constructor_135	20	test_rss_mismatch, eigen() called from summary_stats_constructor	b476505b70dcca22abc5bc883ea50837
+test_rss_mismatch_summary_stats_constructor_136	20	test_rss_mismatch, eigen() called from summary_stats_constructor	acb49e5c327cd8362c02486ecda3cef9
+test_rss_mismatch_summary_stats_constructor_137	20	test_rss_mismatch, eigen() called from summary_stats_constructor	c79a35d493b1bcd2a6ab5eac83fed036
+test_rss_mismatch_summary_stats_constructor_138	20	test_rss_mismatch, eigen() called from summary_stats_constructor	159f94b674cbaad385fd11a81d8c3009
+test_rss_mismatch_summary_stats_constructor_139	20	test_rss_mismatch, eigen() called from summary_stats_constructor	de4e1021f4a400ddab79dbfdf0064227
+test_rss_mismatch_summary_stats_constructor_140	25	test_rss_mismatch, eigen() called from summary_stats_constructor	7afa13ccfbd595c9fb6b80370b3019f8
+test_rss_mismatch_summary_stats_constructor_141	25	test_rss_mismatch, eigen() called from summary_stats_constructor	f88642bf5db1ef2d23b331ac530f52fe
+test_rss_mismatch_summary_stats_constructor_142	2	test_rss_mismatch, eigen() called from summary_stats_constructor	980dedf1b7ceaabd9087f34716a8eae1
+test_rss_mismatch_summary_stats_constructor_143	25	test_rss_mismatch, eigen() called from summary_stats_constructor	a17fa4871a48059e4a9fd5a15b87bcb9
+test_rss_mismatch_summary_stats_constructor_144	25	test_rss_mismatch, eigen() called from summary_stats_constructor	4416bd0dfc3d7eeb75c1b83e0e8cc78f
+test_rss_mismatch_anonymous_145	12	test_rss_mismatch, eigen() called from anonymous	9cd39879cba04f05b247c602f328e0b3
+test_rss_mismatch_anonymous_146	12	test_rss_mismatch, eigen() called from anonymous	28d21f2c71de20f4aeeb4d098fb20f59
+test_rss_mismatch_ss_mixture_constructor_147	12	test_rss_mismatch, eigen() called from ss_mixture_constructor	c1417ffabe4e1cb97dbfe34df6af9f5a
+test_rss_mismatch_eval_omega_eloglik_R_151	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	36c49abadbba4165753c1c9a940174c6
+test_rss_mismatch_eval_omega_eloglik_R_152	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	b29f6012192e70af310469d7deefe7c0
+test_rss_mismatch_eval_omega_eloglik_R_153	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	9332a0c4385ab85493d90b6f7c658092
+test_rss_mismatch_eval_omega_eloglik_R_154	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	e0223e8e60b4c838895bd934c1670d7a
+test_rss_mismatch_eval_omega_eloglik_R_156	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	8558fe3bfef993e997837d104e9d600b
+test_rss_mismatch_eval_omega_eloglik_R_157	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	3b111c0c97c3b67c89bcabe2b0ca6aaa
+test_rss_mismatch_eval_omega_eloglik_R_158	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	8b3b8090a80c29e1fb2fed50a5972616
+test_rss_mismatch_eval_omega_eloglik_R_159	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	48598f3de9f2847d325a15692e76fa88
+test_rss_mismatch_eval_omega_eloglik_R_160	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	54b2236c9902c9fc83572f6e3f0758bb
+test_rss_mismatch_eval_omega_eloglik_R_161	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	7e8ec8b85fab5d4a6d48a57487978246
+test_rss_mismatch_eval_omega_eloglik_R_162	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	b28fa7f8da3c9a5fdbe8276651d624e9
+test_rss_mismatch_eval_omega_eloglik_R_163	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	6cfd5dcb15c3b56764b9042a660713f9
+test_rss_mismatch_eval_omega_eloglik_R_164	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	340c5df05f6a91b60efb3d0f4eb9aa26
+test_rss_mismatch_eval_omega_eloglik_R_165	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	93437bda1f152fd1f755369acaf0eb64
+test_rss_mismatch_eval_omega_eloglik_R_166	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	4eb08ac231462f1ea566836bed425b48
+test_rss_mismatch_eval_omega_eloglik_R_167	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	92511c350f417fa798d963610dd7608f
+test_rss_mismatch_eval_omega_eloglik_R_168	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	2d67a31a2bd756db14757e9a9ccfb2ee
+test_rss_mismatch_eval_omega_eloglik_R_169	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	0233fd7dce015657d1e3f9fdfe15d2e0
+test_rss_mismatch_eval_omega_eloglik_R_170	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	c50933ea7afae018afab9a9730edd7be
+test_rss_mismatch_eval_omega_eloglik_R_171	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	db7110574df1d147c11aff15c6727763
+test_rss_mismatch_eval_omega_eloglik_R_172	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	19fc4c310fcc56f66b19f703c535d3c6
+test_rss_mismatch_eval_omega_eloglik_R_173	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	459b6e549f0d4b33094f52e6e8d03f3c
+test_rss_mismatch_eval_omega_eloglik_R_174	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	d6a42f6f228f1b8344f7572f571bfacc
+test_rss_mismatch_eval_omega_eloglik_R_175	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	387f78df5f44a13ab46fde279f20ff3a
+test_rss_mismatch_summary_stats_constructor_178	12	test_rss_mismatch, eigen() called from summary_stats_constructor	c6bdc4a6205a4de9c6d0abb626cb8254
+test_rss_mismatch_anonymous_179	12	test_rss_mismatch, eigen() called from anonymous	36d12f204c5213204b1f33ae365b4673
+test_rss_mismatch_anonymous_180	12	test_rss_mismatch, eigen() called from anonymous	2bb41372e35aa7162b9c81f09a092d78
+test_rss_mismatch_ss_mixture_constructor_181	12	test_rss_mismatch, eigen() called from ss_mixture_constructor	934a10f2c08b0e05752e4471e0b9aa75
+test_rss_mismatch_eval_omega_eloglik_R_185	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	5929f60b63f1fd26cdbfe623cb929fd1
+test_rss_mismatch_eval_omega_eloglik_R_186	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	7e70652a7ba910c90bd870a645b7f402
+test_rss_mismatch_eval_omega_eloglik_R_187	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	d718dff48f3102a7bbf450dfe02f6d6a
+test_rss_mismatch_eval_omega_eloglik_R_188	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	e398099fa55e5245ab8fa96126a74c79
+test_rss_mismatch_eval_omega_eloglik_R_190	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	2a747f9e3c5f88635a7615bea1424c84
+test_rss_mismatch_eval_omega_eloglik_R_191	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	b720a0573878a769ec9f2da28b912c91
+test_rss_mismatch_eval_omega_eloglik_R_192	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	95902352b0d2eada8fa523362a972b2a
+test_rss_mismatch_eval_omega_eloglik_R_193	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	6869c95cd12242bfb20fda816aed3692
+test_rss_mismatch_eval_omega_eloglik_R_194	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	34c41e7deeed3a86b21f0064a1c498a7
+test_rss_mismatch_eval_omega_eloglik_R_195	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	7074c222fc00731111c82fff634e0476
+test_rss_mismatch_eval_omega_eloglik_R_196	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	90ffbe52bfb445c09c73eb839a3a83e5
+test_rss_mismatch_eval_omega_eloglik_R_197	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	b35e99775fd2c9b4e54c35c7625d18d8
+test_rss_mismatch_eval_omega_eloglik_R_198	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	28cbbe1b8e49b99744662de0da86d20d
+test_rss_mismatch_eval_omega_eloglik_R_199	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	7065c420831e1ff48181ea174d7dd50c
+test_rss_mismatch_eval_omega_eloglik_R_200	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	505312be1f1bec85cc819c1ee80da720
+test_rss_mismatch_eval_omega_eloglik_R_201	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	01026ddbb26a2321f6b958febeccc897
+test_rss_mismatch_eval_omega_eloglik_R_202	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	ac5367ea995c7160544bf6f7fb95134a
+test_rss_mismatch_eval_omega_eloglik_R_203	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	e580b4ecae229cb37639ec72ebbc3de6
+test_rss_mismatch_eval_omega_eloglik_R_204	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	618c4e324d6cefd8c5d9252aa6eabd27
+test_rss_mismatch_eval_omega_eloglik_R_205	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	943ae72a61069260f2b1d2f2307185be
+test_rss_mismatch_eval_omega_eloglik_R_206	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	471f4174f3b743272cf542844b4fffbc
+test_rss_mismatch_eval_omega_eloglik_R_207	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	b50db61331566ba68e4b826fdab2cde3
+test_rss_mismatch_eval_omega_eloglik_R_208	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	c2ded3ce8f4606f3f2560a57d1df6b60
+test_rss_mismatch_eval_omega_eloglik_R_209	12	test_rss_mismatch, eigen() called from eval_omega_eloglik_R	7a8c95c47447d9811ffa02e11f7f68ce
+test_rss_mismatch_summary_stats_constructor_212	12	test_rss_mismatch, eigen() called from summary_stats_constructor	2ad54321d5a693086a7ae68e9732f51b
+test_rss_mismatch_summary_stats_constructor_213	6	test_rss_mismatch, eigen() called from summary_stats_constructor	98f0c70591c1a5278eef369a34b876c9
+test_rss_mismatch_summary_stats_constructor_214	4	test_rss_mismatch, eigen() called from summary_stats_constructor	66f7113e45df26e2c364e7505aa3820b
+test_rss_mismatch_eigen_from_reduced_216	3	test_rss_mismatch, eigen() called from eigen_from_reduced	88abadbc3df2d46a07242cfc1215833c
+test_rss_mismatch_get_R_mismatch_eigen_217	5	test_rss_mismatch, eigen() called from get_R_mismatch_eigen	bc6114004ef5f6b6a91223f877892c08
+test_rss_mismatch_get_R_mismatch_eigen_218	5	test_rss_mismatch, eigen() called from get_R_mismatch_eigen	9d5ba36e4d5f8bd2d07e9c80166bd0b1
+test_rss_mismatch_ss_mixture_constructor_219	8	test_rss_mismatch, eigen() called from ss_mixture_constructor	0779e50142aa044fa8fcd42e4141a4b2
+test_rss_mismatch_ss_mixture_constructor_221	6	test_rss_mismatch, eigen() called from ss_mixture_constructor	54ec7cd7d8a60cf9633a84f5ba81f6a8
+test_rss_mismatch_summary_stats_constructor_222	8	test_rss_mismatch, eigen() called from summary_stats_constructor	cbe6d900dce99ff88ac3f46c02421a2d
+test_rss_mismatch_summary_stats_constructor_223	10	test_rss_mismatch, eigen() called from summary_stats_constructor	8c32b1b19d679121513b884370f315bd
+test_rss_mismatch_summary_stats_constructor_226	8	test_rss_mismatch, eigen() called from summary_stats_constructor	a20499e418be67941d34900e76f0321a
+test_rss_mismatch_summary_stats_constructor_227	8	test_rss_mismatch, eigen() called from summary_stats_constructor	0fe460ad6122d8f582ad16ebc0aa744d
+test_rss_mismatch_anonymous_228	8	test_rss_mismatch, eigen() called from anonymous	98238e4c192d71ab524d557acb83d1e2
+test_rss_mismatch_anonymous_229	8	test_rss_mismatch, eigen() called from anonymous	2513132e155ab152020a8ce82faedaab
+test_rss_mismatch_eigen_from_reduced_232	3	test_rss_mismatch, eigen() called from eigen_from_reduced	9789b6289ffee974174f02b5d1e98696
+test_rss_mismatch_force_233	7	test_rss_mismatch, eigen() called from force	952a8d1feeaedd0b6dffade2456c3357
+test_rss_mismatch_eigen_from_reduced_234	3	test_rss_mismatch, eigen() called from eigen_from_reduced	472c4da68a25c0a97798ef606337291d
+test_rss_mismatch_force_235	7	test_rss_mismatch, eigen() called from force	14caecb91db722055db8d0c3b09545f7
+test_rss_mismatch_eigen_from_reduced_236	3	test_rss_mismatch, eigen() called from eigen_from_reduced	cfaeeb9239ef3f6065df5205605f3be9
+test_rss_mismatch_force_237	7	test_rss_mismatch, eigen() called from force	d6e37c0d562665d8b552ec2ff044d095
+test_rss_mismatch_anonymous_238	24	test_rss_mismatch, eigen() called from anonymous	c83f549bd8f62ca33bb3d3b131e3c91c
+test_rss_mismatch_anonymous_239	24	test_rss_mismatch, eigen() called from anonymous	485c5c869f120bb140271d002eb6349b
+test_rss_mismatch_ss_mixture_constructor_240	24	test_rss_mismatch, eigen() called from ss_mixture_constructor	fa9f90c7daad8a852e8fbd4b1f4e9e9e
+test_rss_mismatch_eigen_from_reduced_241	7	test_rss_mismatch, eigen() called from eigen_from_reduced	e316d6d2220fe6f77e47d5095fdd922f
+test_rss_mismatch_eigen_from_reduced_242	7	test_rss_mismatch, eigen() called from eigen_from_reduced	5d203e8d33d394eddd9794fe0c582654
+test_rss_mismatch_eigen_from_reduced_243	7	test_rss_mismatch, eigen() called from eigen_from_reduced	6f4484dbdd6ebd225fbb446f228b0771
+test_rss_mismatch_eigen_from_reduced_244	7	test_rss_mismatch, eigen() called from eigen_from_reduced	663100f7ee0c61ddbf88f9912847f7df
+test_rss_mismatch_summary_stats_constructor_245	24	test_rss_mismatch, eigen() called from summary_stats_constructor	6611badcd3ddc25c25472157c707c2cf
+test_rss_mismatch_force_246	24	test_rss_mismatch, eigen() called from force	11c0a05d5702fbcd9e963c2f36ad5bd6
+test_rss_lambda_methods_rss_lambda_constructor_247	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	8c3bf618501e35d3498e204cd6d60bf3
+test_rss_lambda_methods_rss_lambda_constructor_249	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	4c97448c62b4415cc776190fb9a716d9
+test_rss_lambda_methods_rss_lambda_constructor_251	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	272eb837d3b57274b14ed8a898737b25
+test_rss_lambda_methods_rss_lambda_constructor_253	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	515d48dd6b0a728e44137ab670a5f649
+test_rss_lambda_methods_rss_lambda_constructor_255	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	8576a4cce323d688752b39346b5db361
+test_rss_lambda_methods_rss_lambda_constructor_257	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	a7cf269633348ece3064442329b66464
+test_rss_lambda_methods_rss_lambda_constructor_259	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	352137392916a4bdc9389ad92dbf2a3f
+test_rss_lambda_methods_rss_lambda_constructor_261	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	4ed5761cf298eed7f849f4c86ce26125
+test_rss_lambda_methods_rss_lambda_constructor_263	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	fa1a4fcff426c3cc8d023c0c8b310008
+test_rss_lambda_methods_rss_lambda_constructor_265	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	ae8674efc76344d0f5166053ccc470d2
+test_rss_lambda_methods_rss_lambda_constructor_267	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	4cb71988d5e7b09312db763dabe45078
+test_rss_lambda_methods_rss_lambda_constructor_269	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	e883b31b27676cd66e6140bb61fc1cc9
+test_rss_lambda_methods_rss_lambda_constructor_271	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	37ea2e25671f7800f624b1bca1a673bc
+test_rss_lambda_methods_rss_lambda_constructor_273	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	40cad8453ecbeea9e64d02d654b97262
+test_rss_lambda_methods_rss_lambda_constructor_275	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	25a4e5793c84e37a5370bc6743ded96f
+test_rss_lambda_methods_rss_lambda_constructor_277	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	762f3ce3952ac6ac2d2c44c3763c679c
+test_rss_lambda_methods_rss_lambda_constructor_279	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	8a5fc61b62d1c1a37a2e5efc8e86d4ba
+test_rss_lambda_methods_rss_lambda_constructor_281	12	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	d6743d79789246e71b21e6d97e587992
+test_rss_lambda_methods_rss_lambda_constructor_282	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	eb1d01968e6d168f38f5aabe6444a0be
+test_rss_lambda_methods_rss_lambda_constructor_284	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	896f53d0173e23212778b4fa2308abf1
+test_rss_lambda_methods_rss_lambda_constructor_286	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	5813954070ec9edebaa19272bbe8bea4
+test_rss_lambda_methods_rss_lambda_constructor_288	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	feb86a21cbdb86787b4e5aeeb4d4401c
+test_rss_lambda_methods_rss_lambda_constructor_290	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	a0c518443d809e06f4f2a3af5e66d49f
+test_rss_lambda_methods_rss_lambda_constructor_294	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	590e29b4ef2ee62acb0f715145423f84
+test_rss_lambda_methods_rss_lambda_constructor_296	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	3fd8c5d81b0cf5e83b27ffc4ecb6fb38
+test_rss_lambda_methods_rss_lambda_constructor_298	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	2bd849ef69202673975c08fd981f00cf
+test_rss_lambda_methods_rss_lambda_constructor_300	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	e71bbaf0bb7668e14b7b75b474c6ed10
+test_rss_lambda_methods_rss_lambda_constructor_302	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	df7c3e45a8c5aedefe3d46023f677ea5
+test_rss_lambda_methods_rss_lambda_constructor_303	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	2cdcd1315001e2d6278688ff0d3c89d0
+test_rss_lambda_methods_rss_lambda_constructor_304	30	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	895f49942638f4847676d23e7f6a4795
+test_rss_lambda_methods_rss_lambda_constructor_305	10	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	3f86f6705ad9866b5a79a77f44a6a31d
+test_rss_lambda_methods_rss_lambda_constructor_307	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	1c7f8002dbf1fe3e2909697b4cfb0807
+test_rss_lambda_methods_rss_lambda_constructor_308	20	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	f6b3aced0449a9e2bbdb0b03a4f17d1c
+test_rss_lambda_methods_rss_lambda_constructor_309	15	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	d37e7b0c58f59bddf72e6bfe73bbc634
+test_rss_lambda_methods_summary_stats_constructor_310	20	test_rss_lambda_methods, eigen() called from summary_stats_constructor	df36f6bd7a844f5ad2b387d49b16e2b4
+test_rss_lambda_methods_summary_stats_constructor_314	50	test_rss_lambda_methods, eigen() called from summary_stats_constructor	c76a5521c15b1a8900ed7820abc75ff4
+test_rss_lambda_methods_summary_stats_constructor_315	30	test_rss_lambda_methods, eigen() called from summary_stats_constructor	e6b3e47165fb186e6fbd8ecdef04c571
+test_rss_lambda_methods_summary_stats_constructor_316	120	test_rss_lambda_methods, eigen() called from summary_stats_constructor	c7adacb3836d41413fb7e7ee67bffb59
+test_rss_lambda_methods_summary_stats_constructor_317	30	test_rss_lambda_methods, eigen() called from summary_stats_constructor	f03b00895417d35a9d218bb09de62530
+test_rss_lambda_methods_rss_lambda_constructor_318	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	6e4d6c43fedb392637a3eb9d5d702366
+test_rss_lambda_methods_rss_lambda_constructor_319	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	7b7dde611d582efe278249c42f3c915d
+test_rss_lambda_methods_force_320	20	test_rss_lambda_methods, eigen() called from force	a36151f3e50b940c58d19189926bd889
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_321	50	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	b6c2f2429a87b27653d2aafb6dd52abf
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_322	20	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	437b5f8eac016d651c5d26b53f5866fc
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_323	20	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	29a1749ad5026e87180854c11c66adf8
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_324	20	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	ee2af8d087d92694c9d41262896f3e45
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_325	20	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	e4c6d5017f405639570fc7399fdb3c90
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_326	20	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	7793bc89d84f23ec3759bda178c833fa
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_327	20	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	960772fa4f6074d26049d8dc00555538
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_328	20	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	cdc1d1bbeab99197e1b9ff5a10a3c4a3
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_329	20	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	d28ff1d53d07439ecb33243101634806
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_330	20	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	0c4a1867140f5ee695e1ded44f1fa77a
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_331	20	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	b75a64d2970fcff6acd7b84d0b3d2119
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_332	20	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	5efb02f348beefecf4e808bd552d9381
+test_rss_lambda_methods_rss_lambda_constructor_333	50	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	96b3c071b675fa50dc9a526bdb38e00f
+test_rss_lambda_methods_susieR_eigen_from_reduced_334	30	test_rss_lambda_methods, eigen() called from susieR_eigen_from_reduced	b0d153847c6a0ca93c8bd8267f8e642c
+test_rss_lambda_methods_force_335	30	test_rss_lambda_methods, eigen() called from force	dc0222c837e1003e87204ff106ff4504
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_336	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	b862771b170cfc992d1efdf0f863e8dc
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_337	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	11568e524f50793cd8dab39be356585b
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_338	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	1216a1c558e0e76c72e98d33169fed46
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_340	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	4b0ef1a68c79c7e0631f85088e5d6dd1
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_341	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	8cf8c0417455def50086dfee6e4bcb39
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_342	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	9c1f85a171802f68b709195d7655d911
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_343	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	ea178b543f5b32901d9abe48a5d31ee5
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_344	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	294a2f811c606762c28e254067b7ae6f
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_345	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	6817ce6a3ac899023a48a6054c0b0173
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_346	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	4aa57f34b1bdea0c9aeb4ddbb895d515
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_347	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	b779f5d7aac9a912ec986787c4f8b54f
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_348	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	e29cbc4aa19ecf3652eb360990214ce8
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_349	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	b7df338e4ae1d433de716db1b7007925
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_350	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	0a39fae80224e8c3cf0a92f9c8692815
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_351	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	419dd9fd7b4791f68ec230260c15fdfe
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_352	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	f7c5df6a160c29833efdd547ab30f0df
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_353	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	13f3fc40122b3e95d794cca5eada8577
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_354	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	9a6ac1013b9dd9c4d4e8f1934927d6f1
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_355	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	82a866cdcf953e184bb58a327a3e82af
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_356	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	471ad34542f38b2611486e30e551dcef
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_357	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	079f762208845021577898ebf494f355
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_358	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	3adc7151185418feeeb30c75f0a936b7
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_359	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	b7e8f7d4ee9b07ebde7f5b8628f19f25
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_360	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	2b2ba499028c9abb6e3ba4ad7eca838e
+test_rss_lambda_methods_susieR_eval_omega_eloglik_R_361	25	test_rss_lambda_methods, eigen() called from susieR_eval_omega_eloglik_R	e44d70f6f9599ebabc8c62155ffb2317
+test_rss_lambda_methods_rss_lambda_constructor_363	20	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	cd0fab84dac503f015ff2b24a1ad2681
+test_rss_lambda_methods_rss_lambda_constructor_365	1	test_rss_lambda_methods, eigen() called from rss_lambda_constructor	da00cbdef3a1c0fd7b5e3014a7ca7aff
+test_rss_utils_estimate_s_rss_366	50	test_rss_utils, eigen() called from estimate_s_rss	b2e8bb4f6270e69b762ca7922f8acaca
+test_rss_utils_estimate_s_rss_367	50	test_rss_utils, eigen() called from estimate_s_rss	21048852f9990b18f6468fcd052ff4e3
+test_rss_utils_estimate_s_rss_368	50	test_rss_utils, eigen() called from estimate_s_rss	c827bf69e706bc7983cc4cc30b40117c
+test_rss_utils_estimate_s_rss_369	50	test_rss_utils, eigen() called from estimate_s_rss	14393c51847a1e097120deb0b1782f1b
+test_rss_utils_estimate_s_rss_370	50	test_rss_utils, eigen() called from estimate_s_rss	bdcadd7c46f540d36351a08e0b0307b9
+test_rss_utils_force_372	50	test_rss_utils, eigen() called from force	44a6bae41e227542ea0c7601e9586cc8
+test_rss_utils_estimate_s_rss_374	50	test_rss_utils, eigen() called from estimate_s_rss	d0fdbefd64467088fcec92e674b312dc
+test_rss_utils_estimate_s_rss_375	50	test_rss_utils, eigen() called from estimate_s_rss	82afc5d98f0ffe607edb5754bd6f98b3
+test_rss_utils_estimate_s_rss_376	10	test_rss_utils, eigen() called from estimate_s_rss	33f33241ebbb6da40167d2b63824f7a4
+test_rss_utils_estimate_s_rss_377	50	test_rss_utils, eigen() called from estimate_s_rss	50352fd14f740f1b2599f8f290cb8c23
+test_rss_utils_estimate_s_rss_378	100	test_rss_utils, eigen() called from estimate_s_rss	186811d045a94b69e6ef93802d660813
+test_rss_utils_kriging_rss_379	50	test_rss_utils, eigen() called from kriging_rss	d416eeec81c866bdc9a1a0ad46a9ffed
+test_rss_utils_kriging_rss_380	50	test_rss_utils, eigen() called from kriging_rss	2d92a70a538d71ac0d23270e8595a710
+test_rss_utils_kriging_rss_381	50	test_rss_utils, eigen() called from kriging_rss	1d59e63cf2c800b590c23f96574514da
+test_rss_utils_kriging_rss_382	50	test_rss_utils, eigen() called from kriging_rss	6b27137cf90ed29b5954e35f31d14864
+test_rss_utils_force_383	8	test_rss_utils, eigen() called from force	9549edca0c7985bd8a005092846d3362
+test_rss_utils_kriging_rss_384	50	test_rss_utils, eigen() called from kriging_rss	6ac0df00600c948ebd3cdb07ecef4f1f
+test_rss_utils_kriging_rss_385	50	test_rss_utils, eigen() called from kriging_rss	2cb5a5987af7ac7e6c2e26e2fee9feb9
+test_rss_utils_kriging_rss_387	100	test_rss_utils, eigen() called from kriging_rss	d21a6083c2732a697d84243ee62769a9
+test_rss_utils_kriging_rss_388	50	test_rss_utils, eigen() called from kriging_rss	5abdb19b95df68b90150bd79cddc45c5
+test_rss_utils_kriging_rss_389	50	test_rss_utils, eigen() called from kriging_rss	f10999dafa3e858c9767dcdbc4d8f434
+test_rss_utils_kriging_rss_390	50	test_rss_utils, eigen() called from kriging_rss	b4630e9429edcedf3eb0fda6e3cb69d8
+test_rss_utils_kriging_rss_391	50	test_rss_utils, eigen() called from kriging_rss	2012d072e0fd62918b7b889e19df23fe
+test_rss_utils_safe_pd_decomp_392	4	test_rss_utils, eigen() called from safe_pd_decomp	920dd37d8d89da94af9506f21cf0c9cf
+test_rss_utils_safe_pd_decomp_393	3	test_rss_utils, eigen() called from safe_pd_decomp	6b475dd7213efe32b7405a83ed1e58ce
+test_rss_utils_eigen_from_reduced_394	4	test_rss_utils, eigen() called from eigen_from_reduced	737e7fa7d4e432e96cec769c3b2158a6
+test_rss_utils_eigen_from_reduced_395	5	test_rss_utils, eigen() called from eigen_from_reduced	43fe5dd3097b8ccfe5b6283141d0ffe5
+test_rss_utils_force_396	5	test_rss_utils, eigen() called from force	c89541eb55047c3756abf6f4e6eec078
+test_susie_constructors_check_semi_pd_397	5	test_susie_constructors, eigen() called from check_semi_pd	c383fd2e7d080c770407a9b759ed0499
+test_susie_constructors_check_semi_pd_398	5	test_susie_constructors, eigen() called from check_semi_pd	3319599612f6d7322dc8b6a2035c3b7c
+test_susie_constructors_check_semi_pd_399	5	test_susie_constructors, eigen() called from check_semi_pd	7ac2648285ca8cf555ed5d8c75736410
+test_susie_constructors_check_semi_pd_400	5	test_susie_constructors, eigen() called from check_semi_pd	3808b369941a783ae7aef0c195df77b3
+test_susie_constructors_compute_eigen_decomposition_401	10	test_susie_constructors, eigen() called from compute_eigen_decomposition	b644a1d6dd8979f6d8c1e8a6b0a16bd6
+test_susie_constructors_rss_lambda_constructor_407	5	test_susie_constructors, eigen() called from rss_lambda_constructor	eb37adfab83d0035df154ab534528a0b
+test_susie_constructors_rss_lambda_constructor_411	5	test_susie_constructors, eigen() called from rss_lambda_constructor	c3c69938fd2b0cc19e76e00da4d19d6e
+test_susie_constructors_rss_lambda_constructor_412	5	test_susie_constructors, eigen() called from rss_lambda_constructor	bba76f18c18f3b8d7fe584fc6a8644dc
+test_susie_constructors_rss_lambda_constructor_416	5	test_susie_constructors, eigen() called from rss_lambda_constructor	618f01f98aa091b3e1ab85272eddaec7
+test_susie_constructors_rss_lambda_constructor_420	50	test_susie_constructors, eigen() called from rss_lambda_constructor	0a8007e7fdea6b5238e482a8b767d7a2
+test_susie_constructors_rss_lambda_constructor_422	41	test_susie_constructors, eigen() called from rss_lambda_constructor	aa38038f8625ef3a76bb40aefea6ea6f
+test_susie_constructors_rss_lambda_constructor_423	51	test_susie_constructors, eigen() called from rss_lambda_constructor	30cd5bd9bec5ac7233702249e5ab13ed
+test_susie_constructors_rss_lambda_constructor_425	12	test_susie_constructors, eigen() called from rss_lambda_constructor	0c6ecd9d6ede5a037c60ddbf3e880309
+test_susie_constructors_rss_lambda_constructor_426	16	test_susie_constructors, eigen() called from rss_lambda_constructor	e4edbdaade753d5fc461f4737e6d96d0
+test_susie_constructors_rss_lambda_constructor_427	15	test_susie_constructors, eigen() called from rss_lambda_constructor	35bf82841cf9d66d152e6f60cf2d9cc0
+test_susie_constructors_rss_lambda_constructor_428	9	test_susie_constructors, eigen() called from rss_lambda_constructor	77521a1f19f87c94a4ed15da59a40c33
+test_susie_constructors_summary_stats_constructor_429	30	test_susie_constructors, eigen() called from summary_stats_constructor	f9e3f055e5208f9a0bf5c059b2a5d70a
+test_susie_constructors_ss_mixture_constructor_430	8	test_susie_constructors, eigen() called from ss_mixture_constructor	7eeadfc969ff413279244a91933e6010
+test_susie_constructors_force_433	8	test_susie_constructors, eigen() called from force	2f1c12d9b3395503e7bdb901b07d492c
+test_susie_utils_check_semi_pd_435	2	test_susie_utils, eigen() called from check_semi_pd	8bbd45a0cc21979c9c5bff11b85dec49
+test_susie_utils_check_semi_pd_436	2	test_susie_utils, eigen() called from check_semi_pd	1611be2629313c740efe59fc973a2023
+test_susie_utils_check_semi_pd_437	2	test_susie_utils, eigen() called from check_semi_pd	13f773d44ec852e259aef541e56c11e5
+test_susie_utils_check_semi_pd_438	3	test_susie_utils, eigen() called from check_semi_pd	49f0b61fc54d79f3fb719eec4d3b5fb3
+test_susie_utils_check_projection_439	2	test_susie_utils, eigen() called from check_projection	9109640435c6236f5ee0d09070193983
+test_susie_utils_compute_eigen_decomposition_441	50	test_susie_utils, eigen() called from compute_eigen_decomposition	7d823a29b0a6915ca7c6ecaae09d4746
+test_susie_utils_compute_eigen_decomposition_442	50	test_susie_utils, eigen() called from compute_eigen_decomposition	068296a09a2febff682cdff6aaa4b31d
+test_susie_utils_sort_444	50	test_susie_utils, eigen() called from sort	6afe5f683547e147cd95e4935d767f3a
+test_susie_utils_compute_eigen_decomposition_445	20	test_susie_utils, eigen() called from compute_eigen_decomposition	a97157ffdaa17e0676a0b78b48b344af
+test_susie_utils_compute_eigen_decomposition_447	50	test_susie_utils, eigen() called from compute_eigen_decomposition	a0fcac24d67d1e9f1a8ddf8c5df03587
+test_susie_utils_compute_eigen_decomposition_450	50	test_susie_utils, eigen() called from compute_eigen_decomposition	0117d04e205bf4cb3a88121344e17f96
+test_susie_utils_compute_eigen_decomposition_451	50	test_susie_utils, eigen() called from compute_eigen_decomposition	48e162cab56a94655c907f323d68c0ea
+test_susie_utils_compute_eigen_decomposition_452	50	test_susie_utils, eigen() called from compute_eigen_decomposition	612a745773f7f084bb7bb10053cdf0b5
+test_susie_utils_compute_eigen_decomposition_453	50	test_susie_utils, eigen() called from compute_eigen_decomposition	181f24c4bc2dbf5ae87d59b2bad0bc0c
+test_susie_utils_compute_eigen_decomposition_455	50	test_susie_utils, eigen() called from compute_eigen_decomposition	0b5a9e122873fbbc0e63d0d98826b8fb
+test_susie_utils_compute_eigen_decomposition_456	50	test_susie_utils, eigen() called from compute_eigen_decomposition	a68ec350b573925309cef12675653ec3
+test_susie_utils_force_457	10	test_susie_utils, eigen() called from force	b26c92976631d23dd72ffd67c01d4779
+test_susie_rss_multi_panel_anonymous_458	15	test_susie_rss_multi_panel, eigen() called from anonymous	e767c33f16d385677590a8f0ef744ba0
+test_susie_rss_multi_panel_anonymous_459	15	test_susie_rss_multi_panel, eigen() called from anonymous	5fc079f9963362d621f2bcb75a69118c
+test_susie_rss_multi_panel_eval_omega_eloglik_R_465	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	45bd6b43f64a831c0f645a159835c5df
+test_susie_rss_multi_panel_eval_omega_eloglik_R_466	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	d87ea968ebeecc254e80764e58023898
+test_susie_rss_multi_panel_eval_omega_eloglik_R_467	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	0ad91596f2259f1e614411a3191df9f7
+test_susie_rss_multi_panel_eval_omega_eloglik_R_469	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	567bc4676154cac04c693ef89a65ca87
+test_susie_rss_multi_panel_eval_omega_eloglik_R_470	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	93e6c80fa26e5b23ec905a7960f8fbd3
+test_susie_rss_multi_panel_eval_omega_eloglik_R_471	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	d2d4ddaea81a7605988d4a5748104be8
+test_susie_rss_multi_panel_eval_omega_eloglik_R_472	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	aa5c6119aebbdbb008b241e2b2573423
+test_susie_rss_multi_panel_eval_omega_eloglik_R_473	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	759a310c7da56831732ba74e5eb42f02
+test_susie_rss_multi_panel_eval_omega_eloglik_R_474	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	e0e18c46cff2a02e12eda4f385653d1c
+test_susie_rss_multi_panel_eval_omega_eloglik_R_475	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	339aa66e4da51677537bd416e7046d81
+test_susie_rss_multi_panel_eval_omega_eloglik_R_476	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	20f211f770d6ec1d34000c7bb8de693e
+test_susie_rss_multi_panel_eval_omega_eloglik_R_477	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	48393457abb50a0a94e16e85459bcf84
+test_susie_rss_multi_panel_eval_omega_eloglik_R_478	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	4246379d3284e28914a08f0e0ed83ec9
+test_susie_rss_multi_panel_eval_omega_eloglik_R_479	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	729b577e223f244089c822a3ffc586c2
+test_susie_rss_multi_panel_eval_omega_eloglik_R_483	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	dbdd5db1a777acdb60ba396537669bcd
+test_susie_rss_multi_panel_eval_omega_eloglik_R_484	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	abb1b758c6ad8b1658280ad2edc343ad
+test_susie_rss_multi_panel_eval_omega_eloglik_R_485	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	f0e30a49b8c1da376548e71dd496b37f
+test_susie_rss_multi_panel_eval_omega_eloglik_R_486	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	e7fa8b9542102b883575ef103b040c36
+test_susie_rss_multi_panel_eval_omega_eloglik_R_487	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	e2261cab81ff76f6dc9d90ca2fbbbccb
+test_susie_rss_multi_panel_eval_omega_eloglik_R_488	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	5a22a6401eaf42c3fe408503381e4c0b
+test_susie_rss_multi_panel_eval_omega_eloglik_R_489	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	0506c083c490fc5ee143b5931662f703
+test_susie_rss_multi_panel_eval_omega_eloglik_R_490	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	83d971f8ec645b5510b3c2d03f3adade
+test_susie_rss_multi_panel_eval_omega_eloglik_R_491	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	e3999fe39c91b42b80f9c55bc0d58fb4
+test_susie_rss_multi_panel_eval_omega_eloglik_R_492	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	f82ea9de59709ae474a47a07f92e5705
+test_susie_rss_multi_panel_eval_omega_eloglik_R_493	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	1d9e16a8e58a7990748f5a8e6068a744
+test_susie_rss_multi_panel_eval_omega_eloglik_R_494	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	a5567e3356d2880671b0c025c69904b8
+test_susie_rss_multi_panel_eval_omega_eloglik_R_495	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	5c7eaab5e6c7e0a08c98c3a79baf2500
+test_susie_rss_multi_panel_eval_omega_eloglik_R_496	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	66881ae2b7d5254a62f105c7b1225bd6
+test_susie_rss_multi_panel_eval_omega_eloglik_R_497	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	95fd88135ed898f11617b925f03912c0
+test_susie_rss_multi_panel_eval_omega_eloglik_R_498	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	8c8d2182c4ff114e3727c8993ac83cf2
+test_susie_rss_multi_panel_eval_omega_eloglik_R_499	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	3a5396a4daaab9fbf3922f21d739b700
+test_susie_rss_multi_panel_eval_omega_eloglik_R_500	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	da0c2e6e07a41a30ecddc543f3241e24
+test_susie_rss_multi_panel_eval_omega_eloglik_R_501	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	623028ab2ae13968b916f916a50262a5
+test_susie_rss_multi_panel_eval_omega_eloglik_R_502	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	85358265789f309e5b314588688ab6b4
+test_susie_rss_multi_panel_anonymous_554	40	test_susie_rss_multi_panel, eigen() called from anonymous	550ccaaba797337120a5ca5c91bf7500
+test_susie_rss_multi_panel_anonymous_555	40	test_susie_rss_multi_panel, eigen() called from anonymous	df5fc670b144a371188d3e1f13505cf4
+test_susie_rss_multi_panel_ss_mixture_constructor_556	40	test_susie_rss_multi_panel, eigen() called from ss_mixture_constructor	3cc40636c0dafbb87740f2a9bce31693
+test_susie_rss_multi_panel_eigen_from_reduced_557	19	test_susie_rss_multi_panel, eigen() called from eigen_from_reduced	f06f437afa7e9ddeae9d1d42dc1d4f74
+test_susie_rss_multi_panel_eigen_from_reduced_559	19	test_susie_rss_multi_panel, eigen() called from eigen_from_reduced	adee598dd46235e378f1a1fbdf72080d
+test_susie_rss_multi_panel_summary_stats_constructor_561	40	test_susie_rss_multi_panel, eigen() called from summary_stats_constructor	0c4ab1bc44fef6d39d68d99bccc79b07
+test_susie_rss_multi_panel_eval_omega_eloglik_R_563	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	be181eefa10bbc056fdfdf03d12a2923
+test_susie_rss_multi_panel_eval_omega_eloglik_R_564	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	7be31e9db946de40fb58f96f39e2ac7f
+test_susie_rss_multi_panel_eval_omega_eloglik_R_565	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	21cf6d36762a7e7f468bd4615f494a6a
+test_susie_rss_multi_panel_eval_omega_eloglik_R_566	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	26189665b636e34333dea4615283fb1c
+test_susie_rss_multi_panel_eval_omega_eloglik_R_567	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	0bc3c9e45ab18c380938154b5c047bf1
+test_susie_rss_multi_panel_eval_omega_eloglik_R_569	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	8612e54f0b3e88658376ceb814be42cf
+test_susie_rss_multi_panel_eval_omega_eloglik_R_570	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	8a38f970c064b5066692df78c910b7fd
+test_susie_rss_multi_panel_eval_omega_eloglik_R_571	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	29c515e39655f8647428dbaa1cf0019f
+test_susie_rss_multi_panel_eval_omega_eloglik_R_572	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	7cf9678248b1a44c6588b17f266824d6
+test_susie_rss_multi_panel_eval_omega_eloglik_R_573	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	ea545bb143978b6a83b87a7a547a6f72
+test_susie_rss_multi_panel_eval_omega_eloglik_R_574	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	85e02fa5f959c620ac148b9a4e3ec320
+test_susie_rss_multi_panel_eval_omega_eloglik_R_575	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	39c27403c2bce16b1cbe6ec705c10879
+test_susie_rss_multi_panel_eval_omega_eloglik_R_576	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	c4b79c2126809b52adab95de31bc2fe0
+test_susie_rss_multi_panel_eval_omega_eloglik_R_577	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	261000dcf3bcf95012991649010b7928
+test_susie_rss_multi_panel_eval_omega_eloglik_R_578	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	0d5dfdd07ae8e20b9cdae2fb3eb78eb6
+test_susie_rss_multi_panel_eval_omega_eloglik_R_579	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	64abe1a572e4e36df29e3c7e0839c575
+test_susie_rss_multi_panel_eval_omega_eloglik_R_580	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	d42bd775584e8bb5942e79e7dad3a904
+test_susie_rss_multi_panel_eval_omega_eloglik_R_581	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	c2672539f7eac3f5a24e0ccc275f5be2
+test_susie_rss_multi_panel_eval_omega_eloglik_R_582	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	536857d49a2a3ec4ff9e88ae9d0381bd
+test_susie_rss_multi_panel_eval_omega_eloglik_R_583	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	0a218e2a80e3a473fda9c6bc2ac5c737
+test_susie_rss_multi_panel_eval_omega_eloglik_R_584	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	b613d8c43a2272b6ad6da5cdb4dae854
+test_susie_rss_multi_panel_eval_omega_eloglik_R_585	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	c5bf023530f4e04790350beb018768d0
+test_susie_rss_multi_panel_eval_omega_eloglik_R_586	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	8a3f35f900697ce7b0421f07d7977fcc
+test_susie_rss_multi_panel_eval_omega_eloglik_R_587	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	ba25b50954778c5c5fb688b7f6afee39
+test_susie_rss_multi_panel_eval_omega_eloglik_R_588	15	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	d381da85d5f2839799e8da47a6421a66
+test_susie_rss_multi_panel_eval_omega_eloglik_R_590	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	80422db5cbd4a3ad788b53c96d2f7dbf
+test_susie_rss_multi_panel_eval_omega_eloglik_R_592	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	c5dc2968f937547126fd8b2510bcfac3
+test_susie_rss_multi_panel_eval_omega_eloglik_R_593	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	3941432b809d2bf22513be7eb0c6c5c5
+test_susie_rss_multi_panel_eval_omega_eloglik_R_594	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	40cf56f22a716b598bff4b013658bfdf
+test_susie_rss_multi_panel_eval_omega_eloglik_R_595	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	ffa324ad8c29eea886d7b2d4ab81e0ee
+test_susie_rss_multi_panel_eval_omega_eloglik_R_596	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	aa7566cba30d4c61d8771242ce8ee0ea
+test_susie_rss_multi_panel_eval_omega_eloglik_R_597	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	96cdecbeafacc15eb3184d07ce807da0
+test_susie_rss_multi_panel_eval_omega_eloglik_R_598	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	d42d69a3bad2a6139af13bd934af4a3f
+test_susie_rss_multi_panel_eval_omega_eloglik_R_599	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	626b584b72ed10e0ad9a9ac8c36552d3
+test_susie_rss_multi_panel_eval_omega_eloglik_R_600	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	1dbd1d2cff594ef0af682db37cd760e2
+test_susie_rss_multi_panel_eval_omega_eloglik_R_601	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	1757449e71fac053a84ce3e08da07275
+test_susie_rss_multi_panel_eval_omega_eloglik_R_602	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	89ac97cf49c1cb71599f9e6ff68a1201
+test_susie_rss_multi_panel_eval_omega_eloglik_R_603	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	1491f7e87fa7c47cff7d81e6e5d91d14
+test_susie_rss_multi_panel_eval_omega_eloglik_R_604	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	d146af17ca6dd9376072ab39fb3ec27c
+test_susie_rss_multi_panel_eval_omega_eloglik_R_605	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	d6b90af701f3e2075945a0209adcddf1
+test_susie_rss_multi_panel_eval_omega_eloglik_R_606	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	ebabfec504e3cdbb2b4b8f3c122dc0ae
+test_susie_rss_multi_panel_eval_omega_eloglik_R_607	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	0fe33f08ccc150951d687d49584b440b
+test_susie_rss_multi_panel_eval_omega_eloglik_R_608	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	d98128ba0a0d608b191b5dc9ca676b39
+test_susie_rss_multi_panel_eval_omega_eloglik_R_609	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	ee9f2d78c0a4dbf87f7a2c62e5fe215a
+test_susie_rss_multi_panel_eval_omega_eloglik_R_610	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	1bb7f62058966ac6f85c079a653601d1
+test_susie_rss_multi_panel_eval_omega_eloglik_R_611	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	aca65ad52b861242aad9f0447229bac5
+test_susie_rss_multi_panel_eval_omega_eloglik_R_612	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	40448af01174ae0487c384fe644c2444
+test_susie_rss_multi_panel_eval_omega_eloglik_R_613	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	3dce2f595f2652b40d8d7c59a2cb1364
+test_susie_rss_multi_panel_eval_omega_eloglik_R_614	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	03796fb8597c5feaf3636d95f838f107
+test_susie_rss_multi_panel_eval_omega_eloglik_R_615	40	test_susie_rss_multi_panel, eigen() called from eval_omega_eloglik_R	79e3069345b0b2261c048853d9c4ff8f
+test_sparse_multiplication_withCallingHandlers_698	10	test_sparse_multiplication, eigen() called from withCallingHandlers	05505c3968e94f6ae4bef9c4c49be705

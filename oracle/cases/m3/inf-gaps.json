@@ -1,0 +1,36 @@
+{
+ "slice": "inf-gaps",
+ "description": "susie_trendfilter with unmappable_effects = \"inf\", which the port refuses because susieR decomposes the all-zero placeholder of the trend-filtering X: susieR's fits, for the record",
+ "cases": [
+  {
+   "id": "tf-order0",
+   "dataset": {
+    "name": "changepoint",
+    "sim_seed": 31,
+    "n_rep": 2
+   },
+   "fn": "susie_trendfilter",
+   "args": {
+    "y": "y",
+    "order": "0",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1
+  },
+  {
+   "id": "tf-order1",
+   "dataset": {
+    "name": "changepoint",
+    "sim_seed": 31,
+    "n_rep": 2
+   },
+   "fn": "susie_trendfilter",
+   "args": {
+    "y": "y",
+    "order": "1",
+    "unmappable_effects": "\"inf\""
+   },
+   "seed": 1
+  }
+ ]
+}

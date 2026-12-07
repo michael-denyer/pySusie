@@ -1,0 +1,275 @@
+{
+ "slice": "mismatch2-cycle",
+ "description": "susie_rss() with R_mismatch on fits whose alpha cycles, where susieR averages alpha over the cycle and the change in lambda_bias asks for another sweep",
+ "cases": [
+  {
+   "id": "sf-cycle-eb-mix-l2",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "2"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sf-cycle-eb-mix-l2-track",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "2",
+    "track_fit": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "sf-cycle-eb-mix-l2-resid",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "2",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sf-cycle-eb-mix-l3-resid",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "3",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sf-cycle-eb-l2-resid",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb\"",
+    "L": "2",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sf-cycle-eb-mix-l2-resid-no-finite",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "2",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sf-cycle-eb-mix-l2-resid-slot-bb",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "2",
+    "estimate_residual_variance": "TRUE",
+    "slot_prior": "slot_prior_betabinom()"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sf-cycle-eb-mix-l2-resid-slot-po",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "3",
+    "estimate_residual_variance": "TRUE",
+    "slot_prior": "slot_prior_poisson(C = 2)"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sf-cycle-eb-mix-l2-nig",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "2",
+    "estimate_residual_method": "\"NIG\""
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sf-cycle-eb-mix-l2-resid-bounds",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "2",
+    "estimate_residual_variance": "TRUE",
+    "residual_variance_lowerbound": "0.5",
+    "residual_variance_upperbound": "2"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "af-cycle-eb-mix-l2-resid",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "allele_flip"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "500",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "2",
+    "estimate_residual_variance": "TRUE",
+    "max_iter": "12"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "af-cycle-eb-mix-l3-resid",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "allele_flip"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "3",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "est_residual_variance() failed"
+  },
+  {
+   "id": "sf-cycle-eb-mix-l2-resid-map",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "2",
+    "estimate_residual_variance": "TRUE",
+    "control": "susie_rss_control(mismatch_estimator = \"map\")"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "sf-cycle-eb-mix-l2-resid-greedy",
+   "dataset": {
+    "name": "rss_mismatch",
+    "case": "ser_fallback"
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "R_finite": "B",
+    "R_mismatch": "\"eb_mix\"",
+    "L": "6",
+    "L_greedy": "2",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  }
+ ]
+}

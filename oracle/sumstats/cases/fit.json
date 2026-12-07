@@ -1,0 +1,222 @@
+{
+ "slice": "sumstats-fit",
+ "description": "susie_ss() and susie_rss() on a small simulate_regression draw, traced, for fixtures",
+ "cases": [
+  {
+   "id": "ss-default",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "L": "3"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "ss-raw-null",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "standardize": "FALSE",
+    "null_weight": "0.1"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-colmeans",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "X_colmeans": "X_colmeans",
+    "y_mean": "y_mean"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-named",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "setup": [
+    "nm <- sprintf(\"v%02d\", seq_along(Xty))",
+    "dimnames(XtX) <- list(nm, nm)",
+    "names(Xty) <- nm"
+   ],
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-pip",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "convergence_method": "\"pip\"",
+    "L": "3"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-check-prior",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n",
+    "check_prior": "TRUE",
+    "estimate_prior_variance": "FALSE",
+    "scaled_prior_variance": "1e8"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Estimated prior variance is unreasonably large."
+  },
+  {
+   "id": "rss-z-n",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-z",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R"
+   },
+   "seed": 1,
+   "trace": true
+  },
+  {
+   "id": "rss-bhat-shat-var-y",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_rss",
+   "args": {
+    "bhat": "bhat",
+    "shat": "shat",
+    "R": "R",
+    "n": "n",
+    "var_y": "var_y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-resid-estimated",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "estimate_residual_variance": "TRUE"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-null",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "z",
+    "R": "R",
+    "n": "n",
+    "null_weight": "0.2"
+   },
+   "seed": 1
+  },
+  {
+   "id": "rss-zero-r",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_rss",
+   "args": {
+    "z": "c(1, 2, 3)",
+    "R": "matrix(0, 3, 3)"
+   },
+   "seed": 1
+  },
+  {
+   "id": "ss-negative-weight",
+   "dataset": {
+    "name": "simulate_regression",
+    "sim_seed": 7
+   },
+   "fn": "susie_ss",
+   "args": {
+    "XtX": "matrix(c(1, 0, 0, -1), 2)",
+    "Xty": "c(1, 1)",
+    "yty": "5",
+    "n": "10",
+    "standardize": "FALSE",
+    "check_prior": "TRUE",
+    "estimate_residual_variance": "FALSE"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "Estimated prior variance is unreasonably large"
+  }
+ ]
+}

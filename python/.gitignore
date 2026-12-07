@@ -1,0 +1,3 @@
+# Extension modules that editable builds (uv sync, maturin develop) place beside the sources.
+*.so
+*.pyd

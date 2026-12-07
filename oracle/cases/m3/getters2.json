@@ -1,0 +1,1355 @@
+{
+ "slice": "getters2",
+ "description": "susie_get_posterior_samples with the generator's state after it, susie_get_cs_attainable, get_cs_correlation, and cs_extension_corr in susie, susie_ss, susie_rss, susie_rss_lambda, susie_trendfilter and susie_get_cs",
+ "cases": [
+  {
+   "id": "samples-blocks",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "50",
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-blocks-seed9",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "50",
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 9
+  },
+  {
+   "id": "samples-default-l",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "40",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-one",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "1",
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-diffuse",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "60",
+    "L": "5",
+    "estimate_prior_variance": "FALSE",
+    "scaled_prior_variance": "0.05",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-no-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "30",
+    "L": "5",
+    "standardize": "FALSE",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-no-intercept",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "30",
+    "L": "5",
+    "intercept": "FALSE",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-null-weight",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "40",
+    "L": "5",
+    "null_weight": "0.3",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-after-sampled-purity",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "30",
+    "L": "5",
+    "n_purity": "3",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-nig",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "30",
+    "L": "3",
+    "estimate_residual_method": "\"NIG\"",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-ss",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "30",
+    "L": "5",
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-rss",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "30",
+    "L": "5",
+    "z": "z",
+    "R": "R",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-rss-no-n",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "30",
+    "L": "5",
+    "z": "z",
+    "R": "R"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-n3",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "20",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "samples-zero",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "posterior_samples_case",
+   "args": {
+    "num_samples": "0",
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "subscript out of bounds"
+  },
+  {
+   "id": "attainable-blocks",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "attainable-diffuse",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "L": "20",
+    "estimate_prior_variance": "FALSE",
+    "scaled_prior_variance": "0.05",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "attainable-diffuse-coverage-half",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "coverage": "0.5",
+    "L": "20",
+    "estimate_prior_variance": "FALSE",
+    "scaled_prior_variance": "0.05",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "attainable-diffuse-ethres-3",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "coverage": "0.5",
+    "ethres": "3",
+    "L": "20",
+    "estimate_prior_variance": "FALSE",
+    "scaled_prior_variance": "0.05",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "attainable-diffuse-ethres-wide",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "coverage": "0.3",
+    "ethres": "1e6",
+    "L": "20",
+    "estimate_prior_variance": "FALSE",
+    "scaled_prior_variance": "0.05",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "attainable-none-kept",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "coverage": "0.999999",
+    "L": "20",
+    "estimate_prior_variance": "FALSE",
+    "scaled_prior_variance": "0.05",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "attainable-no-dedup",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "coverage": "0.3",
+    "dedup": "FALSE",
+    "L": "20",
+    "estimate_prior_variance": "FALSE",
+    "scaled_prior_variance": "0.05",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "attainable-null-weight",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "coverage": "0.5",
+    "L": "5",
+    "null_weight": "0.3",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "attainable-rss",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "L": "5",
+    "z": "z",
+    "R": "R",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "attainable-n3-vignette",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "L": "20",
+    "estimate_prior_variance": "FALSE",
+    "scaled_prior_variance": "0.05",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "attainable-negative-ethres",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "cs_attainable_case",
+   "args": {
+    "coverage": "0.3",
+    "ethres": "-1",
+    "L": "20",
+    "estimate_prior_variance": "FALSE",
+    "scaled_prior_variance": "0.05",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "correlation-x",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "cs_correlation_case",
+   "args": {
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "correlation-x-max",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "cs_correlation_case",
+   "args": {
+    "max": "TRUE",
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "correlation-xcorr",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "cs_correlation_case",
+   "args": {
+    "Xcorr": "R",
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "correlation-xcorr-max",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "cs_correlation_case",
+   "args": {
+    "Xcorr": "R",
+    "max": "TRUE",
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "correlation-xcorr-asymmetric",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "setup": [
+    "Ra <- R",
+    "Ra[2, 1] <- Ra[2, 1] + 0.01"
+   ],
+   "fn": "cs_correlation_case",
+   "args": {
+    "Xcorr": "Ra",
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "correlation-one-set",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "cs_correlation_case",
+   "args": {
+    "L": "1",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "correlation-no-sets",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "cs_correlation_case",
+   "args": {
+    "L": "5",
+    "estimate_prior_variance": "FALSE",
+    "scaled_prior_variance": "0.05",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "correlation-neither",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "cs_correlation_case",
+   "args": {
+    "neither": "TRUE",
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "One of X or Xcorr must be specified"
+  },
+  {
+   "id": "correlation-n3",
+   "dataset": {
+    "name": "N3finemapping",
+    "y_col": 1
+   },
+   "fn": "cs_correlation_case",
+   "args": {
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-susie",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "0.99",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-susie-loose",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "0.9",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-susie-zero",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "0",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-susie-one",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "1",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-susie-weak",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "0.4",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-susie-null-weight",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "L": "5",
+    "null_weight": "0.2",
+    "cs_extension_corr": "0.9",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-susie-sampled-purity",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "L": "5",
+    "n_purity": "3",
+    "cs_extension_corr": "0.9",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-susie-refine",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "L": "5",
+    "refine": "TRUE",
+    "cs_extension_corr": "0.9",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-ss",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "0.9",
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-ss-no-standardize",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "L": "5",
+    "standardize": "FALSE",
+    "cs_extension_corr": "0.9",
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-ss-weak",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_ss",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "0.4",
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-rss",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "0.9",
+    "z": "z",
+    "R": "R",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-rss-weak",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_rss",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "0.4",
+    "z": "z",
+    "R": "R",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-rss-lowrank-x",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "0.9",
+    "z": "z",
+    "X": "X",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-rss-lambda",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss_lambda",
+   "args": {
+    "L": "5",
+    "lambda": "0.1",
+    "cs_extension_corr": "0.9",
+    "z": "z",
+    "R": "R",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-trendfilter",
+   "dataset": {
+    "name": "changepoint",
+    "sim_seed": 2,
+    "n_rep": 1
+   },
+   "fn": "susie_trendfilter",
+   "args": {
+    "order": "0",
+    "cs_extension_corr": "0.9",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-above-one",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "1.5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "cs_extension_corr must be NULL or a single numeric value in [0, 1]."
+  },
+  {
+   "id": "extension-negative-ss",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_ss",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "-0.1",
+    "XtX": "XtX",
+    "Xty": "Xty",
+    "yty": "yty",
+    "n": "n"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "cs_extension_corr must be NULL or a single numeric value in [0, 1]."
+  },
+  {
+   "id": "extension-rss-finite",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "L": "5",
+    "R_finite": "500",
+    "cs_extension_corr": "0.9",
+    "z": "z",
+    "R": "R",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-rss-mismatch",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "susie_rss",
+   "args": {
+    "L": "5",
+    "R_finite": "500",
+    "R_mismatch": "\"eb\"",
+    "cs_extension_corr": "0.9",
+    "z": "z",
+    "R": "R",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "extension-rss-mismatch-weak",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 11,
+    "n": 200,
+    "p": 60,
+    "ld": "ar1",
+    "rho": 0.5,
+    "k": 3,
+    "effect_sd": 0.25
+   },
+   "fn": "susie_rss",
+   "args": {
+    "L": "5",
+    "R_mismatch": "\"eb_mix\"",
+    "R_finite": "300",
+    "cs_extension_corr": "0.4",
+    "z": "z",
+    "R": "R",
+    "n": "n"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-cs-x",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "get_cs_case",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "0.9",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-cs-x-no-extension",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "get_cs_case",
+   "args": {
+    "L": "5",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-cs-xcorr",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "get_cs_case",
+   "args": {
+    "L": "5",
+    "Xcorr": "R",
+    "cs_extension_corr": "0.9",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-cs-xcorr-asymmetric",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "setup": [
+    "Ra <- R",
+    "Ra[2, 1] <- Ra[2, 1] + 0.01"
+   ],
+   "fn": "get_cs_case",
+   "args": {
+    "L": "5",
+    "Xcorr": "Ra",
+    "cs_extension_corr": "0.9",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-cs-xcorr-coverage",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "get_cs_case",
+   "args": {
+    "L": "5",
+    "Xcorr": "R",
+    "coverage": "0.5",
+    "min_abs_corr": "0.1",
+    "cs_extension_corr": "0.95",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1
+  },
+  {
+   "id": "get-cs-invalid",
+   "dataset": {
+    "name": "sim_ld",
+    "sim_seed": 21,
+    "n": 200,
+    "p": 60,
+    "ld": "block",
+    "rho": 0.97,
+    "block_size": 6,
+    "k": 3
+   },
+   "fn": "get_cs_case",
+   "args": {
+    "L": "5",
+    "cs_extension_corr": "2",
+    "X": "X",
+    "y": "y"
+   },
+   "seed": 1,
+   "expect": "error",
+   "error": "cs_extension_corr must be NULL or a single numeric value in [0, 1]."
+  }
+ ]
+}
