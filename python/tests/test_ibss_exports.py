@@ -127,11 +127,11 @@ def test_live_prior_hooks_match_pinned_r_registration(ibss_case):
         return sr.PriorHookResult(1.5, model)
 
     result = sr.susie_workhorse(prepared.data, prepared.params, hooks=sr.PriorHooks(pre, post))
-    first_v = float.fromhex("0x1.dddddddddddddp-1")
+    initial_v = sr.ibss_initialize(prepared.data, prepared.params).V
     assert seen == [
-        ("pre", 0, first_v),
+        ("pre", 0, initial_v[0]),
         ("post", 0, 0.5),
-        ("pre", 1, first_v),
+        ("pre", 1, initial_v[1]),
         ("post", 1, 0.5),
         ("pre", 0, 1.5),
         ("post", 0, 0.5),

@@ -59,6 +59,7 @@ the hosted macOS wheel tests, and the full macOS oracle run on the locked R inst
 - **Symmetry.** Dense numeric inputs follow Rfast's comparison order, including its leading
   square on a tall matrix. A wide matrix that would cause Rfast to read outside its storage
   raises `NotImplementedError`. Sparse matrices compare implicit zeros and paired missing values.
+  Complex inputs raise `TypeError` in Python. R checks those for Hermitian symmetry.
 - **Argument names and inputs.** Python spells R's `lambda` as `lambda_` and replaces dots with
   underscores in keywords such as `na.rm`, `beta.init`, and `update.order`. The fit getters use
   `fit` for R's `res`, `model`, or `susie_fit` argument. `path_order` takes the coefficient matrix
