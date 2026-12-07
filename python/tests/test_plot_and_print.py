@@ -71,6 +71,19 @@ def test_iteration_plot_writes_final_pdf_and_tracked_animation(locus, tmp_path):
 
 
 @needs_fits
+def test_iteration_plot_accepts_an_empty_alpha_trace_with_missing_iteration(locus, tmp_path):
+    prepared = sr.susie(locus.X, locus.y, L=2, init_only=True, track_fit=True)
+    model = sr.ibss_initialize(prepared.data, prepared.params)
+    finished = sr.ibss_finalize(prepared.data, prepared.params, model)
+    assert finished.trace["alpha"]["alpha"] == []
+    assert finished.trace["iteration"]["iteration"] == [None]
+    pdf, gif = sr.susie_plot_iteration(finished, file_prefix=tmp_path / "initial")
+    assert pdf.read_bytes().startswith(b"%PDF-")
+    with Image.open(gif) as image:
+        assert image.n_frames == 1
+
+
+@needs_fits
 def test_changepoint_plot_uses_the_fit_and_credible_set_spans():
     data = np.repeat([0.0, 4.0, -2.0], 24)
     y = data + np.random.default_rng(17).normal(0, 0.2, data.size)

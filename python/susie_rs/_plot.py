@@ -6,6 +6,7 @@ import math
 import os
 import tempfile
 from collections.abc import Mapping
+from itertools import chain
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -49,7 +50,7 @@ def _indices(pos: Any, length: int) -> np.ndarray:
     result = np.asarray(pos)
     if (
         result.ndim != 1
-        or result.dtype.kind not in "iu"
+        or (result.size and result.dtype.kind not in "iu")
         or np.any((result < 0) | (result >= length))
     ):
         raise ValueError("Provided position is outside the range of variables")
@@ -176,30 +177,35 @@ def _snapshots(model: SusieFit | Mapping[str, Any]):
         return [(model.niter, model.alpha)], model.alpha.shape, False
     track = model.trace if isinstance(model, SusieFit) else model
     try:
-        iterations = np.unique(track["iteration"]["iteration"])
+        counts = np.asarray(track["iteration"]["iteration"], dtype=object)
         meta, table = track["meta"], track["alpha"]
         shape = (int(meta["L"]), int(meta["p"]))
-        step, effect, variable, values = (
-            np.asarray(table[k]) for k in ("iteration", "effect", "variable", "alpha")
-        )
+        step = np.asarray(table["iteration"], dtype=object)
+        effect, variable, values = (np.asarray(table[k]) for k in ("effect", "variable", "alpha"))
     except (TypeError, KeyError, ValueError) as error:
         raise ValueError("model must be a susie fit or a valid track mapping") from error
     if (
-        not iterations.size
+        counts.ndim != 1
+        or not counts.size
+        or step.ndim != 1
         or any(n < 0 for n in shape)
         or any(a.ndim != 1 or a.shape != step.shape for a in (effect, variable, values))
-        or any(a.dtype.kind not in "iu" for a in (step, effect, variable))
+        or (step.size and any(a.dtype.kind not in "iu" for a in (effect, variable)))
+        or any(v is not None and not isinstance(v, (int, np.integer)) for v in chain(counts, step))
         or np.any((effect < 0) | (effect >= shape[0]))
         or np.any((variable < 0) | (variable >= shape[1]))
     ):
         raise ValueError("the fit track has invalid iteration data")
+    iterations = sorted({value for value in counts if value is not None})
+    if None in counts:
+        iterations.append(None)
 
     def frames():
         for iteration in iterations:
             alpha = np.zeros(shape)
             keep = step == iteration
             alpha[effect[keep].astype(np.intp), variable[keep].astype(np.intp)] = values[keep]
-            yield int(iteration), alpha
+            yield iteration, alpha
 
     return frames(), shape, True
 
@@ -239,7 +245,8 @@ def susie_plot_iteration(
                 for row in alpha[:k, selected]:
                     ax.bar(selected, row, bottom=base)
                     base += row
-                ax.set(title=f"Iteration {iteration}", xlabel="variable", ylabel="alpha")
+                title = "Iteration" if iteration is None else f"Iteration {iteration}"
+                ax.set(title=title, xlabel="variable", ylabel="alpha")
                 pdf.savefig(figure)
                 if tracked:
                     canvas.draw()
