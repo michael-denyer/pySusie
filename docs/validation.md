@@ -245,7 +245,10 @@ per lane and propagates command failures, so a renamed filter cannot silently ru
 `oracle/macos/lanes.sh` runs each macOS corpus test through it the same way. The `m3` test fails
 on an empty or unknown slice name in `SUSIE_M3_SLICES` before it reads a case. `native-probe.yml`
 then runs the installed Python development wheel against the same corpus with
-`oracle/python/lanes.sh`, then builds the shipped `manylinux_2_28_x86_64` wheel via
+`oracle/python/lanes.sh`. The `vignette` step also generates sparse sufficient-statistics
+cases with the same oracle, covering CSC and CSR inputs, standardization, logical matrices,
+cancellation, a column variance that rounds below zero, and an incompatible outcome shape. The workflow then builds the shipped
+`manylinux_2_28_x86_64` wheel via
 `tools/wheel/build.sh` and verifies `links`, `pytest` and `regress` against that same corpus,
 uploading both reports. The production wheel uses the standalone Rust `parity` executable for the comparison. Its
 fixture calls that reset the Armadillo stream or burn draws run in the development wheel with

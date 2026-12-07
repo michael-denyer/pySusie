@@ -5,11 +5,12 @@
 //! whose methods for a base matrix are base R's; `compute_colSds` of a base matrix is
 //! `matrixStats::colSds`.
 
-use crate::data::messages::{Error, stop};
+use crate::data::messages::{Error, Message, sqrt_warned, stop};
 use crate::rmath::mat::{Mat, MatRef};
 use crate::rmath::matprod::{self, Operand, crossprod_self, tcrossprod_self};
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce::{col_means, col_sds, mean, sum};
+use crate::rmath::sparse::Csc;
 
 use super::univariate::{Outcome, threads};
 
@@ -33,6 +34,30 @@ pub fn compute_suff_stat<P: OracleProfile>(
     y: Outcome<'_>,
     standardize: bool,
 ) -> Result<SuffStat, Error> {
+    compute_for_design::<P>(Design::Dense(x), y, standardize, &mut Vec::new())
+}
+
+/// Sufficient statistics for a compressed sparse design. Only the resulting `XtX` is dense.
+pub fn compute_sparse_suff_stat<P: OracleProfile>(
+    x: &Csc<'_>,
+    y: Outcome<'_>,
+    standardize: bool,
+    log: &mut Vec<Message>,
+) -> Result<SuffStat, Error> {
+    compute_for_design::<P>(Design::Sparse(x), y, standardize, log)
+}
+
+enum Design<'a> {
+    Dense(MatRef<'a>),
+    Sparse(&'a Csc<'a>),
+}
+
+fn compute_for_design<P: OracleProfile>(
+    x: Design<'_>,
+    y: Outcome<'_>,
+    standardize: bool,
+    log: &mut Vec<Message>,
+) -> Result<SuffStat, Error> {
     let y_mean = mean::<P>(y.data(), false);
     let yc: Vec<f64> = y.data().iter().map(|&v| v - y_mean).collect();
     let yop = match y {
@@ -41,13 +66,32 @@ pub fn compute_suff_stat<P: OracleProfile>(
             Operand::Matrix(MatRef::new(m.nrow(), m.ncol(), &yc).expect("same shape"))
         }
     };
-    let (n, p) = (x.nrow(), x.ncol());
-    let mu = col_means::<P>(x, false);
-    let s = col_sds(x, false);
-    let mut xty = matprod::matprod::<P>(yop, Operand::Matrix(x), threads(n * p))
-        .map_err(|e| stop(e.to_string()))?
-        .into_vec();
-    let mut xtx = crossprod_self::<P>(x, threads(n * p * p / 2));
+    let (n, mu, s, mut xty, mut xtx) = match x {
+        Design::Dense(x) => {
+            let (n, p) = (x.nrow(), x.ncol());
+            let mu = col_means::<P>(x, false);
+            let s = col_sds(x, false);
+            let xty = matprod::matprod::<P>(yop, Operand::Matrix(x), threads(n * p))
+                .map_err(|e| stop(e.to_string()))?
+                .into_vec();
+            let xtx = crossprod_self::<P>(x, threads(n * p * p / 2));
+            (n, mu, s, xty, xtx)
+        }
+        Design::Sparse(x) => {
+            let mu = x.col_means();
+            let mut s = x.col_sd_radicands();
+            sqrt_warned(&mut s, log);
+            let xty = sparse_left_product::<P>(x, yop)?;
+            if standardize && x.ncol() != 1 && xty.len() != x.ncol() {
+                return Err(stop("length of 2nd arg does not match dimension of first"));
+            }
+            let xtx = x
+                .crossprod_self::<P>()
+                .ok_or_else(|| Error::Invalid("the sparse cross-product is too large".into()))?;
+            (x.nrow(), mu, s, xty, xtx)
+        }
+    };
+    let p = xtx.ncol();
     let mu_col = MatRef::new(p, 1, &mu).expect("p by 1");
     let mm = tcrossprod_self::<P>(mu_col, threads(p * p / 2));
     let nf = n as f64;
@@ -67,7 +111,7 @@ pub fn compute_suff_stat<P: OracleProfile>(
             let diag = d[j + j * p];
             d[j + j * p] = (diag / s[j]) / s[j];
         }
-        for (v, &si) in xty.iter_mut().zip(&s) {
+        for (v, &si) in xty.iter_mut().zip(s.iter().cycle()) {
             *v /= si;
         }
     }
@@ -80,4 +124,29 @@ pub fn compute_suff_stat<P: OracleProfile>(
         y_mean,
         x_colmeans: mu,
     })
+}
+
+fn sparse_left_product<P: OracleProfile>(x: &Csc<'_>, y: Operand<'_>) -> Result<Vec<f64>, Error> {
+    match y {
+        Operand::Vector(y) if y.len() == x.nrow() => Ok(x.xty::<P>(y, threads(x.nnz()))),
+        Operand::Vector(y) if x.nrow() == 1 => {
+            // R promotes a vector to a column when it cannot serve as the left row vector.
+            let column = MatRef::new(y.len(), 1, y).expect("one column");
+            sparse_left_product::<P>(x, Operand::Matrix(column))
+        }
+        Operand::Matrix(y) if y.ncol() == x.nrow() => {
+            let mut out = Mat::zeros(y.nrow(), x.ncol());
+            let mut row = vec![0.0; y.ncol()];
+            for i in 0..y.nrow() {
+                for (j, value) in row.iter_mut().enumerate() {
+                    *value = y.get(i, j);
+                }
+                for (j, value) in x.xty::<P>(&row, threads(x.nnz())).into_iter().enumerate() {
+                    out.col_mut(j)[i] = value;
+                }
+            }
+            Ok(out.into_vec())
+        }
+        _ => Err(stop("non-conformable arguments")),
+    }
 }

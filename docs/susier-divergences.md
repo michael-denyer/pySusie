@@ -1,9 +1,45 @@
 # Divergences from susieR 2.0.0
 
 `susie-rs` aims for bit-identical outputs against the pinned R 4.5.2 / susieR 2.0.0 oracle on
-x86_64 Linux and macOS arm64. This document records the intentional divergences from susieR 2.0.0:
-Python-boundary differences, platform limits, and inputs where susieR fails by accident or returns
-an inconsistent fit and the port refuses or validates early instead.
+x86_64 Linux and macOS arm64. This document lists the features and their test coverage, Python
+interface differences, platform limits, and inputs the port refuses or handles differently.
+
+## Feature coverage
+
+The [susieR namespace pinned by both oracles](https://github.com/stephenslab/susieR/blob/4134b03dceb0e7c0e1a8885a926781ba4b0d6743/NAMESPACE)
+has 55 explicit exports. Python exposes equivalents for 43, including the S3 methods listed below.
+The remaining 12 are listed under [Unexposed R features](#unexposed-r-features). An equivalent can
+still have platform or argument restrictions. The test links identify representative cases in
+each feature family. Coverage is reported by feature family and tested input, across the Python
+suite and the oracle corpus.
+
+| susieR features | Python API and coverage |
+| --- | --- |
+| `susie`, `susie_ss`, `susie_rss`, `susie_rss_lambda`, `susie_ser` | Same names. The [oracle corpus](corpus.md#slices) covers individual data, sufficient statistics, LD matrices and factors, multiple panels, LD regularization, and single-effect regression. [Python SER tests](../python/tests/test_susie_ser.py) also cover names, null weights, errors, and getters. |
+| `susie_auto`, `susie_trendfilter`, `susie_init_coef`, `susie_rss_control` | Same names. The `wrappers`, `trendfilter`, and `mismatch2-*` slices and [wrapper tests](../python/tests/test_wrappers_and_getters.py) cover fitting, warm starts, and the behavior of forwarded arguments. [Signature and control tests](../python/tests/test_api_signatures.py) check the defaults. |
+| `slot_prior_betabinom`, `slot_prior_poisson` | Same names. The `slot` and `slot-sumstats` slices and [prior tests](../python/tests/test_priors_and_nig.py) cover both constructors, update schedules, fitted slot weights, NIG, and mixture priors. The corpus also covers refinement, greedy selection, SuSiE-inf, SuSiE-ash, and archived masking across the fit functions. |
+| `univariate_regression`, `calc_z`, `compute_marginal_bhat_shat`, `compute_suff_stat` | Same names. The `univariate` slice and [univariate tests](../python/tests/test_univariate.py) cover dense inputs, residuals, covariates, and `compute_suff_stat` feeding `susie_ss`. [Sparse statistics cases](../oracle/python/cases/sparse-suff-stat.json) compare CSC, CSR, and logical matrices with the oracle. |
+| `estimate_s_rss`, `kriging_rss` | Same names. The `diagnostics` and `mismatch2-*` slices and [RSS diagnostic tests](../python/tests/test_rss_diagnostics_and_mismatch.py) cover all `estimate_s_rss` methods, allele flips, and finite-reference and mismatch corrections. `kriging_rss` has the output and numerical exceptions listed below. |
+| `susie_get_cs`, `susie_get_cs_attainable`, `get_cs_correlation`, `susie_get_pip`, `susie_get_lfsr`, `susie_get_posterior_mean`, `susie_get_posterior_sd`, `susie_get_posterior_samples`, `susie_get_objective`, `susie_get_niter`, `susie_get_prior_variance`, `susie_get_residual_variance` | Same names. The `cs-*`, `getters`, and `getters2` slices and [getter tests](../python/tests/test_wrappers_and_getters.py) cover credible sets, purity, seeded posterior draws, and the requested fit fields. |
+| `coef.susie`, `predict.susie`, `summary.susie` | `coef(fit)`, `predict(fit, ...)`, `summary(fit)`. The `getters`, `inf-getters`, and `ash-getters` slices compare fit summaries and predictions, including fits with dense effects. |
+| `mr.ash`, `mr.ash.rss`, `get.full.posterior`, `univar.order`, `absolute.order`, `path.order`, `coef.mr.ash`, `predict.mr.ash` | `mr_ash`, `mr_ash_rss`, `get_full_posterior`, `univar_order`, `absolute_order`, `path_order`, `coef(fit)`, and `predict(fit, ...)`. The `mrash*` slices and [mr.ash tests](../python/tests/test_mrash.py) cover both regressions, effect orders, posterior extraction, and predictions on Linux. [macOS tests](../python/tests/test_armadillo_refusal.py) check the platform refusals. |
+| `susie_post_outcome_configuration`, `summary.susie_post_outcome_configuration`, `print.summary.susie_post_outcome_configuration` | `susie_post_outcome_configuration(...)`, `fit.summary(...)`, and `print(fit.summary(...))`. The `outcome*` slices and [outcome tests](../python/tests/test_outcome.py) cover SuSiEx and pairwise coloc, their summary filters, and rendered output. |
+
+The [validation guide](validation.md#the-workflows) distinguishes the full native Linux oracle run,
+the hosted macOS wheel tests, and the full macOS oracle run on the locked R installation.
+
+### Unexposed R features
+
+- **Plotting.** `susie_plot`, `susie_plot_iteration`, and `susie_plot_changepoint` have no Python
+  API. The fit values, credible sets, and iteration traces used by these plots are exposed.
+- **Internal extension API.** `block_coordinate_ascent`, `get_objective`, `ibss_finalize`,
+  `ibss_initialize`, `is_symmetric_matrix`, `post_loglik_prior_hook`, `pre_loglik_prior_hook`, and
+  `susie_workhorse` have no Python API. Numerical behavior exercised by the fit entry points is
+  covered by the corpus. R's S3 method registration and custom workhorse hooks are unported.
+- **Printing.** `print.summary.susie` and the registered `print.slot_prior` method have no formatted
+  Python equivalent. The summary and prior objects expose their fields directly.
+- **Bundled datasets.** Several R package datasets are [used by the oracle](corpus.md#datasets).
+  The Python wheel has no `data()` API or bundled R datasets.
 
 ## Python and R boundary
 
@@ -33,18 +69,13 @@ an inconsistent fit and the port refuses or validates early instead.
 - **`init_only=True`.** The Python fit functions that accept `init_only` (`susie`, `susie_rss`,
   `susie_rss_lambda`, `susie_auto`, `susie_trendfilter`) raise `NotImplementedError` for
   `init_only=True`. (`susie_ss` has no `init_only` argument, matching susieR 2.0.0.)
-- **Unexposed functions and printing.** `is_symmetric_matrix`, plotting helpers (`susie_plot`,
-  `susie_plot_iteration`, `susie_plot_changepoint`), internal workhorse/hook exports
-  (`susie_workhorse`, `ibss_initialize`, `ibss_finalize`, `block_coordinate_ascent`,
-  `get_objective`, `pre_loglik_prior_hook`, `post_loglik_prior_hook`), and `print.summary.susie`
-  / `print.slot_prior` are not exposed in Python. `kriging_rss` returns the `conditional_dist`
-  table without a plot and without advancing R's RNG (its `logLR` column is compared
-  statistically; see [`docs/corpus.md`](corpus.md)).
+- **Kriging output.** `kriging_rss` returns the `conditional_dist` table. The R plot and its RNG
+  use are omitted. The `logLR` column is compared statistically as described in [the corpus](corpus.md).
 - **Verbose output.** SuSiE fits ignore `verbose=True` and emit no progress lines (greedy tables,
   block-ascent lines, `Trying L=`, `mom_unmappable`, or `mr.ash` inner progress). Standalone
   `mr_ash(..., verbose=True)` prints only susieR's termination line, and `mr_ash_rss` prints the
   C++ max-iteration message to stderr. The Rust core prints nothing and returns messages as values.
-- **Outcome summary colour.** `summary().print()` with `color="auto"` enables ANSI colour when
+- **Outcome summary colour.** `print(fit.summary(color="auto"))` enables ANSI colour when
   stdout is a terminal with `TERM != "dumb"` and `NO_COLOR` unset, rather than crayon's
   `has_color()`. Multi-column-width Unicode trait names and unsummarised R printing are not
   reproduced.
@@ -144,6 +175,8 @@ an inconsistent fit and the port refuses or validates early instead.
 - **`susie_rss_lambda` with factor `X`.** Refuses a single variable (1-column `X` or `maf`
   leaving 1 variable) and a sparse factor `X`.
 - **Sparse `X`.**
+  - `compute_suff_stat` accepts dense, CSC, and CSR designs. The result's `Xty` stores the values
+    of R's `dgeMatrix` as a NumPy vector. Sparse `y` and triplet matrices are not supported.
   - Refuses `coo` (`dgTMatrix`), one-row matrices, constant non-zero columns whose one-pass
     variance rounds below zero (NaN sd), duplicated CSC indices (`ValueError`), unsupported SciPy
     formats (`bsr`, `dia`, `dok`, `lil` -> `TypeError` pointing to `tocsc()`), sparse `XtX` in

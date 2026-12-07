@@ -473,15 +473,14 @@ oracle/run.sh oracle/fuzz/gen_fuzz.R 20261116 100
 ```
 
 [`oracle/fuzz/gen_fuzz.R`](../oracle/fuzz/gen_fuzz.R) draws `count` random but valid problems
-from `seed` and writes each as a golden case under `out/fuzz/seed-<seed>/`. Problems span the M1,
-M2a, M2b and M3 entry points exposed by `susie_rs`: `susie`, `susie_ss`, `susie_rss` (with or
+from `seed` and writes each as a golden case under `out/fuzz/seed-<seed>/`. Problems include
+`susie`, `susie_ss`, `susie_ser`, `susie_rss` (with or
 without `n`, `refine`, `L_greedy`, `NIG`, `prior_variance_grid`, `slot_prior_*`,
 `unmappable_effects = "inf"|"ash"|"ash_filter_archived"`, `R_finite`/`R_mismatch`, and multi-panel
 `R`/`X`), `susie_rss_lambda` (with `R` or `X`), `susie_auto`, `susie_trendfilter`,
 `estimate_s_rss`, `kriging_conditional_dist`, sparse `X` (`dgCMatrix`, `dgRMatrix`, `lgCMatrix`),
 `mr.ash` / `mr.ash.rss`, and `susie_post_outcome_configuration` (`susiex` and `coloc_pairwise`).
-`susie_ser` is omitted while it remains out of scope for the Python package. On macOS arm64
-(`Darwin`), `gen_fuzz.R` skips the Armadillo-dependent `ash` and `mr.ash` draws that `susie_rs`
+On macOS arm64 (`Darwin`), `gen_fuzz.R` skips the Armadillo-dependent `ash` and `mr.ash` draws that `susie_rs`
 intentionally refuses there, while keeping Linux x86_64 `(seed, i)` streams unchanged. Errors are
 recorded as outputs.
 

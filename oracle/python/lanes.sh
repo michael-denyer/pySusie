@@ -31,7 +31,7 @@
 #   perf-panels  susie_rss with the vignette's two R panels (oracle/m3/perf-panels.sh)
 #   ash       PR9l's slices through `python -m susie_parity`       -> ash-python.json
 #   perf-ash  susie with unmappable_effects = "ash" on unmappable_data (oracle/m3/perf-ash.sh)
-#   vignette  lanes 2 and 3: the vignettes' package calls             -> vignette-*.json
+#   vignette  the vignettes' calls and sparse sufficient statistics  -> vignette-*.json, sparse-suff-stat.json
 #   layouts   lane 4: array layouts and peak memory                   -> layouts.json
 #   loci      lane 6: concurrent loci against serial fits             -> loci.json
 #   perf      wall time and peak memory of susie_rss (perf.sh)        -> perf-<dataset>.json
@@ -272,10 +272,10 @@ if unexposed:
       "$root/oracle/m3/perf-panels.sh" "$report_dir" 7 || status=1
       ;;
     vignette)
-      # The oracle writes the vignettes' cases, inputs included, in this same container. The
+      # The oracle writes the vignette and sparse statistics cases in this same container. The
       # progress table of `verbose = TRUE` embeds memory use, so both sides drop its lines.
       docker exec -w /src "$container" Rscript --vanilla oracle/python/gen.R >&2 || exit 1
-      for v in vignette-finemapping vignette-rss; do
+      for v in vignette-finemapping vignette-rss sparse-suff-stat; do
         stale "$v.json" || exit 1
         in_container "$python" -m susie_parity --corpus "/src/out/python/$v" \
           --ignore-message-prefix 'iter ' --ignore-message-prefix ' ' \

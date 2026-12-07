@@ -89,3 +89,10 @@ susie_sparse_case <- function(X_i, X_p, X_x, X_dim, X_class = "dgCMatrix", X_row
 susie_auto_sparse_case <- function(X_i, X_p, X_x, X_dim, X_class = "dgCMatrix", ...) {
   susie_auto(sparse_x(X_i, X_p, X_x, X_dim, X_class), ...)
 }
+
+sparse_suff_stat_case <- function(X_i, X_p, X_x, X_dim, X_class = "dgCMatrix", ...) {
+  stats <- compute_suff_stat(sparse_x(X_i, X_p, X_x, X_dim, X_class), ...)
+  # Matrix's product returns a dgeMatrix. The Python result exposes its values as a vector.
+  stats$Xty <- as.vector(stats$Xty)
+  stats
+}

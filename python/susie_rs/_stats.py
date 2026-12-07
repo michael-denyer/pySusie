@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 
 from . import _core
-from ._marshal import _diagnostic, _matrix, _optional_vector, _outcome
+from ._marshal import _diagnostic, _matrix, _optional_vector, _outcome, _x
 
 # R's NA_real_ quiet NaN payload, exported from susie-core so masked entries in X/Z preserve the
 # NA vs NaN distinction in univariate_regression() and calc_z().
@@ -239,7 +239,7 @@ def compute_suff_stat(X: Any, y: Any, standardize: bool = False) -> SuffStat:
     ``compute_suff_stat(X, y, standardize)``.
 
     Args:
-        X: An n by p dense matrix of regressors.
+        X: An n by p dense, CSC, or CSR matrix of regressors.
         y: An n-vector (or a conformable 1 by n row matrix) of responses. Non-conformable 2-D
             shapes such as an n by 1 column matrix (for ``n > 1``) stop with
             ``"non-conformable arguments"``, as in susieR.
@@ -251,12 +251,12 @@ def compute_suff_stat(X: Any, y: Any, standardize: bool = False) -> SuffStat:
 
     Raises:
         ValueError: susieR would stop, with susieR's message.
-        NotImplementedError: A sparse ``X`` or ``y``.
+        NotImplementedError: A sparse ``y`` or a triplet-format sparse ``X``.
     """
     y_arg, y_is_matrix = _outcome("y", y)
     out = _diagnostic(
         _core.compute_suff_stat(
-            _matrix("X", X), y_arg, y_is_matrix, _flag("standardize", standardize)
+            _x(X, policy="strict"), y_arg, y_is_matrix, _flag("standardize", standardize)
         )
     )
     return SuffStat(

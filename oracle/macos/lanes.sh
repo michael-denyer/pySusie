@@ -108,10 +108,11 @@ for step in "$@"; do
       ;;
     vignette)
       (
-        rm -rf "$report/vignette-corpus" "$report/vignette-finemapping.json" "$report/vignette-rss.json"
+        rm -rf "$report/vignette-corpus" "$report/vignette-finemapping.json" \
+          "$report/vignette-rss.json" "$report/sparse-suff-stat.json"
         SUSIE_ORACLE_OUT="$report/vignette-corpus" "$root/oracle/macos/run.sh" oracle/python/gen.R
         rc=0
-        for v in vignette-finemapping vignette-rss; do
+        for v in vignette-finemapping vignette-rss sparse-suff-stat; do
           (cd /tmp && "$venv/bin/python" -m susie_parity \
             --corpus "$report/vignette-corpus/python/$v" \
             --ignore-message-prefix 'iter ' --ignore-message-prefix ' ' \

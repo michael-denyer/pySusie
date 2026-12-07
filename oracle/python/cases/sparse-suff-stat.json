@@ -1,0 +1,64 @@
+{
+  "slice": "sparse-suff-stat",
+  "description": "susieR 2.0.0 compute_suff_stat with compressed sparse inputs",
+  "cases": [
+    {
+      "id": "csc",
+      "dataset": {"name": "sparse_gate", "sim_seed": 17, "n": 32, "p": 9, "zeros": 0.65, "family": "normal", "explicit": true},
+      "fn": "sparse_suff_stat_case",
+      "args": {"X_i": "Xs@i", "X_p": "Xs@p", "X_x": "Xs@x", "X_dim": "dim(Xs)", "y": "yv"},
+      "seed": 1
+    },
+    {
+      "id": "csc-standardized",
+      "dataset": {"name": "sparse_gate", "sim_seed": 17, "n": 32, "p": 9, "zeros": 0.65, "family": "normal", "explicit": true},
+      "fn": "sparse_suff_stat_case",
+      "args": {"X_i": "Xs@i", "X_p": "Xs@p", "X_x": "Xs@x", "X_dim": "dim(Xs)", "y": "yv", "standardize": "TRUE"},
+      "seed": 1
+    },
+    {
+      "id": "csr-standardized",
+      "dataset": {"name": "sparse_gate", "sim_seed": 17, "n": 32, "p": 9, "zeros": 0.65, "family": "normal", "explicit": true},
+      "fn": "sparse_suff_stat_case",
+      "args": {"X_i": "Xs@i", "X_p": "Xs@p", "X_x": "Xs@x", "X_dim": "dim(Xs)", "X_class": "\"dgRMatrix\"", "y": "matrix(yv, 1)", "standardize": "TRUE"},
+      "seed": 1
+    },
+    {
+      "id": "logical",
+      "dataset": {"name": "sparse_gate", "sim_seed": 17, "n": 32, "p": 9, "zeros": 0.65, "family": "genotype", "explicit": true},
+      "fn": "sparse_suff_stat_case",
+      "args": {"X_i": "Xs@i", "X_p": "Xs@p", "X_x": "Xs@x", "X_dim": "dim(Xs)", "X_class": "\"lgCMatrix\"", "y": "yv", "standardize": "TRUE"},
+      "seed": 1
+    },
+    {
+      "id": "csc-cancellation",
+      "dataset": {"name": "sparse_gate", "sim_seed": 37, "n": 33, "p": 9, "zeros": 0.35, "family": "cancel", "explicit": true},
+      "fn": "sparse_suff_stat_case",
+      "args": {"X_i": "Xs@i", "X_p": "Xs@p", "X_x": "Xs@x", "X_dim": "dim(Xs)", "y": "yv"},
+      "seed": 1
+    },
+    {
+      "id": "incompatible-outcome",
+      "dataset": {"name": "sparse_gate", "sim_seed": 17, "n": 32, "p": 9, "zeros": 0.65, "family": "normal"},
+      "fn": "sparse_suff_stat_case",
+      "args": {"X_i": "Xs@i", "X_p": "Xs@p", "X_x": "Xs@x", "X_dim": "dim(Xs)", "y": "matrix(yv, ncol = 1)"},
+      "seed": 1,
+      "expect": "error",
+      "error": "non-conformable arguments"
+    },
+    {
+      "id": "negative-rounded-column-variance",
+      "dataset": {"name": "none"},
+      "fn": "sparse_suff_stat_case",
+      "args": {"X_i": "0:199", "X_p": "c(0L, 200L)", "X_x": "rep(0.1, 200)", "X_dim": "c(200L, 1L)", "y": "seq_len(200)", "standardize": "TRUE"},
+      "seed": 1
+    },
+    {
+      "id": "one-row-promotes-outcome-to-column",
+      "dataset": {"name": "none"},
+      "fn": "sparse_suff_stat_case",
+      "args": {"X_i": "c(0L, 0L)", "X_p": "c(0L, 1L, 2L)", "X_x": "c(1, 3)", "X_dim": "c(1L, 2L)", "y": "c(2, 4, 1)"},
+      "seed": 1
+    }
+  ]
+}
