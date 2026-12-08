@@ -1,6 +1,8 @@
 # pySusie
 
 [![Release](https://img.shields.io/github/v/release/michael-denyer/pySusie)](https://github.com/michael-denyer/pySusie/releases/latest)
+[![PyPI](https://img.shields.io/pypi/v/pysusie-v2)](https://pypi.org/project/pySusie-v2/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24974327.svg)](https://doi.org/10.5281/zenodo.24974327)
 [![CI](https://github.com/michael-denyer/pySusie/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/michael-denyer/pySusie/actions/workflows/ci.yml)
 [![Native x86-64 validation](https://github.com/michael-denyer/pySusie/actions/workflows/native-probe.yml/badge.svg?branch=main)](https://github.com/michael-denyer/pySusie/actions/workflows/native-probe.yml)
 [![macOS arm64 validation](https://github.com/michael-denyer/pySusie/actions/workflows/parity-macos.yml/badge.svg?branch=main)](https://github.com/michael-denyer/pySusie/actions/workflows/parity-macos.yml)
@@ -17,13 +19,18 @@ change passes.
 
 ## Build and install
 
-The Python distribution is `pySusie-v2` and the import is `pysusie`. For CPython 3.10 or later,
-download the `.whl` for macOS arm64 or manylinux 2.28 x86-64 and pass its filename to
-`python -m pip install`. The wheels and their SHA-256 checksums are on the
+The Python distribution is `pySusie-v2` and the import is `pysusie`. For CPython 3.10 or later
+on macOS arm64 or manylinux 2.28 x86-64, install the package from PyPI.
+
+```bash
+python -m pip install pySusie-v2
+```
+
+You can also install the wheel for your platform directly. Find the wheels and SHA-256 checksums on the
 [GitHub release page](https://github.com/michael-denyer/pySusie/releases/latest).
 The name `pysusie` on PyPI belongs to a different project. Use a fresh environment if you installed
-that project because both packages provide the same import. Append `[plot]` to the quoted wheel
-path to install the optional plotting dependencies.
+that project because both packages provide the same import. Install `'pySusie-v2[plot]'` to get the
+optional plotting dependencies.
 Python 3.11 or newer can install current Pillow versions for plotting.
 
 Building from source requires Rust (pinned by `rust-toolchain.toml`),
