@@ -1,5 +1,11 @@
 # pySusie
 
+[![Release](https://img.shields.io/github/v/release/michael-denyer/pySusie)](https://github.com/michael-denyer/pySusie/releases/latest)
+[![CI](https://github.com/michael-denyer/pySusie/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/michael-denyer/pySusie/actions/workflows/ci.yml)
+[![Native x86-64 validation](https://github.com/michael-denyer/pySusie/actions/workflows/native-probe.yml/badge.svg?branch=main)](https://github.com/michael-denyer/pySusie/actions/workflows/native-probe.yml)
+[![macOS arm64 validation](https://github.com/michael-denyer/pySusie/actions/workflows/parity-macos.yml/badge.svg?branch=main)](https://github.com/michael-denyer/pySusie/actions/workflows/parity-macos.yml)
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
+
 A Rust port of [susieR](https://github.com/stephenslab/susieR) 2.0.0, the R implementation of SuSiE
 and SuSiE-RSS fine-mapping (Zou et al. 2022, PLoS Genetics 18(7) e1010299), with a Python package
 on top. The goal is output that is bit-identical to a pinned R oracle.
@@ -11,8 +17,13 @@ change passes.
 
 ## Build and install
 
-No wheel is published, so build one from a checkout. Every route needs Rust (pinned by
-`rust-toolchain.toml`), [uv](https://docs.astral.sh/uv/), a C compiler and gfortran. Set
+The Python distribution is `susie-rs` and the import is `susie_rs`. For CPython 3.10 or later,
+download the `.whl` for macOS arm64 or manylinux 2.28 x86-64 and pass its filename to
+`python -m pip install`. The wheels and their SHA-256 checksums are on the
+[GitHub release page](https://github.com/michael-denyer/pySusie/releases/latest).
+
+Building from source requires Rust (pinned by `rust-toolchain.toml`),
+[uv](https://docs.astral.sh/uv/), a C compiler and gfortran. Set
 `SUSIE_LAPACK_FC` to use another Fortran compiler, and `CC` to use another C compiler.
 
 On x86_64 Linux, `tools/wheel/build.sh` builds the sdist and the manylinux_2_28 wheel in a pinned

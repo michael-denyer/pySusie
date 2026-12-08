@@ -4,6 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "susie-rs"
+version = "0.1.0"
 description = "SuSiE and SuSiE-RSS fine-mapping, a Rust port of susieR 2.0.0 with bit-identical results"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -11,7 +12,11 @@ license = "GPL-2.0-or-later"
 license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
 # Keep numpy>=1.23 for compatibility with older scientific Python environments.
 dependencies = ["numpy>=1.23"]
-dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/michael-denyer/pySusie"
+Issues = "https://github.com/michael-denyer/pySusie/issues"
+Changelog = "https://github.com/michael-denyer/pySusie/releases"
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.8"]
