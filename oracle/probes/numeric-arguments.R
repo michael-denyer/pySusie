@@ -235,7 +235,7 @@ for (pair in pairs) {
 }
 # Names: for each option given one valid value with a name, which fields of what susieR returns
 # differ from the same call with the value unnamed, over every entry that returns without an
-# error. python/susie_rs/_fit.py drops the names of exactly the options this calls dropped.
+# error. python/pysusie/_fit.py drops the names of exactly the options this calls dropped.
 named <- c(list(null_weight = 0.5, scaled_prior_variance = 0.2, prior_variance = 50,
                 residual_variance = 0.5, residual_variance_upperbound = 0.3,
                 residual_variance_lowerbound = 0.01, prior_tol = 1e-9, tol = 1e-3,

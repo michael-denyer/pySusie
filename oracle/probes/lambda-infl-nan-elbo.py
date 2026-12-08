@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 
 def region_data(directory: Path, region: str) -> tuple:
@@ -47,14 +47,14 @@ def main(directory: Path) -> None:
                             "convergence_method": method,
                         }
                         if slot:
-                            options["slot_prior"] = susie_rs.slot_prior_betabinom(
+                            options["slot_prior"] = pysusie.slot_prior_betabinom(
                                 a_beta=1e308, b_beta=1e308
                             )
                         tag = f"{region} {mode} {str(slot).upper()} {method} {k}"
                         with warnings.catch_warnings():
                             warnings.simplefilter("ignore")
                             try:
-                                fit = susie_rs.susie_rss(z, R, n, **options)
+                                fit = pysusie.susie_rss(z, R, n, **options)
                             except (ValueError, NotImplementedError) as error:
                                 print(tag, "ERROR", error)
                                 continue

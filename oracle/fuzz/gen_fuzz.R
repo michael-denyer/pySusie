@@ -9,9 +9,9 @@
 # out/fuzz/seed-<seed>.lock (SHA-256 of every file). Case i depends only on (seed, i), never on
 # count. An R error is recorded as the case's output, as in the rss-errors slice.
 #
-# Every drawn case targets an entry point exposed by susie_rs. On macOS arm64 (Darwin),
+# Every drawn case targets an entry point exposed by pysusie. On macOS arm64 (Darwin),
 # Armadillo-dependent paths (SuSiE-ash and mr.ash / mr.ash.rss) are intentionally refused by
-# susie_rs, so those draws are skipped on Darwin while keeping Linux x86_64 (seed, i) streams
+# pysusie, so those draws are skipped on Darwin while keeping Linux x86_64 (seed, i) streams
 # unchanged.
 suppressPackageStartupMessages(library(susieR))
 source("oracle/R/golden.R")

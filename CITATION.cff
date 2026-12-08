@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use pySusie, please cite this software and the relevant SuSiE method paper."
+type: software
+title: pySusie
+authors:
+  - family-names: Denyer
+    given-names: Michael
+license: GPL-2.0-or-later
+repository-code: "https://github.com/michael-denyer/pySusie"
+keywords:
+  - Bayesian variable selection
+  - fine-mapping
+  - SuSiE

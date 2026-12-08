@@ -3,7 +3,8 @@ requires = ["maturin==1.16.0"]
 build-backend = "maturin"
 
 [project]
-name = "susie-rs"
+name = "pySusie-v2"
+version = "0.1.0"
 description = "SuSiE and SuSiE-RSS fine-mapping, a Rust port of susieR 2.0.0 with bit-identical results"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -11,7 +12,11 @@ license = "GPL-2.0-or-later"
 license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
 # Keep numpy>=1.23 for compatibility with older scientific Python environments.
 dependencies = ["numpy>=1.23"]
-dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/michael-denyer/pySusie"
+Issues = "https://github.com/michael-denyer/pySusie/issues"
+Changelog = "https://github.com/michael-denyer/pySusie/releases"
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.8"]
@@ -24,7 +29,7 @@ dev = [{ include-group = "build" }, { include-group = "test" }, "ruff==0.17.5"]
 [tool.maturin]
 manifest-path = "crates/susie-py/Cargo.toml"
 python-source = "python"
-module-name = "susie_rs._core"
+module-name = "pysusie._core"
 features = ["pyo3/extension-module"]
 locked = true
 
@@ -47,4 +52,4 @@ target-version = "py310"
 line-length = 100
 
 [tool.ruff.lint.isort]
-known-first-party = ["susie_parity", "susie_rs"]
+known-first-party = ["susie_parity", "pysusie"]

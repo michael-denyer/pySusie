@@ -16,8 +16,8 @@ import numpy as np
 import pytest
 from conftest import assert_same_fit, needs_fits, same_bits
 
-import susie_rs as sr
-from susie_rs import _core, _fit
+import pysusie as sr
+from pysusie import _core, _fit
 
 
 @pytest.mark.parametrize("dtype", [np.float64, np.float32, np.int64, np.bool_])
@@ -97,7 +97,7 @@ def test_masked_ld_panel_keeps_missing_values():
 def test_one_panel_posterior_samples_assume_unit_scale(caplog):
     fit = sr.susie_rss([4, 2, 0.5], [np.eye(3)], n=100, L=1, seed=3)
     assert fit.X_column_scale_factors is None
-    with caplog.at_level(logging.INFO, logger="susie_rs"):
+    with caplog.at_level(logging.INFO, logger="pysusie"):
         samples = sr.susie_get_posterior_samples(fit, 2, seed=3)
     assert "X_column_scale_factors is missing; assuming 1." in caplog.text
     explicit = sr.susie_get_posterior_samples(
@@ -721,7 +721,7 @@ def test_rss_lambda_preserves_named_scalar_z():
 
 
 def test_masked_update_order_preserves_missing_columns():
-    from susie_rs._mrash import _update_order
+    from pysusie._mrash import _update_order
 
     order = np.ma.array([1, 2], mask=[True, False])
     np.testing.assert_array_equal(_update_order(order), [np.nan, 3.0])
@@ -735,7 +735,7 @@ def test_old_fit_and_computed_ld_pickles_resolve_types(locus, monkeypatch):
     eigen = panel.eigen
     with monkeypatch.context() as old:
         for cls in (sr.SusieFit, sr.CredibleSets, sr.LD, sr.Eigen):
-            old.setattr(cls, "__module__", "susie_rs._fit")
+            old.setattr(cls, "__module__", "pysusie._fit")
         saved_fit, saved_panel = pickle.dumps(fit), pickle.dumps(panel)
     loaded_fit, loaded_panel = pickle.loads(saved_fit), pickle.loads(saved_panel)
     assert type(loaded_fit.sets) is sr.CredibleSets

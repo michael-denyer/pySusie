@@ -18,7 +18,7 @@ use susie_core::rmath::rng::MersenneTwister;
 use crate::bridge::{Control, execute, outcome};
 use crate::output;
 
-#[pyclass(frozen, module = "susie_rs._core")]
+#[pyclass(frozen, module = "pysusie._core")]
 pub struct PreparedHandle {
     prepared: Arc<PreparedFit>,
 }
@@ -37,7 +37,7 @@ impl PreparedHandle {
     }
 }
 
-#[pyclass(frozen, module = "susie_rs._core")]
+#[pyclass(frozen, module = "pysusie._core")]
 pub struct IbssModel {
     prepared: Arc<PreparedFit>,
     state: IbssState,
@@ -154,7 +154,7 @@ fn replace_vector(
     Ok(())
 }
 
-#[pyclass(frozen, module = "susie_rs._core")]
+#[pyclass(frozen, module = "pysusie._core")]
 pub struct SerStatistics(SerStats);
 
 #[pymethods]

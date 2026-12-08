@@ -15,19 +15,19 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 dump = Path(sys.argv[1])
 n = int((dump / "n.txt").read_text())
 y = np.fromfile(dump / "y.f64", dtype="<f8")
 X = np.fromfile(dump / "X.f64", dtype="<f8").reshape((n, -1), order="F")
-logging.getLogger("susie_rs").setLevel(logging.WARNING)
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
-fit = susie_rs.susie(X, y, L=10)
+logging.getLogger("pysusie").setLevel(logging.WARNING)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
+fit = pysusie.susie(X, y, L=10)
 
 
-def draw() -> susie_rs.PosteriorSamples:
-    return susie_rs.susie_get_posterior_samples(fit, 1000, seed=1)
+def draw() -> pysusie.PosteriorSamples:
+    return pysusie.susie_get_posterior_samples(fit, 1000, seed=1)
 
 
 draw()

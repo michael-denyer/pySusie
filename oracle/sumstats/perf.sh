@@ -14,8 +14,8 @@ set -u
 set -o pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd) || exit 1
-container=${SUSIE_RS_CONTAINER:-susie-rs-x86-$(basename "$root")}
-export SUSIE_RS_CONTAINER=$container
+container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
+export PYSUSIE_CONTAINER=$container
 if [ $# -lt 1 ]; then
   echo "usage: oracle/sumstats/perf.sh <report-dir> [N3finemapping|sim5000] [rounds]" >&2
   exit 2

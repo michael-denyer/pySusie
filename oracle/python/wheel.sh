@@ -26,8 +26,8 @@ fi
 
 root=$(cd "$(dirname "$0")/../.." && pwd) || exit 1
 # One container per checkout: oracle/kernels/test-linux.sh replaces the container's /src.
-container=${SUSIE_RS_CONTAINER:-susie-rs-x86-$(basename "$root")}
-export SUSIE_RS_CONTAINER=$container
+container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
+export PYSUSIE_CONTAINER=$container
 
 # Starts the container if it is not running and streams the sources into /src.
 SUSIE_STREAM_CORPUS=0 "$root/oracle/kernels/test-linux.sh" --version >&2 || exit 1
@@ -40,7 +40,7 @@ if [ -n "$wheel_path" ]; then
     | docker exec -i "$container" tar -C /lanes-py/dist -xf - || exit 1
 fi
 
-docker exec -i -e CARGO_TARGET_DIR="${SUSIE_RS_TARGET:-/build/target}" \
+docker exec -i -e CARGO_TARGET_DIR="${PYSUSIE_TARGET:-/build/target}" \
   -e SUSIE_PREBUILT_WHEEL="${wheel_path:+1}" "$container" bash -s <<'EOF'
 set -e
 set -o pipefail
@@ -72,7 +72,7 @@ uv pip install --python /lanes-py/venv/bin/python \
   --requirement /lanes-py/test-requirements.txt /lanes-py/dist/*.whl
 /lanes-py/venv/bin/python -c '
 import os
-from susie_rs import _core
+from pysusie import _core
 assert hasattr(_core, "parity_compare") == (not os.environ.get("SUSIE_PREBUILT_WHEEL")), "wrong wheel build"
 '
 ls /lanes-py/dist

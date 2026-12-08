@@ -18,9 +18,9 @@ from conftest import (
     same_bits,
 )
 
+import pysusie
 import susie_parity as parity
-import susie_rs
-from susie_rs import _core
+from pysusie import _core
 
 # --- susie_rss_lambda, the RSS diagnostics and the reference-mismatch options -------------------
 
@@ -62,26 +62,26 @@ def test_ld_decomposes_once_and_shares_the_bits(locus, monkeypatch):
     calls = []
     decompose = _core.eigen_symmetric
     monkeypatch.setattr(_core, "eigen_symmetric", lambda r: calls.append(1) or decompose(r))
-    ld = susie_rs.LD(locus.R)
+    ld = pysusie.LD(locus.R)
     assert not ld.computed
-    assert susie_rs.estimate_s_rss(locus.z, ld, locus.n) == susie_rs.estimate_s_rss(
+    assert pysusie.estimate_s_rss(locus.z, ld, locus.n) == pysusie.estimate_s_rss(
         locus.z, locus.R, locus.n
     )
     assert ld.computed and calls == [1]
-    shared = susie_rs.kriging_rss(locus.z, ld, locus.n)
-    alone = susie_rs.kriging_rss(locus.z, locus.R, locus.n)
+    shared = pysusie.kriging_rss(locus.z, ld, locus.n)
+    alone = pysusie.kriging_rss(locus.z, locus.R, locus.n)
     for column in ("z", "condmean", "condvar", "z_std_diff", "logLR"):
         assert same_bits(getattr(shared, column), getattr(alone, column)), column
     assert_same_fit(
-        susie_rs.susie_rss_lambda(locus.z, ld, locus.n, lambda_=0.1),
-        susie_rs.susie_rss_lambda(locus.z, locus.R, locus.n, lambda_=0.1),
+        pysusie.susie_rss_lambda(locus.z, ld, locus.n, lambda_=0.1),
+        pysusie.susie_rss_lambda(locus.z, locus.R, locus.n, lambda_=0.1),
     )
     assert_same_fit(
-        susie_rs.susie_rss(locus.z, ld, locus.n, R_mismatch="eb"),
-        susie_rs.susie_rss(locus.z, locus.R, locus.n, R_mismatch="eb"),
+        pysusie.susie_rss(locus.z, ld, locus.n, R_mismatch="eb"),
+        pysusie.susie_rss(locus.z, locus.R, locus.n, R_mismatch="eb"),
     )
     assert_same_fit(
-        susie_rs.susie_rss(locus.z, ld, locus.n), susie_rs.susie_rss(locus.z, locus.R, locus.n)
+        pysusie.susie_rss(locus.z, ld, locus.n), pysusie.susie_rss(locus.z, locus.R, locus.n)
     )
     assert calls == [1]
     values, vectors = ld.eigen.values, ld.eigen.vectors
@@ -96,7 +96,7 @@ def test_kriging_flags_a_flipped_allele():
     def outliers(case):
         case_dir = FIXTURES / "m2b/diagnostics" / case
         manifest = json.loads((case_dir / "manifest.json").read_text())
-        return susie_rs.kriging_rss(**parity._arguments(manifest, case_dir)).outliers.tolist()
+        return pysusie.kriging_rss(**parity._arguments(manifest, case_dir)).outliers.tolist()
 
     assert outliers("k-mm-allele-flip") == [109]
     assert outliers("k-mm-allele-clean") == []
@@ -104,14 +104,14 @@ def test_kriging_flags_a_flipped_allele():
 
 @needs_fits
 def test_diagnostics_refuse_sizes_that_do_not_agree(locus):
-    for call in (susie_rs.estimate_s_rss, susie_rs.kriging_rss):
+    for call in (pysusie.estimate_s_rss, pysusie.kriging_rss):
         with pytest.raises(ValueError, match="non-conformable arguments"):
             call(locus.z[:3], locus.R, locus.n)
     with pytest.raises(ValueError, match="non-conformable arguments"):
-        susie_rs.kriging_rss(locus.z[:3], locus.R, locus.n, s=0.1)
-    small = susie_rs.LD(locus.R[:5, :5]).eigen
+        pysusie.kriging_rss(locus.z[:3], locus.R, locus.n, s=0.1)
+    small = pysusie.LD(locus.R[:5, :5]).eigen
     with pytest.raises(ValueError, match="eigen must hold p values"):
-        susie_rs.LD(locus.R, eigen=small)
+        pysusie.LD(locus.R, eigen=small)
 
 
 @needs_fits
@@ -120,26 +120,26 @@ def test_diagnostics_refuse_sizes_that_do_not_agree(locus):
 )
 def test_estimate_s_checks_sample_size_before_method(n, message):
     with (
-        pytest.warns(susie_rs.SusieWarning, match="not positive semidefinite"),
+        pytest.warns(pysusie.SusieWarning, match="not positive semidefinite"),
         pytest.raises(ValueError, match=message),
     ):
-        susie_rs.estimate_s_rss([1.0, 2.0], [[1.0, 2.0], [2.0, 1.0]], n, method="bogus")
+        pysusie.estimate_s_rss([1.0, 2.0], [[1.0, 2.0], [2.0, 1.0]], n, method="bogus")
 
 
 @needs_fits
 def test_kriging_stops_on_an_infinite_standardized_difference():
     for s in (None, 0.1):
         with pytest.raises(ValueError, match="'from' must be a finite number"):
-            susie_rs.kriging_rss(np.array([1e200, 0.0, 0.0]), np.eye(3, order="F"), s=s)
+            pysusie.kriging_rss(np.array([1e200, 0.0, 0.0]), np.eye(3, order="F"), s=s)
 
 
 @needs_fits
 def test_susie_rss_lambda_ignores_a_supplied_decomposition(locus):
     values, vectors = np.linalg.eigh(locus.R)
-    other = susie_rs.LD(locus.R, eigen=susie_rs.Eigen(values, np.asfortranarray(vectors)))
+    other = pysusie.LD(locus.R, eigen=pysusie.Eigen(values, np.asfortranarray(vectors)))
     assert_same_fit(
-        susie_rs.susie_rss_lambda(locus.z, other, locus.n, lambda_=0.1),
-        susie_rs.susie_rss_lambda(locus.z, locus.R, locus.n, lambda_=0.1),
+        pysusie.susie_rss_lambda(locus.z, other, locus.n, lambda_=0.1),
+        pysusie.susie_rss_lambda(locus.z, locus.R, locus.n, lambda_=0.1),
     )
 
 
@@ -148,16 +148,16 @@ def test_an_ld_that_cannot_be_decomposed_reports_susier_error(locus):
     bad = locus.R.copy(order="F")
     bad[2, 1] = bad[1, 2] = np.nan
     with pytest.raises(ValueError) as from_ld:
-        susie_rs.susie_rss_lambda(locus.z, susie_rs.LD(bad), locus.n, lambda_=0.1)
+        pysusie.susie_rss_lambda(locus.z, pysusie.LD(bad), locus.n, lambda_=0.1)
     with pytest.raises(ValueError) as from_array:
-        susie_rs.susie_rss_lambda(locus.z, bad, locus.n, lambda_=0.1)
+        pysusie.susie_rss_lambda(locus.z, bad, locus.n, lambda_=0.1)
     assert str(from_ld.value) == str(from_array.value)
 
 
 @needs_fits
 def test_susie_rss_lambda_needs_lambda(locus):
     with pytest.raises(ValueError, match="lambda"):
-        susie_rs.susie_rss_lambda(locus.z, locus.R, locus.n)
+        pysusie.susie_rss_lambda(locus.z, locus.R, locus.n)
     # susieR stops on the missing lambda before it reads any other argument
     # (oracle/probes/core-stops.R, C1, C2, C14 and C15).
     for args in (
@@ -173,11 +173,11 @@ def test_susie_rss_lambda_needs_lambda(locus):
     ):
         args = {"z": locus.z, "R": locus.R, "n": locus.n, **args}
         with pytest.raises(ValueError, match=r"^susie_rss_lambda\(\) requires lambda\.$") as e:
-            susie_rs.susie_rss_lambda(**args)
+            pysusie.susie_rss_lambda(**args)
         assert e.value.r_stop
     with pytest.raises(TypeError, match='lambda_ must be a number or "estimate"'):
-        susie_rs.susie_rss_lambda(locus.z, locus.R, locus.n, lambda_="guess")
-    fit = susie_rs.susie_rss_lambda(locus.z, locus.R, locus.n, lambda_="estimate")
+        pysusie.susie_rss_lambda(locus.z, locus.R, locus.n, lambda_="guess")
+    fit = pysusie.susie_rss_lambda(locus.z, locus.R, locus.n, lambda_="estimate")
     assert fit.converged
 
 
@@ -187,14 +187,14 @@ def test_susie_rss_lambda_prior_variance_that_is_not_numeric_stops_as_susier_doe
     # The constructor passes prior_variance on as scaled_prior_variance, and susieR's
     # is.numeric() check of that stops (oracle/probes/results/numeric-arguments.txt).
     with pytest.raises(ValueError, match=r"^Scaled prior variance should be positive number\.$"):
-        susie_rs.susie_rss_lambda(locus.z, locus.R, locus.n, lambda_=0.1, prior_variance=value)
+        pysusie.susie_rss_lambda(locus.z, locus.R, locus.n, lambda_=0.1, prior_variance=value)
 
 
 @needs_fits
 def test_mismatch_fit_reports_its_diagnostics(locus):
-    plain = susie_rs.susie_rss(locus.z, locus.R, locus.n)
+    plain = pysusie.susie_rss(locus.z, locus.R, locus.n)
     assert plain.mismatch is None and plain.R_finite_diagnostics is None
-    fit = susie_rs.susie_rss(locus.z, locus.R, locus.n, R_finite=500, R_mismatch="eb")
+    fit = pysusie.susie_rss(locus.z, locus.R, locus.n, R_finite=500, R_mismatch="eb")
     assert fit.mismatch is not None and fit.R_finite_diagnostics is not None
 
 
@@ -221,7 +221,7 @@ M3_MISMATCH2 = sorted(
 @needs_linux_fixtures
 def test_mismatch2_fixtures_match_the_oracle(case):
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
         report = parity.run_case(FIXTURES / "m3" / case)
     assert report["passed"], report
 
@@ -242,7 +242,7 @@ def test_mismatch2_fixtures_match_the_oracle(case):
 @needs_linux_fixtures
 def test_mismatch2_a_flipped_bit_fails(case, field):
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
         report = flipped(FIXTURES / "m3" / case, field)
     assert not report["passed"]
     assert lands_in(report, f"output/{field}"), report
@@ -250,7 +250,7 @@ def test_mismatch2_a_flipped_bit_fails(case, field):
 
 @needs_fits
 def test_track_fit_with_r_mismatch_returns_the_trace_tables(locus):
-    fit = susie_rs.susie_rss(
+    fit = pysusie.susie_rss(
         locus.z, locus.R, locus.n, R_finite=500, R_mismatch="eb_mix", track_fit=True, L=3
     )
     rows = fit.R_finite_diagnostics["R_mismatch_trace"]
@@ -277,7 +277,7 @@ def test_track_fit_with_r_mismatch_returns_the_trace_tables(locus):
 
 @needs_fits
 def test_track_fit_with_r_finite_alone_has_a_diagnosis_without_sweeps(locus):
-    fit = susie_rs.susie_rss(locus.z, locus.R, locus.n, R_finite=500, track_fit=True, L=3)
+    fit = pysusie.susie_rss(locus.z, locus.R, locus.n, R_finite=500, track_fit=True, L=3)
     diagnosis = fit.trace["diagnosis"]
     assert diagnosis["iteration"] is None
     assert np.isnan(diagnosis["final"]["lambda_bias"])
@@ -285,7 +285,7 @@ def test_track_fit_with_r_finite_alone_has_a_diagnosis_without_sweeps(locus):
     assert diagnosis["final"]["B"] == 500.0
     assert np.isnan(fit.trace["iteration"]["lambda_bias"]).all()
     assert fit.trace["cs_sensitivity"]["cs"] == list(fit.sets.names)
-    plain = susie_rs.susie_rss(locus.z, locus.R, locus.n, track_fit=True, L=3)
+    plain = pysusie.susie_rss(locus.z, locus.R, locus.n, track_fit=True, L=3)
     assert plain.trace["diagnosis"] is None and plain.trace["cs_sensitivity"] is None
 
 
@@ -293,32 +293,30 @@ def test_track_fit_with_r_finite_alone_has_a_diagnosis_without_sweeps(locus):
 def test_model_init_carries_the_one_effect_diagnostics_of_its_fit(locus):
     options = {"R_finite": 500, "R_mismatch": "eb", "L": 3}
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
-        first = susie_rs.susie_rss(locus.z, locus.R, locus.n, max_iter=1, **options)
-    carried = susie_rs.susie_rss(locus.z, locus.R, locus.n, model_init=first, **options)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
+        first = pysusie.susie_rss(locus.z, locus.R, locus.n, max_iter=1, **options)
+    carried = pysusie.susie_rss(locus.z, locus.R, locus.n, model_init=first, **options)
     before, after = first.R_finite_diagnostics, carried.R_finite_diagnostics
     assert after["R_mismatch_init"] == before["R_mismatch_init"]
     for field in ("alpha", "mu", "mu2", "lbf_variable", "pip", "z"):
         assert same_bits(after["ser_model"][field], before["ser_model"][field])
     assert after["ser_model"]["sets"].names == before["ser_model"]["sets"].names
     # A start that carries no diagnostics leaves the fit without them, as in susieR.
-    bare = susie_rs.SusieInit(alpha=first.alpha, mu=first.mu, mu2=first.mu2)
-    alone = susie_rs.susie_rss(locus.z, locus.R, locus.n, model_init=bare, **options)
+    bare = pysusie.SusieInit(alpha=first.alpha, mu=first.mu, mu2=first.mu2)
+    alone = pysusie.susie_rss(locus.z, locus.R, locus.n, model_init=bare, **options)
     assert "ser_model" not in alone.R_finite_diagnostics
     assert "R_mismatch_init" not in alone.R_finite_diagnostics
-    assert_same_fit(
-        alone, susie_rs.susie_rss(locus.z, locus.R, locus.n, model_init=bare, **options)
-    )
+    assert_same_fit(alone, pysusie.susie_rss(locus.z, locus.R, locus.n, model_init=bare, **options))
 
 
 @needs_fits
 def test_model_init_rejects_a_ser_model_no_fit_made(locus):
-    first = susie_rs.susie_rss(locus.z, locus.R, locus.n, L=3)
-    start = susie_rs.SusieInit(
+    first = pysusie.susie_rss(locus.z, locus.R, locus.n, L=3)
+    start = pysusie.SusieInit(
         alpha=first.alpha, mu=first.mu, mu2=first.mu2, R_finite_diagnostics={"ser_model": {}}
     )
     with pytest.raises(TypeError, match="must be the ser_model of a fit"):
-        susie_rs.susie_rss(
+        pysusie.susie_rss(
             locus.z, locus.R, locus.n, L=3, R_finite=500, R_mismatch="eb", model_init=start
         )
 
@@ -331,15 +329,15 @@ def test_model_init_rejects_a_ser_model_no_fit_made(locus):
         {"R_mismatch": "eb", "refine": True},
         {"R_finite": 500, "R_mismatch": "eb_mix", "L_greedy": 1},
         {"R_finite": False, "refine": True, "L_greedy": 2},
-        {"R_mismatch": "eb_mix", "control": susie_rs.susie_rss_control(mixture_reference_p=1e-6)},
+        {"R_mismatch": "eb_mix", "control": pysusie.susie_rss_control(mixture_reference_p=1e-6)},
         {"R_finite": 500, "estimate_residual_method": "NIG"},
         {"R_mismatch": "eb", "estimate_residual_method": "NIG"},
     ],
 )
 def test_susie_rss_runs_what_it_used_to_refuse(locus, options):
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
-        fit = susie_rs.susie_rss(locus.z, locus.R, locus.n, L=3, **options)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
+        fit = pysusie.susie_rss(locus.z, locus.R, locus.n, L=3, **options)
     assert np.isfinite(fit.pip).all()
     assert (fit.R_finite_diagnostics is None) == (options.get("R_finite") is False)
     assert (fit.rv is not None) == ("estimate_residual_method" in options)
@@ -347,9 +345,9 @@ def test_susie_rss_runs_what_it_used_to_refuse(locus, options):
 
 def _null_weight_mismatch_fit(R, z):
     names = [f"v{j}" for j in range(1, len(z) + 1)]
-    return names, susie_rs.susie_rss(
-        susie_rs.Named(z, names=names),
-        susie_rs.Named(R, rownames=names, colnames=names),
+    return names, pysusie.susie_rss(
+        pysusie.Named(z, names=names),
+        pysusie.Named(R, rownames=names, colnames=names),
         n=1000,
         null_weight=0.1,
         R_mismatch="eb",
@@ -384,7 +382,7 @@ def test_mismatch_counts_low_eigenvalues_beside_a_null_column():
 @pytest.mark.parametrize("check_z", [False, True])
 def test_a_nan_r_tol_stops_only_under_check_r(locus, check_z):
     options = {"lambda_": 0.1, "check_z": check_z, "r_tol": math.nan}
-    fit = susie_rs.susie_rss_lambda(locus.z, locus.R, locus.n, check_R=False, **options)
+    fit = pysusie.susie_rss_lambda(locus.z, locus.R, locus.n, check_R=False, **options)
     assert np.isfinite(fit.pip).all()
     with pytest.raises(ValueError, match="missing value where TRUE/FALSE needed"):
-        susie_rs.susie_rss_lambda(locus.z, locus.R, locus.n, check_R=True, **options)
+        pysusie.susie_rss_lambda(locus.z, locus.R, locus.n, check_R=True, **options)

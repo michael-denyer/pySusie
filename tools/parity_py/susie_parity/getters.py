@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from susie_rs._getters import (
+from pysusie._getters import (
     _posterior_samples,
     _susie_get_cs,
     coef,
@@ -26,7 +26,7 @@ from susie_rs._getters import (
     susie_get_prior_variance,
     susie_get_residual_variance,
 )
-from susie_rs._types import SusieFit
+from pysusie._types import SusieFit
 
 from .golden import (
     _NA_INTEGER,

@@ -13,14 +13,14 @@ from conftest import (
     same_bits,
 )
 
-import susie_rs
+import pysusie
 
 
 @needs_fits
 def test_susie_ser_fits_summary_statistics_and_matches_single_effect_rss(locus, caplog):
     p = locus.z.size
-    with caplog.at_level(logging.INFO, logger="susie_rs"):
-        fit_z = susie_rs.susie_ser(z=locus.z)
+    with caplog.at_level(logging.INFO, logger="pysusie"):
+        fit_z = pysusie.susie_ser(z=locus.z)
     assert fit_z.niter == 1 and fit_z.converged is True
     assert math.isnan(fit_z.intercept)
     assert fit_z.null_index is None and fit_z.null_weight is None
@@ -31,10 +31,10 @@ def test_susie_ser_fits_summary_statistics_and_matches_single_effect_rss(locus, 
     assert any("Maller et al. 2012" in r.getMessage() for r in caplog.records)
 
     # With n, susie_ser applies the same PVE adjustment as susie_rss(L = 1, R = I).
-    fit_n = susie_rs.susie_ser(z=locus.z, n=locus.n, coverage=None)
+    fit_n = pysusie.susie_ser(z=locus.z, n=locus.n, coverage=None)
     assert fit_n.pve_adjustment is not None and fit_n.pve_adjustment.shape == (p,)
     assert fit_n.sets is None
-    rss_l1 = susie_rs.susie_rss(locus.z, np.eye(p, order="F"), n=locus.n, L=1)
+    rss_l1 = pysusie.susie_rss(locus.z, np.eye(p, order="F"), n=locus.n, L=1)
     assert same_bits(fit_n.alpha, rss_l1.alpha)
     assert same_bits(fit_n.pip, rss_l1.pip)
     assert same_bits(fit_n.V, rss_l1.V)
@@ -42,20 +42,20 @@ def test_susie_ser_fits_summary_statistics_and_matches_single_effect_rss(locus, 
 
     # coverage=None emits no no-LD hint.
     caplog.clear()
-    with caplog.at_level(logging.INFO, logger="susie_rs"):
-        susie_rs.susie_ser(z=locus.z, coverage=None)
+    with caplog.at_level(logging.INFO, logger="pysusie"):
+        pysusie.susie_ser(z=locus.z, coverage=None)
     assert caplog.records == []
 
 
 @needs_fits
 def test_susie_ser_options_bhat_shat_names_and_getters(locus):
-    uni = susie_rs.univariate_regression(locus.X, locus.y)
+    uni = pysusie.univariate_regression(locus.X, locus.y)
     var_y = float(np.var(locus.y, ddof=1))
     p = locus.X.shape[1]
     names = [f"v{j}" for j in range(p)]
 
-    fit_bs = susie_rs.susie_ser(
-        bhat=susie_rs.Named(uni.betahat, names=names),
+    fit_bs = pysusie.susie_ser(
+        bhat=pysusie.Named(uni.betahat, names=names),
         shat=uni.sebetahat,
         n=locus.n,
         var_y=var_y,
@@ -66,20 +66,20 @@ def test_susie_ser_options_bhat_shat_names_and_getters(locus):
     assert fit_bs.names["pve_adjustment"] == tuple(names)
     assert fit_bs.sigma2 == pytest.approx(var_y)
     # Getters work directly on a susie_ser fit, including purity-filtered CS with Xcorr=R.
-    coef_bs = susie_rs.coef(fit_bs)
+    coef_bs = pysusie.coef(fit_bs)
     assert coef_bs.shape == (p + 1,) and coef_bs[0] == 0.0
     assert same_bits(coef_bs[1:], (fit_bs.alpha[0] * fit_bs.mu[0]) / fit_bs.X_column_scale_factors)
-    assert same_bits(susie_rs.susie_get_pip(fit_bs), fit_bs.pip)
-    cs_with_ld = susie_rs.susie_get_cs(fit_bs, Xcorr=locus.R)
+    assert same_bits(pysusie.susie_get_pip(fit_bs), fit_bs.pip)
+    cs_with_ld = pysusie.susie_get_cs(fit_bs, Xcorr=locus.R)
     assert cs_with_ld.purity is not None
 
     # Scalar shat broadcasts to bhat's length; named scalar shat names X_column_scale_factors.
-    scalar = susie_rs.susie_ser(bhat=uni.betahat, shat=1.0)
-    vec = susie_rs.susie_ser(bhat=uni.betahat, shat=np.ones(p))
+    scalar = pysusie.susie_ser(bhat=uni.betahat, shat=1.0)
+    vec = pysusie.susie_ser(bhat=uni.betahat, shat=np.ones(p))
     assert_same_fit(scalar, vec)
-    named_shat = susie_rs.susie_ser(
+    named_shat = pysusie.susie_ser(
         bhat=[0.1, 6.0],
-        shat=susie_rs.Named([1.0], names=["se1"]),
+        shat=pysusie.Named([1.0], names=["se1"]),
         n=100,
         var_y=2.0,
         null_weight=0.1,
@@ -90,33 +90,33 @@ def test_susie_ser_options_bhat_shat_names_and_getters(locus):
     assert named_shat.names["z"] == ("se1", "se1")
 
     # All-empty names leave variable_names None.
-    empty_names = susie_rs.susie_ser(z=susie_rs.Named(locus.z, names=[""] * p), coverage=None)
+    empty_names = pysusie.susie_ser(z=pysusie.Named(locus.z, names=[""] * p), coverage=None)
     assert empty_names.variable_names is None
 
     # Missing z entries are zeroed out; null_weight=None matches null_weight=0.
     z_nan = np.array([0.1, np.nan, 6.0, -0.2])
     z_zero = np.array([0.1, 0.0, 6.0, -0.2])
     assert_same_fit(
-        susie_rs.susie_ser(z=z_nan, coverage=None),
-        susie_rs.susie_ser(z=z_zero, coverage=None),
+        pysusie.susie_ser(z=z_nan, coverage=None),
+        pysusie.susie_ser(z=z_zero, coverage=None),
     )
     assert_same_fit(
-        susie_rs.susie_ser(z=locus.z, null_weight=None, coverage=None),
-        susie_rs.susie_ser(z=locus.z, null_weight=0.0, coverage=None),
+        pysusie.susie_ser(z=locus.z, null_weight=None, coverage=None),
+        pysusie.susie_ser(z=locus.z, null_weight=0.0, coverage=None),
     )
 
     # fit_loci supports susie_ser and matches serial fits bit for bit.
-    batched = susie_rs.fit_loci(
-        susie_rs.susie_ser,
+    batched = pysusie.fit_loci(
+        pysusie.susie_ser,
         [{"z": locus.z, "coverage": None}, {"z": locus.z, "n": locus.n, "coverage": None}],
         n_threads=2,
     )
-    assert_same_fit(batched[0], susie_rs.susie_ser(z=locus.z, coverage=None))
-    assert_same_fit(batched[1], susie_rs.susie_ser(z=locus.z, n=locus.n, coverage=None))
+    assert_same_fit(batched[0], pysusie.susie_ser(z=locus.z, coverage=None))
+    assert_same_fit(batched[1], pysusie.susie_ser(z=locus.z, n=locus.n, coverage=None))
 
     # null_weight appends a null column; prior_weights, simple, check_null_threshold, ethres.
-    with_null = susie_rs.susie_ser(
-        z=susie_rs.Named(locus.z, names=names), null_weight=0.1, coverage=None
+    with_null = pysusie.susie_ser(
+        z=pysusie.Named(locus.z, names=names), null_weight=0.1, coverage=None
     )
     assert with_null.null_index == p and with_null.null_weight == 0.1
     assert with_null.alpha.shape == (1, p + 1)
@@ -124,21 +124,21 @@ def test_susie_ser_options_bhat_shat_names_and_getters(locus):
     assert with_null.names["pip"] == tuple(names)
 
     pw = np.arange(1, p + 1, dtype=float)
-    weighted = susie_rs.susie_ser(z=locus.z, prior_weights=pw / pw.sum(), coverage=None)
-    assert not same_bits(weighted.alpha, susie_rs.susie_ser(z=locus.z, coverage=None).alpha)
-    tied_w = susie_rs.susie_ser(z=[3.0, 3.0, 0.0], prior_weights=[0.1, 0.8, 0.1], coverage=None)
+    weighted = pysusie.susie_ser(z=locus.z, prior_weights=pw / pw.sum(), coverage=None)
+    assert not same_bits(weighted.alpha, pysusie.susie_ser(z=locus.z, coverage=None).alpha)
+    tied_w = pysusie.susie_ser(z=[3.0, 3.0, 0.0], prior_weights=[0.1, 0.8, 0.1], coverage=None)
     assert tied_w.pip[1] > tied_w.pip[0]
 
-    simple = susie_rs.susie_ser(
+    simple = pysusie.susie_ser(
         z=locus.z, prior_variance=10.0, estimate_prior_method="simple", coverage=None
     )
     assert simple.V[0] == 10.0
 
-    null_fit = susie_rs.susie_ser(z=locus.z, check_null_threshold=1e6, coverage=None)
+    null_fit = pysusie.susie_ser(z=locus.z, check_null_threshold=1e6, coverage=None)
     assert null_fit.V[0] == 0.0
     assert np.all(null_fit.pip == 0.0)
 
-    diffuse = susie_rs.susie_ser(z=np.full(5, 2.0), ethres=2.0)
+    diffuse = pysusie.susie_ser(z=np.full(5, 2.0), ethres=2.0)
     assert diffuse.sets is not None and diffuse.sets.cs is None
 
 
@@ -192,6 +192,6 @@ def test_susie_ser_options_bhat_shat_names_and_getters(locus):
 )
 def test_susie_ser_errors_match_susier(kwargs, message):
     with pytest.raises(ValueError) as raised:
-        susie_rs.susie_ser(**kwargs)
+        pysusie.susie_ser(**kwargs)
     assert str(raised.value) == message
     assert raised.value.r_stop is True

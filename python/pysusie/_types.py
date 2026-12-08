@@ -1,4 +1,4 @@
-"""Pure data classes and exception types of the ``susie_rs`` Python package.
+"""Pure data classes and exception types of the ``pysusie`` Python package.
 
 Depends only on ``numpy`` so every module (``_codec``, ``_marshal``, ``_ld``, ``_slot_prior``,
 ``_getters``, ``_fit``) can import these types without circular imports.

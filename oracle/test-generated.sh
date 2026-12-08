@@ -3,17 +3,17 @@
 # inputs. test-linux.sh creates a clean source tree in the oracle's Rust container.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-export SUSIE_RS_CONTAINER=${SUSIE_RS_CONTAINER:-susie-rs-generated-$(basename "$root")}
+export PYSUSIE_CONTAINER=${PYSUSIE_CONTAINER:-pysusie-generated-$(basename "$root")}
 # The data_small RSS case alone uses a 7,430 by 7,430 correlation matrix and its R temporaries.
-export SUSIE_RS_MEMORY=${SUSIE_RS_MEMORY:-5g}
-src=${SUSIE_RS_SRC:-/src}
+export PYSUSIE_MEMORY=${PYSUSIE_MEMORY:-5g}
+src=${PYSUSIE_SRC:-/src}
 SUSIE_STREAM_CORPUS=0 "$root/oracle/kernels/test-linux.sh" --version
 
-run=(docker exec -w "$src" -e "CARGO_TARGET_DIR=${SUSIE_RS_TARGET:-/build/target}"
+run=(docker exec -w "$src" -e "CARGO_TARGET_DIR=${PYSUSIE_TARGET:-/build/target}"
   -e "SUSIE_KERNEL_CORPUS=$src/out" -e "SUSIE_CTOR_CORPUS=$src/out" -e "SUSIE_POST_CORPUS=$src/out"
   -e "SUSIE_EIGEN_GATE_DIR=$src/out/eigen-gate" -e "SUSIE_SVD_GATE_DIR=$src/out/svd-gate"
   -e "SUSIE_POTRF_GATE_DIR=$src/out/potrf-gate" -e "SUSIE_CHOL_SOLVE_GATE_DIR=$src/out/chol-solve-gate"
-  "$SUSIE_RS_CONTAINER")
+  "$PYSUSIE_CONTAINER")
 test_count() {
   local count=$1
   shift

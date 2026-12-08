@@ -169,7 +169,7 @@ impl<'py> MatArg<'py> {
 
     /// Reads a 2-D matrix directly from a Python attribute (`SusieFit.alpha`, `model_init.mu`,
     /// etc.). Takes a zero-copy borrow fast path for aligned float64/float32 NumPy arrays and
-    /// falls back to `susie_rs._marshal._matrix` for lists, masked arrays, DataFrames, or
+    /// falls back to `pysusie._marshal._matrix` for lists, masked arrays, DataFrames, or
     /// unaligned views.
     pub fn extract_direct(
         name: &str,
@@ -205,7 +205,7 @@ impl<'py> MatArg<'py> {
                 storage: Storage::Double,
             });
         }
-        let marshal = obj.py().import("susie_rs._marshal")?;
+        let marshal = obj.py().import("pysusie._marshal")?;
         let payload = marshal.call_method1("_matrix", (name, obj))?;
         let mut arg = MatArg::extract(name, &payload)?;
         if let Some(cols) = col_names {

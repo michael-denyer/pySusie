@@ -15,18 +15,18 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 dump = Path(sys.argv[1])
 n = int((dump / "n.txt").read_text())
 y = np.fromfile(dump / "y.f64", dtype="<f8")
 X = np.fromfile(dump / "X.f64", dtype="<f8").reshape((n, -1), order="F")
-logging.getLogger("susie_rs").setLevel(logging.WARNING)
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
+logging.getLogger("pysusie").setLevel(logging.WARNING)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
 
 
-def fit_once() -> susie_rs.SusieFit:
-    return susie_rs.susie(X, y, L=10, slot_prior=susie_rs.slot_prior_betabinom())
+def fit_once() -> pysusie.SusieFit:
+    return pysusie.susie(X, y, L=10, slot_prior=pysusie.slot_prior_betabinom())
 
 
 fit_once()

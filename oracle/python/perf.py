@@ -20,18 +20,18 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
-from susie_rs import _fit
+import pysusie
+from pysusie import _fit
 
 dump = Path(sys.argv[1])
 z = np.fromfile(dump / "z.f64", dtype="<f8")
 n = int((dump / "n.txt").read_text())
 R = np.fromfile(dump / "R.f64", dtype="<f8").reshape((z.size, z.size), order="F")
-logging.getLogger("susie_rs").setLevel(logging.WARNING)
+logging.getLogger("pysusie").setLevel(logging.WARNING)
 
 
-def fit_once() -> susie_rs.SusieFit:
-    return susie_rs.susie_rss(z, R, n, L=10, seed=1)
+def fit_once() -> pysusie.SusieFit:
+    return pysusie.susie_rss(z, R, n, L=10, seed=1)
 
 
 fit_once()

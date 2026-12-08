@@ -1,4 +1,4 @@
-//! Repository lints for the susie-rs port.
+//! Repository lints for the pySusie port.
 //!
 //! Each lint takes a [`Repo`] and returns every [`Violation`] it finds, so a test can build a
 //! throwaway tree, run one lint, and assert that it fires or stays silent.

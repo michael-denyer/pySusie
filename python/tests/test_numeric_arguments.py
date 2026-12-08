@@ -21,7 +21,7 @@ import numpy as np
 import pytest
 from conftest import REPO, needs_fits
 
-import susie_rs as sr
+import pysusie as sr
 
 RESULTS = REPO / "oracle" / "probes" / "results" / "numeric-arguments.txt"
 

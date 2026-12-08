@@ -15,21 +15,21 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 dump = Path(sys.argv[1])
 p, k = (int(line) for line in (dump / "dims.txt").read_text().split())
 n = float((dump / "n.txt").read_text())
-logging.getLogger("susie_rs").setLevel(logging.WARNING)
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
+logging.getLogger("pysusie").setLevel(logging.WARNING)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
 z = np.fromfile(dump / "z.f64", dtype="<f8")
 panels = [
     np.fromfile(dump / f"R{i + 1}.f64", dtype="<f8").reshape((p, p), order="F") for i in range(k)
 ]
 
 
-def fit_once() -> susie_rs.SusieFit:
-    return susie_rs.susie_rss(z, panels, n)
+def fit_once() -> pysusie.SusieFit:
+    return pysusie.susie_rss(z, panels, n)
 
 
 fit_once()

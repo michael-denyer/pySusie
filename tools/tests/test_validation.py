@@ -260,9 +260,9 @@ class CheckLinksTests(unittest.TestCase):
             p.write_text(f"#!/bin/sh\ncat <<'EOF'\n{body}\nEOF\n")
             p.chmod(0o755)
         if as_wheel:
-            target = root / "susie_rs-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl"
+            target = root / "pysusie_v2-0.1.0-cp310-abi3-manylinux_2_28_x86_64.whl"
             with zipfile.ZipFile(target, "w") as zf:
-                zf.writestr("susie_rs/_core.abi3.so", b"stub")
+                zf.writestr("pysusie/_core.abi3.so", b"stub")
         else:
             target = root / "_core.abi3.so"
             target.write_bytes(b"stub")

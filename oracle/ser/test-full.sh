@@ -9,7 +9,7 @@ set -u
 set -o pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd) || exit 1
-container=${SUSIE_RS_CONTAINER:-susie-rs-x86-$(basename "$root")}
+container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
 [ -d "$root/corpus/ser" ] || { echo "no corpus/ser; run oracle/ser/gen.sh full" >&2; exit 2; }
 
 "$root/oracle/kernels/test-linux.sh" --version || exit 1

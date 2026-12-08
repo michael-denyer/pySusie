@@ -15,50 +15,50 @@ from conftest import (
     needs_parity_harness,
 )
 
-import susie_rs
-from susie_rs import SusieWarning, _core, _fit
+import pysusie
+from pysusie import SusieWarning, _core, _fit
 
 # --- layouts and dtypes -------------------------------------------------------------------------
 
 
 @needs_fits
 def test_x_layouts_and_dtypes_give_the_same_bits(locus):
-    base = susie_rs.susie(locus.X, locus.y, seed=1)
+    base = pysusie.susie(locus.X, locus.y, seed=1)
     assert _fit.last_handled() == {"X": "borrowed"}
 
     c_ordered = np.ascontiguousarray(locus.X)
-    assert_same_fit(base, susie_rs.susie(c_ordered, locus.y, seed=1))
+    assert_same_fit(base, pysusie.susie(c_ordered, locus.y, seed=1))
     assert _fit.last_handled() == {"X": "copied"}
 
     wide = np.zeros((locus.X.shape[0], 2 * locus.X.shape[1]), order="F")
     wide[:, ::2] = locus.X
     strided = wide[:, ::2]
     assert not strided.flags.f_contiguous and not strided.flags.c_contiguous
-    assert_same_fit(base, susie_rs.susie(strided, locus.y, seed=1))
+    assert_same_fit(base, pysusie.susie(strided, locus.y, seed=1))
     assert _fit.last_handled() == {"X": "copied"}
 
     read_only = locus.X.copy(order="F")
     read_only.flags.writeable = False
-    assert_same_fit(base, susie_rs.susie(read_only, locus.y, seed=1))
+    assert_same_fit(base, pysusie.susie(read_only, locus.y, seed=1))
     assert _fit.last_handled() == {"X": "borrowed"}
 
     column_y = locus.y.reshape(-1, 1)
-    assert_same_fit(base, susie_rs.susie(locus.X, column_y, seed=1))
-    assert_same_fit(base, susie_rs.susie(locus.X, locus.y[::-1][::-1], seed=1))
-    assert_same_fit(base, susie_rs.susie(locus.X, locus.y.tolist(), seed=1))
+    assert_same_fit(base, pysusie.susie(locus.X, column_y, seed=1))
+    assert_same_fit(base, pysusie.susie(locus.X, locus.y[::-1][::-1], seed=1))
+    assert_same_fit(base, pysusie.susie(locus.X, locus.y.tolist(), seed=1))
 
 
 @needs_fits
 def test_float32_and_integer_x_are_widened_exactly(locus):
     x32 = locus.X.astype(np.float32)
-    widened = susie_rs.susie(x32.astype(np.float64, order="F"), locus.y, seed=1)
-    assert_same_fit(widened, susie_rs.susie(x32, locus.y, seed=1))
+    widened = pysusie.susie(x32.astype(np.float64, order="F"), locus.y, seed=1)
+    assert_same_fit(widened, pysusie.susie(x32, locus.y, seed=1))
     assert _fit.last_handled() == {"X": "copied"}
 
     counts = np.random.default_rng(3).integers(0, 3, size=locus.X.shape)
-    as_double = susie_rs.susie(counts.astype(np.float64, order="F"), locus.y, seed=1)
-    assert_same_fit(as_double, susie_rs.susie(counts, locus.y, seed=1))
-    assert_same_fit(as_double, susie_rs.susie(counts.astype(">f8"), locus.y, seed=1))
+    as_double = pysusie.susie(counts.astype(np.float64, order="F"), locus.y, seed=1)
+    assert_same_fit(as_double, pysusie.susie(counts, locus.y, seed=1))
+    assert_same_fit(as_double, pysusie.susie(counts.astype(">f8"), locus.y, seed=1))
 
 
 @needs_fits
@@ -70,26 +70,26 @@ def test_misaligned_arrays_are_copied(locus):
     misaligned[...] = locus.X
     assert not misaligned.flags.aligned
     assert_same_fit(
-        susie_rs.susie(locus.X, locus.y, seed=1), susie_rs.susie(misaligned, locus.y, seed=1)
+        pysusie.susie(locus.X, locus.y, seed=1), pysusie.susie(misaligned, locus.y, seed=1)
     )
 
 
 @needs_fits
 def test_c_ordered_symmetric_r_is_read_without_a_copy(locus):
     """A row-major symmetric matrix is its own column-major transpose."""
-    base = susie_rs.susie_rss(locus.z, locus.R, locus.n, seed=1)
+    base = pysusie.susie_rss(locus.z, locus.R, locus.n, seed=1)
     assert _fit.last_handled() == {"R": "borrowed"}
 
     c_ordered = np.ascontiguousarray(locus.R)
     assert c_ordered.flags.c_contiguous and not c_ordered.flags.f_contiguous
-    assert_same_fit(base, susie_rs.susie_rss(locus.z, c_ordered, locus.n, seed=1))
+    assert_same_fit(base, pysusie.susie_rss(locus.z, c_ordered, locus.n, seed=1))
     assert _fit.last_handled() == {"R": "transposed"}
 
     as_float32 = locus.R.astype(np.float32)
     widened = np.asfortranarray(as_float32.astype(np.float64))
     assert_same_fit(
-        susie_rs.susie_rss(locus.z, widened, locus.n, seed=1),
-        susie_rs.susie_rss(locus.z, as_float32, locus.n, seed=1),
+        pysusie.susie_rss(locus.z, widened, locus.n, seed=1),
+        pysusie.susie_rss(locus.z, as_float32, locus.n, seed=1),
     )
     assert _fit.last_handled() == {"R": "copied"}
 
@@ -103,7 +103,7 @@ def test_c_ordered_asymmetric_matrix_is_copied_not_transposed(locus):
     for layout in (np.asfortranarray, np.ascontiguousarray):
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            fit = susie_rs.susie_rss(locus.z, layout(asymmetric), locus.n, seed=1)
+            fit = pysusie.susie_rss(locus.z, layout(asymmetric), locus.n, seed=1)
         runs.append((fit, [str(w.message) for w in caught], _fit.last_handled()))
     (f_fit, f_warnings, f_handled), (c_fit, c_warnings, c_handled) = runs
     assert f_handled == {"R": "borrowed"} and c_handled == {"R": "copied"}
@@ -118,23 +118,23 @@ def test_xtx_layouts_give_the_same_bits(locus):
     xtx = np.asfortranarray((xtx + xtx.T) / 2)
     yc = locus.y - locus.y.mean()
     xty, yty = xc.T @ yc, float(yc @ yc)
-    base = susie_rs.susie_ss(xtx, xty, yty, locus.n, seed=1)
+    base = pysusie.susie_ss(xtx, xty, yty, locus.n, seed=1)
     assert _fit.last_handled() == {"XtX": "borrowed"}
     assert base.XtXr is not None and base.Xr is None and base.fitted is None
-    assert_same_fit(base, susie_rs.susie_ss(np.ascontiguousarray(xtx), xty, yty, locus.n, seed=1))
+    assert_same_fit(base, pysusie.susie_ss(np.ascontiguousarray(xtx), xty, yty, locus.n, seed=1))
     assert _fit.last_handled() == {"XtX": "transposed"}
-    assert_same_fit(base, susie_rs.susie_ss(xtx, xty.reshape(-1, 1), yty, locus.n, seed=1))
+    assert_same_fit(base, pysusie.susie_ss(xtx, xty.reshape(-1, 1), yty, locus.n, seed=1))
 
 
 @needs_fits
 @pytest.mark.parametrize("order", ["F", "C"])
 def test_read_only_memory_mapped_r_is_borrowed(locus, tmp_path, order):
-    base = susie_rs.susie_rss(locus.z, locus.R, locus.n, seed=1)
+    base = pysusie.susie_rss(locus.z, locus.R, locus.n, seed=1)
     path = tmp_path / "R.npy"
     np.save(path, np.asarray(locus.R, order=order))
     mapped = np.load(path, mmap_mode="r")
     assert isinstance(mapped, np.memmap) and not mapped.flags.writeable
-    assert_same_fit(base, susie_rs.susie_rss(locus.z, mapped, locus.n, seed=1))
+    assert_same_fit(base, pysusie.susie_rss(locus.z, mapped, locus.n, seed=1))
     assert _fit.last_handled() == {"R": "borrowed" if order == "F" else "transposed"}
 
 
@@ -142,7 +142,7 @@ def test_long_double_is_refused():
     if np.dtype(np.longdouble).itemsize == 8:
         pytest.skip("long double is float64 on this platform")
     with pytest.raises(TypeError, match="X must hold real numbers"):
-        susie_rs.susie(np.zeros((4, 3), dtype=np.longdouble), np.zeros(4))
+        pysusie.susie(np.zeros((4, 3), dtype=np.longdouble), np.zeros(4))
 
 
 @needs_fits
@@ -153,13 +153,13 @@ def test_long_double_is_refused():
 )
 def test_x_that_is_not_a_double_matrix_stops_as_susier_does(X):
     with pytest.raises(ValueError, match="Input X must be a double-precision matrix") as error:
-        susie_rs.susie(X, np.zeros(4))
+        pysusie.susie(X, np.zeros(4))
     assert error.value.r_stop
 
 
 def test_wrong_dimensions_are_refused():
     with pytest.raises(ValueError, match="z must be a 1-D array"):
-        susie_rs.susie_rss(np.zeros((2, 2)), np.eye(2))
+        pysusie.susie_rss(np.zeros((2, 2)), np.eye(2))
 
 
 # --- messages -----------------------------------------------------------------------------------
@@ -168,7 +168,7 @@ def test_wrong_dimensions_are_refused():
 @needs_fits
 def test_warnings_are_susie_warnings_with_susier_text(locus):
     with pytest.warns(SusieWarning) as caught:
-        fit = susie_rs.susie(locus.X, locus.y, max_iter=2, seed=1)
+        fit = pysusie.susie(locus.X, locus.y, max_iter=2, seed=1)
     assert not fit.converged
     assert [str(w.message) for w in caught] == [
         "WARNING: IBSS algorithm did not converge in 2 iterations!\n",
@@ -181,9 +181,9 @@ def test_warnings_are_susie_warnings_with_susier_text(locus):
 def test_hints_go_to_the_logger_and_never_raise(locus, caplog):
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        with caplog.at_level(logging.INFO, logger="susie_rs"):
-            susie_rs.susie_rss(locus.z, locus.R, seed=1)
-    hints = [r.getMessage() for r in caplog.records if r.name == "susie_rs"]
+        with caplog.at_level(logging.INFO, logger="pysusie"):
+            pysusie.susie_rss(locus.z, locus.R, seed=1)
+    hints = [r.getMessage() for r in caplog.records if r.name == "pysusie"]
     assert len(hints) == 2 and all(h.startswith("HINT: ") for h in hints)
     assert hints[0].startswith("HINT: Setting max_iter = 50 for the SuSiE RSS model")
 
@@ -193,7 +193,7 @@ def test_a_warning_can_be_made_an_error(locus):
     with warnings.catch_warnings():
         warnings.simplefilter("error", SusieWarning)
         with pytest.raises(SusieWarning, match="did not converge"):
-            susie_rs.susie(locus.X, locus.y, max_iter=2, seed=1)
+            pysusie.susie(locus.X, locus.y, max_iter=2, seed=1)
 
 
 # --- errors -------------------------------------------------------------------------------------
@@ -214,18 +214,18 @@ def test_a_warning_can_be_made_an_error(locus):
 )
 def test_r_errors_are_value_errors_with_susier_text(locus, options, message):
     with pytest.raises(ValueError) as raised:
-        susie_rs.susie(locus.X, locus.y, seed=1, **options)
+        pysusie.susie(locus.X, locus.y, seed=1, **options)
     assert str(raised.value) == message
 
 
 @needs_fits
-@pytest.mark.filterwarnings("ignore::susie_rs.SusieWarning")
+@pytest.mark.filterwarnings("ignore::pysusie.SusieWarning")
 def test_match_arg_runs_in_r_order(locus):
     with pytest.raises(ValueError, match="“MoM”"):
-        susie_rs.susie(
+        pysusie.susie(
             locus.X, locus.y, estimate_prior_method="bogus", estimate_residual_method="bogus"
         )
-    assert susie_rs.susie(locus.X, locus.y, estimate_prior_method="E", seed=1).niter > 0
+    assert pysusie.susie(locus.X, locus.y, estimate_prior_method="E", seed=1).niter > 0
 
 
 @needs_fits
@@ -233,95 +233,95 @@ def test_rss_errors_come_after_their_hints(locus, caplog):
     bhat = locus.z.copy()
     bhat[0] = np.nan
     with (
-        caplog.at_level(logging.INFO, logger="susie_rs"),
+        caplog.at_level(logging.INFO, logger="pysusie"),
         pytest.raises(ValueError, match="bhat, shat cannot have missing values."),
     ):
-        susie_rs.susie_rss(bhat=bhat, shat=np.ones_like(bhat), R=locus.R, n=locus.n)
+        pysusie.susie_rss(bhat=bhat, shat=np.ones_like(bhat), R=locus.R, n=locus.n)
     assert any("Setting max_iter = 50" in r.getMessage() for r in caplog.records)
     with pytest.raises(ValueError, match="Please provide either R or X, but not both."):
-        susie_rs.susie_rss(locus.z, locus.R, locus.n, X=locus.X)
+        pysusie.susie_rss(locus.z, locus.R, locus.n, X=locus.X)
 
 
 def test_argument_types_are_checked_before_the_fit(locus):
     with pytest.raises(TypeError, match="standardize must be True or False"):
-        susie_rs.susie(locus.X, locus.y, standardize="yes")
+        pysusie.susie(locus.X, locus.y, standardize="yes")
     with pytest.raises(TypeError, match="check_null_threshold must be a number, not None"):
-        susie_rs.susie(locus.X, locus.y, check_null_threshold=None)
+        pysusie.susie(locus.X, locus.y, check_null_threshold=None)
     with pytest.raises(TypeError, match="^na_rm must be True or False, not None$"):
-        susie_rs.susie(locus.X, locus.y, na_rm=None)
+        pysusie.susie(locus.X, locus.y, na_rm=None)
     with pytest.raises(TypeError, match="control must come from susie_rss_control"):
-        susie_rs.susie_rss(locus.z, locus.R, control={"r_tol": 1.0})
+        pysusie.susie_rss(locus.z, locus.R, control={"r_tol": 1.0})
     with pytest.raises(TypeError, match="seed must be an integer or None"):
-        susie_rs.susie(locus.X, locus.y, seed=1.5)
+        pysusie.susie(locus.X, locus.y, seed=1.5)
     with pytest.raises(ValueError, match="seed must fit in a 32-bit integer"):
-        susie_rs.susie(locus.X, locus.y, seed=2**31)
+        pysusie.susie(locus.X, locus.y, seed=2**31)
     for bad in (0, -2):
         with pytest.raises(ValueError, match="n_threads must be a positive integer"):
-            susie_rs.susie(locus.X, locus.y, n_threads=bad)
+            pysusie.susie(locus.X, locus.y, n_threads=bad)
     with pytest.raises(TypeError, match="n_threads must be a positive integer"):
-        susie_rs.susie(locus.X, locus.y, n_threads=2.0)
+        pysusie.susie(locus.X, locus.y, n_threads=2.0)
 
 
 LATER = [
     (
-        susie_rs.susie_ss,
+        pysusie.susie_ss,
         {"unmappable_effects": "inf", "estimate_residual_method": "NIG"},
         "NIG",
     ),
     (
-        susie_rs.susie_rss,
+        pysusie.susie_rss,
         {"unmappable_effects": "inf", "estimate_residual_method": "NIG"},
         "NIG",
     ),
-    (susie_rs.susie, {"estimate_residual_method": "NIG", "null_weight": 0.1}, "null_weight"),
-    (susie_rs.susie_trendfilter, {"estimate_residual_method": "NIG"}, "susie_trendfilter"),
+    (pysusie.susie, {"estimate_residual_method": "NIG", "null_weight": 0.1}, "null_weight"),
+    (pysusie.susie_trendfilter, {"estimate_residual_method": "NIG"}, "susie_trendfilter"),
     (
-        susie_rs.susie,
+        pysusie.susie,
         {"prior_variance_grid": [0.1, 0.2], "estimate_residual_method": "NIG"},
         "prior_variance_grid with estimate_residual_method",
     ),
-    (susie_rs.susie, {"prior_variance_grid": [0.1, 0.2], "null_weight": 0.1}, "no variance"),
-    (susie_rs.susie_ss, {"prior_variance_grid": [0.1, 0.2], "null_weight": 0.1}, "no variance"),
-    (susie_rs.susie_rss, {"prior_variance_grid": [0.1, 0.2], "null_weight": 0.1}, "no variance"),
+    (pysusie.susie, {"prior_variance_grid": [0.1, 0.2], "null_weight": 0.1}, "no variance"),
+    (pysusie.susie_ss, {"prior_variance_grid": [0.1, 0.2], "null_weight": 0.1}, "no variance"),
+    (pysusie.susie_rss, {"prior_variance_grid": [0.1, 0.2], "null_weight": 0.1}, "no variance"),
     (
-        susie_rs.susie_rss_lambda,
+        pysusie.susie_rss_lambda,
         {"lambda_": 0.1, "prior_variance_grid": [1.0, 10.0], "null_weight": 0.1},
         "no variance",
     ),
-    (susie_rs.susie_trendfilter, {"prior_variance_grid": [0.1, 1.0]}, "no variance"),
-    (susie_rs.susie, {"prior_variance_grid": [1.0, float("inf")]}, "not finite"),
+    (pysusie.susie_trendfilter, {"prior_variance_grid": [0.1, 1.0]}, "no variance"),
+    (pysusie.susie, {"prior_variance_grid": [1.0, float("inf")]}, "not finite"),
     (
-        susie_rs.susie,
-        {"L": 2, "slot_prior": susie_rs.slot_prior_betabinom(c_hat_init=[2.0, -1.0])},
+        pysusie.susie,
+        {"L": 2, "slot_prior": pysusie.slot_prior_betabinom(c_hat_init=[2.0, -1.0])},
         "c_hat_init",
     ),
     (
-        susie_rs.susie,
-        {"L": 2, "slot_prior": susie_rs.slot_prior_betabinom(c_hat_init=[0.5, float("nan")])},
+        pysusie.susie,
+        {"L": 2, "slot_prior": pysusie.slot_prior_betabinom(c_hat_init=[0.5, float("nan")])},
         "c_hat_init",
     ),
     (
-        susie_rs.susie_rss,
-        {"slot_prior": susie_rs.slot_prior_poisson(2, skip_threshold_multiplier=float("nan"))},
+        pysusie.susie_rss,
+        {"slot_prior": pysusie.slot_prior_poisson(2, skip_threshold_multiplier=float("nan"))},
         "skip_threshold_multiplier",
     ),
     (
-        susie_rs.susie_ss,
-        {"slot_prior": susie_rs.slot_prior_betabinom(a_beta=float("inf"))},
+        pysusie.susie_ss,
+        {"slot_prior": pysusie.slot_prior_betabinom(a_beta=float("inf"))},
         "not finite",
     ),
     (
-        susie_rs.susie,
-        {"slot_prior": susie_rs.slot_prior_betabinom(b_beta=float("inf"))},
+        pysusie.susie,
+        {"slot_prior": pysusie.slot_prior_betabinom(b_beta=float("inf"))},
         "a_beta or b_beta that is not finite",
     ),
     (
-        susie_rs.susie,
-        {"slot_prior": susie_rs.slot_prior_poisson(2, nu=float("inf"))},
+        pysusie.susie,
+        {"slot_prior": pysusie.slot_prior_poisson(2, nu=float("inf"))},
         "nu that is not finite",
     ),
-    (susie_rs.susie_trendfilter, {"unmappable_effects": "ash"}, "susie_trendfilter"),
-    (susie_rs.susie, {"null_weight": 0.1, "unmappable_effects": "ash"}, "no variance"),
+    (pysusie.susie_trendfilter, {"unmappable_effects": "ash"}, "susie_trendfilter"),
+    (pysusie.susie, {"null_weight": 0.1, "unmappable_effects": "ash"}, "no variance"),
 ]
 
 
@@ -330,11 +330,11 @@ LATER = [
 )
 def test_options_that_land_later_raise_not_implemented(locus, function, options, named):
     data = {
-        susie_rs.susie: (locus.X, locus.y),
-        susie_rs.susie_ss: (locus.R, locus.z, 100.0, locus.n),
-        susie_rs.susie_rss: (locus.z, locus.R, locus.n),
-        susie_rs.susie_rss_lambda: (locus.z, locus.R, locus.n),
-        susie_rs.susie_trendfilter: (locus.y,),
+        pysusie.susie: (locus.X, locus.y),
+        pysusie.susie_ss: (locus.R, locus.z, 100.0, locus.n),
+        pysusie.susie_rss: (locus.z, locus.R, locus.n),
+        pysusie.susie_rss_lambda: (locus.z, locus.R, locus.n),
+        pysusie.susie_trendfilter: (locus.y,),
     }[function]
     if _core.ARMADILLO_REFUSAL and options.get("unmappable_effects") == "ash":
         named = re.escape(_core.ARMADILLO_REFUSAL)
@@ -345,14 +345,14 @@ def test_options_that_land_later_raise_not_implemented(locus, function, options,
 @pytest.mark.skipif(_core.TIER_A_PLATFORM, reason="this platform has fits")
 def test_other_platforms_raise_not_implemented(locus):
     with pytest.raises(NotImplementedError, match="x86_64 Linux"):
-        susie_rs.susie(locus.X, locus.y)
+        pysusie.susie(locus.X, locus.y)
 
 
 @needs_parity_harness
 def test_a_panic_becomes_an_error_and_never_reaches_python():
     outcome = _core._panic_probe()
     assert outcome["status"] == "panic" and outcome["error"] == "probe panic"
-    with pytest.raises(susie_rs.SusieInternalError, match="probe panic") as raised:
+    with pytest.raises(pysusie.SusieInternalError, match="probe panic") as raised:
         _fit._finish(outcome)
     assert isinstance(raised.value, RuntimeError)
     # The probe ran under a budget of 2. This thread is back to what a fresh thread sees.

@@ -32,7 +32,7 @@ fn arg(args: &Bound<'_, PyDict>, name: &str, default: RArg) -> PyResult<RArg> {
 
 /// Opaque Rust handle over [`OutcomeConfiguration`], carried by Python's `OutcomeConfiguration`
 /// so `summary()` runs directly on the core value without re-serializing or cloning tables.
-#[pyclass(frozen, module = "susie_rs._core")]
+#[pyclass(frozen, module = "pysusie._core")]
 pub struct OutcomeHandle {
     inner: Arc<OutcomeConfiguration>,
 }
@@ -58,7 +58,7 @@ impl OutcomeHandle {
 
     pub fn __reduce__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyTuple>> {
         let restore = py
-            .import("susie_rs._core")?
+            .import("pysusie._core")?
             .getattr("_unpickle_outcome_handle")?;
         let x = &*self.inner;
         let payload = match &x.tables {

@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 import susie_parity as parity
-from susie_rs import _core
+from pysusie import _core
 
 REPO = Path(__file__).resolve().parents[2]
 FIXTURES = REPO / "tests" / "fixtures"

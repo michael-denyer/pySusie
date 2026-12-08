@@ -26,7 +26,7 @@ Where Python differs from R:
 
 - Indices count from 0: ``fit.sets.cs``, ``fit.sets.cs_index``, ``fit.null_index`` and the
   effect and variable columns of ``fit.trace``. ``null_index`` is None without a null column.
-- susieR's warnings are :class:`SusieWarning`. Its hints go to the ``susie_rs`` logger at INFO.
+- susieR's warnings are :class:`SusieWarning`. Its hints go to the ``pysusie`` logger at INFO.
 - An R ``stop()`` is a ``ValueError`` with susieR's message. An option the port does not cover
   yet raises ``NotImplementedError``.
 - ``seed=k`` stands for ``set.seed(k)`` before the call. It matters only when a credible set

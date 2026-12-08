@@ -480,7 +480,7 @@ without `n`, `refine`, `L_greedy`, `NIG`, `prior_variance_grid`, `slot_prior_*`,
 `R`/`X`), `susie_rss_lambda` (with `R` or `X`), `susie_auto`, `susie_trendfilter`,
 `estimate_s_rss`, `kriging_conditional_dist`, sparse `X` (`dgCMatrix`, `dgRMatrix`, `lgCMatrix`),
 `mr.ash` / `mr.ash.rss`, and `susie_post_outcome_configuration` (`susiex` and `coloc_pairwise`).
-On macOS arm64 (`Darwin`), `gen_fuzz.R` skips the Armadillo-dependent `ash` and `mr.ash` draws that `susie_rs`
+On macOS arm64 (`Darwin`), `gen_fuzz.R` skips the Armadillo-dependent `ash` and `mr.ash` draws that `pysusie`
 intentionally refuses there, while keeping Linux x86_64 `(seed, i)` streams unchanged. Errors are
 recorded as outputs.
 

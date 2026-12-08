@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check that a built susie_rs._core extension (or wheel holding it) links against no external
+# Check that a built pysusie._core extension (or wheel holding it) links against no external
 # Fortran runtime, LAPACK or BLAS library and leaves no _gfortran_ or xerbla_ symbol undefined.
 #
 #   tools/wheel/check-links.sh <path-to-_core.so-or-.whl>
@@ -22,7 +22,7 @@ import sys, zipfile
 from pathlib import Path
 wheel, dest = Path(sys.argv[1]), Path(sys.argv[2])
 with zipfile.ZipFile(wheel) as zf:
-    sos = [n for n in zf.namelist() if n.startswith("susie_rs/_core") and n.endswith(".so")]
+    sos = [n for n in zf.namelist() if n.startswith("pysusie/_core") and n.endswith(".so")]
     if len(sos) != 1:
         sys.exit(f"expected one _core extension in {wheel}, found {sos}")
     out = dest / Path(sos[0]).name

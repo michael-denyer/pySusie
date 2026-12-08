@@ -3,7 +3,7 @@
     python loci.py <corpus-dir> <report-dir>          writes <report-dir>/loci.json
 
 The loci are the fit cases of the `rss-datasets` and `rss-lowrank` slices. Each is fitted
-serially, then all together with `susie_rs.fit_loci` under budgets of 1, 4 and 16 threads, and
+serially, then all together with `pysusie.fit_loci` under budgets of 1, 4 and 16 threads, and
 every number of every fit is compared by bit pattern. A second batch fits the p = 5000 matrix
 `oracle/sumstats/perf.R sim5000` wrote as two loci under a budget of 4, so each fit's kernels
 run on two threads. The report records the container's cores and the most OS threads the
@@ -25,10 +25,10 @@ from pathlib import Path
 import numpy as np
 from layouts import case_dirs, digest
 
-import susie_rs
+import pysusie
+from pysusie import SusieWarning
+from pysusie._fit import _cores
 from susie_parity import NotExposed, _arguments
-from susie_rs import SusieWarning
-from susie_rs._fit import _cores
 
 SLICES = ("rss-datasets", "rss-lowrank")
 
@@ -123,7 +123,7 @@ def corpus_loci(corpus: Path) -> tuple[list[str], list[dict]]:
 
 
 def compare(names: list[str], serial: list[tuple], loci: list[dict], budget: int) -> dict:
-    fits, threads = watched(lambda: susie_rs.fit_loci(susie_rs.susie_rss, loci, n_threads=budget))
+    fits, threads = watched(lambda: pysusie.fit_loci(pysusie.susie_rss, loci, n_threads=budget))
     differing = [
         name for name, one, other in zip(names, serial, fits, strict=True) if one != digest(other)
     ]
@@ -160,14 +160,14 @@ def main() -> int:
     idle = os_threads()
 
     names, loci = corpus_loci(corpus)
-    serial = [digest(susie_rs.susie_rss(**locus, n_threads=1)) for locus in loci]
+    serial = [digest(pysusie.susie_rss(**locus, n_threads=1)) for locus in loci]
     runs = [compare(names, serial, loci, budget) for budget in (1, 4, 16)]
 
     z = np.fromfile(dump / "z.f64", dtype="<f8")
     p = z.size
     R = np.memmap(dump / "R.f64", dtype="<f8", mode="r", shape=(p, p), order="F")
     wide = [{"z": z, "R": R, "n": int((dump / "n.txt").read_text()), "L": 10, "seed": 1}] * 2
-    wide_serial = [digest(susie_rs.susie_rss(**locus, n_threads=1)) for locus in wide]
+    wide_serial = [digest(pysusie.susie_rss(**locus, n_threads=1)) for locus in wide]
     wide_run = compare(["sim5000-a", "sim5000-b"], wide_serial, wide, 4)
 
     ok = all(r["identical"] == r["loci"] for r in (*runs, wide_run))

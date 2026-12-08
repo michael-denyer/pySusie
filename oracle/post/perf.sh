@@ -5,7 +5,7 @@
 #   oracle/post/perf.sh rust [out-dir]     runs the Rust side on out-dir/post-perf/unmappable
 #
 # The oracle side runs perf.R through oracle/post/run-capped.sh and prints its timings to stderr.
-# The Rust side copies the case into the test container ($SUSIE_RS_CONTAINER, as
+# The Rust side copies the case into the test container ($PYSUSIE_CONTAINER, as
 # oracle/kernels/test-linux.sh names it) and runs `post_perf_get_cs`, which prints both medians
 # and checks its sets against the oracle's.
 set -u
@@ -20,7 +20,7 @@ case "$side" in
     SUSIE_ORACLE_OUT="$out_dir" exec "$root/oracle/post/run-capped.sh" oracle/post/perf.R
     ;;
   rust)
-    container=${SUSIE_RS_CONTAINER:-susie-rs-x86}
+    container=${PYSUSIE_CONTAINER:-pysusie-x86}
     [ -d "$out_dir/post-perf/unmappable" ] || { echo "no $out_dir/post-perf/unmappable; run the oracle side" >&2; exit 2; }
     # Starts the container if it is not running.
     "$root/oracle/kernels/test-linux.sh" version >/dev/null || exit 1

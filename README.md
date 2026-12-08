@@ -1,5 +1,11 @@
 # pySusie
 
+[![Release](https://img.shields.io/github/v/release/michael-denyer/pySusie)](https://github.com/michael-denyer/pySusie/releases/latest)
+[![CI](https://github.com/michael-denyer/pySusie/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/michael-denyer/pySusie/actions/workflows/ci.yml)
+[![Native x86-64 validation](https://github.com/michael-denyer/pySusie/actions/workflows/native-probe.yml/badge.svg?branch=main)](https://github.com/michael-denyer/pySusie/actions/workflows/native-probe.yml)
+[![macOS arm64 validation](https://github.com/michael-denyer/pySusie/actions/workflows/parity-macos.yml/badge.svg?branch=main)](https://github.com/michael-denyer/pySusie/actions/workflows/parity-macos.yml)
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
+
 A Rust port of [susieR](https://github.com/stephenslab/susieR) 2.0.0, the R implementation of SuSiE
 and SuSiE-RSS fine-mapping (Zou et al. 2022, PLoS Genetics 18(7) e1010299), with a Python package
 on top. The goal is output that is bit-identical to a pinned R oracle.
@@ -11,8 +17,17 @@ change passes.
 
 ## Build and install
 
-No wheel is published, so build one from a checkout. Every route needs Rust (pinned by
-`rust-toolchain.toml`), [uv](https://docs.astral.sh/uv/), a C compiler and gfortran. Set
+The Python distribution is `pySusie-v2` and the import is `pysusie`. For CPython 3.10 or later,
+download the `.whl` for macOS arm64 or manylinux 2.28 x86-64 and pass its filename to
+`python -m pip install`. The wheels and their SHA-256 checksums are on the
+[GitHub release page](https://github.com/michael-denyer/pySusie/releases/latest).
+The name `pysusie` on PyPI belongs to a different project. Use a fresh environment if you installed
+that project because both packages provide the same import. Append `[plot]` to the quoted wheel
+path to install the optional plotting dependencies.
+Python 3.11 or newer can install current Pillow versions for plotting.
+
+Building from source requires Rust (pinned by `rust-toolchain.toml`),
+[uv](https://docs.astral.sh/uv/), a C compiler and gfortran. Set
 `SUSIE_LAPACK_FC` to use another Fortran compiler, and `CC` to use another C compiler.
 
 On x86_64 Linux, `tools/wheel/build.sh` builds the sdist and the manylinux_2_28 wheel in a pinned
@@ -23,7 +38,7 @@ tools/wheel/build.sh
 ```
 
 ```bash
-uv pip install out/wheels/susie_rs-*-manylinux_2_28_x86_64.whl
+uv pip install out/wheels/pysusie_v2-*-manylinux_2_28_x86_64.whl
 ```
 
 On macOS arm64, `oracle/macos/wheel.sh` builds the wheel with CRAN's GNU Fortran 14.2.0 in
@@ -35,18 +50,18 @@ oracle/macos/wheel.sh dist .venv-wheel
 ```
 
 The script installs offline from uv's cache. When the cache lacks numpy, the install step fails
-after the wheel is built, and `uv pip install dist/susie_rs-*-macosx_11_0_arm64.whl` into any
+after the wheel is built, and `uv pip install dist/pysusie_v2-*-macosx_11_0_arm64.whl` into any
 environment installs it instead.
 
 On hosts with Xcode 27's linker (`ld-27106`), `ld` writes an extension that macOS refuses to load
 with `mis-aligned LINKEDIT string pool`, so `uv run`, `uv build`, or `pip install .` outside
-`wheel.sh` fail on `import susie_rs`. `wheel.sh` sources `oracle/macos/build-env.sh`, which detects
+`wheel.sh` fail on `import pysusie`. `wheel.sh` sources `oracle/macos/build-env.sh`, which detects
 `ld-27106` and links with `rust-lld` against an older SDK (default `MacOSX26.5.sdk`, override via
 `SUSIE_MACOS_LINK_SDK`) instead.
 
 ## The Python package
 
-`susie_rs` exposes `susie`, `susie_ss`, `susie_rss` and `susie_ser` with susieR's argument names,
+`pysusie` exposes `susie`, `susie_ss`, `susie_rss` and `susie_ser` with susieR's argument names,
 `univariate_regression`, `calc_z`, `compute_marginal_bhat_shat` and `compute_suff_stat` for
 marginal regressions and sufficient statistics, and `fit_loci` to fit independent loci
 concurrently under one thread budget. Fits run on x86_64 Linux
@@ -63,16 +78,16 @@ has no `missing()` and code that passes `newx=None` through should keep working.
 
 ```python
 import numpy as np
-import susie_rs
+import pysusie
 
 R = np.load("ld.npy", mmap_mode="r")  # read in place, never copied
-fit = susie_rs.susie_rss(z, R, n=574, L=10)
+fit = pysusie.susie_rss(z, R, n=574, L=10)
 fit.pip                               # posterior inclusion probabilities
 fit.sets.cs                           # credible sets, indices from 0
 
-ser = susie_rs.susie_ser(z=z, n=574)  # single-effect regression without an LD matrix
-ss = susie_rs.compute_suff_stat(X, y) # sufficient statistics for susie_ss()
-uni = susie_rs.univariate_regression(X, y)
+ser = pysusie.susie_ser(z=z, n=574)  # single-effect regression without an LD matrix
+ss = pysusie.compute_suff_stat(X, y) # sufficient statistics for susie_ss()
+uni = pysusie.univariate_regression(X, y)
 ```
 
 `susie_rss_lambda` fits the LD-regularized likelihood, and `estimate_s_rss` and `kriging_rss` are
@@ -80,10 +95,10 @@ susieR's checks of z-scores against an LD matrix. All of them need the eigendeco
 which an `LD` object computes once and shares:
 
 ```python
-ld = susie_rs.LD(R)
-s = susie_rs.estimate_s_rss(z, ld, n=574)
-flipped = susie_rs.kriging_rss(z, ld, n=574, s=s).outliers  # possible allele flips
-fit = susie_rs.susie_rss(z, ld, n=574, R_mismatch="eb")
+ld = pysusie.LD(R)
+s = pysusie.estimate_s_rss(z, ld, n=574)
+flipped = pysusie.kriging_rss(z, ld, n=574, s=s).outliers  # possible allele flips
+fit = pysusie.susie_rss(z, ld, n=574, R_mismatch="eb")
 ```
 
 The decomposition is LAPACK 3.12.0's `dsyevr`, compiled from the Fortran sources in
@@ -97,7 +112,7 @@ matches R's `svd()` bit for bit ([docs/gates/svd-gate.md](docs/gates/svd-gate.md
 multiplies by `X` instead of forming `R`. A list of panels stops with susieR's message:
 
 ```python
-fit = susie_rs.susie_rss_lambda(z, X=X, n=574, lambda_="estimate")
+fit = pysusie.susie_rss_lambda(z, X=X, n=574, lambda_="estimate")
 ```
 
 `R_finite` and `R_mismatch` let `susie_rss` allow for a reference panel that is small or does not
@@ -106,7 +121,7 @@ match the summary statistics. They combine with the rest of what `susie_rss` tak
 correction moved from sweep to sweep:
 
 ```python
-fit = susie_rs.susie_rss(z, ld, n=574, R_finite=500, R_mismatch="eb_mix", track_fit=True)
+fit = pysusie.susie_rss(z, ld, n=574, R_finite=500, R_mismatch="eb_mix", track_fit=True)
 fit.trace["diagnosis"]["iteration"]   # lambda_bias, Q_art and the residual checks of each sweep
 fit.trace["cs_sensitivity"]           # how far the correction moved each credible set
 ```
@@ -120,7 +135,7 @@ residual variance out under an inverse-gamma prior instead of plugging in an est
 `susie`, `susie_ss` and `susie_rss`, and the fit reports each effect's residual variance as `rv`:
 
 ```python
-fit = susie_rs.susie(X, y, L=1, estimate_residual_method="NIG")
+fit = pysusie.susie(X, y, L=1, estimate_residual_method="NIG")
 ```
 
 It follows susieR where susieR overrides what was asked: the residual variance is estimated, the
@@ -133,7 +148,7 @@ the fit reports the log Bayes factor of every variable at every grid point as `l
 
 ```python
 grid = np.var(y, ddof=1) * np.array([0.01, 0.05, 0.2])
-fit = susie_rs.susie(X, y, L=10, prior_variance_grid=grid, mixture_weights=[0.5, 0.3, 0.2])
+fit = pysusie.susie(X, y, L=10, prior_variance_grid=grid, mixture_weights=[0.5, 0.3, 0.2])
 fit.lbf_grid[0]                       # p by 3, for the first effect
 ```
 
@@ -149,7 +164,7 @@ does not have to use all of them. `slot_prior_betabinom` and `slot_prior_poisson
 priors susieR has, and they work in `susie`, `susie_ss`, `susie_rss` and `susie_rss_lambda`:
 
 ```python
-fit = susie_rs.susie(X, y, L=10, slot_prior=susie_rs.slot_prior_betabinom())
+fit = pysusie.susie(X, y, L=10, slot_prior=pysusie.slot_prior_betabinom())
 fit.slot_weights                      # each effect's probability of being active
 fit.C_hat                             # their sum, the expected number of active effects
 ```
@@ -169,7 +184,7 @@ variable, `theta`, whose variance `tau2` the fit estimates with the residual var
 method of moments. It works in `susie`, `susie_ss` and `susie_rss`:
 
 ```python
-fit = susie_rs.susie(X, y, L=10, unmappable_effects="inf")
+fit = pysusie.susie(X, y, L=10, unmappable_effects="inf")
 fit.tau2, fit.theta                   # the infinitesimal variance and effects
 fit.omega_var, fit.XtOmegay           # susie only, as susieR leaves them
 ```
@@ -194,7 +209,7 @@ every sweep on the residual of the effects the fit trusts. Where an effect is st
 effect:
 
 ```python
-fit = susie_rs.susie(X, y, L=10, unmappable_effects="ash")
+fit = pysusie.susie(X, y, L=10, unmappable_effects="ash")
 fit.theta, fit.tau2                   # the unmappable effects and their variance
 fit.ash_pi                            # the mixture weights of the last mr.ash fit
 ```
@@ -218,7 +233,7 @@ imported. A CSC matrix of float64 values with int32 indices is read in place:
 
 ```python
 import scipy.sparse
-fit = susie_rs.susie(scipy.sparse.csc_matrix(X), y, L=10)
+fit = pysusie.susie(scipy.sparse.csc_matrix(X), y, L=10)
 ```
 
 The products and column sums are ports of the Matrix package's (CHOLMOD's `sdmult` and
@@ -250,7 +265,7 @@ once per iteration of that fit. The result is a fit on the reference those weigh
 the weights as `omega_weights` and the fits to each panel alone as `single_panel_fits`:
 
 ```python
-fit = susie_rs.susie_rss(z, [R_afr, R_eur], n=800)
+fit = pysusie.susie_rss(z, [R_afr, R_eur], n=800)
 fit.omega_weights                     # the weight of each panel
 fit.single_panel_fits[0].pip          # the fit to the first panel alone
 ```
@@ -273,11 +288,11 @@ for dots: `get_full_posterior`, `univar_order`, `absolute_order` and `path_order
 and `predict` as methods of the fit.
 
 ```python
-fit = susie_rs.mr_ash(X, y, verbose=False)
+fit = pysusie.mr_ash(X, y, verbose=False)
 fit.beta, fit.pi, fit.coef()          # coefficients, mixture proportions, intercept first
 fit.predict(X_new)                    # intercept + X_new @ beta
-post = susie_rs.get_full_posterior(fit)  # phi, m, s2: p by K
-rss = susie_rs.mr_ash_rss(bhat, shat, R, var_y, n, s0, w0, tol=1e-4)
+post = pysusie.get_full_posterior(fit)  # phi, m, s2: p by K
+rss = pysusie.mr_ash_rss(bhat, shat, R, var_y, n, s0, w0, tol=1e-4)
 ```
 
 Indices count from 0, in `update_order` and in the three orderings. `update_order="random"`
@@ -299,10 +314,10 @@ posterior, `susie_get_cs_attainable` filters credible sets without an LD referen
 `get_cs_correlation` reports how correlated the sets are:
 
 ```python
-fit = susie_rs.susie(X, y, L=10)
-draws = susie_rs.susie_get_posterior_samples(fit, 1000, seed=1)  # draws.b is p by 1000
-sets = susie_rs.susie_get_cs_attainable(fit, coverage=0.95)
-corr = susie_rs.get_cs_correlation(fit, X=X)
+fit = pysusie.susie(X, y, L=10)
+draws = pysusie.susie_get_posterior_samples(fit, 1000, seed=1)  # draws.b is p by 1000
+sets = pysusie.susie_get_cs_attainable(fit, coverage=0.95)
+corr = pysusie.get_cs_correlation(fit, X=X)
 ```
 
 With `seed=k` the draws are susieR's after `set.seed(k)`, bit for bit: `rnorm` and `rmultinom`
@@ -313,9 +328,10 @@ with one of its members.
 The other getters take a fit too, under susieR's names: `coef`, `predict`, `susie_get_pip`,
 `susie_get_cs`, `susie_get_posterior_mean`, `susie_get_posterior_sd`, `susie_get_lfsr`,
 `susie_get_objective`, `susie_get_niter`, `susie_get_prior_variance`,
-`susie_get_residual_variance` and `summary`, whose tables are susieR's with indices from 0;
-printing a summary as susieR does is not ported. `coef` and `predict` also take an `mr_ash` fit. `susie_get_cs` takes `seed=k` for the variables it samples when a set
-is larger than `n_purity`.
+`susie_get_residual_variance` and `summary`, whose tables are susieR's with indices from 0.
+`print_summary_susie(summary(fit))` prints the credible-set tables.
+`coef` and `predict` also take an `mr_ash` fit. `susie_get_cs` takes `seed=k` for the variables it
+samples when a set is larger than `n_purity`.
 
 `susie_post_outcome_configuration` reads the credible sets of several fits at once. Its
 `"susiex"` method gives, for every tuple of sets with one set from each trait, the probability of
@@ -326,8 +342,8 @@ susieR's tables, in colour when standard output is a terminal whose `TERM` is no
 and `NO_COLOR` is unset.
 
 ```python
-t1, t2 = susie_rs.susie(X, y1, L=10), susie_rs.susie(X, y2, L=10)
-out = susie_rs.susie_post_outcome_configuration({"t1": t1, "t2": t2}, method="coloc_pairwise")
+t1, t2 = pysusie.susie(X, y1, L=10), pysusie.susie(X, y2, L=10)
+out = pysusie.susie_post_outcome_configuration({"t1": t1, "t2": t2}, method="coloc_pairwise")
 out.coloc_pairwise.pp               # one row per pair of sets: PP.H0 to PP.H4
 print(out.summary(signal_only=False))
 ```

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 dump, reps = Path(sys.argv[1]), int(sys.argv[2])
 n = int((dump / "n.txt").read_text())
@@ -28,13 +28,13 @@ def read(name: str) -> np.ndarray:
 
 X = read("X").reshape((n, -1), order="F")
 Y = read("Y").reshape((n, -1), order="F")
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
-t1 = susie_rs.susie(X, Y[:, 0], L=10, seed=1)
-t2 = susie_rs.susie(X, Y[:, 1], L=10, seed=1)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
+t1 = pysusie.susie(X, Y[:, 0], L=10, seed=1)
+t2 = pysusie.susie(X, Y[:, 1], L=10, seed=1)
 
 
-def call_once() -> susie_rs.OutcomeConfiguration:
-    return susie_rs.susie_post_outcome_configuration([t1, t2], method="coloc_pairwise")
+def call_once() -> pysusie.OutcomeConfiguration:
+    return pysusie.susie_post_outcome_configuration([t1, t2], method="coloc_pairwise")
 
 
 call_once()

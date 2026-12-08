@@ -2,7 +2,7 @@
 
 susieR reports through R's ``warning()`` and through its own ``message()`` lines, which start
 with ``WARNING:`` or ``HINT:``. A warning of either kind becomes a :class:`SusieWarning`. A hint
-and any other message goes to the ``susie_rs`` logger at INFO level, because a default
+and any other message goes to the ``pysusie`` logger at INFO level, because a default
 ``susie_rss`` call emits a hint every time and a warning would raise under ``-W error``. The text
 is susieR's, unchanged.
 """
@@ -15,13 +15,13 @@ from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 
-logger = logging.getLogger("susie_rs")
+logger = logging.getLogger("pysusie")
 
 # One message as the Rust core returns it: R's condition class, "message" or "warning", and
 # the text of conditionMessage().
 Message = tuple[str, str]
 
-_recorder: ContextVar[list[Message] | None] = ContextVar("susie_rs_recorder", default=None)
+_recorder: ContextVar[list[Message] | None] = ContextVar("pysusie_recorder", default=None)
 
 
 class SusieWarning(UserWarning):

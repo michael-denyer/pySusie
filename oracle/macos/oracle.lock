@@ -1,4 +1,4 @@
-# susie-rs macOS arm64 oracle lock. Regenerate with: oracle/macos/run.sh oracle/manifest.R --write
+# pySusie macOS arm64 oracle lock. Regenerate with: oracle/macos/run.sh oracle/manifest.R --write
 # Lines starting with '#' are provenance and are not checked.
 # lapack_source R-4.5.2.tar.gz from CRAN, 40546249 bytes, computed; CRAN publishes none:
 #   md5 11dcc10582f785990e0495642277e3e0

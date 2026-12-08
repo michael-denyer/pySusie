@@ -16,26 +16,26 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 call, dump = sys.argv[1], Path(sys.argv[2])
 rows, cols = (int(line) for line in (dump / "dims.txt").read_text().split())
 yty, n = (float(line) for line in (dump / "scalars.txt").read_text().split())
-logging.getLogger("susie_rs").setLevel(logging.WARNING)
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
+logging.getLogger("pysusie").setLevel(logging.WARNING)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
 if call == "susie":
     X = np.fromfile(dump / "X.f64", dtype="<f8").reshape((rows, cols), order="F")
     y = np.fromfile(dump / "y.f64", dtype="<f8")
 
-    def fit_once() -> susie_rs.SusieFit:
-        return susie_rs.susie(X, y, L=10, unmappable_effects="inf")
+    def fit_once() -> pysusie.SusieFit:
+        return pysusie.susie(X, y, L=10, unmappable_effects="inf")
 
 else:
     XtX = np.fromfile(dump / "XtX.f64", dtype="<f8").reshape((cols, cols), order="F")
     Xty = np.fromfile(dump / "Xty.f64", dtype="<f8")
 
-    def fit_once() -> susie_rs.SusieFit:
-        return susie_rs.susie_ss(XtX, Xty, yty, n, L=10, unmappable_effects="inf")
+    def fit_once() -> pysusie.SusieFit:
+        return pysusie.susie_ss(XtX, Xty, yty, n, L=10, unmappable_effects="inf")
 
 
 fit_once()

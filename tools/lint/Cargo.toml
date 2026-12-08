@@ -1,6 +1,6 @@
 [package]
 name = "susie-lint"
-description = "Repository lints that protect the bit-identity rules of the susie-rs port"
+description = "Repository lints that protect the bit-identity rules of the pySusie port"
 version = "0.0.0"
 edition = "2024"
 rust-version = "1.97"

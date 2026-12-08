@@ -17,9 +17,9 @@ from conftest import (
     same_bits,
 )
 
+import pysusie
 import susie_parity as parity
-import susie_rs
-from susie_rs import _core
+from pysusie import _core
 
 M3 = FIXTURES / "m3"
 CASES = sorted(
@@ -35,7 +35,7 @@ CASES = sorted(
 @pytest.mark.parametrize("case", CASES)
 def test_outcome_fixtures_match_the_oracle(case):
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
         report = parity.run_case(M3 / case)
     assert report["passed"], report
 
@@ -52,7 +52,7 @@ def test_outcome_fixtures_match_the_oracle(case):
 )
 def test_outcome_fails_on_one_flipped_bit(case, field):
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
         report = flipped(M3 / case, field)
     assert not report["passed"]
     assert sum(f["mismatches"] for f in report["fields"]) == 1
@@ -65,16 +65,16 @@ def _two_traits():
     rng = np.random.default_rng(11)
     y2 = locus.X[:, 3] * 1.2 + rng.standard_normal(locus.X.shape[0])
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
-        f1 = susie_rs.susie(locus.X, locus.y, L=5, seed=1)
-        f2 = susie_rs.susie(locus.X, y2, L=5, seed=1)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
+        f1 = pysusie.susie(locus.X, locus.y, L=5, seed=1)
+        f2 = pysusie.susie(locus.X, y2, L=5, seed=1)
     return locus, f1, f2
 
 
 @needs_fits
 def test_susiex_probabilities_sum_to_one():
     _, f1, f2 = _two_traits()
-    out = susie_rs.susie_post_outcome_configuration({"a": f1, "b": f2})
+    out = pysusie.susie_post_outcome_configuration({"a": f1, "b": f2})
     assert out.method == "susiex"
     assert out.trait_names == ("a", "b")
     assert out.coloc_pairwise is None
@@ -89,7 +89,7 @@ def test_susiex_probabilities_sum_to_one():
 @needs_fits
 def test_coloc_finds_the_shared_effect():
     _, f1, f2 = _two_traits()
-    out = susie_rs.susie_post_outcome_configuration([f1, f2], method="coloc_pairwise")
+    out = pysusie.susie_post_outcome_configuration([f1, f2], method="coloc_pairwise")
     table = out.coloc_pairwise
     assert table.pp.shape == (len(table), 5)
     assert np.allclose(table.pp.sum(axis=1), 1.0, atol=1e-12)
@@ -106,63 +106,63 @@ def test_coloc_finds_the_shared_effect():
 @needs_fits
 def test_summary_color_follows_the_terminal(monkeypatch):
     _, f1, f2 = _two_traits()
-    summary = susie_rs.susie_post_outcome_configuration([f1, f2]).summary()
+    summary = pysusie.susie_post_outcome_configuration([f1, f2]).summary()
     assert str(summary) == summary.format(color=False)
     assert "\x1b[" not in str(summary)
-    forced = susie_rs.susie_post_outcome_configuration([f1, f2]).summary(color=True)
+    forced = pysusie.susie_post_outcome_configuration([f1, f2]).summary(color=True)
     assert "\x1b[" in str(forced)
 
 
 @needs_fits
 def test_outcome_returns_none_below_two_traits():
     _, f1, _ = _two_traits()
-    assert susie_rs.susie_post_outcome_configuration(f1) is None
+    assert pysusie.susie_post_outcome_configuration(f1) is None
 
 
 @needs_fits
 def test_outcome_stops_and_refuses():
     locus, f1, f2 = _two_traits()
     with pytest.raises(ValueError, match="`prob_thresh` must be a single numeric"):
-        susie_rs.susie_post_outcome_configuration([f1, f2], prob_thresh=[0.5, 0.6])
+        pysusie.susie_post_outcome_configuration([f1, f2], prob_thresh=[0.5, 0.6])
     with pytest.raises(ValueError, match="'arg' should be one of"):
-        susie_rs.susie_post_outcome_configuration([f1, f2], method="colc")
+        pysusie.susie_post_outcome_configuration([f1, f2], method="colc")
     if _core.ARMADILLO_REFUSAL is None:
-        mr = susie_rs.mr_ash(locus.X, locus.y)
+        mr = pysusie.mr_ash(locus.X, locus.y)
         with pytest.raises(ValueError, match="Element 2 of `input` is not a SuSiE-class fit"):
-            susie_rs.susie_post_outcome_configuration([f1, mr])
+            pysusie.susie_post_outcome_configuration([f1, mr])
     with pytest.raises(NotImplementedError, match="two traits of one name"):
-        susie_rs.susie_post_outcome_configuration([f1, f2], outcome_names=["x", "x"])
+        pysusie.susie_post_outcome_configuration([f1, f2], outcome_names=["x", "x"])
     with pytest.raises(ValueError, match="`color` must be one of"):
-        susie_rs.susie_post_outcome_configuration([f1, f2]).summary(color="always")
+        pysusie.susie_post_outcome_configuration([f1, f2]).summary(color="always")
 
 
 @needs_fits
 def test_getters_agree_with_the_fit():
     locus, f1, _ = _two_traits()
-    assert same_bits(susie_rs.susie_get_pip(f1), f1.pip)
-    sets = susie_rs.susie_get_cs(f1, X=locus.X)
+    assert same_bits(pysusie.susie_get_pip(f1), f1.pip)
+    sets = pysusie.susie_get_cs(f1, X=locus.X)
     assert [s.tolist() for s in sets.cs] == [s.tolist() for s in f1.sets.cs]
     assert same_bits(sets.purity, f1.sets.purity)
-    assert same_bits(susie_rs.predict(f1), f1.fitted)
-    b = susie_rs.coef(f1)
+    assert same_bits(pysusie.predict(f1), f1.fitted)
+    b = pysusie.coef(f1)
     assert b.shape == (locus.X.shape[1] + 1,)
     assert b[0] == f1.intercept
-    assert same_bits(susie_rs.predict(f1, type="coef"), b)
+    assert same_bits(pysusie.predict(f1, type="coef"), b)
     with pytest.raises(ValueError, match="newx"):
-        susie_rs.predict(f1, locus.X, type="coefficients")
-    mean = susie_rs.susie_get_posterior_mean(f1)
-    sd = susie_rs.susie_get_posterior_sd(f1)
+        pysusie.predict(f1, locus.X, type="coefficients")
+    mean = pysusie.susie_get_posterior_mean(f1)
+    sd = pysusie.susie_get_posterior_sd(f1)
     assert mean.shape == sd.shape == (locus.X.shape[1],)
     assert np.all(sd >= 0)
     if _core.ARMADILLO_REFUSAL is None:
-        mr = susie_rs.mr_ash(locus.X, locus.y)
-        assert same_bits(susie_rs.coef(mr), mr.coef())
+        mr = pysusie.mr_ash(locus.X, locus.y)
+        assert same_bits(pysusie.coef(mr), mr.coef())
 
 
 @needs_fits
 @pytest.mark.parametrize("signal_only", [False, True])
 def test_coloc_partial_nan_subset_matches_r(signal_only):
-    from susie_rs._outcome import _summary
+    from pysusie._outcome import _summary
 
     rows = [(0, 1, 2, 3, "a", "b", [0.1, np.nan, 0.2, 0.3, 0.4])]
     handle = _core._unpickle_outcome_handle((["one", "two"], 0.8, 0.01, "coloc_pairwise", rows))
@@ -189,10 +189,10 @@ def test_outcome_configuration_survives_copy_and_pickle(locus):
     import copy
     import pickle
 
-    fit1 = susie_rs.susie(locus.X, locus.y, L=3, seed=1)
-    fit2 = susie_rs.susie(locus.X, locus.y, L=3, seed=2)
+    fit1 = pysusie.susie(locus.X, locus.y, L=3, seed=1)
+    fit2 = pysusie.susie(locus.X, locus.y, L=3, seed=2)
     for method in ("susiex", "coloc_pairwise"):
-        out = susie_rs.susie_post_outcome_configuration({"a": fit1, "b": fit2}, method=method)
+        out = pysusie.susie_post_outcome_configuration({"a": fit1, "b": fit2}, method=method)
         assert out is not None
         expected = out.summary()
         for roundtripped in (
@@ -211,7 +211,7 @@ def test_outcome_configuration_survives_copy_and_pickle(locus):
 def test_outcome_loads_the_old_raw_state(method):
     import pickle
 
-    from susie_rs._outcome import _configuration
+    from pysusie._outcome import _configuration
 
     _, fit1, fit2 = _two_traits()
     raw = _core.outcome_configuration([("a", fit1), ("b", fit2)], {"method": method})["value"]

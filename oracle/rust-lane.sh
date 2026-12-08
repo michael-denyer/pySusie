@@ -28,8 +28,8 @@ slices=("$@")
 
 root=$(cd "$(dirname "$0")/.." && pwd) || exit 1
 # One container per checkout: oracle/kernels/test-linux.sh replaces the container's /src.
-container=${SUSIE_RS_CONTAINER:-susie-rs-x86-$(basename "$root")}
-export SUSIE_RS_CONTAINER=$container
+container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
+export PYSUSIE_CONTAINER=$container
 
 for s in "${slices[@]}"; do
   [ -d "$corpus/$s" ] || { echo "missing $corpus/$s" >&2; exit 2; }
