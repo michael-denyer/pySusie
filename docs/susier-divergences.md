@@ -38,8 +38,9 @@ the hosted macOS wheel tests, and the full macOS oracle run on the locked R inst
 
 ## Python and R boundary
 
-- **Plotting and summary output.** The optional `plot` extra supplies Matplotlib. The plotting
-  functions return axes or file paths and use Python's zero-based indices. `susie_plot_iteration`
+- **Plotting and summary output.** The optional `plot` extra supplies Matplotlib and Pillow 13 or newer
+  on Python 3.11 and later. Plotting functions return axes or file paths and use Python's zero-based
+  indices. `susie_plot_iteration`
   writes PDF and GIF directly without ImageMagick. Plot styling and `print_summary_susie`'s
   spacing follow Python formatting conventions. The printed summary keeps R's one-based labels.
 - **Block ascent.** A Python callback takes `(model, data, iteration)` and returns an updated

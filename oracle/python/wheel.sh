@@ -44,16 +44,17 @@ docker exec -i -e CARGO_TARGET_DIR="${PYSUSIE_TARGET:-/build/target}" \
   -e SUSIE_PREBUILT_WHEEL="${wheel_path:+1}" "$container" bash -s <<'EOF'
 set -e
 set -o pipefail
-uv_version=0.11.32
-uv_sha256=aab924fd522efd06f1c5f3b93a243864fc453132c94b2dc49f1371b528a4b967
-if [ ! -x /opt/uv/uv ]; then
-  mkdir -p /opt/uv
+uv_version=0.13.13
+uv_sha256=f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9
+uv_dir="/opt/uv-$uv_version"
+if [ ! -x "$uv_dir/uv" ]; then
+  mkdir -p "$uv_dir"
   curl --fail --location --show-error --output /tmp/uv.tar.gz \
     "https://github.com/astral-sh/uv/releases/download/$uv_version/uv-x86_64-unknown-linux-gnu.tar.gz"
   echo "$uv_sha256  /tmp/uv.tar.gz" | sha256sum --check
-  tar -xzf /tmp/uv.tar.gz -C /opt/uv --strip-components 1
+  tar -xzf /tmp/uv.tar.gz -C "$uv_dir" --strip-components 1
 fi
-export PATH=/opt/uv:$PATH UV_LINK_MODE=copy
+export PATH="$uv_dir:$PATH" UV_LINK_MODE=copy
 cd /src
 rm -rf /lanes-py/venv
 mkdir -p /lanes-py

@@ -28,9 +28,10 @@ fi
 (cd "$root" && uv build --offline --wheel --out-dir "$dist" ${features[@]+"${features[@]}"}) >&2 || exit 1
 wheel=$(find "$dist" -name 'pysusie_v2-*-macosx_*_arm64.whl' -newer "$root/pyproject.toml" | sort | tail -n 1)
 [ -n "$wheel" ] || { echo "wheel.sh: no macOS arm64 wheel in $dist" >&2; exit 1; }
-uv venv --offline --python "$(cat "$root/.python-version")" "$venv" >&2 || exit 1
-VIRTUAL_ENV="$venv" uv pip install --offline "$wheel" pytest pytest-randomly pytest-timeout \
-  pytest-xdist 'matplotlib>=3.8' >&2 || exit 1
+UV_PROJECT_ENVIRONMENT="$venv" uv sync --project "$root" --offline --frozen \
+  --python "$(cat "$root/.python-version")" --no-install-project --no-default-groups \
+  --group test >&2 || exit 1
+uv pip install --offline --python "$venv/bin/python" --no-deps "$wheel" >&2 || exit 1
 "$venv/bin/python" -c '
 import sys
 from pysusie import _core

@@ -29,9 +29,8 @@ python -m pip install pySusie-v2
 You can also install the wheel for your platform directly. Find the wheels and SHA-256 checksums on the
 [GitHub release page](https://github.com/michael-denyer/pySusie/releases/latest).
 The name `pysusie` on PyPI belongs to a different project. Use a fresh environment if you installed
-that project because both packages provide the same import. Install `'pySusie-v2[plot]'` to get the
-optional plotting dependencies.
-Python 3.11 or newer can install current Pillow versions for plotting.
+that project because both packages provide the same import. For plotting, use Python 3.11 or newer
+and install `'pySusie-v2[plot]'`, which requires Pillow 13.0.0 or newer.
 
 Building from source requires Rust (pinned by `rust-toolchain.toml`),
 [uv](https://docs.astral.sh/uv/), a C compiler and gfortran. Set
