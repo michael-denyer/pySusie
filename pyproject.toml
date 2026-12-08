@@ -44,6 +44,8 @@ features = ["pyo3/extension-module"]
 locked = true
 
 [tool.uv]
+# Require releases to be at least 7 days old before uv resolves them.
+exclude-newer = "7 days"
 # Rebuild the extension when the Rust sources change.
 cache-keys = [
   { file = "pyproject.toml" },

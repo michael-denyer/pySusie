@@ -10,7 +10,9 @@ RUN update-alternatives --set libblas.so.3-x86_64-linux-gnu /usr/lib/x86_64-linu
 RUN install2.r --error --skipinstalled matrixStats mixsqp Rfast reshape crayon ggplot2 cpp11 cpp11armadillo jsonlite
 
 ARG SUSIER_SHA=4134b03dceb0e7c0e1a8885a926781ba4b0d6743
+ARG SUSIER_SHA256=c9005cf0d1585df25b17dd7f78d1f0a919bb14a8c23d48c8f2ce8be0088fe28d
 RUN Rscript -e 'download.file(sprintf("https://github.com/stephenslab/susieR/archive/%s.tar.gz", Sys.getenv("SUSIER_SHA")), "/tmp/susieR.tar.gz", mode = "wb")' \
+ && echo "${SUSIER_SHA256}  /tmp/susieR.tar.gz" | sha256sum --check \
  && mkdir -p /opt/susieR-src \
  && tar -xzf /tmp/susieR.tar.gz -C /opt/susieR-src --strip-components=1 \
  && R CMD INSTALL /opt/susieR-src \

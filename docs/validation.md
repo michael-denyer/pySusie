@@ -8,7 +8,7 @@ Native Linux x86-64 and macOS arm64 each have their own pinned R oracle. Emulate
 provide development feedback.
 
 The table lists local commands and the CI workflows that run them.
-Install the hooks with `pre-commit install` to run the commit checks automatically. To check an
+Install the hooks with `prek install` to run the commit checks automatically. To check an
 installed Linux development wheel against the output of `tools/reproduce.sh`, set
 `SUSIE_REPRODUCE_OUT` to its scratch directory and run the following command from the repository
 root. `PYSUSIE_MEMORY` applies only when `oracle/kernels/test-linux.sh` creates the development
@@ -23,19 +23,21 @@ PYSUSIE_MEMORY=5g oracle/python/lanes.sh "$SUSIE_REPRODUCE_OUT/corpus/corpus" \
 
 | Gate | What it protects | Run it locally | Runs in |
 |---|---|---|---|
-| `cargo fmt` | One code style, no formatting noise in diffs | `cargo fmt --all --check` | pre-commit, `ci` job `rust` |
-| `cargo clippy -D warnings` | Lint-clean code, including the `unexpected_cfgs` check for `kani` and `fuzzing` | `cargo clippy --workspace --all-targets --locked -- -D warnings` | pre-commit, `rust` |
-| `cargo test` | Tests using committed fixtures; ignored corpus and probe tests require generated inputs | `cargo test --workspace --locked --lib --tests` (hook) or `cargo test --workspace --locked` (CI) | pre-commit, `rust`; generated corpus tests in `native-probe` |
+| `cargo fmt` | One code style, no formatting noise in diffs | `cargo fmt --all --check` | `prek`, `ci` job `rust` |
+| `cargo clippy -D warnings` | Lint-clean code, including the `unexpected_cfgs` check for `kani` and `fuzzing` | `cargo clippy --workspace --all-targets --locked -- -D warnings` | `prek`, `rust` |
+| `cargo test` | Tests using committed fixtures; ignored corpus and probe tests require generated inputs | `cargo test --workspace --locked --lib --tests` (hook) or `cargo test --workspace --locked` (CI) | `prek`, `rust`; generated corpus tests in `native-probe` |
 | Validation runners | Failed producers cannot reuse old reports; the `native-probe` corpus lanes and `oracle/test-generated.sh` must run the expected number of tests; `oracle/macos/rref.sh` starts R with colour off, even from a terminal | `python3 -m unittest discover -s tools/tests -v` | `repo-lints` |
-| `susie-lint` | The numeric, licence and workflow rules in the next section | `cargo run --manifest-path tools/lint/Cargo.toml --locked -- all` | pre-commit, `repo-lints` |
-| lint crate checks | The lints themselves: fmt, clippy and the fires-and-passes tests | `cargo test --manifest-path tools/lint/Cargo.toml --locked` | pre-commit, `repo-lints` |
+| `susie-lint` | The numeric, licence and workflow rules in the next section | `cargo run --manifest-path tools/lint/Cargo.toml --locked -- all` | `prek`, `repo-lints` |
+| lint crate checks | The lints themselves: fmt, clippy and the fires-and-passes tests | `cargo test --manifest-path tools/lint/Cargo.toml --locked` | `prek`, `repo-lints` |
 | `cargo-deny` | Advisories, yanked crates, licences compatible with GPL-2.0-or-later, the `libm` ban, unknown registries and git sources | `cargo deny --manifest-path Cargo.toml --config deny.toml check`, and the same with `tools/lint/Cargo.toml` | `supply-chain` |
-| `osv-scanner` | Known vulnerabilities in both lockfiles | `osv-scanner scan source --lockfile Cargo.lock --lockfile tools/lint/Cargo.lock` | `supply-chain` |
-| `typos` | Spelling in code and docs, configured by [`typos.toml`](../typos.toml). It reports and never rewrites | `typos --force-exclude` | pre-commit, `hygiene` |
-| `shellcheck` | Shell scripts | `shellcheck <script>` | pre-commit, `hygiene` |
-| `actionlint` | Workflow syntax, expressions and `run:` scripts (through `shellcheck`) | `actionlint` | pre-commit, `hygiene` |
-| `ruff` | Python lint and format, configured by [`pyproject.toml`](../pyproject.toml). The format check leaves Markdown out | `ruff check` and `ruff format --check python tools oracle crates` | pre-commit, `hygiene` |
-| Large files, merge markers, case conflicts, private keys, YAML, TOML and JSON syntax | A corpus or secret never lands in git | `pre-commit run --all-files` | pre-commit, `hygiene` |
+| `osv-scanner` | Known vulnerabilities across `Cargo.lock`, `tools/lint/Cargo.lock` and `uv.lock` | `osv-scanner scan source --lockfile Cargo.lock --lockfile tools/lint/Cargo.lock --lockfile uv.lock` | `supply-chain` |
+| `zizmor` | GitHub Actions and Dependabot security checks (impostor commits, cache poisoning, permissions, cooldowns) | `zizmor --collect=all .github` | `supply-chain` |
+| Dependency review | Blocks PRs introducing vulnerable dependencies across lockfiles and workflows | — (PR-only GitHub Action) | `supply-chain` |
+| `typos` | Spelling in code and docs, configured by [`typos.toml`](../typos.toml). It reports and never rewrites | `typos --force-exclude` | `prek`, `hygiene` |
+| `shellcheck` | Shell scripts | `shellcheck <script>` | `prek`, `hygiene` |
+| `actionlint` | Workflow syntax, expressions and `run:` scripts (through `shellcheck`) | `actionlint` | `prek`, `hygiene` |
+| `ruff` | Python lint and format, configured by [`pyproject.toml`](../pyproject.toml). The format check leaves Markdown out | `ruff check` and `ruff format --check python tools oracle crates` | `prek`, `hygiene` |
+| Large files, merge markers, case conflicts, private keys, YAML, TOML and JSON syntax | A corpus or secret never lands in git | `prek run --all-files` | `prek`, `hygiene` |
 | Fuzzing | Panics and undefined behaviour in the parsers and kernels | `tools/lint/scripts/run-fuzz.sh <crate> <target> <seconds>` | `fuzz`, nightly |
 | Oracle fuzzing | Bit-identical fits on random problems the oracle draws | [`corpus.md`](corpus.md#fuzzing) | `oracle-fuzz`, nightly |
 | Kani | Bounded proofs of kernel properties, and a pinned count of verified harnesses | `tools/lint/scripts/run-kani.sh <package>` | `kani`, on changes under `crates/` and weekly |
@@ -44,12 +46,12 @@ PYSUSIE_MEMORY=5g oracle/python/lanes.sh "$SUSIE_REPRODUCE_OUT/corpus/corpus" \
 Run every local hook at once. The first run installs the hook environments.
 
 ```bash
-pre-commit run --all-files --show-diff-on-failure
+prek run --all-files --show-diff-on-failure
 ```
 
-To run the hooks on every commit, run `pre-commit install` once. Git stores the hook in the clone's
+To run the hooks on every commit, run `prek install` once. Git stores the hook in the clone's
 shared `.git/hooks`, so every worktree of the clone runs it, and a worktree whose branch lacks
-`.pre-commit-config.yaml` fails its commits until it has this file.
+`prek.toml` fails its commits until it has this file.
 
 The hooks look at tracked files, so `git add` new files first. The cargo hooks use the toolchain in
 [`rust-toolchain.toml`](../rust-toolchain.toml), the same one CI installs. Skip one hook with
@@ -234,9 +236,10 @@ All workflows declare `permissions: contents: read`, check out with `persist-cre
 
 `ci.yml` has four jobs: `rust` (fmt, clippy and the default tests), `repo-lints` (the lint
 crate's checks, portable validation-runner tests, `susie-lint all`, and a dry run of both discovery
-commands), `supply-chain` (`cargo-deny` and `osv-scanner`, versions pinned through
-`taiki-e/install-action`), and `hygiene` (pre-commit with `pre-commit==4.5.1` and
-`shellcheck-py==0.11.0.1`).
+commands), `supply-chain` (`cargo-deny`, `osv-scanner` across `Cargo.lock`, `tools/lint/Cargo.lock`
+and `uv.lock`, `zizmor`, and `actions/dependency-review-action` on pull requests, with binary tools
+pinned through `taiki-e/install-action`), and `hygiene` (`prek` and `shellcheck` pinned through
+`taiki-e/install-action`).
 
 `native-probe.yml` first regenerates and checks the pinned Linux oracle corpus with
 `tools/reproduce.sh`, then runs the `ibss`, `sumstats`, `univariate`, `m2a`, `m2b` and `m3`
@@ -439,9 +442,10 @@ Silicon Mac a run of both profiles takes about four and a half minutes after the
 
 ## Updating a pin
 
-Update a version in one place and everywhere it appears together: the hook `rev:` in
-`.pre-commit-config.yaml` (the SHA and the `frozen:` comment), a `uses:` SHA and its comment in a
+Update a version in one place and everywhere it appears together: the hook `rev` in
+`prek.toml` (the SHA and the `frozen:` comment), a `uses:` SHA and its comment in a
 workflow, `tool:` in `taiki-e/install-action`, `KANI_VERSION`, `CARGO_FUZZ_VERSION` or the nightly
-date in `fuzz.yml`. Dependabot keeps the `uses:` SHAs current. The `agent-formal-verify` `ref:` in
+date in `fuzz.yml`. Dependabot keeps the `uses:` SHAs, lockfiles and oracle base image current with
+a 7-day cooldown. The `agent-formal-verify` `ref:` in
 `formal.yml` names the release whose helpers checked the models, and the TLC version in its download
 URL must match the version its `tlc-tools.sh` pins.
