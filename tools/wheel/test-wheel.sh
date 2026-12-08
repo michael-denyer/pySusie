@@ -53,6 +53,8 @@ print(ext)
 
 bash "$root/tools/wheel/check-links.sh" "$so"
 # The tests load the production wheel and use the standalone Rust comparator.
-(cd "$root" && cargo build --locked --release -p parity --target-dir "$work/target")
-export SUSIE_PARITY_BIN="$work/target/release/parity"
-(cd "$work" && "$py" -m pytest -p no:cacheprovider --rootdir "$root" "$root/python/tests" -rsP)
+if [ -z "${SUSIE_PARITY_BIN:-}" ] || [ ! -x "$SUSIE_PARITY_BIN" ]; then
+  (cd "$root" && cargo build --locked --release -p parity --target-dir "$work/target")
+  export SUSIE_PARITY_BIN="$work/target/release/parity"
+fi
+(cd "$work" && "$py" -m pytest -n auto -p no:cacheprovider --rootdir "$root" "$root/python/tests" -rsP)

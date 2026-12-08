@@ -1,13 +1,11 @@
 #!/bin/bash
-# Runs every formal check under formal/ with the helpers of the agent-formal-verify skill:
-#   - TLC over each tla/<Name>.matrix, then the mutation runner over each tla/<Name>.mutations;
-#   - the replay of vectors/ibss_control.json through IBSSLoop, which must also reject each port
-#     bug in vectors/ibss_replay.mutations;
-#   - the Lean build of lean/ with its axiom audit and frozen statements, then the mutation runner
-#     over each lean/Model/<Name>.mutations;
-#   - the replay of vectors/cs.json through the Lean definitions.
+# Runs formal checks under formal/ with the helpers of the agent-formal-verify skill:
+#   - TLA+: TLC over each tla/<Name>.matrix, the mutation runner over each tla/<Name>.mutations,
+#     and the replay of vectors/ibss_control.json through IBSSLoop (with ibss_replay.mutations);
+#   - Lean: the Lean build of lean/ with its axiom audit and frozen statements, the mutation runner
+#     over each lean/Model/<Name>.mutations, and the replay of vectors/cs.json through Lean.
 #
-# Usage: FORMAL_VERIFY_DIR=<agent-formal-verify checkout>/skills/formal-verify bash formal/check.sh
+# Usage: FORMAL_VERIFY_DIR=<agent-formal-verify checkout>/skills/formal-verify bash formal/check.sh [--tla | --lean]
 #
 # Needs Java, Python 3, the pinned TLC jar that `setup.sh tla` verifies, and the Lean toolchain that
 # `setup.sh lean formal/lean` installs. The first run fetches Mathlib's prebuilt files with
@@ -17,24 +15,34 @@
 # usage error.
 set -uo pipefail
 
+mode=all
+case ${1:-} in
+  "") ;;
+  --tla) mode=tla ;;
+  --lean) mode=lean ;;
+  *)
+    echo "usage: FORMAL_VERIFY_DIR=<agent-formal-verify checkout>/skills/formal-verify bash formal/check.sh [--tla | --lean]" >&2
+    exit 2
+    ;;
+esac
+if (($# > 1)); then
+  echo "usage: FORMAL_VERIFY_DIR=<agent-formal-verify checkout>/skills/formal-verify bash formal/check.sh [--tla | --lean]" >&2
+  exit 2
+fi
+
 skill=${FORMAL_VERIFY_DIR:-}
 if [[ -z $skill || ! -f $skill/scripts/setup.sh ]]; then
-  echo "usage: FORMAL_VERIFY_DIR=<agent-formal-verify checkout>/skills/formal-verify bash formal/check.sh" >&2
+  echo "usage: FORMAL_VERIFY_DIR=<agent-formal-verify checkout>/skills/formal-verify bash formal/check.sh [--tla | --lean]" >&2
   exit 2
 fi
 here=$(cd "$(dirname "$0")" && pwd)
 
 command -v python3 > /dev/null || { echo "UNAVAILABLE python3 is not on PATH"; exit 3; }
-bash "$skill/scripts/setup.sh" tla || exit $?
 
 shopt -s nullglob
 matrices=("$here"/tla/*.matrix)
 tla_mutations=("$here"/tla/*.mutations)
 lean_mutations=("$here"/lean/Model/*.mutations)
-if ((${#matrices[@]} == 0)); then
-  echo "check.sh: no <Name>.matrix under $here/tla, so nothing was checked" >&2
-  exit 1
-fi
 
 # A failed check outranks a missing tool, which outranks a pass.
 status=0
@@ -62,33 +70,43 @@ mathlib_cache() {
   (cd "$here/lean" && lake exe cache get)
 }
 
-for matrix in "${matrices[@]}"; do
-  if [[ ! -f ${matrix%.matrix}.mutations ]]; then
-    echo "check.sh: missing ${matrix%.matrix}.mutations for $matrix" >&2
-    note 1
+if [[ $mode == all || $mode == tla ]]; then
+  bash "$skill/scripts/setup.sh" tla || exit $?
+  if ((${#matrices[@]} == 0)); then
+    echo "check.sh: no <Name>.matrix under $here/tla, so nothing was checked" >&2
+    exit 1
   fi
-  echo "== TLC ${matrix#"$here"/}"
-  bash "$skill/scripts/tlc-matrix.sh" "$matrix"
+  for matrix in "${matrices[@]}"; do
+    if [[ ! -f ${matrix%.matrix}.mutations ]]; then
+      echo "check.sh: missing ${matrix%.matrix}.mutations for $matrix" >&2
+      note 1
+    fi
+    echo "== TLC ${matrix#"$here"/}"
+    bash "$skill/scripts/tlc-matrix.sh" "$matrix"
+    note $?
+  done
+  mutate "${tla_mutations[@]}"
+  echo "== replay vectors/ibss_control.json through IBSSLoop"
+  python3 "$here/vectors/check_ibss.py" "$skill" --mutants "$here/vectors/ibss_replay.mutations"
   note $?
-done
-mutate "${tla_mutations[@]}"
-echo "== replay vectors/ibss_control.json through IBSSLoop"
-python3 "$here/vectors/check_ibss.py" "$skill" --mutants "$here/vectors/ibss_replay.mutations"
-note $?
-
-echo "== Mathlib cache"
-mathlib_cache
-cache=$?
-note $cache
-if ((cache == 0)); then
-  echo "== Lean build, axiom audit and frozen statements"
-  bash "$skill/scripts/lean-check.sh" "$here/lean"
-  note $?
-  echo "== replay vectors/cs.json through the Lean definitions"
-  python3 "$here/vectors/check_cs.py"
-  note $?
-  mutate "${lean_mutations[@]}"
-else
-  echo "== Lean checks skipped: the Lean build, vectors/cs.json and the Lean mutations did not run"
 fi
+
+if [[ $mode == all || $mode == lean ]]; then
+  echo "== Mathlib cache"
+  mathlib_cache
+  cache=$?
+  note $cache
+  if ((cache == 0)); then
+    echo "== Lean build, axiom audit and frozen statements"
+    bash "$skill/scripts/lean-check.sh" "$here/lean"
+    note $?
+    echo "== replay vectors/cs.json through the Lean definitions"
+    python3 "$here/vectors/check_cs.py"
+    note $?
+    mutate "${lean_mutations[@]}"
+  else
+    echo "== Lean checks skipped: the Lean build, vectors/cs.json and the Lean mutations did not run"
+  fi
+fi
+
 exit "$status"

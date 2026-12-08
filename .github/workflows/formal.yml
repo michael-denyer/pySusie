@@ -1,11 +1,11 @@
 name: formal
 
-# Runs formal/check.sh: TLC and the mutation runner over each TLA+ model, the replay of the R
-# vectors through IBSSLoop and the Lean definitions, and the Lean build with its axiom audit and
-# mutations. The script reads FORMAL_VERIFY_DIR, needs Java, Python 3, the pinned TLC jar and the
-# Lean toolchain, and exits 0 (passed), 1 (a check failed) or 3 (a tool is missing, so a check could
-# not run). Every non-zero exit fails the job. The agent-formal-verify pin is the release whose
-# helpers the models were checked with.
+# Runs formal/check.sh in two parallel jobs (`tla` and `lean`): TLC and the mutation runner over
+# each TLA+ model, the replay of the R vectors through IBSSLoop and the Lean definitions, and the
+# Lean build with its axiom audit and mutations. The script reads FORMAL_VERIFY_DIR and exits 0
+# (passed), 1 (a check failed) or 3 (a tool is missing, so a check could not run). Every non-zero
+# exit fails the job. The agent-formal-verify pin is the release whose helpers the models were
+# checked with.
 on:
   push:
     branches: [main]
@@ -36,9 +36,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  formal:
+  tla:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 60
     env:
       FORMAL_VERIFY_DIR: ${{ github.workspace }}/.agent-formal-verify/skills/formal-verify
     steps:
@@ -60,6 +60,28 @@ jobs:
             --output "$HOME/.cache/tla/tla2tools-v1.7.4.jar" \
             https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
           bash "$FORMAL_VERIFY_DIR/scripts/setup.sh" tla
+      - name: formal/check.sh --tla
+        run: |
+          java -version
+          bash formal/check.sh --tla
+
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      FORMAL_VERIFY_DIR: ${{ github.workspace }}/.agent-formal-verify/skills/formal-verify
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out agent-formal-verify
+        if: hashFiles('formal/lean/lean-toolchain') != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: michael-denyer/agent-formal-verify
+          ref: 710973b6e314d9fa03073c6bd0008519b60b4ce3  # v0.4.26
+          path: .agent-formal-verify
+          persist-credentials: false
       - name: Restore Mathlib and the Lean build
         if: hashFiles('formal/lean/lean-toolchain') != ''
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
@@ -80,7 +102,6 @@ jobs:
       - name: Install Lean
         if: hashFiles('formal/lean/lean-toolchain') != ''
         run: bash "$FORMAL_VERIFY_DIR/scripts/setup.sh" lean "$GITHUB_WORKSPACE/formal/lean"
-      - name: formal/check.sh
-        run: |
-          java -version
-          bash formal/check.sh
+      - name: formal/check.sh --lean
+        if: hashFiles('formal/lean/lean-toolchain') != ''
+        run: bash formal/check.sh --lean

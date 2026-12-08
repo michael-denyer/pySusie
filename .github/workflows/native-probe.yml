@@ -16,6 +16,10 @@ defaults:
   run:
     shell: bash
 
+concurrency:
+  group: native-probe-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   probe:
     runs-on: ubuntu-24.04
@@ -30,6 +34,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: "0.13.13"
+          enable-cache: true
       - name: Set the scratch path
         run: echo "SUSIE_REPRODUCE_OUT=$RUNNER_TEMP/reproduce" >> "$GITHUB_ENV"
       - name: Reproduce oracle, probe and fixture
@@ -59,5 +64,19 @@ jobs:
             ${{ runner.temp }}/reproduce/report/python
             ${{ runner.temp }}/reproduce/report/manylinux
           if-no-files-found: warn
+
+  # Runs the independent generated kernel, constructor, SER, post-processing and LAPACK dump suites
+  # in parallel with `probe` so wall-clock time is not serialized behind the corpus and wheel lanes.
+  generated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      PYSUSIE_MEMORY: 5g
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the oracle image
+        run: docker build --platform linux/amd64 -t susie-oracle:dev oracle
       - name: Generate and test kernel, constructor, SER, post-processing and LAPACK cases
         run: bash oracle/test-generated.sh
