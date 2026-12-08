@@ -90,6 +90,18 @@ pub struct RssLambdaData<'a> {
     pub residual_variance: f64,
 }
 
+impl RssLambdaData<'_> {
+    pub fn into_owned(self) -> RssLambdaData<'static> {
+        RssLambdaData {
+            reference: match self.reference {
+                Reference::R(r) => Reference::R(r.into_owned()),
+                Reference::X(x) => Reference::X(x),
+            },
+            ..self
+        }
+    }
+}
+
 use crate::rmath::ops::low_eigen_projection_fraction;
 
 fn max_iter_hint() -> Message {

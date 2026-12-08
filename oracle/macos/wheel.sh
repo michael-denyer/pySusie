@@ -30,7 +30,7 @@ wheel=$(find "$dist" -name 'susie_rs-*-macosx_*_arm64.whl' -newer "$root/pyproje
 [ -n "$wheel" ] || { echo "wheel.sh: no macOS arm64 wheel in $dist" >&2; exit 1; }
 uv venv --offline --python "$(cat "$root/.python-version")" "$venv" >&2 || exit 1
 VIRTUAL_ENV="$venv" uv pip install --offline "$wheel" pytest pytest-randomly pytest-timeout \
-  pytest-xdist >&2 || exit 1
+  pytest-xdist 'matplotlib>=3.8' >&2 || exit 1
 "$venv/bin/python" -c '
 import sys
 from susie_rs import _core

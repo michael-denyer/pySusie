@@ -15,6 +15,7 @@ use super::ash::Ash;
 use super::converge::{Runtime, apply_lambda_guard, check_convergence};
 use super::elbo;
 use super::finalize::{self, MixtureFit};
+use super::hooks::{HookCall, HookPhase, PriorHooks, adopt_model, default_hook};
 use super::mismatch::{Mismatch, MismatchState, Reference};
 use super::mixture::Mixture;
 use super::nig::{self, Nig};
@@ -147,13 +148,17 @@ pub(crate) trait DataMethods {
         at: &SerContext<'_>,
     ) -> Result<SerOutput, MissingValue> {
         ser::ser_from_stats_or_mixture::<P>(
-            &ser::SerStats::of(input),
+            &self.ser_statistics::<P>(input),
             input.log_prior_weights,
             v_init,
             method,
             check_null_threshold,
             at.mixture,
         )
+    }
+
+    fn ser_statistics<P: OracleProfile>(&self, input: &SerInput<'_>) -> ser::SerStats {
+        ser::SerStats::of(input)
     }
 
     /// `Eloglik(data, model)`, given the value of `get_ER2(data, model)`.
@@ -185,7 +190,7 @@ pub(crate) trait DataMethods {
     }
 }
 
-fn prior_method(method: params::PriorMethod) -> PriorMethod {
+pub(crate) fn prior_method(method: params::PriorMethod) -> PriorMethod {
     match method {
         params::PriorMethod::Optim => PriorMethod::Optim,
         params::PriorMethod::Em => PriorMethod::Em,
@@ -249,9 +254,11 @@ pub(crate) struct PlainMode<'a, 'b, D> {
     methods: D,
     ash: Option<&'a Ash<'b>>,
     prior: SerPrior<'a>,
+    params: &'a Params,
     nig: Option<Nig>,
     /// Effect l's product from its last update, which its next update and `get_ER2` reuse.
     kept: Vec<Option<Vec<f64>>>,
+    hooks: Option<&'a mut dyn PriorHooks>,
 }
 
 impl<'a, 'b, D: DataMethods> PlainMode<'a, 'b, D> {
@@ -276,9 +283,51 @@ impl<'a, 'b, D: DataMethods> PlainMode<'a, 'b, D> {
             methods,
             ash,
             prior: SerPrior::of::<P>(params, model),
+            params,
             nig,
             kept,
+            hooks: None,
         }
+    }
+
+    pub(crate) fn with_hooks(mut self, hooks: &'a mut dyn PriorHooks) -> Self {
+        self.hooks = Some(hooks);
+        self
+    }
+
+    fn apply_hook<P: OracleProfile>(
+        &mut self,
+        phase: HookPhase,
+        model: &mut Model,
+        stats: &ser::SerStats,
+        effect: usize,
+        variance: f64,
+        log: &mut Vec<Message>,
+    ) -> Result<(f64, bool), Error> {
+        let call = HookCall {
+            phase,
+            model,
+            stats,
+            effect,
+            variance,
+        };
+        let reply = self
+            .hooks
+            .as_deref_mut()
+            .expect("hook was requested")
+            .call(call)?;
+        let Some(reply) = reply else {
+            return Ok((default_hook::<P>(self.params, call, log)?, false));
+        };
+        let replaced = if let Some(replacement) = reply.model {
+            adopt_model(model, *replacement)?;
+            self.kept.fill(None);
+            self.prior.log_prior_weights = ser::log_prior_weights(&model.pi.data);
+            true
+        } else {
+            false
+        };
+        Ok((reply.variance, replaced))
     }
 
     /// Drops every kept product and recomputes `er2` when a cycle's average replaced alpha and
@@ -437,25 +486,51 @@ impl<D: DataMethods> Mode for PlainMode<'_, '_, D> {
             log_prior_weights: &self.prior.log_prior_weights,
             inflation: None,
         };
-        let (mut out, nig_kl) = self.run_ser::<P>(
-            model,
-            l,
-            &fitted_without_l,
-            &input,
-            &raw,
-            mismatch,
-            mismatch_ref.as_ref(),
-            log,
-        )?;
+        let stats = self
+            .hooks
+            .is_some()
+            .then(|| self.methods.ser_statistics::<P>(&input));
+        let (mut out, nig_kl) = if let Some(stats) = &stats {
+            let initial = model.v[l];
+            let (v, _) = self.apply_hook::<P>(HookPhase::Pre, model, stats, l, initial, log)?;
+            (
+                ser::ser_at_v::<P>(
+                    stats,
+                    &self.prior.log_prior_weights,
+                    v,
+                    PriorMethod::None,
+                    Vec::new(),
+                ),
+                None,
+            )
+        } else {
+            self.run_ser::<P>(
+                model,
+                l,
+                &fitted_without_l,
+                &input,
+                &raw,
+                mismatch,
+                mismatch_ref.as_ref(),
+                log,
+            )?
+        };
         log.extend(out.warnings.iter().copied().map(Message::r_warning));
         store_mixture_grid(model, l, &mut out, self.prior.mixture.as_ref())?;
         model.store_ser(l, &out);
 
-        let new = self.methods.multiply::<P>(&effect_mean(model, l));
+        let mut new = self.methods.multiply::<P>(&effect_mean(model, l));
         passes.computed += 1;
         let kl = match nig_kl {
             Some(kl) => kl,
             None => {
+                let input = SerInput {
+                    residuals: &residuals,
+                    predictor_weights: self.methods.predictor_weights(),
+                    residual_variance: model.sigma2,
+                    log_prior_weights: &self.prior.log_prior_weights,
+                    inflation: None,
+                };
                 let (kl, warning) = self.methods.kl::<P>(&input, &out, &raw, &new);
                 if let Some(w) = warning {
                     log.push(Message::r_warning(w));
@@ -464,7 +539,17 @@ impl<D: DataMethods> Mode for PlainMode<'_, '_, D> {
             }
         };
         model.kl[l] = kl;
-        model.v[l] = out.v;
+        model.v[l] = if let Some(stats) = &stats {
+            let (v, replaced) =
+                self.apply_hook::<P>(HookPhase::Post, model, stats, l, out.v, log)?;
+            if replaced {
+                new = self.methods.multiply::<P>(&effect_mean(model, l));
+                passes.computed += 1;
+            }
+            v
+        } else {
+            out.v
+        };
 
         // update_fitted_values multiplies the same alpha[l, ] * mu[l, ].
         model.fitted = match sw_l {
@@ -859,14 +944,12 @@ impl<M: Mode> IbssStepper for ModeStepper<'_, M> {
         }
         self.mode.validate_prior(self.params, model, log)?;
 
-        let (objective, obj_state) =
-            self.mode
-                .objective::<P>(model, self.mismatch.as_ref(), &mut self.passes);
-        // The slot activity model adds its prior and entropy terms.
-        let objective = elbo::finite(match &model.slot {
-            Some(slot) => objective + slot.elbo::<P>(),
-            None => objective,
-        })?;
+        let (objective, obj_state) = objective_with_slots::<P, _>(
+            &mut self.mode,
+            model,
+            self.mismatch.as_ref(),
+            &mut self.passes,
+        )?;
         let lambda_bias_diff = self.mismatch.as_ref().and_then(Mismatch::lambda_bias_diff);
         Ok((objective, lambda_bias_diff, obj_state))
     }
@@ -913,14 +996,13 @@ fn ser_trace(model: &Model, iter: u32, l: usize) -> SerTrace {
     }
 }
 
-/// The loop of `susie_workhorse(data, params)`: iterate until the convergence check passes or
-/// `max_iter` is reached, then trim null effects.
-pub(crate) fn ibss_loop<P: OracleProfile, M: Mode>(
-    mut mode: M,
+/// Initialize the one-effect correction on a cold start, before the first sweep.
+pub(crate) fn initialize_mismatch<P: OracleProfile, M: Mode>(
+    mode: &mut M,
     params: &Params,
     model: &mut Model,
     ctx: &mut Sink<'_>,
-) -> Result<Fitted, Error> {
+) -> Result<(Option<Mismatch>, Passes), Error> {
     let mut mismatch = mode
         .methods()
         .mismatch_ref()
@@ -948,7 +1030,31 @@ pub(crate) fn ibss_loop<P: OracleProfile, M: Mode>(
             start.after_init_update::<P>(&reference, params, model, ctx)?;
         }
     }
+    Ok((mismatch, passes))
+}
 
+pub(crate) fn objective_with_slots<P: OracleProfile, M: Mode>(
+    mode: &mut M,
+    model: &Model,
+    mismatch: Option<&Mismatch>,
+    passes: &mut Passes,
+) -> Result<(f64, M::ObjState), Error> {
+    let (objective, obj_state) = mode.objective::<P>(model, mismatch, passes);
+    let objective = elbo::finite(match &model.slot {
+        Some(slot) => objective + slot.elbo::<P>(),
+        None => objective,
+    })?;
+    Ok((objective, obj_state))
+}
+
+/// Iterate until convergence or `max_iter`, then trim null effects.
+pub(crate) fn ibss_loop<P: OracleProfile, M: Mode>(
+    mut mode: M,
+    params: &Params,
+    model: &mut Model,
+    ctx: &mut Sink<'_>,
+) -> Result<Fitted, Error> {
+    let (mismatch, passes) = initialize_mismatch::<P, _>(&mut mode, params, model, ctx)?;
     let max_iter = max_iter_of(params)?;
     let mut stepper = ModeStepper {
         mode,

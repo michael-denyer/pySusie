@@ -6,9 +6,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TextIO
 
 import numpy as np
 
@@ -225,9 +225,9 @@ def susie_get_objective(
     return float(value[0]) if last_only and value.size == 1 else value
 
 
-def susie_get_niter(fit: SusieFit) -> int:
+def susie_get_niter(fit: SusieFit) -> int | None:
     """The number of iterations the fit ran, as susieR's ``susie_get_niter``."""
-    return int(fit.niter)
+    return None if fit.niter is None else int(fit.niter)
 
 
 def susie_get_prior_variance(fit: SusieFit) -> np.ndarray | None:
@@ -249,8 +249,8 @@ class SusieSummary:
     or -1. With credible sets the rows are in decreasing order of PIP. ``cs`` has one row per
     set: ``cs`` (its effect), ``cs_log10bf``, ``cs_avg_r2`` and ``cs_min_r2`` (the squared mean
     and minimum absolute correlations) and ``variable``, its variables; it is None without
-    sets. Each table maps a column name to an array. susieR's print of the summary is not
-    ported.
+    sets. Each table maps a column name to an array. Use :func:`print_summary_susie` to
+    display the variables assigned to sets and the set summaries.
     """
 
     vars: dict[str, np.ndarray]
@@ -284,6 +284,46 @@ def summary(fit: SusieFit) -> SusieSummary:
             "variable": tuple(_frozen(np.array(r[4], dtype=np.int64)) for r in sets),
         }
     return SusieSummary(vars=vars_, cs=cs)
+
+
+def _format_summary_table(columns: Mapping[str, Sequence[Any]]) -> str:
+    cells = [[name, *map(str, values)] for name, values in columns.items()]
+    widths = [max(map(len, column)) for column in cells]
+    return "\n".join(
+        " ".join(value.rjust(width) for value, width in zip(row, widths, strict=True))
+        for row in zip(*cells, strict=True)
+    )
+
+
+def print_summary_susie(x: SusieSummary, *, file: TextIO | None = None) -> None:
+    """Print the two credible-set tables of ``summary(fit)`` using R's one-based display labels."""
+    if not isinstance(x, SusieSummary):
+        raise TypeError("x must be a SusieSummary")
+    selected = x.vars["cs"] >= 0
+    variables = _format_summary_table(
+        {
+            "variable": x.vars["variable"][selected] + 1,
+            "variable_prob": [f"{p:.7g}" for p in x.vars["variable_prob"][selected]],
+            "cs": x.vars["cs"][selected] + 1,
+        }
+    )
+    if not selected.any():
+        variables += "\n<0 rows> (or 0-length row.names)"
+    sets = "NULL"
+    if x.cs is not None:
+        sets = _format_summary_table(
+            {
+                "cs": x.cs["cs"] + 1,
+                "cs_log10bf": [f"{v:.7g}" for v in x.cs["cs_log10bf"]],
+                "cs_avg_r2": [f"{v:.7g}" for v in x.cs["cs_avg_r2"]],
+                "cs_min_r2": [f"{v:.7g}" for v in x.cs["cs_min_r2"]],
+                "variable": [",".join(str(i + 1) for i in group) for group in x.cs["variable"]],
+            }
+        )
+    print(
+        f"\nVariables in credible sets:\n\n{variables}\n\nCredible sets summary:\n\n{sets}",
+        file=file,
+    )
 
 
 def _posterior_samples(

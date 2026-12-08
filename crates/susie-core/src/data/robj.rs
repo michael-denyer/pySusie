@@ -459,6 +459,13 @@ impl<'a> From<Vector<'a>> for Response<'a> {
 }
 
 impl<'a> Response<'a> {
+    pub fn into_owned(self) -> Response<'static> {
+        match self {
+            Self::Vector(v) => Response::Vector(v.into_owned()),
+            Self::Column(m) => Response::Column(m.into_owned()),
+        }
+    }
+
     pub fn values(&self) -> &[f64] {
         match self {
             Response::Vector(v) => &v.data,
@@ -543,6 +550,13 @@ pub struct Matrix<'a> {
 }
 
 impl<'a> Matrix<'a> {
+    pub fn into_owned(self) -> Matrix<'static> {
+        Matrix {
+            data: Cow::Owned(self.data.into_owned()),
+            ..self
+        }
+    }
+
     pub fn new(
         nrow: usize,
         ncol: usize,

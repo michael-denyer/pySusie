@@ -531,7 +531,7 @@ mod tests {
     #[test]
     fn rss_lambda_reads_only_the_options_its_signature_has() {
         // `susie_rss_lambda()`'s arguments (`R/susie.R:927-968`) less the data (`z`, `R`, `n`,
-        // `X`) and `init_only`, which the Python layer refuses.
+        // `X`) and `init_only`, which the Python layer handles.
         let mut signature = [
             "L",
             "lambda",

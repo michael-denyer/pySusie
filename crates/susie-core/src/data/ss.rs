@@ -81,6 +81,18 @@ pub struct SsData<'a> {
     pub y_mean: Option<f64>,
 }
 
+impl SsData<'_> {
+    pub fn into_owned(self) -> SsData<'static> {
+        SsData {
+            predictor: match self.predictor {
+                Predictor::XtX(m) => Predictor::XtX(m.into_owned()),
+                Predictor::X(m) => Predictor::X(m.into_owned()),
+            },
+            ..self
+        }
+    }
+}
+
 /// What the core needs beyond the statistics, resolved by the entry point.
 pub(crate) struct CoreOptions<'o> {
     pub common: &'o CommonOptions,
@@ -146,7 +158,7 @@ pub(crate) fn subset_prior_weights(
 /// loop order, and `None` when that loop reads past the end of a wide matrix before it finds a
 /// differing pair, where R's result is undefined. For a logical matrix or one of strings it is
 /// base `isSymmetric(x)`, which needs a square matrix and takes two missing values as equal.
-pub(crate) fn is_symmetric(x: &Matrix<'_>) -> Option<bool> {
+pub fn is_symmetric(x: &Matrix<'_>) -> Option<bool> {
     if !x.storage().is_numeric() {
         let (nrow, p, a) = (x.nrow(), x.ncol(), x.data());
         let equal = |u: f64, l: f64| u == l || (u.is_nan() && l.is_nan());

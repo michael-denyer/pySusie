@@ -6,6 +6,8 @@
 
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
+use susie_core::data::Error;
+use susie_core::data::ss::is_symmetric;
 use susie_core::data::xmatrix::XMatrix;
 use susie_core::rmath::mat::Mat;
 use susie_core::stats::suff_stat::{compute_sparse_suff_stat, compute_suff_stat as core_suff_stat};
@@ -21,6 +23,25 @@ use crate::output;
 enum CalcZOutput {
     Vector(Vec<f64>),
     Matrix(Mat),
+}
+
+#[pyfunction]
+pub fn is_symmetric_matrix<'py>(
+    py: Python<'py>,
+    x: &Bound<'py, PyAny>,
+) -> PyResult<Bound<'py, PyDict>> {
+    let x = XArg::extract("x", x)?;
+    let view = x.view();
+    outcome(
+        py,
+        move |_| match view.matrix()?.0 {
+            XMatrix::Dense(x) => is_symmetric(&x).ok_or(Error::Unsupported(
+                "a wide numeric matrix where susieR would read beyond the input",
+            )),
+            XMatrix::Sparse(x) => Ok(x.csc.is_symmetric()),
+        },
+        |dict, result| dict.set_item("value", result),
+    )
 }
 
 /// Options dictionary for `univariate_regression`.

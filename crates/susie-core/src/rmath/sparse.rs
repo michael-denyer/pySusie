@@ -232,6 +232,21 @@ impl<'a> Csc<'a> {
         (&self.rowind[a..b], &self.values[a..b])
     }
 
+    /// Matrix's sparse symmetry test, ignoring dimnames and explicit zero entries.
+    pub fn is_symmetric(&self) -> bool {
+        self.nrow == self.ncol
+            && (0..self.ncol).all(|j| {
+                let (indices, values) = self.col(j);
+                indices.iter().zip(values).all(|(&i, &value)| {
+                    let (mirror_indices, mirror_values) = self.col(i as usize);
+                    let opposite = mirror_indices
+                        .binary_search(&(j as i32))
+                        .map_or(0.0, |k| mirror_values[k]);
+                    value == opposite || (value.is_nan() && opposite.is_nan())
+                })
+            })
+    }
+
     /// Column `j` written into `out`, which has one element per row.
     pub fn dense_col_into(&self, j: usize, out: &mut [f64]) {
         out.fill(0.0);

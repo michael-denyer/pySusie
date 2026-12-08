@@ -17,6 +17,7 @@ from susie_rs._stats import (
     calc_z,
     compute_marginal_bhat_shat,
     compute_suff_stat,
+    is_symmetric_matrix,
     univariate_regression,
 )
 from susie_rs._types import Named, SusieFit
@@ -456,6 +457,8 @@ def _plain_node(w: _Writer, function: str, arguments: dict[str, Any]) -> dict:
         return w.list(fields, {"class": w.strs(["eigen"])})
     if function == "estimate_s_rss":
         return w.f64(estimate_s_rss(**arguments))
+    if function == "susieR:::is_symmetric_matrix":
+        return w.lgl(is_symmetric_matrix(**arguments))
     if function == "univariate_regression":
         _reject_named(function, arguments, "X", "y", "Z")
         out = univariate_regression(**arguments)

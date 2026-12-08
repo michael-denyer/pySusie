@@ -63,6 +63,7 @@ _PLAIN = (
     "compute_marginal_bhat_shat",
     "compute_suff_stat",
     "sparse_suff_stat_case",
+    "susieR:::is_symmetric_matrix",
 )
 
 _SLOT_PRIORS = {
@@ -91,7 +92,6 @@ _R_ONLY_CALLS = {
     "rnorm_draws",
     "solve",
     "spearman_case",
-    "susieR:::is_symmetric_matrix",
     "susieR:::safe_cov2cor",
     "susieR:::sufficient_stats_constructor",
     "svd",

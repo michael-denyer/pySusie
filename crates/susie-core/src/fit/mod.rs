@@ -83,6 +83,7 @@ mod entry;
 mod fields;
 pub mod finalize;
 mod greedy;
+pub mod hooks;
 pub mod ibss;
 mod individual_methods;
 pub mod inf;
@@ -93,6 +94,7 @@ mod model;
 pub mod nig;
 pub(crate) mod omega;
 pub mod panels;
+pub mod phases;
 pub mod prior;
 mod refine;
 pub(crate) mod residual;
@@ -114,6 +116,7 @@ pub use ibss::{
 };
 pub use init::{susie_init_coef, susie_init_coef_numeric};
 pub use panels::susie_rss_panel_stage1;
+pub use refine::block_ascent_change;
 pub use susie_ser::{SerDataInput, SerOptions, SerPriorMethod, susie_ser};
 pub use trendfilter::{susie_trendfilter, trend_filter_options};
 

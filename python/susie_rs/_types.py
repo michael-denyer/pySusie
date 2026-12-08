@@ -182,8 +182,8 @@ class SusieFit:
     XtXr: np.ndarray | None
     converged: bool
     convergence_reason: str | None
-    elbo: np.ndarray
-    niter: int
+    elbo: np.ndarray | None
+    niter: int | None
     X_column_scale_factors: np.ndarray | None
     intercept: float
     fitted: np.ndarray | None

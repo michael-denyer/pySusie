@@ -23,6 +23,7 @@ from typing import Any, ParamSpec
 import numpy as np
 
 from . import _codec, _core, _types
+from ._ibss import PreparedSusie, _prepared
 from ._ld import LD, _ld
 from ._marshal import (
     _NAMES_DROPPED,
@@ -52,7 +53,7 @@ from ._types import Named, RssControl, SlotPrior, SusieFit, SusieInit
 from ._warnings import emit
 
 _FitArgs = ParamSpec("_FitArgs")
-_LOCI_FITS: dict[Callable[..., SusieFit], Callable[..., Mapping[str, Any]]] = {}
+_LOCI_FITS: dict[Callable[..., SusieFit | PreparedSusie], Callable[..., Mapping[str, Any]]] = {}
 
 # Pickles written before the type split resolve these names through this module.
 CredibleSets = _types.CredibleSets
@@ -128,10 +129,6 @@ def _options(args: Mapping[str, Any], entry: str) -> dict[str, Any]:
     """The option dictionary the core reads for ``entry``, from a fit function's arguments."""
     if _core.ARMADILLO_REFUSAL and args.get("unmappable_effects") in ("ash", "ash_filter_archived"):
         raise NotImplementedError(_core.ARMADILLO_REFUSAL)
-    if args.get("init_only"):
-        raise NotImplementedError(
-            "init_only is not supported: the Python package returns fits, not the constructed data"
-        )
     options = {name: args[_PYTHON_NAME.get(name, name)] for name in _OPTION_NAMES[entry]}
     # A named number is a number to R's checks; only these options keep their names.
     for name in options.keys() - _NAMED_OPTIONS:
@@ -176,15 +173,20 @@ def _finish(outcome: Mapping[str, Any], *, stacklevel: int = 3) -> SusieFit:
 
 def _fit_entry(
     raw: Callable[_FitArgs, Mapping[str, Any]],
-) -> Callable[_FitArgs, SusieFit]:
+) -> Callable[_FitArgs, SusieFit | PreparedSusie]:
     """Give a fit its public result and let the batch runner call the same body directly."""
 
     @wraps(raw)
-    def fit(*args: _FitArgs.args, **kwargs: _FitArgs.kwargs) -> SusieFit:
-        return _finish(raw(*args, **kwargs))
+    def fit(*args: _FitArgs.args, **kwargs: _FitArgs.kwargs) -> SusieFit | PreparedSusie:
+        outcome = raw(*args, **kwargs)
+        if "prepared" in outcome:
+            return _prepared(_diagnostic(outcome)["prepared"])
+        return _finish(outcome)
 
-    fit.__signature__ = inspect.signature(raw).replace(return_annotation=SusieFit)
-    fit.__annotations__ = {**raw.__annotations__, "return": SusieFit}
+    signature = inspect.signature(raw)
+    result = SusieFit | PreparedSusie if "init_only" in signature.parameters else SusieFit
+    fit.__signature__ = signature.replace(return_annotation=result)
+    fit.__annotations__ = {**raw.__annotations__, "return": result}
     _LOCI_FITS[fit] = raw
     return fit
 
@@ -293,7 +295,14 @@ def susie(
     """
     options = _options(locals(), "susie")
     response, y_is_column = _outcome("y", y)
-    return _core.susie(_x(X), response, y_is_column, options, _control(seed, n_threads))
+    return _core.susie(
+        _x(X),
+        response,
+        y_is_column,
+        options,
+        _control(seed, n_threads),
+        **({"prepare": True} if init_only else {}),
+    )
 
 
 @_fit_entry
@@ -344,6 +353,7 @@ def susie_ss(
     refine: bool = False,
     alpha0: Any = None,
     beta0: Any = None,
+    init_only: bool = False,
     slot_prior: Any = None,
     seed: int | None = None,
     n_threads: int | None = None,
@@ -378,6 +388,7 @@ def susie_ss(
         _count(n),
         options,
         _control(seed, n_threads),
+        **({"prepare": True} if init_only else {}),
     )
 
 
@@ -486,7 +497,13 @@ def susie_rss(
         "n": None if n is None else _count(n),
         "var_y": None if var_y is None else float(var_y),
     }
-    return _core.susie_rss(data, options, _control_options(control), _control(seed, n_threads))
+    return _core.susie_rss(
+        data,
+        options,
+        _control_options(control),
+        _control(seed, n_threads),
+        **({"prepare": True} if init_only else {}),
+    )
 
 
 def _rss_lambda_options(args: Mapping[str, Any]) -> dict[str, Any]:
@@ -598,7 +615,9 @@ def susie_rss_lambda(
         "X_list": x_list,
         "n": None if n is None else _count(n),
     }
-    return _core.susie_rss_lambda(data, options, _control(seed, n_threads))
+    return _core.susie_rss_lambda(
+        data, options, _control(seed, n_threads), **({"prepare": True} if init_only else {})
+    )
 
 
 # --- wrappers and helpers -----------------------------------------------------------------------
@@ -644,6 +663,8 @@ def susie_auto(
 ) -> Mapping[str, Any]:
     """Fit SuSiE with an automatic choice of ``L``, as susieR's ``susie_auto(X, y, ...)``."""
     args = _passed_on("susie_auto", susie_args, _AUTO_SETS)
+    if args["init_only"]:
+        raise NotImplementedError("init_only=True with susie_auto")
     args.update(standardize=standardize, intercept=intercept, max_iter=max_iter)
     options = _options(args, "susie")
     auto = {
@@ -665,6 +686,7 @@ def susie_trendfilter(
     order: int = 0,
     standardize: bool = False,
     use_mad: bool = True,
+    init_only: bool = False,
     seed: int | None = None,
     n_threads: int | None = None,
     **susie_args: Any,
@@ -683,6 +705,7 @@ def susie_trendfilter(
         mad_start,
         options,
         _control(seed, n_threads),
+        **({"prepare": True} if init_only else {}),
     )
 
 
@@ -751,7 +774,7 @@ def _cores() -> int:
 
 
 def fit_loci(
-    fit: Callable[..., SusieFit],
+    fit: Callable[..., SusieFit | PreparedSusie],
     loci: Sequence[Mapping[str, Any]],
     *,
     n_threads: int | None = None,
@@ -791,6 +814,8 @@ def fit_loci(
     def one(locus: Mapping[str, Any]) -> Mapping[str, Any]:
         if "n_threads" in locus:
             raise TypeError("n_threads is set for all loci together, not per locus")
+        if locus.get("init_only"):
+            raise NotImplementedError("init_only=True with fit_loci")
         return raw(**locus, n_threads=share)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
