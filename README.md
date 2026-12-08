@@ -4,7 +4,7 @@ A Rust port of [susieR](https://github.com/stephenslab/susieR) 2.0.0, the R impl
 and SuSiE-RSS fine-mapping (Zou et al. 2022, PLoS Genetics 18(7) e1010299), with a Python package
 on top. The goal is output that is bit-identical to a pinned R oracle.
 
-[docs/susier-divergences.md](docs/susier-divergences.md) records the intentional divergences from susieR 2.0.0,
+[Feature coverage and divergences](docs/susier-divergences.md) maps the susieR 2.0.0 API to Python and its tests,
 [docs/golden-format.md](docs/golden-format.md) defines the golden cases the port is checked
 against, and [docs/validation.md](docs/validation.md) describes the gates and lints that every
 change passes.
@@ -237,10 +237,11 @@ Three more are refused although susieR accepts them. `unmappable_effects="inf"` 
 not ported yet. And a sparse `X`
 or `newx` in `susie_get_cs`, `get_cs_correlation` and `predict`, the getters that take one:
 pass the matrix `.toarray()` for the dense route, which need not match susieR's sparse product
-bit for bit. `susie_rss` with a sparse `X` stops with susieR's message. `compute_suff_stat`,
-`univariate_regression`, `calc_z` and `compute_marginal_bhat_shat` take dense matrices and raise
-`NotImplementedError` on a sparse `X`. The z-scores of `compute_univariate_zscore` are computed on
-a dense copy after susieR's hint, as susieR computes them.
+bit for bit. `susie_rss` with a sparse `X` stops with susieR's message. `compute_suff_stat` accepts
+CSC and CSR inputs and computes the dense sufficient statistics without copying `X` to a dense
+matrix. `univariate_regression`, `calc_z` and `compute_marginal_bhat_shat` require dense inputs.
+The z-scores of `compute_univariate_zscore` are computed on a dense copy after susieR's hint, as
+susieR computes them.
 
 `susie_rss` also takes a list of reference panels, `R=[R1, R2]` or `X=[X1, X2]`, for summary
 statistics whose samples no single panel matches. As in susieR it fits each panel alone, starts a

@@ -1,14 +1,14 @@
 //! Compressed sparse column matrices and the Matrix package's arithmetic on them, in its order of
 //! operations.
 //!
-//! Derived from: Matrix 1.7-4 src/matmult.c (`R_sparse_matmult`, which hands a sparse by dense
-//! product to CHOLMOD's `cholmod_sdmult` in src/SuiteSparse/CHOLMOD/MatrixOps/cholmod_sdmult.c)
-//! and src/sparse.c (`R_sparse_marginsum`, `Csparse_colsum`), as the oracle runs them,
-//! and susieR 4134b03 `R/susie_utils.R:214-233` (`apply_nonzeros`, `compute_colSds`). The order
-//! of operations rests on the call graph and the instructions of the oracle's `Matrix.so`
+//! Derived from: Matrix 1.7-4 src/matmult.c and src/sparse.c (`R_sparse_matmult`,
+//! `R_sparse_marginsum`, `Csparse_colsum`), its bundled CHOLMOD `cholmod_sdmult.c` and
+//! `t_cholmod_aat_worker.c` for sparse products, and susieR 4134b03 `R/susie_utils.R:214-233`
+//! (`apply_nonzeros`, `compute_colSds`). The order of operations rests on the call graph and
+//! the instructions of the oracle's `Matrix.so`
 //! (double-precision SSE only, no x87 and no fused multiply-add in these loops) and on the
-//! `sparse-kernels` slice, which compares every kernel here with the oracle bit for bit. The macOS
-//! arm64 oracle's clang fuses both product updates of `rd_cholmod_sdmult_worker`
+//! sparse oracle fixtures. The macOS arm64 oracle's clang fuses the product updates of
+//! `rd_cholmod_sdmult_worker` and `rd_cholmod_aat_worker`
 //! ([`FusedSite::SparseProduct`]).
 //!
 //! - `X %*% B` (`cholmod_sdmult`, no transpose): each output column starts at `+0`, and the
@@ -21,6 +21,7 @@
 //! Explicit zeros take part as stored, as they do in Matrix.
 
 use std::borrow::Cow;
+use std::collections::BTreeMap;
 
 use crate::rmath::blas::for_each_chunk;
 use crate::rmath::mat::{Mat, MatRef};
@@ -363,6 +364,45 @@ impl<'a> Csc<'a> {
             }
         });
         out
+    }
+
+    /// `crossprod(X)` via Matrix's `cholmod_aat`. Only stored entries contribute. The first
+    /// product in each cell is assigned directly, and later rows update it in row order.
+    pub fn crossprod_self<P: OracleProfile>(&self) -> Option<Mat> {
+        let p = self.ncol;
+        let len = p.checked_mul(p)?;
+        let mut data = Vec::new();
+        data.try_reserve_exact(len).ok()?;
+        data.resize(len, 0.0);
+        let mut seen = Vec::new();
+        seen.try_reserve_exact(len).ok()?;
+        seen.resize(len, false);
+        let mut rows = BTreeMap::<_, Vec<_>>::new();
+        for j in 0..p {
+            let (indices, values) = self.col(j);
+            for (&i, &value) in indices.iter().zip(values) {
+                rows.entry(i).or_default().push((j, value));
+            }
+        }
+        for entries in rows.into_values() {
+            for (k, &(j, xj)) in entries.iter().enumerate() {
+                for &(i, xi) in &entries[..=k] {
+                    let offset = i + j * p;
+                    if seen[offset] {
+                        data[offset] = P::add_mul(FusedSite::SparseProduct, data[offset], xi, xj);
+                    } else {
+                        data[offset] = xi * xj;
+                        seen[offset] = true;
+                    }
+                }
+            }
+        }
+        for j in 0..p {
+            for i in 0..j {
+                data[j + i * p] = data[i + j * p];
+            }
+        }
+        Mat::from_vec(p, p, data)
     }
 
     /// `colSums(X)`.

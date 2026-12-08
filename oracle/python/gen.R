@@ -1,5 +1,5 @@
 # Generates PR6's golden cases from oracle/python/cases/<slice>.json, in the case-file format of
-# docs/corpus.md: the package calls of the two susieR vignettes the Python package translates.
+# docs/corpus.md: package calls from the two susieR vignettes and sparse statistics cases.
 # The locked corpus and oracle/corpus.lock are not touched.
 #
 #   oracle/run.sh oracle/python/gen.R        writes out/python/<slice>/<case-id>/
@@ -7,6 +7,7 @@ suppressPackageStartupMessages(library(susieR))
 source("oracle/R/golden.R")
 source("oracle/R/identity.R")
 source("oracle/R/cases.R")
+source("oracle/R/sparse.R")
 
 oracle_hash <- oracle_check_lock()
 files <- sort(list.files("oracle/python/cases", pattern = "\\.json$", full.names = TRUE), method = "radix")

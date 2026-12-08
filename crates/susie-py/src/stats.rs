@@ -6,15 +6,16 @@
 
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
+use susie_core::data::xmatrix::XMatrix;
 use susie_core::rmath::mat::Mat;
-use susie_core::stats::suff_stat::compute_suff_stat as core_suff_stat;
+use susie_core::stats::suff_stat::{compute_sparse_suff_stat, compute_suff_stat as core_suff_stat};
 use susie_core::stats::univariate::{
     Method, Outcome, UnivariateOptions, calc_z as core_calc_z, calc_z_matrix as core_calc_z_matrix,
     compute_marginal_bhat_shat as core_marginal, univariate_regression as core_univariate,
 };
 
 use crate::bridge::outcome;
-use crate::input::{MatArg, OutcomeArg, optional_vector};
+use crate::input::{MatArg, OutcomeArg, XArg, optional_vector};
 use crate::output;
 
 enum CalcZOutput {
@@ -168,15 +169,19 @@ pub fn compute_suff_stat<'py>(
     y_is_matrix: bool,
     standardize: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
-    let x = MatArg::extract("X", x)?;
+    let x = XArg::extract("X", x)?;
     let y = OutcomeArg::extract("y", y, y_is_matrix)?;
     let (x, y) = (x.view(), y.view());
     outcome(
         py,
-        move |_| {
-            let (xm, _) = x.matrix(false)?;
+        move |log| {
+            let (xm, _) = x.matrix()?;
             let y_held = y.into_held()?;
-            with_host!(P => core_suff_stat::<P>(xm.view(), y_held.as_outcome(), standardize))
+            let y = y_held.as_outcome();
+            with_host!(P => match xm {
+                XMatrix::Dense(x) => core_suff_stat::<P>(x.view(), y, standardize),
+                XMatrix::Sparse(x) => compute_sparse_suff_stat::<P>(&x.csc, y, standardize, log),
+            })
         },
         |d, out| {
             d.set_item("XtX", output::matrix(py, out.xtx)?)?;

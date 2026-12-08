@@ -132,3 +132,8 @@ The same file follows cholmod_sdmult.c of the CHOLMOD MatrixOps module of SuiteS
 under the GNU General Public License, version 2 or (at your option) any later version.
 
 Copyright (C) 2005-2022, Timothy A. Davis.
+
+The sparse cross-product follows CHOLMOD Utility's t_cholmod_aat_worker.c, as bundled in
+Matrix 1.7-4. That source is marked LGPL-2.1-or-later. See licenses/LGPL-2.1.txt.
+
+Copyright (C) 2023, Timothy A. Davis.

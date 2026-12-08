@@ -232,14 +232,14 @@ def _newx(newx: Any) -> tuple[MatPayload, bool]:
     return _matrix("newx", _real("newx", values).reshape(1, -1) if is_vector else newx), is_vector
 
 
-def _x(value: Any) -> tuple[str, tuple[Any, ...]]:
+def _x(value: Any, *, policy: str = "typed") -> tuple[str, tuple[Any, ...]]:
     """``X`` of ``susie`` and ``susie_auto``: explicitly tagged dense or sparse payload."""
     from ._sparse import is_sparse, sparse_arg
 
     values, _, rows, cols = _unwrap(value)
     if is_sparse(values):
         return "sparse", sparse_arg("X", values, _names(rows), _names(cols))
-    return "dense", _matrix("X", value, policy="typed")
+    return "dense", _matrix("X", value, policy=policy)
 
 
 def _outcome(name: str, value: Any) -> tuple[Any, bool]:

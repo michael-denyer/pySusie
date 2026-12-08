@@ -142,8 +142,8 @@ pub enum FusedSite {
     GammaFamily,
     /// `mu + sigma * norm_rand()` in `nmath/rnorm.c`.
     RnormScale,
-    /// `Y[i] += Ax[p] * X[j]` and `yx += Ax[p] * X[Ai[p]]` in CHOLMOD's `sdmult`, which Matrix's
-    /// sparse by dense products call.
+    /// Product updates in CHOLMOD's `sdmult` and `aat`, which Matrix uses for sparse by dense
+    /// products and sparse cross-products.
     SparseProduct,
     /// `sum += x * y` in R's `simple_matprod`, `simple_crossprod` and `simple_tcrossprod`
     /// (`array.c`), the loops R uses when an operand may hold NaN or Inf.

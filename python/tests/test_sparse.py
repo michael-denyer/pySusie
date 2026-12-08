@@ -48,6 +48,25 @@ def test_missing_sparse_positions_are_rejected(slot):
         susie_rs.susie(x, [0.0, 1.0, 2.0], L=1, seed=3)
 
 
+@needs_fits
+@pytest.mark.parametrize("fmt", ["csc", "csr"])
+def test_sparse_sufficient_statistics(fmt):
+    x = _csc(np.array([[1.0, 0, 0], [0, -2, 0], [3, 1, 3], [0, 1, 5]]))
+    if fmt == "csr":
+        x = _parity_sparse._csr(*x.shape, x.indptr, x.indices, x.data)
+    y = np.array([1.0, 4, -5, 3])
+    stats = susie_rs.compute_suff_stat(x, y)
+    # susieR 2.0.0 with Matrix 1.7-4, for the same compressed design.
+    assert same_bits(stats.XtX, np.array([[6.0, 3, 1], [3, 6, 8], [1, 8, 18]]))
+    assert same_bits(stats.Xty, np.array([-17.0, -10, -6]))
+    assert same_bits(stats.X_colmeans, np.array([1.0, 0, 2]))
+    assert (stats.n, stats.y_mean, stats.yty) == (4, 0.75, 48.75)
+    assert stats.XtX.flags.f_contiguous and not stats.XtX.flags.writeable
+    with pytest.raises(ValueError, match="non-conformable arguments") as error:
+        susie_rs.compute_suff_stat(x, y.reshape(-1, 1))
+    assert error.value.r_stop
+
+
 @needs_linux_fixtures
 @needs_fits
 @pytest.mark.parametrize("case", CASES)

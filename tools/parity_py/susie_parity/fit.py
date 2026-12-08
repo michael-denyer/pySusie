@@ -22,6 +22,7 @@ from susie_rs._stats import (
 from susie_rs._types import Named, SusieFit
 
 from .golden import _NA_INTEGER, NotExposed, _leaf, _sets_node, _Writer
+from .sparse import sparse_x
 
 # The columns of each table of `fit$trace`, in R's order, with their R type.
 _TRACE_TABLES = {
@@ -468,7 +469,9 @@ def _plain_node(w: _Writer, function: str, arguments: dict[str, Any]) -> dict:
         _reject_named(function, arguments, "X", "Y")
         out = compute_marginal_bhat_shat(**arguments)
         return w.list({"Bhat": w.f64(out.Bhat), "Shat": w.f64(out.Shat)})
-    if function == "compute_suff_stat":
+    if function == "sparse_suff_stat_case":
+        arguments["X"] = sparse_x(arguments)
+    if function in ("compute_suff_stat", "sparse_suff_stat_case"):
         _reject_named(function, arguments, "X", "y")
         out = compute_suff_stat(**arguments)
         return w.list(

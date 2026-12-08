@@ -62,6 +62,7 @@ _PLAIN = (
     "calc_z",
     "compute_marginal_bhat_shat",
     "compute_suff_stat",
+    "sparse_suff_stat_case",
 )
 
 _SLOT_PRIORS = {

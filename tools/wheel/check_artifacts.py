@@ -18,6 +18,7 @@ LICENSE_FILES = (
     "licenses/GCC-exception-3.1.txt",
     "licenses/GPL-3.0.txt",
     "licenses/LAPACK.txt",
+    "licenses/LGPL-2.1.txt",
 )
 
 

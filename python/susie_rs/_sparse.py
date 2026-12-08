@@ -1,12 +1,12 @@
-"""Sparse ``X`` for ``susie``, read without importing SciPy.
+"""Sparse ``X`` for the fit and sufficient-statistics entry points, read without importing SciPy.
 
 A sparse matrix is any object with ``indptr``, ``indices``, ``data`` and ``shape``: SciPy's
 ``csc_matrix``, ``csc_array``, ``csr_matrix`` and ``csr_array``, or an object of your own. Its
 ``format`` attribute says whether ``indptr`` points to columns (``"csc"``, the default when
 there is no ``format``) or to rows (``"csr"``). The core reads a CSC matrix whose values are
 float64 and whose indices are int32 in place, and copies anything else once. The other SciPy
-formats are refused with a pointer to ``tocsc()``: the triplet form (``coo``) raises
-``NotImplementedError``, as susieR fails on it by accident (a ``dgTMatrix``), and ``bsr``,
+formats are refused with a pointer to ``tocsc()``: the triplet form (``coo``, R's ``dgTMatrix``)
+raises ``NotImplementedError``, and ``bsr``,
 ``dia``, ``dok`` and ``lil``, which have no counterpart in R's Matrix package, raise
 ``TypeError``.
 """
@@ -37,12 +37,12 @@ def sparse_arg(
     fmt = getattr(values, "format", "csc")
     if fmt == "coo":
         raise NotImplementedError(
-            f"{name} is a sparse matrix in the triplet ('coo') form, on which susieR fails by "
-            f"accident (a dgTMatrix). Convert it with {name}.tocsc()"
+            f"{name} is a sparse matrix in the triplet ('coo') form (dgTMatrix). "
+            f"Convert it with {name}.tocsc()"
         )
     if fmt not in _SPARSE_FORMATS:
         raise TypeError(
-            f"{name} is a sparse matrix in {fmt!r} format; susie takes CSC or CSR. "
+            f"{name} is a sparse matrix in {fmt!r} format; use CSC or CSR. "
             f"Convert it with {name}.tocsc()"
         )
     shape = tuple(int(d) for d in values.shape)
