@@ -50,7 +50,7 @@ def sparse_arg(
         raise ValueError(f"{name} must be 2-D, got shape {shape}")
     data = _real(name, values.data)
     # Logical values read as 1 and 0, as an lgCMatrix does in R's products and sums.
-    data = np.require(data, dtype=np.float64, requirements="AC")
+    data = np.require(data, dtype=np.float64, requirements=("A", "C"))
     for label in ("indices", "indptr"):
         if np.ma.is_masked(getattr(values, label)):
             raise ValueError(f"{name}.{label} contains a missing index")
@@ -62,8 +62,8 @@ def sparse_arg(
     if indices.size and (indices.min() < 0 or indices.max() > np.iinfo(np.int32).max):
         raise ValueError(f"{name}.indices holds an index outside 0 to 2^31 - 1")
     # A misaligned array is copied here, as the core reads every element in place.
-    indices = np.require(indices, dtype=np.int32, requirements="AC")
+    indices = np.require(indices, dtype=np.int32, requirements=("A", "C"))
     if indptr.size and (indptr.min() < 0 or indptr.max() > np.iinfo(np.int64).max):
         raise ValueError(f"{name}.indptr holds a pointer outside 0 to 2^63 - 1")
-    indptr = np.require(indptr, dtype=np.int64, requirements="AC")
+    indptr = np.require(indptr, dtype=np.int64, requirements=("A", "C"))
     return (fmt, shape[0], shape[1], indptr, indices, data, rows, cols)

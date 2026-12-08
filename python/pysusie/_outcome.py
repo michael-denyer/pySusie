@@ -220,8 +220,8 @@ def _coloc_table(raw: Mapping[str, Any], trait_names: Sequence[str]) -> ColocTab
         return _frozen(np.asarray(values, dtype=object if None in values else np.int64))
 
     return ColocTable(
-        trait1=tuple(None if k is None else trait_names[k] for k in raw["trait1"]),
-        trait2=tuple(None if k is None else trait_names[k] for k in raw["trait2"]),
+        trait1=tuple(None if k is None else trait_names[int(k)] for k in raw["trait1"]),
+        trait2=tuple(None if k is None else trait_names[int(k)] for k in raw["trait2"]),
         l1=effects(raw["l1"]),
         l2=effects(raw["l2"]),
         hit1=tuple(raw["hit1"]),

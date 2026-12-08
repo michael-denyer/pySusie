@@ -11,12 +11,10 @@ from typing import Any
 import numpy as np
 
 from . import _core
+from ._core import IbssModel, SerStatistics
 from ._marshal import _control, _diagnostic, _r_stop, _vector, _whole
 from ._types import SusieFit
 from ._warnings import emit, logger
-
-IbssModel = _core.IbssModel
-SerStatistics = _core.SerStatistics
 
 
 @dataclass(frozen=True)

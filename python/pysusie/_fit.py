@@ -18,7 +18,7 @@ import os
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from functools import wraps
-from typing import Any, ParamSpec
+from typing import Any, ParamSpec, cast
 
 import numpy as np
 
@@ -129,7 +129,7 @@ def _options(args: Mapping[str, Any], entry: str) -> dict[str, Any]:
     """The option dictionary the core reads for ``entry``, from a fit function's arguments."""
     if _core.ARMADILLO_REFUSAL and args.get("unmappable_effects") in ("ash", "ash_filter_archived"):
         raise NotImplementedError(_core.ARMADILLO_REFUSAL)
-    options = {name: args[_PYTHON_NAME.get(name, name)] for name in _OPTION_NAMES[entry]}
+    options = {name: args[_PYTHON_NAME.get(name) or name] for name in _OPTION_NAMES[entry]}
     # A named number is a number to R's checks; only these options keep their names.
     for name in options.keys() - _NAMED_OPTIONS:
         options[name] = _bare(name, options[name])
@@ -185,7 +185,7 @@ def _fit_entry(
 
     signature = inspect.signature(raw)
     result = SusieFit | PreparedSusie if "init_only" in signature.parameters else SusieFit
-    fit.__signature__ = signature.replace(return_annotation=result)
+    cast(Any, fit).__signature__ = signature.replace(return_annotation=result)
     fit.__annotations__ = {**raw.__annotations__, "return": result}
     _LOCI_FITS[fit] = raw
     return fit
@@ -767,10 +767,10 @@ def susie_ser(
 
 def _cores() -> int:
     """The cores this process may run on (respecting CPU affinity / container limits)."""
-    try:
-        return len(os.sched_getaffinity(0))
-    except AttributeError:
-        return os.cpu_count() or 1
+    sched_getaffinity = getattr(os, "sched_getaffinity", None)
+    if sched_getaffinity is not None:
+        return len(sched_getaffinity(0))
+    return os.cpu_count() or 1
 
 
 def fit_loci(

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 import warnings
-from collections.abc import Iterable, Iterator
+from collections.abc import Generator, Iterable
 from contextlib import contextmanager
 from contextvars import ContextVar
 
@@ -48,7 +48,7 @@ def emit(messages: Iterable[Message], *, stacklevel: int = 2) -> None:
 
 
 @contextmanager
-def record() -> Iterator[list[Message]]:
+def record() -> Generator[list[Message], None, None]:
     """Collect the raw messages of every fit in this context, beside their normal emission.
 
     ``susie_parity`` uses it to compare both kinds of message in one ordered list.

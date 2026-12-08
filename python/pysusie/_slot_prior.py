@@ -24,7 +24,9 @@ def _stored(name: str, value: Any) -> tuple[Any, ...] | None:
     except ValueError:  # A ragged list, such as [[1], [2, 3]], which R holds as a list.
         kind = "O"
     if kind in "fiub":
-        return tuple(_floats(name, value))
+        floats = _floats(name, value)
+        assert floats is not None
+        return tuple(floats)
     return tuple(
         float(v)
         if isinstance(v, Decimal)

@@ -27,6 +27,7 @@ plot = [
 [dependency-groups]
 build = ["maturin==1.16.0"]
 test = [
+    "hypothesis>=6",
     "matplotlib>=3.8; python_version >= '3.11'",
     "pillow>=13.0.0; python_version >= '3.11'",
     "pytest>=8",
@@ -34,7 +35,7 @@ test = [
     "pytest-timeout>=2",
     "pytest-xdist>=3",
 ]
-dev = [{ include-group = "build" }, { include-group = "test" }, "ruff==0.17.6"]
+dev = [{ include-group = "build" }, { include-group = "test" }, "ruff==0.17.6", "ty==1.0.0"]
 
 [tool.maturin]
 manifest-path = "crates/susie-py/Cargo.toml"

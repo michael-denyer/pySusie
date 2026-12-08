@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, TextIO
 
@@ -286,7 +286,7 @@ def summary(fit: SusieFit) -> SusieSummary:
     return SusieSummary(vars=vars_, cs=cs)
 
 
-def _format_summary_table(columns: Mapping[str, Sequence[Any]]) -> str:
+def _format_summary_table(columns: Mapping[str, Iterable[Any]]) -> str:
     cells = [[name, *map(str, values)] for name, values in columns.items()]
     widths = [max(map(len, column)) for column in cells]
     return "\n".join(
