@@ -1,4 +1,4 @@
-# susie-rs oracle lock. Regenerate with: oracle/run.sh oracle/manifest.R --write
+# pySusie oracle lock. Regenerate with: oracle/run.sh oracle/manifest.R --write
 # Lines starting with '#' are provenance and are not checked.
 # image_id sha256:608885d274bc28000678d2b0710cc36fa55e11dff9ef56b1fdbb2386a7432af0
 # cpu_flags sse4_1 sse4_2 avx avx2 fma no-avx512f

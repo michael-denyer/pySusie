@@ -10,11 +10,11 @@ import numpy as np
 import pytest
 from conftest import FIT_ARRAYS, FIXTURES, flipped, needs_fits, needs_linux_fixtures, same_bits
 
+import pysusie
 import susie_parity as parity
-import susie_rs
+from pysusie import _fit as fit_module
 from susie_parity import sparse as _parity_sparse
 from susie_parity.sparse import DuckSparse
-from susie_rs import _fit as fit_module
 
 M3 = FIXTURES / "m3"
 CASES = sorted(
@@ -35,7 +35,7 @@ def test_sparse_masked_data_stops_regardless_of_hidden_value(fmt, payload):
     x.data = np.ma.array(x.data, mask=np.arange(x.data.size) == 0)
     x.data.data[0] = payload
     with pytest.raises(ValueError, match="X contains NA") as error:
-        susie_rs.susie(x, [0, 2, 1, 3, -1], L=1, seed=3)
+        pysusie.susie(x, [0, 2, 1, 3, -1], L=1, seed=3)
     assert error.value.r_stop
 
 
@@ -45,7 +45,7 @@ def test_missing_sparse_positions_are_rejected(slot):
     values = getattr(x, slot)
     setattr(x, slot, np.ma.array(values, mask=np.arange(values.size) == 0))
     with pytest.raises(ValueError, match=f"X.{slot} contains a missing index"):
-        susie_rs.susie(x, [0.0, 1.0, 2.0], L=1, seed=3)
+        pysusie.susie(x, [0.0, 1.0, 2.0], L=1, seed=3)
 
 
 @needs_fits
@@ -55,7 +55,7 @@ def test_sparse_sufficient_statistics(fmt):
     if fmt == "csr":
         x = _parity_sparse._csr(*x.shape, x.indptr, x.indices, x.data)
     y = np.array([1.0, 4, -5, 3])
-    stats = susie_rs.compute_suff_stat(x, y)
+    stats = pysusie.compute_suff_stat(x, y)
     # susieR 2.0.0 with Matrix 1.7-4, for the same compressed design.
     assert same_bits(stats.XtX, np.array([[6.0, 3, 1], [3, 6, 8], [1, 8, 18]]))
     assert same_bits(stats.Xty, np.array([-17.0, -10, -6]))
@@ -63,17 +63,17 @@ def test_sparse_sufficient_statistics(fmt):
     assert (stats.n, stats.y_mean, stats.yty) == (4, 0.75, 48.75)
     assert stats.XtX.flags.f_contiguous and not stats.XtX.flags.writeable
     with pytest.raises(ValueError, match="non-conformable arguments") as error:
-        susie_rs.compute_suff_stat(x, y.reshape(-1, 1))
+        pysusie.compute_suff_stat(x, y.reshape(-1, 1))
     assert error.value.r_stop
 
 
 def test_symmetric_sparse_values_follow_matrix_rules():
     x = DuckSparse(np.array([0, 1, 2]), np.array([1, 0]), np.array([np.nan, np.nan]), (2, 2), "csc")
-    assert susie_rs.is_symmetric_matrix(x)
+    assert pysusie.is_symmetric_matrix(x)
     x.data[0] = 0.0
-    assert not susie_rs.is_symmetric_matrix(x)
-    assert susie_rs.is_symmetric_matrix(_csc(np.eye(2)))
-    assert not susie_rs.is_symmetric_matrix(_csc(np.zeros((2, 3))))
+    assert not pysusie.is_symmetric_matrix(x)
+    assert pysusie.is_symmetric_matrix(_csc(np.eye(2)))
+    assert not pysusie.is_symmetric_matrix(_csc(np.zeros((2, 3))))
 
 
 @needs_linux_fixtures
@@ -81,7 +81,7 @@ def test_symmetric_sparse_values_follow_matrix_rules():
 @pytest.mark.parametrize("case", CASES)
 def test_sparse_fixtures_match_the_oracle(case):
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
         report = parity.run_case(M3 / case)
     assert report["passed"], report
 
@@ -93,7 +93,7 @@ def test_sparse_fixtures_match_the_oracle(case):
 @needs_linux_fixtures
 def test_sparse_fails_on_one_flipped_bit(case, field):
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
         report = flipped(M3 / case, field)
     assert not report["passed"]
     assert sum(f["mismatches"] for f in report["fields"]) == 1
@@ -127,8 +127,8 @@ def _csc(dense):
 
 def _fit(X, y, **kw):
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
-        return susie_rs.susie(X, y, L=5, seed=1, **kw)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
+        return pysusie.susie(X, y, L=5, seed=1, **kw)
 
 
 def _same_fit(a, b):
@@ -197,12 +197,12 @@ def test_sparse_refusals_follow_susier():
     # susieR stops with its own message on a sparse X in susie_rss.
     z = np.ones(dense.shape[1])
     with pytest.raises(ValueError, match="X must be a numeric matrix."):
-        susie_rs.susie_rss(z, X=csc, n=dense.shape[0])
+        pysusie.susie_rss(z, X=csc, n=dense.shape[0])
     # It fails by accident on a sparse XtX or R, and densifies for unmappable effects.
     with pytest.raises(NotImplementedError, match="sparse XtX"):
-        susie_rs.susie_ss(csc, z, 1.0, 10)
+        pysusie.susie_ss(csc, z, 1.0, 10)
     with pytest.raises(NotImplementedError, match="sparse R"):
-        susie_rs.susie_rss(z, csc, n=10)
+        pysusie.susie_rss(z, csc, n=10)
     with pytest.raises(NotImplementedError, match="unmappable_effects"):
         _fit(csc, y, unmappable_effects="inf")
     # A constant column whose one-pass sd rounds below zero.
@@ -234,21 +234,21 @@ def test_susie_rss_stops_on_a_sparse_panel(name):
     panel = _TwoDimensional(csc.indptr, csc.indices, csc.data, csc.shape, csc.format)
     panels = {name: [first, panel]}
     with pytest.raises(ValueError, match=f"Each element of {name} list must be a numeric matrix."):
-        susie_rs.susie_rss(np.ones(p), panels.pop("R", None), n=dense.shape[0], **panels)
+        pysusie.susie_rss(np.ones(p), panels.pop("R", None), n=dense.shape[0], **panels)
 
 
 @needs_fits
 def test_the_getters_read_the_fit():
     dense, y = _design(7)
     fit = _fit(_csc(dense), y)
-    assert susie_rs.susie_get_objective(fit) == fit.elbo[-1]
-    assert same_bits(susie_rs.susie_get_objective(fit, last_only=False), fit.elbo)
-    assert susie_rs.susie_get_niter(fit) == fit.niter
-    assert same_bits(susie_rs.susie_get_prior_variance(fit), fit.V)
-    assert susie_rs.susie_get_residual_variance(fit) == fit.sigma2
-    lfsr = susie_rs.susie_get_lfsr(fit)
+    assert pysusie.susie_get_objective(fit) == fit.elbo[-1]
+    assert same_bits(pysusie.susie_get_objective(fit, last_only=False), fit.elbo)
+    assert pysusie.susie_get_niter(fit) == fit.niter
+    assert same_bits(pysusie.susie_get_prior_variance(fit), fit.V)
+    assert pysusie.susie_get_residual_variance(fit) == fit.sigma2
+    lfsr = pysusie.susie_get_lfsr(fit)
     assert lfsr.shape == (fit.alpha.shape[0],)
-    s = susie_rs.summary(fit)
+    s = pysusie.summary(fit)
     assert s.vars["variable_prob"].shape == (dense.shape[1],)
     assert s.cs is None or len(s.cs["cs"]) == len(fit.sets.cs)
 
@@ -267,7 +267,7 @@ def test_the_vignette_fit_from_a_scipy_matrix_matches_the_oracle(monkeypatch):
 
     monkeypatch.setattr(_parity_sparse, "sparse_x", as_scipy)
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
         report = parity.run_case(M3 / "sparse/vignette-default")
     assert report["passed"], report
     assert fit_module.last_handled() == {"X": "borrowed"}

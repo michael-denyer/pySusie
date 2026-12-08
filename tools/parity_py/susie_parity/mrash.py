@@ -8,8 +8,8 @@ from typing import Any
 
 import numpy as np
 
-from susie_rs import _core
-from susie_rs._mrash import (
+from pysusie import _core
+from pysusie._mrash import (
     MrAshFit,
     _refuse_unstable_armadillo,
     absolute_order,

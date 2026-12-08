@@ -15,18 +15,18 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 dump = Path(sys.argv[2])
 rows, cols = (int(line) for line in (dump / "dims.txt").read_text().split())
-logging.getLogger("susie_rs").setLevel(logging.WARNING)
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
+logging.getLogger("pysusie").setLevel(logging.WARNING)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
 X = np.fromfile(dump / "X.f64", dtype="<f8").reshape((rows, cols), order="F")
 y = np.fromfile(dump / "y.f64", dtype="<f8")
 
 
-def fit_once() -> susie_rs.SusieFit:
-    return susie_rs.susie(X, y, L=10, unmappable_effects="ash", max_iter=30)
+def fit_once() -> pysusie.SusieFit:
+    return pysusie.susie(X, y, L=10, unmappable_effects="ash", max_iter=30)
 
 
 fit_once()

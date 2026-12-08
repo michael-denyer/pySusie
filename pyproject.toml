@@ -3,7 +3,7 @@ requires = ["maturin==1.16.0"]
 build-backend = "maturin"
 
 [project]
-name = "susie-rs"
+name = "pySusie-v2"
 version = "0.1.0"
 description = "SuSiE and SuSiE-RSS fine-mapping, a Rust port of susieR 2.0.0 with bit-identical results"
 readme = "README.md"
@@ -29,7 +29,7 @@ dev = [{ include-group = "build" }, { include-group = "test" }, "ruff==0.17.5"]
 [tool.maturin]
 manifest-path = "crates/susie-py/Cargo.toml"
 python-source = "python"
-module-name = "susie_rs._core"
+module-name = "pysusie._core"
 features = ["pyo3/extension-module"]
 locked = true
 
@@ -52,4 +52,4 @@ target-version = "py310"
 line-length = 100
 
 [tool.ruff.lint.isort]
-known-first-party = ["susie_parity", "susie_rs"]
+known-first-party = ["susie_parity", "pysusie"]

@@ -3,7 +3,7 @@
 //!
 //! Keeps the Python ↔ Rust representation seam in one module: real fits returned by the core take
 //! zero-copy / slice fast paths over their aligned NumPy buffers, while hand-built or exotic
-//! inputs (lists, masked arrays, integer arrays, `Named`) fall back to `susie_rs._marshal`.
+//! inputs (lists, masked arrays, integer arrays, `Named`) fall back to `pysusie._marshal`.
 
 use std::borrow::Cow;
 
@@ -21,9 +21,9 @@ use susie_core::rmath::mat::Mat;
 use crate::input::{MatArg, check_aligned, rarg, storage_of};
 use crate::options::Fail;
 
-/// Whether `obj` is an instance of `susie_rs._types.SusieFit`.
+/// Whether `obj` is an instance of `pysusie._types.SusieFit`.
 pub fn is_susie_fit(obj: &Bound<'_, PyAny>) -> PyResult<bool> {
-    let cls = obj.py().import("susie_rs._types")?.getattr("SusieFit")?;
+    let cls = obj.py().import("pysusie._types")?.getattr("SusieFit")?;
     obj.is_instance(&cls)
 }
 
@@ -39,12 +39,9 @@ pub fn require_susie_fit(obj: &Bound<'_, PyAny>) -> PyResult<()> {
     }
 }
 
-/// Whether `obj` is an instance of `susie_rs._types.CredibleSets`.
+/// Whether `obj` is an instance of `pysusie._types.CredibleSets`.
 fn is_credible_sets(obj: &Bound<'_, PyAny>) -> PyResult<bool> {
-    let cls = obj
-        .py()
-        .import("susie_rs._types")?
-        .getattr("CredibleSets")?;
+    let cls = obj.py().import("pysusie._types")?.getattr("CredibleSets")?;
     obj.is_instance(&cls)
 }
 
@@ -148,7 +145,7 @@ fn numeric_vector<'py>(
     if let Some(a) = plain_f64_vector(obj) {
         return Ok(a);
     }
-    let marshal = obj.py().import("susie_rs._marshal")?;
+    let marshal = obj.py().import("pysusie._marshal")?;
     let (arr, _names): (Bound<'py, PyAny>, Option<Vec<String>>) =
         marshal.call_method1("_vector", (name, obj))?.extract()?;
     let a: PyReadonlyArray1<'py, f64> = arr.extract()?;
@@ -158,7 +155,7 @@ fn numeric_vector<'py>(
 
 fn credible_set_values<'py>(obj: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
     obj.py()
-        .import("susie_rs._marshal")?
+        .import("pysusie._marshal")?
         .call_method1("_credible_set_values", (obj,))
 }
 
@@ -315,7 +312,7 @@ fn extract_given_f64s(
         }));
     }
     let py = value.py();
-    let marshal = py.import("susie_rs._marshal")?;
+    let marshal = py.import("pysusie._marshal")?;
     let unwrapped = marshal.call_method1("_unwrap", (&value,))?.get_item(0)?;
     let storage_str: String = marshal.call_method1("_storage", (&unwrapped,))?.extract()?;
     let storage = storage_of(name, Some(&storage_str))?;
@@ -348,11 +345,11 @@ fn extract_optional_floats(
     {
         return Ok(Some(slice.to_vec()));
     }
-    let marshal = value.py().import("susie_rs._marshal")?;
+    let marshal = value.py().import("pysusie._marshal")?;
     marshal.call_method1("_floats", (name, &value))?.extract()
 }
 
-/// Keys expected on `R_finite_diagnostics["ser_model"]` produced by `susie_rs`.
+/// Keys expected on `R_finite_diagnostics["ser_model"]` produced by `pysusie`.
 const SER_MODEL_KEYS: &[&str] = &[
     "alpha",
     "mu",
@@ -405,7 +402,7 @@ fn extract_row_f64(obj: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
 fn extract_carried_ser_model(obj: &Bound<'_, PyAny>) -> PyResult<SerModel> {
     let invalid = || {
         PyTypeError::new_err(
-            "R_finite_diagnostics['ser_model'] must be the ser_model of a fit susie_rs returned",
+            "R_finite_diagnostics['ser_model'] must be the ser_model of a fit pysusie returned",
         )
     };
     let Ok(map) = obj.cast::<PyMapping>() else {

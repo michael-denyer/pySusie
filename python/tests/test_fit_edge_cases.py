@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from conftest import assert_same_fit, needs_fits
 
-import susie_rs as sr
-from susie_rs._warnings import record
+import pysusie as sr
+from pysusie._warnings import record
 
 pytestmark = needs_fits
 X = np.array([[1, 3], [2, 0], [4, -3], [5, 0.4], [2, 0.5], [3, 1]])

@@ -41,8 +41,8 @@ set -u
 set -o pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd) || exit 1
-container=${SUSIE_RS_CONTAINER:-susie-rs-x86-$(basename "$root")}
-export SUSIE_RS_CONTAINER=$container
+container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
+export PYSUSIE_CONTAINER=$container
 if [ $# -lt 2 ]; then
   echo "usage: oracle/python/lanes.sh <corpus-dir> <report-dir> [step ...]" >&2
   exit 2
@@ -55,7 +55,7 @@ shift 2
 mkdir -p "$report_dir" || exit 1
 
 python=/lanes-py/venv/bin/python
-# Runs from /tmp, so `susie_rs` is the installed wheel and never the source tree.
+# Runs from /tmp, so `pysusie` is the installed wheel and never the source tree.
 in_container() {
   docker exec -i -w /tmp -e PYTHONPATH=/src/tools/parity_py \
     -e SUSIE_PARITY_BIN=/lanes-py/bin/parity "$container" "$@"

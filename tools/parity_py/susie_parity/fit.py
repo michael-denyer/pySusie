@@ -10,17 +10,17 @@ from typing import Any
 
 import numpy as np
 
-from susie_rs import _codec
-from susie_rs._fit import susie_init_coef
-from susie_rs._ld import LD, estimate_s_rss, kriging_rss
-from susie_rs._stats import (
+from pysusie import _codec
+from pysusie._fit import susie_init_coef
+from pysusie._ld import LD, estimate_s_rss, kriging_rss
+from pysusie._stats import (
     calc_z,
     compute_marginal_bhat_shat,
     compute_suff_stat,
     is_symmetric_matrix,
     univariate_regression,
 )
-from susie_rs._types import Named, SusieFit
+from pysusie._types import Named, SusieFit
 
 from .golden import _NA_INTEGER, NotExposed, _leaf, _sets_node, _Writer
 from .sparse import sparse_x

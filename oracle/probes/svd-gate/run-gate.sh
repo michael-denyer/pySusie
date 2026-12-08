@@ -17,8 +17,8 @@ set -o pipefail
 
 root=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 here=oracle/probes/svd-gate
-container=${SUSIE_RS_CONTAINER:-susie-rs-x86-$(basename "$root")}
-export SUSIE_RS_CONTAINER=$container
+container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
+export PYSUSIE_CONTAINER=$container
 dumps=/svd-gate
 
 # Starts the container if needed and copies the checkout to /src.

@@ -5,7 +5,7 @@ use susie_lint::license_notice::check;
 
 const LICENSE: &str =
     "                    GNU GENERAL PUBLIC LICENSE\n                       Version 2, June 1991\n";
-const NOTICE: &str = "susie-rs is licensed under the GPL.\n\nCopyright (c) 2017-2022, Gao Wang, Peter Carbonetto, Yuxin Zou, Kaiqian Zhang, Matthew Stephens\n";
+const NOTICE: &str = "pySusie is licensed under the GPL.\n\nCopyright (c) 2017-2022, Gao Wang, Peter Carbonetto, Yuxin Zou, Kaiqian Zhang, Matthew Stephens\n";
 
 #[test]
 fn passes_with_the_gpl_text_and_susier_s_copyright_line() {
@@ -44,7 +44,7 @@ fn fires_when_notice_is_missing() {
 fn fires_when_notice_drops_the_copyright_line() {
     let tree = Tree::new()
         .file("LICENSE", LICENSE)
-        .file("NOTICE", "susie-rs is licensed under the GPL.\n");
+        .file("NOTICE", "pySusie is licensed under the GPL.\n");
     assert_eq!(paths(&check(&tree.repo())), vec!["NOTICE"]);
 }
 

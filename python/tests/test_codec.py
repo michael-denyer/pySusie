@@ -8,8 +8,8 @@ import tracemalloc
 import numpy as np
 import pytest
 
-import susie_rs
-from susie_rs import _codec
+import pysusie
+from pysusie import _codec
 
 
 @pytest.mark.parametrize(("index", "number"), [(None, 0), (0, 1), (11, 12)])
@@ -28,15 +28,15 @@ def null_column_fit():
     rng = np.random.default_rng(7)
     x = rng.normal(size=(80, 12))
     y = x @ np.r_[1.5, 0, 0, -1.0, np.zeros(8)] + rng.normal(size=80)
-    return susie_rs.susie(x, y, L=3, null_weight=0.1)
+    return pysusie.susie(x, y, L=3, null_weight=0.1)
 
 
 def test_null_column_fit_getters_preserve_null_index_and_sets(null_column_fit):
     assert null_column_fit.null_index == 12
-    pip = susie_rs.susie_get_pip(null_column_fit)
+    pip = pysusie.susie_get_pip(null_column_fit)
     assert pip.shape == (12,)
     np.testing.assert_array_equal(pip, null_column_fit.pip)
-    pruned = susie_rs.susie_get_pip(null_column_fit, prune_by_cs=True)
+    pruned = pysusie.susie_get_pip(null_column_fit, prune_by_cs=True)
     assert pruned.shape == (12,)
     assert null_column_fit.sets.cs_index is not None
     assert not null_column_fit.sets.cs_index.flags.writeable
@@ -48,17 +48,17 @@ def test_null_column_fit_getters_preserve_null_index_and_sets(null_column_fit):
 @pytest.mark.parametrize(
     "getter",
     [
-        susie_rs.susie_get_objective,
-        susie_rs.coef,
-        susie_rs.susie_get_pip,
-        lambda fit: susie_rs.predict(fit, type="coef"),
-        lambda fit: susie_rs.predict(fit, [[0, 1]]),
+        pysusie.susie_get_objective,
+        pysusie.coef,
+        pysusie.susie_get_pip,
+        lambda fit: pysusie.predict(fit, type="coef"),
+        lambda fit: pysusie.predict(fit, [[0, 1]]),
     ],
 )
 def test_getters_do_not_copy_unneeded_fitted_values(getter):
     rng = np.random.default_rng(43)
     x = rng.normal(size=(20_000, 2))
-    fit = susie_rs.susie(x, x[:, 0] + rng.normal(size=len(x)), L=1, seed=43)
+    fit = pysusie.susie(x, x[:, 0] + rng.normal(size=len(x)), L=1, seed=43)
     expected = getter(dataclasses.replace(fit, fitted=None))
     tracing = tracemalloc.is_tracing()
     tracemalloc.start()
@@ -77,13 +77,13 @@ def test_getters_do_not_copy_unneeded_fitted_values(getter):
 def test_a_negative_null_index_is_refused(null_column_fit):
     fit = dataclasses.replace(null_column_fit, null_index=-1)
     with pytest.raises(ValueError, match="must not be negative"):
-        susie_rs.susie_get_pip(fit)
+        pysusie.susie_get_pip(fit)
     with pytest.raises(ValueError, match="must not be negative"):
-        susie_rs.susie_get_cs_attainable(fit)
+        pysusie.susie_get_cs_attainable(fit)
 
 
 def test_fit_sets_round_trip_through_public_summary_and_pip(null_column_fit):
-    summary = susie_rs.summary(null_column_fit)
+    summary = pysusie.summary(null_column_fit)
     assert summary.cs is not None
     np.testing.assert_array_equal(summary.cs["cs"], null_column_fit.sets.cs_index)
     assert [v.tolist() for v in summary.cs["variable"]] == [
@@ -92,18 +92,18 @@ def test_fit_sets_round_trip_through_public_summary_and_pip(null_column_fit):
 
 
 def test_predict_without_new_data_returns_owned_fitted_values(null_column_fit):
-    prediction = susie_rs.predict(null_column_fit, type="resp")
+    prediction = pysusie.predict(null_column_fit, type="resp")
     np.testing.assert_array_equal(prediction, null_column_fit.fitted)
     assert not prediction.flags.writeable
     assert not np.shares_memory(prediction, null_column_fit.fitted)
-    assert susie_rs.predict(dataclasses.replace(null_column_fit, fitted=None)) is None
+    assert pysusie.predict(dataclasses.replace(null_column_fit, fitted=None)) is None
 
 
 def _hand_built_fit(fitted):
     """A fit made without fitting, as a pickle from another platform arrives."""
     p = 3
     zeros = np.zeros((1, p))
-    return susie_rs.SusieFit(
+    return pysusie.SusieFit(
         alpha=np.full((1, p), 1 / p),
         mu=zeros,
         mu2=zeros,
@@ -123,7 +123,7 @@ def _hand_built_fit(fitted):
         X_column_scale_factors=None,
         intercept=0.0,
         fitted=fitted,
-        sets=susie_rs.CredibleSets(
+        sets=pysusie.CredibleSets(
             None, None, None, None, 0.95, ("min.abs.corr", "mean.abs.corr", "median.abs.corr")
         ),
         pip=np.zeros(p),
@@ -136,7 +136,7 @@ def _hand_built_fit(fitted):
 
 def test_predict_without_new_data_returns_fitted_on_every_platform():
     fitted = np.array([0.5, -1.0, 2.0])
-    np.testing.assert_array_equal(susie_rs.predict(_hand_built_fit(fitted)), fitted)
+    np.testing.assert_array_equal(pysusie.predict(_hand_built_fit(fitted)), fitted)
 
 
 @pytest.mark.parametrize(
@@ -147,14 +147,14 @@ def test_predict_without_new_data_returns_fitted_on_every_platform():
     ],
 )
 def test_predict_marshals_noncontiguous_or_masked_fitted_values(fitted, expected):
-    np.testing.assert_array_equal(susie_rs.predict(_hand_built_fit(fitted)), expected)
+    np.testing.assert_array_equal(pysusie.predict(_hand_built_fit(fitted)), expected)
 
 
 def test_posterior_mean_respects_masked_effects():
     fit = _hand_built_fit(None)
     mu = np.ma.array([[1.0, 2.0, 3.0]], mask=[[True, False, False]])
     masked_fit = dataclasses.replace(fit, mu=mu)
-    np.testing.assert_array_equal(susie_rs.susie_get_posterior_mean(masked_fit), [np.nan, 2 / 3, 1])
+    np.testing.assert_array_equal(pysusie.susie_get_posterior_mean(masked_fit), [np.nan, 2 / 3, 1])
 
 
 @pytest.mark.parametrize(
@@ -174,7 +174,7 @@ def test_credible_set_shapes_raise_python_errors(overrides, field):
         **({"cs": (np.array([0]),), "cs_index": np.array([0]), "coverage": np.ones(1)} | overrides),
     )
     with pytest.raises(ValueError, match=field):
-        susie_rs.susie_get_pip(dataclasses.replace(fit, sets=sets), prune_by_cs=True)
+        pysusie.susie_get_pip(dataclasses.replace(fit, sets=sets), prune_by_cs=True)
 
 
 def test_summary_respects_masked_purity(null_column_fit):
@@ -182,7 +182,7 @@ def test_summary_respects_masked_purity(null_column_fit):
     purity = np.ma.array(sets.purity, mask=False)
     purity[:, :2] = np.ma.masked
     fit = dataclasses.replace(null_column_fit, sets=dataclasses.replace(sets, purity=purity))
-    summary = susie_rs.summary(fit)
+    summary = pysusie.summary(fit)
     assert np.isnan(summary.cs["cs_min_r2"]).all()
     assert np.isnan(summary.cs["cs_avg_r2"]).all()
 
@@ -192,8 +192,8 @@ def test_summary_accepts_object_arrays_of_credible_set_numbers(null_column_fit):
     converted = dataclasses.replace(
         sets, purity=sets.purity.astype(object), coverage=sets.coverage.astype(object)
     )
-    actual = susie_rs.summary(dataclasses.replace(null_column_fit, sets=converted)).cs
-    expected = susie_rs.summary(null_column_fit).cs
+    actual = pysusie.summary(dataclasses.replace(null_column_fit, sets=converted)).cs
+    expected = pysusie.summary(null_column_fit).cs
     np.testing.assert_array_equal(actual["cs_min_r2"], expected["cs_min_r2"])
     np.testing.assert_array_equal(actual["cs_avg_r2"], expected["cs_avg_r2"])
 
@@ -209,18 +209,18 @@ def test_getters_reject_masked_credible_set_indices(null_column_fit, field):
     )
     sets = dataclasses.replace(sets, **{field: masked})
     with pytest.raises((TypeError, ValueError)):
-        susie_rs.susie_get_pip(dataclasses.replace(fit, sets=sets), prune_by_cs=True)
+        pysusie.susie_get_pip(dataclasses.replace(fit, sets=sets), prune_by_cs=True)
 
 
 def test_only_predict_without_new_data_reads_fitted(null_column_fit):
     odd = dataclasses.replace(null_column_fit, fitted=null_column_fit.fitted.reshape(-1, 1))
     newx = np.zeros((1, null_column_fit.alpha.shape[1]))
-    np.testing.assert_array_equal(susie_rs.coef(odd), susie_rs.coef(null_column_fit))
+    np.testing.assert_array_equal(pysusie.coef(odd), pysusie.coef(null_column_fit))
     np.testing.assert_array_equal(
-        susie_rs.susie_get_pip(odd), susie_rs.susie_get_pip(null_column_fit)
+        pysusie.susie_get_pip(odd), pysusie.susie_get_pip(null_column_fit)
     )
     np.testing.assert_array_equal(
-        susie_rs.predict(odd, newx), susie_rs.predict(null_column_fit, newx)
+        pysusie.predict(odd, newx), pysusie.predict(null_column_fit, newx)
     )
     with pytest.raises(ValueError, match="fitted must be a 1-D array"):
-        susie_rs.predict(odd)
+        pysusie.predict(odd)

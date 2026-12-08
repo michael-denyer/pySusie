@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from conftest import needs_fits
 
-import susie_rs as sr
+import pysusie as sr
 
 
 @pytest.fixture
@@ -246,7 +246,7 @@ def test_block_ascent_rolls_back_mutation_and_reports_decrease(caplog):
         candidate["elbo"][0] -= 2
         return {"model": candidate}
 
-    with caplog.at_level("INFO", logger="susie_rs"):
+    with caplog.at_level("INFO", logger="pysusie"):
         result = sr.block_coordinate_ascent(initial, None, reject, verbose=True)
     np.testing.assert_array_equal(result["elbo"], [5])
     np.testing.assert_array_equal(initial["elbo"], [5])

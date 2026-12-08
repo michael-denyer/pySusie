@@ -112,7 +112,7 @@ for (slice in slices) {
 }
 
 lock <- c(
-  "# susie-rs corpus lock. Regenerate with: oracle/run.sh oracle/gen_corpus.R m1 m2a m2b m3, then copy",
+  "# pySusie corpus lock. Regenerate with: oracle/run.sh oracle/gen_corpus.R m1 m2a m2b m3, then copy",
   "# out/corpus.lock and out/corpus-lock/ over oracle/corpus.lock and oracle/corpus-lock/.",
   "# Lines starting with '#' are provenance and are not checked.",
   paste("# image_id", Sys.getenv("SUSIE_ORACLE_IMAGE_ID", "unknown (not passed by oracle/run.sh)")),

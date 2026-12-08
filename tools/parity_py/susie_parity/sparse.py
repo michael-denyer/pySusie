@@ -13,8 +13,8 @@ from typing import Any
 
 import numpy as np
 
-from susie_rs._fit import susie, susie_auto
-from susie_rs._types import Named, SusieFit
+from pysusie._fit import susie, susie_auto
+from pysusie._types import Named, SusieFit
 
 # The arguments of the oracle's sparse_x().
 SLOTS = ("X_i", "X_p", "X_x", "X_dim", "X_class", "X_rownames", "X_colnames")

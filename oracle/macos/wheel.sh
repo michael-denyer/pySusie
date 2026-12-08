@@ -26,14 +26,14 @@ fi
 . "$root/oracle/macos/build-env.sh" || exit 1
 
 (cd "$root" && uv build --offline --wheel --out-dir "$dist" ${features[@]+"${features[@]}"}) >&2 || exit 1
-wheel=$(find "$dist" -name 'susie_rs-*-macosx_*_arm64.whl' -newer "$root/pyproject.toml" | sort | tail -n 1)
+wheel=$(find "$dist" -name 'pysusie_v2-*-macosx_*_arm64.whl' -newer "$root/pyproject.toml" | sort | tail -n 1)
 [ -n "$wheel" ] || { echo "wheel.sh: no macOS arm64 wheel in $dist" >&2; exit 1; }
 uv venv --offline --python "$(cat "$root/.python-version")" "$venv" >&2 || exit 1
 VIRTUAL_ENV="$venv" uv pip install --offline "$wheel" pytest pytest-randomly pytest-timeout \
   pytest-xdist 'matplotlib>=3.8' >&2 || exit 1
 "$venv/bin/python" -c '
 import sys
-from susie_rs import _core
+from pysusie import _core
 assert _core.TIER_A_PLATFORM
 assert hasattr(_core, "parity_compare") == (sys.argv[1] == "--parity"), "wrong wheel build"
 ' "${3:-}" || exit 1

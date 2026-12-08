@@ -106,7 +106,7 @@ oracle_checked_lines <- function() {
 
 oracle_lock_text <- function(checked) {
   image_id <- Sys.getenv("SUSIE_ORACLE_IMAGE_ID", "unknown (not passed by oracle/run.sh)")
-  c("# susie-rs oracle lock. Regenerate with: oracle/run.sh oracle/manifest.R --write",
+  c("# pySusie oracle lock. Regenerate with: oracle/run.sh oracle/manifest.R --write",
     "# Lines starting with '#' are provenance and are not checked.",
     paste("# image_id", image_id),
     paste("# cpu_flags", oracle_cpu_flags()),

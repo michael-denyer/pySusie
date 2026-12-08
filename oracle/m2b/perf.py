@@ -15,18 +15,18 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 dump = Path(sys.argv[1])
 z = np.fromfile(dump / "z.f64", dtype="<f8")
 n = int((dump / "n.txt").read_text())
 R = np.fromfile(dump / "R.f64", dtype="<f8").reshape((z.size, z.size), order="F")
-logging.getLogger("susie_rs").setLevel(logging.WARNING)
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
+logging.getLogger("pysusie").setLevel(logging.WARNING)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
 
 
-def fit_once() -> susie_rs.SusieFit:
-    return susie_rs.susie_rss_lambda(z, R, n, lambda_="estimate", L=10)
+def fit_once() -> pysusie.SusieFit:
+    return pysusie.susie_rss_lambda(z, R, n, lambda_="estimate", L=10)
 
 
 fit_once()
@@ -34,7 +34,7 @@ start = time.perf_counter()
 fit = fit_once()
 elapsed = time.perf_counter() - start
 start = time.perf_counter()
-eigen = susie_rs.LD(R).eigen
+eigen = pysusie.LD(R).eigen
 eigen_elapsed = time.perf_counter() - start
 status = Path("/proc/self/status").read_text().splitlines()
 peak_kb = next(int(line.split()[1]) for line in status if line.startswith("VmHWM:"))

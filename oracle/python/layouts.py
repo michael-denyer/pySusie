@@ -28,9 +28,9 @@ from pathlib import Path
 
 import numpy as np
 
+import pysusie
 import susie_parity as parity
-import susie_rs
-from susie_rs import _fit
+from pysusie import _fit
 
 SLICES = ("rss-datasets", "rss-lowrank", "rss-inputs", "ss-datasets", "ind-datasets")
 MIB = 1 << 20
@@ -135,7 +135,7 @@ def float32_cases(corpus: Path) -> dict:
     return {"layout": "float32", "cases": cases, "matched": matched, "failed": failed}
 
 
-def digest(fit: susie_rs.SusieFit) -> tuple:
+def digest(fit: pysusie.SusieFit) -> tuple:
     """Every number of a fit, by bit pattern."""
     parts = []
     for field in ("alpha", "mu", "mu2", "V", "KL", "lbf", "lbf_variable", "pi", "elbo", "pip",
@@ -200,7 +200,7 @@ def probe(dump: Path, scenario: str) -> dict:
     sampler.start()
     try:
         with np.errstate(all="ignore"):
-            fit = susie_rs.susie_rss(z, R, n, L=10, seed=1)
+            fit = pysusie.susie_rss(z, R, n, L=10, seed=1)
     finally:
         done.set()
         sampler.join()

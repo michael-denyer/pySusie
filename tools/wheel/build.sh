@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the susie-rs sdist and manylinux_2_28 x86_64 wheel in the pinned manylinux image.
+# Build the pySusie sdist and manylinux_2_28 x86_64 wheel in the pinned manylinux image.
 #
 #   tools/wheel/build.sh
 #
@@ -20,7 +20,7 @@ trap 'rm -r "$stage"' EXIT
   cd "$root"
   git ls-files --cached --others --exclude-standard -- \
     pyproject.toml README.md LICENSE NOTICE licenses rust-toolchain.toml Cargo.toml Cargo.lock crates \
-    python/susie_rs \
+    python/pysusie \
     tools/wheel/build-in-container.sh tools/wheel/check_artifacts.py tools/wheel/check-links.sh \
     | COPYFILE_DISABLE=1 tar --no-xattrs -cf - -T -
 ) | tar -xf - -C "$stage"

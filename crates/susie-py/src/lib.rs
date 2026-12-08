@@ -1,4 +1,4 @@
-//! The `susie_rs._core` extension module: `susie`, `susie_ss`, `susie_rss`, `susie_ser`,
+//! The `pysusie._core` extension module: `susie`, `susie_ss`, `susie_rss`, `susie_ser`,
 //! `susie_auto`, `susie_trendfilter`, `susie_init_coef`, and the univariate/sufficient-statistics
 //! helpers over `susie-core`.
 //!
@@ -9,7 +9,7 @@
 //! as a status too, without messages, and never unwinds into the interpreter.
 //!
 //! A borrowed array is read without the lock, so the caller must not write to it from another
-//! thread during the fit; `susie_rs` documents that.
+//! thread during the fit; `pysusie` documents that.
 
 #[macro_use]
 mod bridge;

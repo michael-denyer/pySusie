@@ -1,6 +1,6 @@
 [package]
 name = "susie-py"
-description = "Python bindings for susie-rs, built as the susie_rs._core extension module"
+description = "Python bindings for pySusie, built as the pysusie._core extension module"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

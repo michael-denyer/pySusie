@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 from susie_parity.sparse import DuckSparse
 
 dump, route = Path(sys.argv[1]), sys.argv[2]
@@ -31,12 +31,12 @@ else:
     X = np.zeros((n, p), order="F")
     for j in range(p):
         X[indices[indptr[j] : indptr[j + 1]], j] = data[indptr[j] : indptr[j + 1]]
-logging.getLogger("susie_rs").setLevel(logging.WARNING)
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
+logging.getLogger("pysusie").setLevel(logging.WARNING)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
 
 
 def fit_once():
-    return susie_rs.susie(X, y, seed=1)
+    return pysusie.susie(X, y, seed=1)
 
 
 fit_once()

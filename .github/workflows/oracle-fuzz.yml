@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      SUSIE_RS_MEMORY: 5g
+      PYSUSIE_MEMORY: 5g
       SEED_INPUT: ${{ inputs.seed }}
       COUNT_INPUT: ${{ inputs.count }}
     steps:

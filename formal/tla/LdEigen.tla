@@ -6,7 +6,7 @@
    Source read at 344c0e28.
 
    The model follows:
-   - python/susie_rs/_ld.py:18-100, class `LD`:
+   - python/pysusie/_ld.py:18-100, class `LD`:
      - `__init__` (40-54) sets `_supplied` and `_eigen`, which holds the
        decomposition the caller supplied, as `tools/parity_py/susie_parity/golden.py` does with
        `LD(matrix, eigen=eigen)`, or None, and creates `_eigen_lock =
@@ -30,7 +30,7 @@
      `tools/parity_py/susie_parity/`, on an LD of its own. `fit_loci` in `_fit.py`
      runs `_susie_rss_raw` for its loci on a ThreadPoolExecutor, so loci that
      share one LD read it from several threads at once. No caller in
-     python/susie_rs reads `computed`; it is public API.
+     python/pysusie reads `computed`; it is public API.
      `_ld` returns before reading `eigen` when the call reads no
      decomposition, or when the decomposition was supplied and the function
      never reads one (119, `_susie_rss_lambda_raw`). `_supplied` is set once,
@@ -142,7 +142,7 @@
      (397-399 never call `_frozen`), and `_vector` and `_matrix` keep a
      caller's numpy array without copying it when its dtype, layout and
      alignment already suit them (_fit.py:530-551, 653-659;
-     python/susie_rs/_arrays.py:8-15). For them, as for the matrix, the
+     python/pysusie/_arrays.py:8-15). For them, as for the matrix, the
      guarantee rests with the caller.
    - Ghost variables, read only by the properties: `nid` numbers the
      attempts, `ran` holds each object's attempts, `failed` the attempts

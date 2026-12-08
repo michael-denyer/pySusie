@@ -15,7 +15,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 wheel_dir=${2:-${SUSIE_WHEEL_OUT:-$root/out/wheels}}
 
 shopt -s nullglob
-wheels=("$wheel_dir"/susie_rs-*.whl)
+wheels=("$wheel_dir"/pysusie_v2-*.whl)
 shopt -u nullglob
 if [ ${#wheels[@]} -ne 1 ]; then
   echo "test-wheel.sh: expected one wheel in $wheel_dir, found ${#wheels[@]}" >&2
@@ -34,9 +34,9 @@ py="$work/venv/bin/python"
 uv pip install --python "$py" --require-hashes --only-binary :all: -r "$work/test-requirements.txt"
 uv pip install --python "$py" --no-deps "$wheel"
 
-# Run from $work so Python imports the installed wheel and never the checkout's python/susie_rs.
+# Run from $work so Python imports the installed wheel and never the checkout's python/pysusie.
 so=$(cd "$work" && "$py" -c '
-import os, sys, numpy, susie_rs._core as core
+import os, sys, numpy, pysusie._core as core
 from importlib.metadata import version
 venv = os.path.realpath(sys.prefix)
 ext = os.path.realpath(core.__file__)
@@ -46,7 +46,7 @@ assert not any(hasattr(core, name) for name in (
     "_panic_probe", "_max_threads", "_default_options_differ", "parity_compare", "r_kinds",
     "_arma_reset", "_arma_random_order",
 )), "a parity-only probe leaked into the release wheel"
-print("python", sys.version.split()[0], "numpy", numpy.__version__, "susie_rs", version("susie-rs"), file=sys.stderr)
+print("python", sys.version.split()[0], "numpy", numpy.__version__, "pySusie-v2", version("pySusie-v2"), file=sys.stderr)
 print("extension", ext, file=sys.stderr)
 print(ext)
 ')

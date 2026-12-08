@@ -1,6 +1,6 @@
 # Divergences from susieR 2.0.0
 
-`susie-rs` aims for bit-identical outputs against the pinned R 4.5.2 / susieR 2.0.0 oracle on
+`pySusie` aims for bit-identical outputs against the pinned R 4.5.2 / susieR 2.0.0 oracle on
 x86_64 Linux and macOS arm64. This document lists the features and their test coverage, Python
 interface differences, platform limits, and inputs the port refuses or handles differently.
 

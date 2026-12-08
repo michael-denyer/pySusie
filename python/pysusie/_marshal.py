@@ -1,4 +1,4 @@
-"""Canonical boundary marshalling between Python/NumPy/pandas objects and ``susie_rs._core``.
+"""Canonical boundary marshalling between Python/NumPy/pandas objects and ``pysusie._core``.
 
 Nothing here computes: arrays are borrowed in place when already Fortran-ordered float64, or
 copied once otherwise.
@@ -52,7 +52,7 @@ _NAMES_DROPPED = frozenset(
 )
 
 _local = threading.local()
-_raw_sink: ContextVar[dict[str, Any] | None] = ContextVar("susie_rs_raw_sink", default=None)
+_raw_sink: ContextVar[dict[str, Any] | None] = ContextVar("pysusie_raw_sink", default=None)
 
 
 @contextmanager

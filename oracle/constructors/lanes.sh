@@ -13,8 +13,8 @@ set -o pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd) || exit 1
 # One container per checkout: oracle/kernels/test-linux.sh replaces the container's /src, so two
 # checkouts sharing one container test each other's code.
-container=${SUSIE_RS_CONTAINER:-susie-rs-x86-$(basename "$root")}
-export SUSIE_RS_CONTAINER=$container
+container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
+export PYSUSIE_CONTAINER=$container
 corpus=${SUSIE_CTOR_CORPUS:-$root/corpus/constructors}
 if [ $# -lt 1 ]; then
   echo "usage: oracle/constructors/lanes.sh <report-dir> [slice ...]" >&2

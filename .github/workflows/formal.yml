@@ -13,14 +13,14 @@ on:
       - "formal/**"
       - "crates/susie-core/**"
       - "crates/susie-py/**"
-      - "python/susie_rs/**"
+      - "python/pysusie/**"
       - ".github/workflows/formal.yml"
   pull_request:
     paths:
       - "formal/**"
       - "crates/susie-core/**"
       - "crates/susie-py/**"
-      - "python/susie_rs/**"
+      - "python/pysusie/**"
       - ".github/workflows/formal.yml"
   workflow_dispatch:
 

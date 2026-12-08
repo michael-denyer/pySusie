@@ -31,10 +31,10 @@ def check_wheel(path):
     for name in LICENSE_FILES:
         if not any(n.endswith(f".dist-info/licenses/{name}") for n in names):
             problems.append(f"{path.name}: no .dist-info/licenses/{name}")
-    if not any(n.startswith("susie_rs/_core.") and n.endswith(".so") for n in names):
-        problems.append(f"{path.name}: no susie_rs/_core extension module")
+    if not any(n.startswith("pysusie/_core.") and n.endswith(".so") for n in names):
+        problems.append(f"{path.name}: no pysusie/_core extension module")
     for name in names:
-        if name.startswith(("susie_rs/_parity", "susie_rs/parity.py", "susie_parity/")):
+        if name.startswith(("pysusie/_parity", "pysusie/parity.py", "susie_parity/")):
             problems.append(f"{path.name}: includes development tooling {name}")
     return names, problems
 

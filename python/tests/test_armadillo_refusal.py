@@ -8,8 +8,8 @@ import platform
 import pytest
 from conftest import make_locus
 
-import susie_rs
-from susie_rs import _core
+import pysusie
+from pysusie import _core
 
 MACOS_ARM64 = (platform.system(), platform.machine()) == ("Darwin", "arm64")
 needs_macos_arm64 = pytest.mark.skipif(not MACOS_ARM64, reason="the macOS arm64 refusal")
@@ -28,20 +28,20 @@ def test_only_macos_arm64_refuses_the_armadillo_code():
 @needs_macos_arm64
 def test_mr_ash_and_mr_ash_rss_refuse_before_reading_input():
     with pytest.raises(NotImplementedError, match="Apple clang") as refused:
-        susie_rs.mr_ash(NOT_AN_ARRAY, NOT_AN_ARRAY)
+        pysusie.mr_ash(NOT_AN_ARRAY, NOT_AN_ARRAY)
     assert str(refused.value) == _core.ARMADILLO_REFUSAL
     with pytest.raises(NotImplementedError, match="Apple clang"):
-        susie_rs.mr_ash_rss(
+        pysusie.mr_ash_rss(
             NOT_AN_ARRAY, NOT_AN_ARRAY, NOT_AN_ARRAY, 1.0, 100.0, NOT_AN_ARRAY, NOT_AN_ARRAY
         )
 
 
 FITS = {
-    "susie": lambda u: susie_rs.susie(NOT_AN_ARRAY, NOT_AN_ARRAY, unmappable_effects=u),
-    "susie_ss": lambda u: susie_rs.susie_ss(
+    "susie": lambda u: pysusie.susie(NOT_AN_ARRAY, NOT_AN_ARRAY, unmappable_effects=u),
+    "susie_ss": lambda u: pysusie.susie_ss(
         NOT_AN_ARRAY, NOT_AN_ARRAY, 1.0, 10, unmappable_effects=u
     ),
-    "susie_rss": lambda u: susie_rs.susie_rss(
+    "susie_rss": lambda u: pysusie.susie_rss(
         z=NOT_AN_ARRAY, R=NOT_AN_ARRAY, n=10, unmappable_effects=u
     ),
 }
@@ -58,5 +58,5 @@ def test_susie_ash_refuses_before_reading_input(fit, unmappable):
 @needs_macos_arm64
 def test_susie_without_ash_still_fits_on_macos_arm64():
     locus = make_locus(3)
-    fit = susie_rs.susie(locus.X, locus.y, L=3)
+    fit = pysusie.susie(locus.X, locus.y, L=3)
     assert fit.alpha.shape == (3, locus.X.shape[1])

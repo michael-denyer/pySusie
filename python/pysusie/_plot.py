@@ -39,7 +39,8 @@ def _new_figure(**kwargs):
         if error.name != "matplotlib":
             raise
         raise ImportError(
-            "Plotting requires the 'plot' extra: pip install 'susie-rs[plot]'"
+            "Plotting requires the 'plot' extra. Append '[plot]' to the pySusie wheel path "
+            "when installing."
         ) from error
     return Figure(**kwargs)
 

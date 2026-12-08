@@ -8,11 +8,11 @@ from typing import Any
 
 import numpy as np
 
-from susie_rs import _codec
-from susie_rs._fit import _PYTHON_NAME, susie, susie_rss, susie_rss_lambda, susie_ss
-from susie_rs._ld import LD
-from susie_rs._slot_prior import slot_prior_betabinom, slot_prior_poisson
-from susie_rs._types import CredibleSets, Eigen, Named, RssControl, SlotPrior, SusieFit, SusieInit
+from pysusie import _codec
+from pysusie._fit import _PYTHON_NAME, susie, susie_rss, susie_rss_lambda, susie_ss
+from pysusie._ld import LD
+from pysusie._slot_prior import slot_prior_betabinom, slot_prior_poisson
+from pysusie._types import CredibleSets, Eigen, Named, RssControl, SlotPrior, SusieFit, SusieInit
 
 _RENAMED = _PYTHON_NAME
 _DTYPES = {"f64": "<f8", "i32": "<i4", "lgl": "<i4"}

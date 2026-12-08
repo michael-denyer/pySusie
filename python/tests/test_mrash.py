@@ -19,9 +19,9 @@ from conftest import (
     same_bits,
 )
 
+import pysusie
 import susie_parity as parity
-import susie_rs
-from susie_rs import _core
+from pysusie import _core
 
 M3 = FIXTURES / "m3"
 CASES = sorted(
@@ -42,7 +42,7 @@ def test_mrash_fixtures_match_the_oracle(case):
             parity.run_case(M3 / case)
         return
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", susie_rs.SusieWarning)
+        warnings.simplefilter("ignore", pysusie.SusieWarning)
         try:
             report = parity.run_case(M3 / case)
         except parity.NotExposed as error:
@@ -87,10 +87,10 @@ def test_the_random_order_continues_one_stream_per_process():
     """As in R, each random-order fit takes the next permutations of one generator."""
     X, y = _xy()
     _core._arma_reset()
-    first = susie_rs.mr_ash(X, y, update_order="random", max_iter=5, verbose=False)
-    second = susie_rs.mr_ash(X, y, update_order="random", max_iter=5, verbose=False)
+    first = pysusie.mr_ash(X, y, update_order="random", max_iter=5, verbose=False)
+    second = pysusie.mr_ash(X, y, update_order="random", max_iter=5, verbose=False)
     _core._arma_reset()
-    again = susie_rs.mr_ash(X, y, update_order="random", max_iter=5, verbose=False)
+    again = pysusie.mr_ash(X, y, update_order="random", max_iter=5, verbose=False)
     assert same_bits(first.update_order, again.update_order)
     assert same_bits(first.beta, again.beta)
     assert not same_bits(first.update_order, second.update_order)
@@ -165,9 +165,9 @@ def test_a_random_order_longer_than_usize_counts_is_refused_before_a_draw():
 def test_mr_ash_takes_columns_from_zero_and_holds_the_order_it_used():
     X, y = _xy()
     p = X.shape[1]
-    fit = susie_rs.mr_ash(X, y, update_order=np.arange(p)[::-1], max_iter=3, verbose=False)
+    fit = pysusie.mr_ash(X, y, update_order=np.arange(p)[::-1], max_iter=3, verbose=False)
     assert fit.update_order.tolist() == list(range(p))[::-1] * 3
-    default = susie_rs.mr_ash(X, y, max_iter=3, verbose=False)
+    default = pysusie.mr_ash(X, y, max_iter=3, verbose=False)
     assert default.update_order.tolist() == list(range(p)) * 3
     assert default.coef()[0] == default.intercept
     assert same_bits(default.coef()[1:], default.beta)
@@ -177,7 +177,7 @@ def test_mr_ash_takes_columns_from_zero_and_holds_the_order_it_used():
 @needs_armadillo
 def test_mr_ash_prints_susier_s_line_when_verbose(capsys):
     X, y = _xy()
-    fit = susie_rs.mr_ash(X, y)
+    fit = pysusie.mr_ash(X, y)
     line = capsys.readouterr().out.strip()
     assert line.startswith(f"Mr.ASH terminated at iteration {fit.iter}: max|beta|=")
     assert line.endswith(f"pi0={fit.pi[0]:.4f}")
@@ -187,7 +187,7 @@ def test_mr_ash_prints_susier_s_line_when_verbose(capsys):
 @needs_armadillo
 def test_predict_follows_susier():
     X, y = _xy()
-    fit = susie_rs.mr_ash(X, y, verbose=False)
+    fit = pysusie.mr_ash(X, y, verbose=False)
     assert fit.predict() is None
     assert same_bits(fit.predict(type="coef"), fit.coef())
     one_row = fit.predict(X[2])
@@ -196,7 +196,7 @@ def test_predict_follows_susier():
         fit.predict(X, type="coefficients")
     with pytest.raises(ValueError, match="'arg' should be one of"):
         fit.predict(X, type="link")
-    post = susie_rs.get_full_posterior(fit)
+    post = pysusie.get_full_posterior(fit)
     assert post.phi.shape == (X.shape[1], fit.pi.size)
 
 
@@ -204,13 +204,13 @@ def test_predict_follows_susier():
 @needs_armadillo
 def test_predict_vector_follows_r_matrix_multiplication():
     X, y = _xy()
-    fit = susie_rs.mr_ash(X, y, verbose=False)
+    fit = pysusie.mr_ash(X, y, verbose=False)
     # R's 2 %*% beta is the outer product: one prediction per variable, each exact.
-    assert same_bits(susie_rs.predict(fit, [2]), fit.intercept + 2 * fit.beta)
+    assert same_bits(pysusie.predict(fit, [2]), fit.intercept + 2 * fit.beta)
     # [] is the regression case: as a 1 by 0 matrix it was conformable and returned nothing.
     for newx in ([], [1, 2]):
         with pytest.raises(ValueError, match="non-conformable arguments"):
-            susie_rs.predict(fit, newx)
+            pysusie.predict(fit, newx)
 
 
 @needs_fits
@@ -225,7 +225,7 @@ def test_mr_ash_stops_with_susier_s_messages():
         ({"max_iter": 2.5}, "Expected single integer value"),
     ]:
         with pytest.raises(ValueError) as error:
-            susie_rs.mr_ash(X, y, verbose=False, **kwargs)
+            pysusie.mr_ash(X, y, verbose=False, **kwargs)
         assert text in str(error.value)
         assert error.value.r_stop
 
@@ -243,13 +243,13 @@ def test_mr_ash_refuses_what_susier_fails_on():
         {"sigma2": 0.0},
     ]:
         with pytest.raises(NotImplementedError):
-            susie_rs.mr_ash(X, y, verbose=False, **kwargs)
+            pysusie.mr_ash(X, y, verbose=False, **kwargs)
     with pytest.raises(NotImplementedError):
-        susie_rs.mr_ash(X, np.zeros_like(y), verbose=False)
+        pysusie.mr_ash(X, np.zeros_like(y), verbose=False)
     with pytest.raises(TypeError, match="convtol and epstol"):
-        susie_rs.mr_ash(X, y, tol={"conv": 1e-3}, verbose=False)
+        pysusie.mr_ash(X, y, tol={"conv": 1e-3}, verbose=False)
     with pytest.raises(NotImplementedError):
-        susie_rs.path_order(np.zeros((5, 3)))
+        pysusie.path_order(np.zeros((5, 3)))
 
 
 @needs_fits
@@ -262,16 +262,16 @@ def test_mr_ash_rss_leaves_w0_alone_and_refuses_a_thread_dependent_elbo():
     s0 = (2 ** (np.arange(k) / k) - 1) ** 2
     w0 = np.full(k, 1 / k)
     kept = w0.copy()
-    fit = susie_rs.mr_ash_rss(bhat, shat, locus.R, 1.0, locus.n, s0, w0, max_iter=50)
+    fit = pysusie.mr_ash_rss(bhat, shat, locus.R, 1.0, locus.n, s0, w0, max_iter=50)
     assert same_bits(w0, kept)
     assert same_bits(fit.beta, fit.mu1) and fit.sigma2 == fit.sigma2_e
     assert fit.w1.shape == (20, k)
     with pytest.raises(ValueError, match="Expected single integer value"):
-        susie_rs.mr_ash_rss(bhat, shat, locus.R, 1.0, 150.5, s0, w0)
+        pysusie.mr_ash_rss(bhat, shat, locus.R, 1.0, 150.5, s0, w0)
     big = (2 ** (np.arange(320) / 320) - 1) ** 2
     with pytest.raises(NotImplementedError, match="OpenMP thread count"):
-        susie_rs.mr_ash_rss(bhat, shat, locus.R, 1.0, locus.n, big, np.full(320, 1 / 320))
-    quiet = susie_rs.mr_ash_rss(
+        pysusie.mr_ash_rss(bhat, shat, locus.R, 1.0, locus.n, big, np.full(320, 1 / 320))
+    quiet = pysusie.mr_ash_rss(
         bhat,
         shat,
         locus.R,
@@ -288,10 +288,10 @@ def test_mr_ash_rss_leaves_w0_alone_and_refuses_a_thread_dependent_elbo():
 @needs_fits
 def test_the_orderings_count_from_zero():
     X, y = _xy()
-    order = susie_rs.univar_order(X, y)
+    order = pysusie.univar_order(X, y)
     assert sorted(order.tolist()) == list(range(X.shape[1]))
-    assert susie_rs.absolute_order([0.5, np.nan, -2.0, 2.0]).tolist() == [2, 3, 0, 1]
+    assert pysusie.absolute_order([0.5, np.nan, -2.0, 2.0]).tolist() == [2, 3, 0, 1]
     path = np.zeros((4, 3))
     path[2, 0] = 1.0
     path[[1, 2], 2] = 1.0
-    assert susie_rs.path_order(path).tolist() == [1, 0, 2]
+    assert pysusie.path_order(path).tolist() == [1, 0, 2]

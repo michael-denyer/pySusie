@@ -8,7 +8,7 @@
 # against the SHA-256 that oracle/oracle.lock pins. x87 instructions (f*) would mean long double
 # accumulation, and vfmadd* fused multiply-adds; double-precision SSE is addsd, mulsd and the
 # packed addpd and mulpd.
-image=${SUSIE_RS_IMAGE:-susie-rs-x86:dev}
+image=${PYSUSIE_IMAGE:-pysusie-x86:dev}
 root=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 want=$(grep 'Matrix/libs/Matrix.so' "$root/oracle/oracle.lock" | awk '{print $2}')
 docker run --rm -i --platform linux/amd64 --memory 1500m -e WANT="$want" "$image" sh -s <<'EOF'

@@ -29,9 +29,9 @@ jobs:
         run: |
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           version=${RELEASE_TAG#v}
-          linux="susie_rs-${version}-cp310-abi3-manylinux_2_28_x86_64.whl"
-          mac="susie_rs-${version}-cp310-abi3-macosx_11_0_arm64.whl"
-          sdist="susie_rs-${version}.tar.gz"
+          linux="pysusie_v2-${version}-cp310-abi3-manylinux_2_28_x86_64.whl"
+          mac="pysusie_v2-${version}-cp310-abi3-macosx_11_0_arm64.whl"
+          sdist="pysusie_v2-${version}.tar.gz"
           test "$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
             --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \

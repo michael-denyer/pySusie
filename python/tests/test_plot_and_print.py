@@ -9,7 +9,7 @@ import pytest
 from conftest import needs_fits
 from PIL import Image
 
-import susie_rs as sr
+import pysusie as sr
 
 
 @pytest.mark.parametrize(

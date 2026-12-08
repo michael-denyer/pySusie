@@ -10,7 +10,7 @@ Every number below comes from a linux/amd64 container under Rosetta on Apple Sil
 a development result and not a verdict. Regenerate all of it with:
 
 ```bash
-SUSIE_RS_MEMORY=3g oracle/probes/svd-gate/run-gate.sh
+PYSUSIE_MEMORY=3g oracle/probes/svd-gate/run-gate.sh
 ```
 
 `SVD_GATE_SKIP_C=1` runs the Rust step alone, and `SVD_GATE_SKIP_GEN=1` reuses the dumps already in

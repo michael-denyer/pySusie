@@ -16,10 +16,10 @@ from conftest import (
     same_bits,
 )
 
+import pysusie
 import susie_parity as parity
-import susie_rs
+from pysusie import _codec, _core, _fit, slot_prior_betabinom, slot_prior_poisson
 from susie_parity import runner as _parity_runner
-from susie_rs import _codec, _core, _fit, slot_prior_betabinom, slot_prior_poisson
 
 NA = np.array([0x7FF00000000007A2], dtype=np.uint64).view(np.float64)[0]
 QUIET_NA = np.array([0x7FF80000000007A2], dtype=np.uint64).view(np.float64)[0]
@@ -226,7 +226,7 @@ def test_a_field_the_fit_lacks_fails_its_case_and_the_run_goes_on(tmp_path, monk
 
 @needs_fits
 def test_the_writer_refuses_a_layout_it_cannot_write(tmp_path):
-    fit = susie_rs.susie_rss([4, 2, 0.5], np.eye(3), n=100, L=1, seed=3)
+    fit = pysusie.susie_rss([4, 2, 0.5], np.eye(3), n=100, L=1, seed=3)
     twice = {"r_fields": [("pip", "named"), ("pip", "named")]}
     with pytest.raises(parity.FitLayoutError, match="^the core lays out pip twice$"):
         parity._fit_node(parity._Writer(tmp_path), fit, twice)
@@ -248,8 +248,8 @@ def test_susie_ser_parity_roundtrip_and_flip_bit(tmp_path, locus):
     case_dir.mkdir()
     w = parity._Writer(case_dir)
     with _fit._raw() as raw:
-        fit = susie_rs.susie_ser(
-            z=susie_rs.Named(locus.z, names=names), n=locus.n, null_weight=0.1, coverage=None
+        fit = pysusie.susie_ser(
+            z=pysusie.Named(locus.z, names=names), n=locus.n, null_weight=0.1, coverage=None
         )
     inputs = w.list(
         {
@@ -312,7 +312,7 @@ def test_susie_ser_parity_roundtrip_and_flip_bit(tmp_path, locus):
 def test_the_writer_names_the_single_panel_fit_it_cannot_write(tmp_path, locus):
     panels = [locus.R, 0.5 * locus.R + 0.5 * np.eye(locus.R.shape[0])]
     with _fit._raw() as raw:
-        fit = susie_rs.susie_rss(locus.z, panels, n=locus.n, L=5)
+        fit = pysusie.susie_rss(locus.z, panels, n=locus.n, L=5)
     w = parity._Writer(tmp_path)
     parity._fit_node(w, fit, raw)
     first, _ = raw["single_panel_fits"]
@@ -370,11 +370,11 @@ def test_parity_passes_a_case_control_as_a_list(monkeypatch, tmp_path):
     )
     manifest = {"inputs": {"names": ["control"], "items": [None]}, "call": "susie_rss()"}
     control = parity._arguments(manifest, tmp_path)["control"]
-    assert isinstance(control, susie_rs.RssControl)
+    assert isinstance(control, pysusie.RssControl)
     assert control.r_tol is True
     # oracle/probes/results/numeric-arguments.txt: the match.arg() stop comes first.
     with pytest.raises(ValueError, match="'arg' should be one of") as error:
-        susie_rs.susie_rss(
+        pysusie.susie_rss(
             np.ones(3), np.eye(3), n=50, estimate_residual_method="bogus", control=control
         )
     assert error.value.r_stop

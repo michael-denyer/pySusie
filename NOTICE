@@ -1,7 +1,7 @@
-susie-rs is licensed under the GNU General Public License, version 2 or (at your option) any later
+pySusie is licensed under the GNU General Public License, version 2 or (at your option) any later
 version. See LICENSE.
 
-susie-rs is a port of susieR (https://github.com/stephenslab/susieR), which is distributed under
+pySusie is a port of susieR (https://github.com/stephenslab/susieR), which is distributed under
 the BSD 3-Clause license reproduced below. Ported files name the susieR file they derive from.
 
 Numeric kernels that reproduce R's results follow the operation order of R

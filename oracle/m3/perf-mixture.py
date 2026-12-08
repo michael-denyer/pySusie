@@ -15,19 +15,19 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 dump = Path(sys.argv[1])
 n = int((dump / "n.txt").read_text())
 y = np.fromfile(dump / "y.f64", dtype="<f8")
 X = np.fromfile(dump / "X.f64", dtype="<f8").reshape((n, -1), order="F")
 grid = np.fromfile(dump / "grid.f64", dtype="<f8")
-logging.getLogger("susie_rs").setLevel(logging.WARNING)
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
+logging.getLogger("pysusie").setLevel(logging.WARNING)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
 
 
-def fit_once() -> susie_rs.SusieFit:
-    return susie_rs.susie(X, y, L=10, prior_variance_grid=grid)
+def fit_once() -> pysusie.SusieFit:
+    return pysusie.susie(X, y, L=10, prior_variance_grid=grid)
 
 
 fit_once()

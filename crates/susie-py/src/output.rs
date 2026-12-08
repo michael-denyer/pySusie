@@ -70,9 +70,9 @@ fn named<'py>(py: Python<'py>, v: Vector<'static>) -> PyResult<NamedArray<'py>> 
     Ok((array(py, v.data.into_owned())?, v.names))
 }
 
-/// Builds Python's `susie_rs._types.CredibleSets` directly with read-only NumPy arrays.
+/// Builds Python's `pysusie._types.CredibleSets` directly with read-only NumPy arrays.
 pub fn credible_sets<'py>(py: Python<'py>, sets: CredibleSets) -> PyResult<Bound<'py, PyAny>> {
-    let cls = py.import("susie_rs._types")?.getattr("CredibleSets")?;
+    let cls = py.import("pysusie._types")?.getattr("CredibleSets")?;
     let kind = if sets.squared { "sq" } else { "abs" };
     let columns = (
         format!("min.{kind}.corr"),

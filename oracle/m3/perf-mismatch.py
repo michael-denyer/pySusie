@@ -16,20 +16,20 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 FITS = 20
 dump = Path(sys.argv[1])
 n, b = (float(line) for line in (dump / "n-B.txt").read_text().split())
 z = np.fromfile(dump / "z.f64", dtype="<f8")
 R = np.fromfile(dump / "R.f64", dtype="<f8").reshape((z.size, z.size), order="F")
-control = susie_rs.susie_rss_control(mixture_reference_p=1e-6)
-logging.getLogger("susie_rs").setLevel(logging.WARNING)
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
+control = pysusie.susie_rss_control(mixture_reference_p=1e-6)
+logging.getLogger("pysusie").setLevel(logging.WARNING)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
 
 
-def fit_once() -> susie_rs.SusieFit:
-    return susie_rs.susie_rss(
+def fit_once() -> pysusie.SusieFit:
+    return pysusie.susie_rss(
         z, R, n, R_finite=b, R_mismatch="eb_mix", track_fit=True, control=control
     )
 

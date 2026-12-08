@@ -18,8 +18,8 @@ from pathlib import Path
 
 import numpy as np
 
+import pysusie
 import susie_parity as parity
-import susie_rs
 
 DATASETS = {"k-sc-flip": "SummaryConsistency", "k-sc1k-flip": "SummaryConsistency1k"}
 R_FLIP_ID = """
@@ -59,7 +59,7 @@ def golden_flags(case_dir: Path) -> list[int]:
 def package_flags(case_dir: Path) -> list[int]:
     manifest = json.loads((case_dir / "manifest.json").read_text())
     arguments = parity._arguments(manifest, case_dir, None)
-    return susie_rs.kriging_rss(**arguments).outliers.tolist()
+    return pysusie.kriging_rss(**arguments).outliers.tolist()
 
 
 def main(corpus: str, report: str) -> int:

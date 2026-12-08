@@ -11,7 +11,7 @@ set -u
 set -o pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd) || exit 1
-container=${SUSIE_RS_CONTAINER:-susie-rs-x86}
+container=${PYSUSIE_CONTAINER:-pysusie-x86}
 [ -d "$root/corpus/post" ] || { echo "no corpus/post; run oracle/post/gen.sh full" >&2; exit 2; }
 
 # Starts the container if it is not running.

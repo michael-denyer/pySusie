@@ -7,8 +7,8 @@
 set -u
 set -o pipefail
 root=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
-container=${SUSIE_RS_CONTAINER:-susie-rs-x86-$(basename "$root")}
-export SUSIE_RS_CONTAINER=$container
+container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
+export PYSUSIE_CONTAINER=$container
 docker exec -w /src "$container" Rscript --vanilla oracle/probes/potrf-gate/time-chol.R /potrf-gate || exit 1
 SUSIE_STREAM_CORPUS=0 "$root/oracle/kernels/test-linux.sh" \
   --config "env.SUSIE_POTRF_GATE_DIR=\"/potrf-gate\"" \

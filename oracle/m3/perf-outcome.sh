@@ -10,7 +10,7 @@ set -u
 set -o pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd) || exit 1
-container=${SUSIE_RS_CONTAINER:-susie-rs-x86-$(basename "$root")}
+container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
 if [ $# -lt 1 ]; then
   echo "usage: oracle/m3/perf-outcome.sh <report-dir> [rounds] [reps]" >&2
   exit 2

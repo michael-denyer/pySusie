@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 which, dump = sys.argv[1], Path(sys.argv[2])
 n = int((dump / "n.txt").read_text())
@@ -26,11 +26,11 @@ def read(name: str) -> np.ndarray:
 
 X = read("X").reshape((n, -1), order="F")
 y = read("y")
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
 if which == "mr.ash":
 
     def fit_once():
-        return susie_rs.mr_ash(X, y, verbose=False)
+        return pysusie.mr_ash(X, y, verbose=False)
 
 else:
     bhat, shat, var_y = read("bhat"), read("shat"), float(read("var_y")[0])
@@ -38,7 +38,7 @@ else:
     s0 = (2 ** (np.arange(25) / 25) - 1) ** 2 * n / (n - 1)
 
     def fit_once():
-        return susie_rs.mr_ash_rss(
+        return pysusie.mr_ash_rss(
             bhat, shat, R, var_y, n, s0, np.full(25, 1 / 25), tol=1e-4, max_iter=1000
         )
 

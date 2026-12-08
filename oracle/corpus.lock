@@ -1,4 +1,4 @@
-# susie-rs corpus lock. Regenerate with: oracle/run.sh oracle/gen_corpus.R m1 m2a m2b m3, then copy
+# pySusie corpus lock. Regenerate with: oracle/run.sh oracle/gen_corpus.R m1 m2a m2b m3, then copy
 # out/corpus.lock and out/corpus-lock/ over oracle/corpus.lock and oracle/corpus-lock/.
 # Lines starting with '#' are provenance and are not checked.
 # image_id sha256:75d57afb5eafcaba6b41e80544020c98f71274cf2f254e592ec1c2b7d28aae80

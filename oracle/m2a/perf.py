@@ -13,19 +13,19 @@ from pathlib import Path
 
 import numpy as np
 
-import susie_rs
+import pysusie
 
 dump = Path(sys.argv[1])
 xty = np.fromfile(dump / "Xty.f64", dtype="<f8")
 xtx = np.fromfile(dump / "XtX.f64", dtype="<f8").reshape((xty.size, xty.size), order="F")
 yty = float((dump / "yty.txt").read_text())
 n = float((dump / "n.txt").read_text())
-logging.getLogger("susie_rs").setLevel(logging.WARNING)
-warnings.simplefilter("ignore", susie_rs.SusieWarning)
+logging.getLogger("pysusie").setLevel(logging.WARNING)
+warnings.simplefilter("ignore", pysusie.SusieWarning)
 
 
-def fit_once() -> susie_rs.SusieFit:
-    return susie_rs.susie_ss(xtx, xty, yty, n, refine=True, seed=1)
+def fit_once() -> pysusie.SusieFit:
+    return pysusie.susie_ss(xtx, xty, yty, n, refine=True, seed=1)
 
 
 fit_once()

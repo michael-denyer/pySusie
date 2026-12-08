@@ -8,8 +8,8 @@ from typing import Any
 
 import numpy as np
 
-from susie_rs._outcome import OutcomeConfiguration, OutcomeSummary
-from susie_rs._outcome import susie_post_outcome_configuration as _outcome
+from pysusie._outcome import OutcomeConfiguration, OutcomeSummary
+from pysusie._outcome import susie_post_outcome_configuration as _outcome
 
 from .golden import _NA_INTEGER, _class, _fields, _leaf, _Writer, fit_arguments_from_node, fit_of
 

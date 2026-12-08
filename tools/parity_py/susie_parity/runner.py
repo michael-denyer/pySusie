@@ -13,8 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from susie_rs import _core
-from susie_rs._fit import (
+from pysusie import _core
+from pysusie._fit import (
     susie,
     susie_auto,
     susie_rss,
@@ -23,10 +23,10 @@ from susie_rs._fit import (
     susie_ss,
     susie_trendfilter,
 )
-from susie_rs._marshal import _raw
-from susie_rs._slot_prior import slot_prior_betabinom, slot_prior_poisson
-from susie_rs._types import SusieFit
-from susie_rs._warnings import SusieWarning, record
+from pysusie._marshal import _raw
+from pysusie._slot_prior import slot_prior_betabinom, slot_prior_poisson
+from pysusie._types import SusieFit
+from pysusie._warnings import SusieWarning, record
 
 from . import mrash as _mrash_parity
 from . import sparse as _parity_sparse
@@ -228,7 +228,7 @@ def run_case(
             _flip_bit(output, flip_bit, actual_dir)
         actual = {
             **manifest,
-            "oracle": {"producer": "susie_rs"},
+            "oracle": {"producer": "pysusie"},
             "output": output,
             "messages": [{"class": kind, "text": text} for kind, text in messages],
             "trace": trace,
