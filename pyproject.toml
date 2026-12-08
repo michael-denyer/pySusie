@@ -19,11 +19,21 @@ Issues = "https://github.com/michael-denyer/pySusie/issues"
 Changelog = "https://github.com/michael-denyer/pySusie/releases"
 
 [project.optional-dependencies]
-plot = ["matplotlib>=3.8"]
+plot = [
+    "matplotlib>=3.8; python_version >= '3.11'",
+    "pillow>=13.0.0; python_version >= '3.11'",
+]
 
 [dependency-groups]
 build = ["maturin==1.16.0"]
-test = ["matplotlib>=3.8", "pytest>=8", "pytest-randomly>=3", "pytest-timeout>=2", "pytest-xdist>=3"]
+test = [
+    "matplotlib>=3.8; python_version >= '3.11'",
+    "pillow>=13.0.0; python_version >= '3.11'",
+    "pytest>=8",
+    "pytest-randomly>=3",
+    "pytest-timeout>=2",
+    "pytest-xdist>=3",
+]
 dev = [{ include-group = "build" }, { include-group = "test" }, "ruff==0.17.5"]
 
 [tool.maturin]

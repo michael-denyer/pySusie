@@ -3,15 +3,32 @@
 from __future__ import annotations
 
 import io
+import sys
 
 import numpy as np
 import pytest
 from conftest import needs_fits
-from PIL import Image
 
 import pysusie as sr
 
+needs_plot = pytest.mark.skipif(sys.version_info < (3, 11), reason="plotting requires Python 3.11")
 
+
+@pytest.mark.skipif(sys.version_info >= (3, 11), reason="checks the Python 3.10 plotting error")
+@pytest.mark.parametrize(
+    ("plot", "args"),
+    [
+        (sr.susie_plot, ([0.1, 0.9], "PIP")),
+        (sr.susie_plot_iteration, ({},)),
+        (sr.susie_plot_changepoint, (None, [])),
+    ],
+)
+def test_plotting_requires_a_python_version_supported_by_pillow(plot, args):
+    with pytest.raises(ImportError, match=r"Plotting requires Python 3\.11 or newer"):
+        plot(*args)
+
+
+@needs_plot
 @pytest.mark.parametrize(
     ("kind", "values", "expected", "ylabel"),
     [
@@ -29,6 +46,7 @@ def test_vector_plot_uses_the_selected_variables_and_transform(kind, values, exp
         sr.susie_plot(values, kind, pos=[3])
 
 
+@needs_plot
 def test_genomic_positions_and_true_effects_stay_aligned():
     ax = sr.susie_plot(
         [0.2, 0.8, 0.1, 0.95],
@@ -43,6 +61,7 @@ def test_genomic_positions_and_true_effects_stay_aligned():
 
 
 @needs_fits
+@needs_plot
 def test_plot_for_a_fit_with_credible_sets_and_legend(locus):
     fit = sr.susie(locus.X, locus.y, L=2, compute_univariate_zscore=True)
     ax = sr.susie_plot(fit, "z_original")
@@ -58,7 +77,10 @@ def test_plot_for_a_fit_with_credible_sets_and_legend(locus):
 
 
 @needs_fits
+@needs_plot
 def test_iteration_plot_writes_final_pdf_and_tracked_animation(locus, tmp_path):
+    from PIL import Image
+
     plain = sr.susie(locus.X, locus.y, L=2)
     (pdf,) = sr.susie_plot_iteration(plain, file_prefix=tmp_path / "plain", pos=[0, 1])
     assert pdf.read_bytes().startswith(b"%PDF-")
@@ -71,7 +93,10 @@ def test_iteration_plot_writes_final_pdf_and_tracked_animation(locus, tmp_path):
 
 
 @needs_fits
+@needs_plot
 def test_iteration_plot_accepts_an_empty_alpha_trace_with_missing_iteration(locus, tmp_path):
+    from PIL import Image
+
     prepared = sr.susie(locus.X, locus.y, L=2, init_only=True, track_fit=True)
     model = sr.ibss_initialize(prepared.data, prepared.params)
     finished = sr.ibss_finalize(prepared.data, prepared.params, model)
@@ -84,6 +109,7 @@ def test_iteration_plot_accepts_an_empty_alpha_trace_with_missing_iteration(locu
 
 
 @needs_fits
+@needs_plot
 def test_changepoint_plot_uses_the_fit_and_credible_set_spans():
     data = np.repeat([0.0, 4.0, -2.0], 24)
     y = data + np.random.default_rng(17).normal(0, 0.2, data.size)

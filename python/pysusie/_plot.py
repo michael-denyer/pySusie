@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import os
+import sys
 import tempfile
 from collections.abc import Mapping
 from itertools import chain
@@ -30,6 +31,11 @@ _LEGEND_LOCATIONS = {
     "right": "center right",
     "center": "center",
 }
+
+
+def _require_plot_python() -> None:
+    if sys.version_info < (3, 11):
+        raise ImportError("Plotting requires Python 3.11 or newer and the 'plot' extra.")
 
 
 def _new_figure(**kwargs):
@@ -151,6 +157,7 @@ def susie_plot(
     ``positions`` (genomic coordinates) or ``attr`` (the name of a fit attribute holding them).
     Additional keyword arguments go to the main Matplotlib scatter plot.
     """
+    _require_plot_python()
     values, default_label = _plot_values(model, y)
     coords, selected, limits = _positions(model, pos, values.size)
     truth = None if b is None else np.asarray(b)
@@ -218,6 +225,7 @@ def susie_plot_iteration(
     pos: Any = None,
 ) -> tuple[Path, ...]:
     """Save posterior inclusion probabilities by iteration to PDF and, for a trace, GIF."""
+    _require_plot_python()
     figure = _new_figure(figsize=(8, 3))
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.backends.backend_pdf import PdfPages
@@ -273,6 +281,7 @@ def susie_plot_changepoint(
     ax: Axes | None = None,
 ) -> Axes:
     """Overlay observations, trend-filtered fitted values and credible-set intervals."""
+    _require_plot_python()
     observed = np.asarray(y, dtype=np.float64)
     fitted = predict(s)
     if fitted is None or observed.ndim != 1 or fitted.shape != observed.shape:
