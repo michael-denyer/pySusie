@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import secrets
 import threading
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any
@@ -56,7 +56,7 @@ _raw_sink: ContextVar[dict[str, Any] | None] = ContextVar("pysusie_raw_sink", de
 
 
 @contextmanager
-def _raw() -> Iterator[dict[str, Any]]:
+def _raw() -> Generator[dict[str, Any], None, None]:
     """Ask the fits in this context for what R holds and a ``SusieFit`` does not.
 
     The dictionary receives ``ser_trace``, the state after every single-effect update,
@@ -200,11 +200,19 @@ def _matrix(
     return _aligned(array), _names(rows), _names(cols), storage
 
 
+class _SusieValueError(ValueError):
+    """ValueError carrying whether the message came from an R ``stop()``."""
+
+    r_stop: bool
+
+    def __init__(self, text: str, *, r_stop: bool) -> None:
+        super().__init__(text)
+        self.r_stop = r_stop
+
+
 def _r_stop(text: str) -> ValueError:
     """susieR's stop with ``text``, raised before the core runs."""
-    error = ValueError(text)
-    error.r_stop = True  # type: ignore[attr-defined]
-    return error
+    return _SusieValueError(text, r_stop=True)
 
 
 def _one_correlation(X: Any, Xcorr: Any) -> tuple[str, MatPayload] | None:
@@ -371,10 +379,8 @@ def _error(outcome: Mapping[str, Any]) -> Exception:
         return NotImplementedError(text)
     if status == "panic":
         return SusieInternalError(text)
-    error = ValueError(text)
     # True for an R stop(); False for input the port refuses where R would not stop there.
-    error.r_stop = status == "stop"  # type: ignore[attr-defined]
-    return error
+    return _SusieValueError(text, r_stop=status == "stop")
 
 
 def _diagnostic(outcome: Mapping[str, Any], *, stacklevel: int = 3) -> Mapping[str, Any]:

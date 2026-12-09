@@ -1,0 +1,73 @@
+name: sanitizers
+
+# Weekly sanitizer and Miri checks over the Rust crates, LAPACK FFI boundary, and thread pools:
+# - ASan over parity, susie-lapack and susie-core
+# - TSan over susie-core's multithreaded kernels and tests
+# - Miri over pure-Rust in-memory parity tests
+on:
+  schedule:
+    - cron: "29 5 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: sanitizers-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SANITIZER_TOOLCHAIN: nightly-2026-08-21
+
+jobs:
+  asan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install nightly toolchain
+        run: rustup toolchain install "$SANITIZER_TOOLCHAIN" --profile minimal --component rust-src
+      - name: Run AddressSanitizer tests
+        env:
+          RUSTFLAGS: -Zsanitizer=address
+          ASAN_OPTIONS: halt_on_error=1:detect_leaks=0
+        run: |
+          cargo "+$SANITIZER_TOOLCHAIN" test --locked --target x86_64-unknown-linux-gnu \
+            -p parity -p susie-lapack -p susie-core --lib --tests
+
+  tsan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install nightly toolchain
+        run: rustup toolchain install "$SANITIZER_TOOLCHAIN" --profile minimal --component rust-src
+      - name: Run ThreadSanitizer tests
+        env:
+          RUSTFLAGS: -Zsanitizer=thread
+          TSAN_OPTIONS: halt_on_error=1
+        run: |
+          cargo "+$SANITIZER_TOOLCHAIN" test --locked -Zbuild-std --target x86_64-unknown-linux-gnu \
+            -p susie-core --lib --tests
+
+  miri:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install nightly toolchain with Miri
+        run: rustup toolchain install "$SANITIZER_TOOLCHAIN" --profile minimal --component rust-src,miri
+      - name: Run Miri on pure-Rust parity tests
+        run: |
+          cargo "+$SANITIZER_TOOLCHAIN" miri test --locked -p parity \
+            --lib --test detects --test kriging --test sample --test seeds --test verbose

@@ -10,7 +10,10 @@ import tarfile
 import zipfile
 from pathlib import Path
 
+DIST_PREFIX = "pysusie_v2-"
 WHEEL_SUFFIX = "-cp310-abi3-manylinux_2_28_x86_64.whl"
+SDIST_SUFFIX = ".tar.gz"
+TYPING_FILES = ("pysusie/py.typed", "pysusie/_core.pyi")
 LICENSE_FILES = (
     "LICENSE",
     "NOTICE",
@@ -24,13 +27,16 @@ LICENSE_FILES = (
 
 def check_wheel(path):
     problems = []
-    if not path.name.endswith(WHEEL_SUFFIX):
-        problems.append(f"{path.name}: expected a name ending {WHEEL_SUFFIX}")
+    if not (path.name.startswith(DIST_PREFIX) and path.name.endswith(WHEEL_SUFFIX)):
+        problems.append(f"{path.name}: expected {DIST_PREFIX}*{WHEEL_SUFFIX}")
     with zipfile.ZipFile(path) as wheel:
         names = wheel.namelist()
     for name in LICENSE_FILES:
         if not any(n.endswith(f".dist-info/licenses/{name}") for n in names):
             problems.append(f"{path.name}: no .dist-info/licenses/{name}")
+    for name in TYPING_FILES:
+        if name not in names:
+            problems.append(f"{path.name}: no {name}")
     if not any(n.startswith("pysusie/_core.") and n.endswith(".so") for n in names):
         problems.append(f"{path.name}: no pysusie/_core extension module")
     for name in names:
@@ -41,6 +47,8 @@ def check_wheel(path):
 
 def check_sdist(path):
     problems = []
+    if not (path.name.startswith(DIST_PREFIX) and path.name.endswith(SDIST_SUFFIX)):
+        problems.append(f"{path.name}: expected {DIST_PREFIX}*{SDIST_SUFFIX}")
     with tarfile.open(path) as sdist:
         names = sdist.getnames()
     root = names[0].split("/")[0]

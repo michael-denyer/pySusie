@@ -1,7 +1,10 @@
 name: parity-macos
 
-# Manually check the macOS arm64 wheel and committed fixtures on GitHub-hosted macOS.
+# Check the macOS arm64 wheel and committed fixtures on GitHub-hosted macOS.
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:

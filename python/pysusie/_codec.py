@@ -57,6 +57,11 @@ def decode_fit(raw: dict[str, Any]) -> SusieFit:
     if panels is not None:
         single = tuple(None if f is None else decode_fit(f) for f in panels["single_panel_fits"])
 
+    pi = vectors["pi"]
+    pip = vectors["pip"]
+    assert pi is not None
+    assert pip is not None
+
     return SusieFit(
         alpha=raw["alpha"],
         mu=raw["mu"],
@@ -66,7 +71,7 @@ def decode_fit(raw: dict[str, Any]) -> SusieFit:
         lbf=raw["lbf"],
         lbf_variable=raw["lbf_variable"],
         sigma2=raw["sigma2"],
-        pi=vectors["pi"],
+        pi=pi,
         null_index=raw["null_index"],
         Xr=raw.get("Xr"),
         XtXr=raw.get("XtXr"),
@@ -78,7 +83,7 @@ def decode_fit(raw: dict[str, Any]) -> SusieFit:
         intercept=raw["intercept"],
         fitted=vectors["fitted"],
         sets=raw["sets"],
-        pip=vectors["pip"],
+        pip=pip,
         z=vectors["z"],
         trace=raw["trace"],
         variable_names=None if variable_names is None else tuple(variable_names),

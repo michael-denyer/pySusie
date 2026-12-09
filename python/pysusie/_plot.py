@@ -9,7 +9,7 @@ import tempfile
 from collections.abc import Mapping
 from itertools import chain
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 
@@ -20,7 +20,19 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
 
-_LEGEND_LOCATIONS = {
+_LegendLoc = Literal[
+    "lower right",
+    "lower center",
+    "lower left",
+    "center left",
+    "upper left",
+    "upper center",
+    "upper right",
+    "center right",
+    "center",
+]
+
+_LEGEND_LOCATIONS: dict[str, _LegendLoc] = {
     "bottomright": "lower right",
     "bottom": "lower center",
     "bottomleft": "lower left",
@@ -163,27 +175,32 @@ def susie_plot(
     truth = None if b is None else np.asarray(b)
     if truth is not None and truth.shape != values.shape:
         raise ValueError("b must provide one value per variable")
-    if ax is None:
-        ax = _new_figure().subplots()
+    target_ax = _new_figure().subplots() if ax is None else ax
     scatter_options.setdefault("color", "0.25")
-    ax.scatter(coords[selected], values[selected], **scatter_options)
-    ax.set(xlabel=xlab, ylabel=default_label if ylab is None else ylab)
+    target_ax.scatter(coords[selected], values[selected], **scatter_options)
+    target_ax.set(xlabel=xlab, ylabel=default_label if ylab is None else ylab)
     if limits is not None:
-        ax.set_xlim(*limits)
+        target_ax.set_xlim(*limits)
     if isinstance(model, SusieFit):
-        handles = _draw_credible_sets(ax, model, coords, selected, values, max_cs, add_bar)
+        handles = _draw_credible_sets(target_ax, model, coords, selected, values, max_cs, add_bar)
         if handles and add_legend:
-            ax.legend(handles=handles, loc=_LEGEND_LOCATIONS.get(add_legend, "upper right"))
+            loc: _LegendLoc = (
+                _LEGEND_LOCATIONS.get(add_legend, "upper right")
+                if isinstance(add_legend, str)
+                else "upper right"
+            )
+            target_ax.legend(handles=handles, loc=loc)
     if truth is not None:
         marked = selected[truth[selected] != 0]
-        ax.scatter(coords[marked], values[marked], color="red", zorder=4)
-    return ax
+        target_ax.scatter(coords[marked], values[marked], color="red", zorder=4)
+    return target_ax
 
 
 def _snapshots(model: SusieFit | Mapping[str, Any]):
     if isinstance(model, SusieFit) and model.trace is None:
         return [(model.niter, model.alpha)], model.alpha.shape, False
     track = model.trace if isinstance(model, SusieFit) else model
+    assert track is not None
     try:
         counts = np.asarray(track["iteration"]["iteration"], dtype=object)
         meta, table = track["meta"], track["alpha"]
@@ -286,12 +303,11 @@ def susie_plot_changepoint(
     fitted = predict(s)
     if fitted is None or observed.ndim != 1 or fitted.shape != observed.shape:
         raise ValueError("the observations and fitted values must have the same vector shape")
-    if ax is None:
-        ax = _new_figure().subplots()
+    target_ax = _new_figure().subplots() if ax is None else ax
     coords = np.arange(observed.size)
-    ax.scatter(coords, observed, color="0.25")
-    ax.plot(coords, fitted, color=line_col, linewidth=line_size)
+    target_ax.scatter(coords, observed, color="0.25")
+    target_ax.plot(coords, fitted, color=line_col, linewidth=line_size)
     for members in susie_get_cs(s).cs or ():
-        ax.axvspan(members.min() - 0.5, members.max() + 0.5, color=cs_col, alpha=0.5)
-    ax.set(xlabel="position", ylabel="y")
-    return ax
+        target_ax.axvspan(members.min() - 0.5, members.max() + 0.5, color=cs_col, alpha=0.5)
+    target_ax.set(xlabel="position", ylabel="y")
+    return target_ax
