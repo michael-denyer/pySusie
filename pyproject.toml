@@ -34,7 +34,7 @@ test = [
     "pytest-timeout>=2",
     "pytest-xdist>=3",
 ]
-dev = [{ include-group = "build" }, { include-group = "test" }, "ruff==0.17.5"]
+dev = [{ include-group = "build" }, { include-group = "test" }, "ruff==0.17.6"]
 
 [tool.maturin]
 manifest-path = "crates/susie-py/Cargo.toml"
