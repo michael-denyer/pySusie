@@ -24,9 +24,4 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
-  - package-ecosystem: docker
-    directory: /oracle
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7
+# oracle/Dockerfile is intentionally excluded: it pins the R 4.5.2 parity oracle locked by oracle/oracle.lock.
