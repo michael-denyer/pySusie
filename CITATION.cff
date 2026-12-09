@@ -5,6 +5,11 @@ title: pySusie
 authors:
   - family-names: Denyer
     given-names: Michael
+doi: 10.5281/zenodo.24974327
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24974327
+    description: Concept DOI representing all versions of pySusie on Zenodo.
 license: GPL-2.0-or-later
 repository-code: "https://github.com/michael-denyer/pySusie"
 keywords:
