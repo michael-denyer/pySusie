@@ -90,15 +90,24 @@ jobs:
           persist-credentials: false
       - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960  # v2.90.13
         with:
-          tool: cargo-deny@0.20.2,osv-scanner@2.7.1
+          tool: cargo-deny@0.20.2,osv-scanner@2.7.1,zizmor@1.33.1
       - name: cargo-deny, port workspace
         run: cargo deny --manifest-path Cargo.toml --config deny.toml check
       - name: cargo-deny, lint crate
         run: cargo deny --manifest-path tools/lint/Cargo.toml --config deny.toml check
       - name: osv-scanner
-        run: osv-scanner scan source --lockfile Cargo.lock --lockfile tools/lint/Cargo.lock
+        run: osv-scanner scan source --lockfile Cargo.lock --lockfile tools/lint/Cargo.lock --lockfile uv.lock
+      - name: zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor --collect=all .github
+      - name: Dependency review
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec  # v5.0.1
+        with:
+          fail-on-severity: low
 
-  # typos, shellcheck, actionlint, ruff, large files and merge markers, from .pre-commit-config.yaml.
+  # typos, shellcheck, actionlint, ruff, large files and merge markers, from prek.toml.
   # The cargo hooks and susie-lint run in the jobs above, so they are skipped here. A hook added to
   # the config runs here by default.
   hygiene:
@@ -111,14 +120,12 @@ jobs:
         with:
           persist-credentials: false
       # actionlint runs the shellcheck on PATH over every `run:` block, so its version is pinned too.
-      - name: Install pre-commit and shellcheck
-        run: |
-          pipx install pre-commit==4.5.1
-          pipx install shellcheck-py==0.11.0.1
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960  # v2.90.13
+        with:
+          tool: prek@0.6.0,shellcheck@0.11.0
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
-          path: ~/.cache/pre-commit
-          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
-      - name: pre-commit
-        run: pre-commit run --all-files --show-diff-on-failure
+          path: ~/.cache/prek
+          key: prek-${{ runner.os }}-${{ hashFiles('prek.toml') }}
+      - name: prek
+        run: prek run --all-files --show-diff-on-failure

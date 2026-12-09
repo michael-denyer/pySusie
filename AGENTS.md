@@ -16,7 +16,7 @@ intentional divergences from susieR 2.0.0. Ported files name the source they der
 ## Commands
 
 Run these from the repository root before you commit. They are the local hooks of
-`.pre-commit-config.yaml`, which no checkout installs by default:
+`prek.toml`, which no checkout installs by default:
 
 ```bash
 cargo fmt --all --check

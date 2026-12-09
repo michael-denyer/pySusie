@@ -1,0 +1,13 @@
+# Supply-chain, CI, build and dependency files require maintainer review.
+/.github/                @michael-denyer
+/Cargo.toml              @michael-denyer
+/Cargo.lock              @michael-denyer
+/pyproject.toml          @michael-denyer
+/uv.lock                 @michael-denyer
+/deny.toml               @michael-denyer
+/prek.toml               @michael-denyer
+/rust-toolchain.toml     @michael-denyer
+/tools/                  @michael-denyer
+/oracle/                 @michael-denyer
+/crates/*/Cargo.toml     @michael-denyer
+/crates/*/build.rs       @michael-denyer
