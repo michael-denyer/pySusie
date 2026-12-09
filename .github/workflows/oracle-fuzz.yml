@@ -24,6 +24,10 @@ defaults:
   run:
     shell: bash
 
+concurrency:
+  group: oracle-fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   fuzz:
     runs-on: ubuntu-24.04

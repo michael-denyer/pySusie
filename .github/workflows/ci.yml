@@ -98,7 +98,13 @@ jobs:
       - name: cargo-deny, lint crate
         run: cargo deny --manifest-path tools/lint/Cargo.toml --config deny.toml check
       - name: osv-scanner
-        run: osv-scanner scan source --lockfile Cargo.lock --lockfile tools/lint/Cargo.lock --lockfile uv.lock
+        run: >
+          osv-scanner scan source
+          --lockfile Cargo.lock
+          --lockfile tools/lint/Cargo.lock
+          --lockfile crates/parity/fuzz/Cargo.lock
+          --lockfile crates/susie-core/fuzz/Cargo.lock
+          --lockfile uv.lock
       - name: zizmor
         env:
           GH_TOKEN: ${{ github.token }}
@@ -110,13 +116,14 @@ jobs:
           fail-on-severity: low
 
   # typos, shellcheck, actionlint, ruff, large files and merge markers, from prek.toml.
-  # The cargo hooks and susie-lint run in the jobs above, so they are skipped here. A hook added to
-  # the config runs here by default.
+  # The cargo hooks and susie-lint run in the jobs above, and gitleaks runs over commit ranges in
+  # gitleaks.yml (the prek hook checks staged changes locally), so they are skipped here. A hook
+  # added to the config runs here by default.
   hygiene:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      SKIP: cargo-fmt,cargo-fmt-lint-crate,cargo-clippy,cargo-clippy-lint-crate,cargo-test,cargo-test-lint-crate,susie-lint
+      SKIP: cargo-fmt,cargo-fmt-lint-crate,cargo-clippy,cargo-clippy-lint-crate,cargo-test,cargo-test-lint-crate,susie-lint,gitleaks
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
