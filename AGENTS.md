@@ -31,8 +31,8 @@ uv run --frozen --only-group dev ruff format --check python tools oracle crates
 check names the Python directories because the hook leaves Markdown out: `ruff format` also
 rewrites the code blocks in `README.md`.
 
-The Python tests run against an installed wheel. Build it as the README's
-[Build and install](README.md#build-and-install) section describes. On macOS arm64:
+The Python tests run against an installed wheel. Build it as the
+[source-build guide](docs/build-and-validation.md#build-from-source) describes. On macOS arm64:
 
 ```bash
 oracle/macos/wheel.sh dist .venv-wheel --parity

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" role="img" aria-labelledby="title desc">
+  <title id="title">pySusie</title>
+  <desc id="desc">Bayesian fine-mapping in Python. A bracket groups peaks over a triangular map of correlations between variants.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#0b192a"/><stop offset="1" stop-color="#102e40"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 24V0h24" fill="none" stroke="#2d5061" stroke-width=".8"/>
+    </pattern>
+    <pattern id="tiles" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="15.8" height="15.8" rx="1.5" fill="#449d9e"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="220" rx="12" fill="url(#night)"/>
+  <g transform="translate(52 62)" fill="#73e2cc">
+    <path d="M0 46a5 5 0 0 1 10 0v21H0zm18-31a5 5 0 0 1 10 0v52H18zm18 12a5 5 0 0 1 10 0v40H36zm18 25a5 5 0 0 1 10 0v15H54z"/>
+    <path d="M18 2v-7h28v7" fill="none" stroke="#ffc77b" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <g font-family="Helvetica, Arial, sans-serif">
+    <text x="139" y="129" font-size="79" font-weight="700" letter-spacing="-3" fill="#fcfaf4">pySusie</text>
+    <text x="54" y="171" font-size="25" fill="#b5d9d7">Bayesian fine-mapping in Python</text>
+  </g>
+  <path d="M478 24h444v170H478z" fill="url(#grid)" opacity=".72"/>
+  <g stroke="#6ccfc0" stroke-width="3" stroke-linecap="round">
+    <path d="M500 124v-5m16 5v-9m16 9v-4m16 4v-16m16 16v-12m16 12v-28m16 28v-22m16 22v-40m16 40v-66m16 66v-80m16 80v-57m16 57v-32m16 32v-15m16 15v-10m16 10v-5m16 5v-12m16 12v-6m16 6v-14m16 14v-21m16 21v-41m16 41v-49m16 49v-29m16 29v-16m16 16v-8m16 8v-4m16 4v-9"/>
+  </g>
+  <g fill="#96e8d7">
+    <circle cx="596" cy="102" r="3"/><circle cx="612" cy="84" r="3.5"/>
+    <circle cx="628" cy="58" r="4"/><circle cx="660" cy="67" r="4"/>
+    <circle cx="676" cy="92" r="3"/><circle cx="804" cy="83" r="3.5"/><circle cx="836" cy="95" r="3"/>
+  </g>
+  <g fill="#ffc77b">
+    <circle cx="644" cy="44" r="5.5"/><circle cx="820" cy="75" r="5"/>
+  </g>
+  <path d="M492 128h418" stroke="#91b5bd" stroke-width="1.5"/>
+  <g fill="url(#tiles)">
+    <path opacity=".45" d="m500 136 36 36 36-36z"/>
+    <path d="m572 136 72 72 72-72z"/>
+    <path opacity=".45" d="m716 136 32 32 32-32z"/>
+    <path opacity=".85" d="m780 136 44 44 44-44z"/>
+    <path opacity=".35" d="m868 136 16 16 16-16z"/>
+  </g>
+</svg>
