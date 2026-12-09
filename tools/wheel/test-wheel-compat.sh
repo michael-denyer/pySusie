@@ -50,7 +50,7 @@ y = X[:, 0] * 2.0 + rng.standard_normal(20)
 fit = pysusie.susie(X, y, L=2, max_iter=5, seed=1)
 assert fit.pip.shape == (5,)
 try:
-    pysusie.susie_plot(fit)
+    pysusie.susie_plot(fit, "PIP")
 except ImportError as exc:
     assert "plot" in str(exc).lower(), f"unexpected ImportError message: {exc}"
 else:
@@ -58,7 +58,7 @@ else:
 ')
     ;;
   min-numpy)
-    uv pip install --python "$py" --resolution lowest-direct --only-binary :all: "$wheel"
+    uv pip install --python "$py" --resolution lowest --only-binary :all: "$wheel"
     numpy_ver=$("$py" -c 'import numpy; print(numpy.__version__)')
     uv pip install --python "$py" --only-binary :all: --exclude-newer "7 days" \
       "numpy==$numpy_ver" "pytest>=8" "pytest-timeout>=2" "hypothesis>=6.100"
