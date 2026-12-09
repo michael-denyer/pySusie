@@ -1,7 +1,7 @@
 # The parity oracle: R 4.5.2 on x86_64 Linux with reference BLAS and LAPACK, and susieR 2.0.0.
 # rocker/r-ver ships OpenBLAS as the active BLAS; OpenBLAS changes bits with CPU model and thread
 # count, so the alternatives are switched to Ubuntu's reference libblas3 and liblapack3.
-FROM rocker/r-ver:4.5.2@sha256:fd4ccdd3a4a6f7ef805e2daeee2a0fe3bf126bc231f36351223baecf5a595a4c
+FROM rocker/r-ver:4.6.2@sha256:b344cf44c8cfb787d9e091cb88a9694fbc771e7600edaa7b545030babfc05bf3
 
 RUN update-alternatives --set libblas.so.3-x86_64-linux-gnu /usr/lib/x86_64-linux-gnu/blas/libblas.so.3 \
  && update-alternatives --set liblapack.so.3-x86_64-linux-gnu /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3
