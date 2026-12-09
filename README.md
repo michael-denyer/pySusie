@@ -1,6 +1,6 @@
 # pySusie
 
-![pySusie — Bayesian fine-mapping in Python](docs/assets/pysusie-header.svg)
+![pySusie — Bayesian fine-mapping in Python](docs/assets/pysusie-header.png)
 
 [![Release](https://img.shields.io/github/v/release/michael-denyer/pySusie)](https://github.com/michael-denyer/pySusie/releases/latest)
 [![PyPI](https://img.shields.io/pypi/v/pysusie-v2)](https://pypi.org/project/pySusie-v2/)
@@ -14,7 +14,7 @@ When nearby genetic variants are correlated, several can show an association wit
 pySusie estimates how likely each variant is to contribute to the signal and groups plausible
 candidates for each effect into a *credible set*.
 
-![Genotypes and a trait, or summary statistics and linkage disequilibrium, feed a SuSiE model that returns per-variant inclusion probabilities and credible sets.](docs/assets/fine-mapping.svg)
+![Genotypes and a trait, or summary statistics and linkage disequilibrium, feed a SuSiE model that returns per-variant inclusion probabilities and credible sets.](docs/assets/fine-mapping.png)
 
 ## Build and install
 
