@@ -11,10 +11,6 @@ on:
 permissions:
   contents: read
 
-defaults:
-  run:
-    shell: bash
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -22,6 +18,9 @@ concurrency:
 jobs:
   analysis:
     name: OpenSSF Scorecard
+    # Scorecard v2.6.0 only scores the default branch; manual workflow_dispatch
+    # runs must target main, and dispatches on other branches skip cleanly.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -33,8 +32,9 @@ jobs:
         with:
           persist-credentials: false
       # publish_results sends results to api.scorecard.dev and enables the
-      # badge. That service verifies this workflow, so the job must keep its
-      # write permissions job-scoped and use only allow-listed actions.
+      # badge. That service verifies this workflow, so it must omit top-level
+      # defaults, keep write permissions job-scoped, and use only allow-listed
+      # actions.
       - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5  # v2.6.0
         with:
           results_file: results.sarif
