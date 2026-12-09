@@ -11,6 +11,10 @@ defaults:
   run:
     shell: bash
 
+concurrency:
+  group: parity-macos-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   wheel:
     runs-on: macos-15
@@ -22,8 +26,18 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: "0.13.13"
+          enable-cache: true
       - name: Install the toolchain from rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install --profile minimal
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: cargo-macos-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: cargo-macos-${{ runner.os }}-
       - name: Install CRAN GNU Fortran 14.2.0
         env:
           GFORTRAN_SHA256: ec462d465f093eeee0623d2b5d327bd1038313b985034b766462957e36d7aadd
@@ -45,7 +59,9 @@ jobs:
           root=$GITHUB_WORKSPACE
           source oracle/macos/build-env.sh
           uv build --wheel --out-dir "$RUNNER_TEMP/dist"
-          tools/wheel/test-wheel.sh "$(cat .python-version)" "$RUNNER_TEMP/dist"
+          cargo build --locked --release -p parity
+          SUSIE_PARITY_BIN="$GITHUB_WORKSPACE/target/release/parity" \
+            tools/wheel/test-wheel.sh "$(cat .python-version)" "$RUNNER_TEMP/dist"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: macos-arm64-wheel
