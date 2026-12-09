@@ -30,8 +30,10 @@ PYSUSIE_MEMORY=5g oracle/python/lanes.sh "$SUSIE_REPRODUCE_OUT/corpus/corpus" \
 | `susie-lint` | The numeric, licence and workflow rules in the next section | `cargo run --manifest-path tools/lint/Cargo.toml --locked -- all` | `prek`, `repo-lints` |
 | lint crate checks | The lints themselves: fmt, clippy and the fires-and-passes tests | `cargo test --manifest-path tools/lint/Cargo.toml --locked` | `prek`, `repo-lints` |
 | `cargo-deny` | Advisories, yanked crates, licences compatible with GPL-2.0-or-later, the `libm` ban, unknown registries and git sources | `cargo deny --manifest-path Cargo.toml --config deny.toml check`, and the same with `tools/lint/Cargo.toml` | `supply-chain` |
-| `osv-scanner` | Known vulnerabilities across `Cargo.lock`, `tools/lint/Cargo.lock` and `uv.lock` | `osv-scanner scan source --lockfile Cargo.lock --lockfile tools/lint/Cargo.lock --lockfile uv.lock` | `supply-chain` |
+| `osv-scanner` | Known vulnerabilities across `Cargo.lock`, `tools/lint/Cargo.lock`, `crates/parity/fuzz/Cargo.lock`, `crates/susie-core/fuzz/Cargo.lock` and `uv.lock` | `osv-scanner scan source --lockfile Cargo.lock --lockfile tools/lint/Cargo.lock --lockfile crates/parity/fuzz/Cargo.lock --lockfile crates/susie-core/fuzz/Cargo.lock --lockfile uv.lock` | `supply-chain` |
 | `zizmor` | GitHub Actions and Dependabot security checks (impostor commits, cache poisoning, permissions, cooldowns) | `zizmor --collect=all .github` | `supply-chain` |
+| `gitleaks` | Secret scanning over staged changes locally and commit ranges in CI | `prek run gitleaks` | `prek`, `gitleaks` |
+| OpenSSF Scorecard | Automated supply-chain security posture checks published as SARIF | — (GitHub Action; manual dispatch targets `main`) | `scorecard`, on `main` and weekly |
 | Dependency review | Blocks PRs introducing vulnerable dependencies across lockfiles and workflows | — (PR-only GitHub Action) | `supply-chain` |
 | `typos` | Spelling in code and docs, configured by [`typos.toml`](../typos.toml). It reports and never rewrites | `typos --force-exclude` | `prek`, `hygiene` |
 | `shellcheck` | Shell scripts | `shellcheck <script>` | `prek`, `hygiene` |
@@ -59,9 +61,9 @@ shared `.git/hooks`, so every worktree of the clone runs it, and a worktree whos
 
 The hooks look at tracked files, so `git add` new files first. The cargo hooks use the toolchain in
 [`rust-toolchain.toml`](../rust-toolchain.toml), the same one CI installs. Skip one hook with
-`SKIP=<hook id> git commit`, for example `SKIP=cargo-test`. CI skips the cargo hooks and `susie-lint`
-in its `hygiene` job because the `rust` and `repo-lints` jobs run them, and any hook added to the
-config runs in `hygiene` by default.
+`SKIP=<hook id> git commit`, for example `SKIP=cargo-test`. CI skips the cargo hooks, `susie-lint`
+and `gitleaks` in its `hygiene` job because the `rust`, `repo-lints` and `gitleaks` workflows run
+them, and any hook added to the config runs in `hygiene` by default.
 
 ## The repository lints
 
@@ -236,14 +238,26 @@ which BSD-3-Clause requires.
 ## The workflows
 
 All workflows declare `permissions: contents: read`, check out with `persist-credentials: false`, set
-`timeout-minutes`, and use `shell: bash` so a failing command before a pipe fails the step.
+`timeout-minutes`, and use `shell: bash` for `run:` steps so a failing command before a pipe fails the step.
 
-`ci.yml` has four jobs: `rust` (fmt, clippy and the default tests), `repo-lints` (the lint
+`ci.yml` runs `rust` (fmt, clippy and the default tests), `repo-lints` (the lint
 crate's checks, portable validation-runner tests, `susie-lint all`, and a dry run of both discovery
-commands), `supply-chain` (`cargo-deny`, `osv-scanner` across `Cargo.lock`, `tools/lint/Cargo.lock`
-and `uv.lock`, `zizmor`, and `actions/dependency-review-action` on pull requests, with binary tools
-pinned through `taiki-e/install-action`), and `hygiene` (`prek` and `shellcheck` pinned through
-`taiki-e/install-action`).
+commands), `supply-chain` (`cargo-deny`, `osv-scanner` across `Cargo.lock`, `tools/lint/Cargo.lock`,
+`crates/parity/fuzz/Cargo.lock`, `crates/susie-core/fuzz/Cargo.lock` and `uv.lock`, `zizmor`, and
+`actions/dependency-review-action` on pull requests, with binary tools pinned through
+`taiki-e/install-action`), `hygiene` (`prek` and `shellcheck` pinned through
+`taiki-e/install-action`), and `python-types` (`ty` over `python/pysusie`).
+
+`gitleaks.yml` scans commit ranges (including merge commits via `--diff-merges=first-parent`) on pull
+requests and pushes to `main` with a checksum-verified Gitleaks 8.30.1 binary (kept in step with
+`prek.toml`). It scans candidate Git objects from an isolated bare mirror with `--ignore-gitleaks-allow`
+and policy files read only from the protected base ref, and gives each push to `main` its own concurrency
+group so consecutive pushes do not cancel an earlier push's range scan.
+
+`scorecard.yml` runs OpenSSF Scorecard on pushes to `main`, branch protection changes, weekly on
+Mondays, and on demand (manual `workflow_dispatch` runs target `main`; dispatches on other branches skip
+`analysis`), uploading SARIF results to GitHub code scanning with job-scoped write permissions and no
+top-level `defaults` (as required by the Scorecard API verifier).
 
 `native-probe.yml` first regenerates and checks the pinned Linux oracle corpus with
 `tools/reproduce.sh`, then runs the `ibss`, `sumstats`, `univariate`, `m2a`, `m2b` and `m3`

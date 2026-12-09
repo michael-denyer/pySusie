@@ -1,5 +1,7 @@
 # Supply-chain, CI, build and dependency files require maintainer review.
 /.github/                @michael-denyer
+/.gitleaks.toml          @michael-denyer
+/.gitleaksignore         @michael-denyer
 /Cargo.toml              @michael-denyer
 /Cargo.lock              @michael-denyer
 /pyproject.toml          @michael-denyer
