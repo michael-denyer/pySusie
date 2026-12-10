@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Runs cargo inside the x86_64 Linux oracle image with a Rust toolchain added (Dockerfile here),
-# so tests share the oracle's glibc 2.39 libm and its x87 unit. On Apple Silicon the container
-# runs under Rosetta: useful for development, never a verdict.
+# Runs cargo inside the x86_64 Linux oracle image with a Rust toolchain added (the kernels stage of
+# oracle/Dockerfile), so tests share the oracle's glibc 2.39 libm and its x87 unit. On Apple Silicon
+# the container runs under Rosetta: useful for development, never a verdict.
 #
 #   oracle/kernels/test-linux.sh [cargo args...]     (default: test -p susie-core)
 #
@@ -22,7 +22,7 @@ src=${PYSUSIE_SRC:-/src}
 target=${PYSUSIE_TARGET:-/build/target}
 
 if ! docker image inspect "$image" >/dev/null 2>&1; then
-  docker build --platform linux/amd64 -t "$image" - < "$root/oracle/kernels/Dockerfile" >&2 || exit 1
+  docker build --platform linux/amd64 --target kernels -t "$image" - < "$root/oracle/Dockerfile" >&2 || exit 1
 fi
 if [ "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" != true ]; then
   docker rm -f "$container" >/dev/null 2>&1
