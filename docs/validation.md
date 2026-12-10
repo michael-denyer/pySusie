@@ -34,6 +34,7 @@ PYSUSIE_MEMORY=5g oracle/python/lanes.sh "$SUSIE_REPRODUCE_OUT/corpus/corpus" \
 | `zizmor` | GitHub Actions and Dependabot security checks (impostor commits, cache poisoning, permissions, cooldowns) | `zizmor --collect=all .github` | `supply-chain` |
 | `gitleaks` | Secret scanning over staged changes locally and commit ranges in CI | `prek run gitleaks` | `prek`, `gitleaks` |
 | OpenSSF Scorecard | Automated supply-chain security posture checks published as SARIF | — (GitHub Action; manual dispatch targets `main`) | `scorecard`, on `main` and weekly |
+| CodeQL | Static analysis of the Actions workflows, C, Python and Rust sources, published to code scanning | — (GitHub Action) | `codeql`, on pull requests, `main` and weekly |
 | Dependency review | Blocks PRs introducing vulnerable dependencies across lockfiles and workflows | — (PR-only GitHub Action) | `supply-chain` |
 | `typos` | Spelling in code and docs, configured by [`typos.toml`](../typos.toml). It reports and never rewrites | `typos --force-exclude` | `prek`, `hygiene` |
 | `shellcheck` | Shell scripts | `shellcheck <script>` | `prek`, `hygiene` |
@@ -258,6 +259,11 @@ group so consecutive pushes do not cancel an earlier push's range scan.
 Mondays, and on demand (manual `workflow_dispatch` runs target `main`; dispatches on other branches skip
 `analysis`), uploading SARIF results to GitHub code scanning with job-scoped write permissions and no
 top-level `defaults` (as required by the Scorecard API verifier).
+
+`codeql.yml` runs CodeQL on pull requests, pushes to `main` and weekly on Tuesdays, one job per
+language (`actions`, `c-cpp`, `python`, `rust`), each with `build-mode: none`, and uploads the results
+to GitHub code scanning with job-scoped write permissions. Scorecard's SAST check counts these check
+runs on merged pull requests.
 
 `native-probe.yml` first regenerates and checks the pinned Linux oracle corpus with
 `tools/reproduce.sh`, then runs the `ibss`, `sumstats`, `univariate`, `m2a`, `m2b` and `m3`
