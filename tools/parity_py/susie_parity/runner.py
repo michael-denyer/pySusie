@@ -216,7 +216,7 @@ def run_case(
             ctx = CaseContext(w, function, manifest, case_dir, raw, transform)
             try:
                 output, trace = handler(ctx)
-            except NotImplementedError as error:
+            except (NotImplementedError, TypeError) as error:
                 return {"case_id": manifest["case_id"], "passed": False, "refused": str(error)}
             except FitLayoutError as error:
                 return {"case_id": manifest["case_id"], "passed": False, "writer": str(error)}

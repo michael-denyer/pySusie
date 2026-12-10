@@ -55,8 +55,9 @@ draw_ld_dataset <- function(case_seed, n_range = 50:400, p_range = 10:200, max_k
   )
 }
 
-draw_prior_arg <- function(allow_em = TRUE) {
+draw_prior_arg <- function(allow_em = TRUE, allow_fixed = TRUE) {
   methods <- if (allow_em) c("optim", "EM", "simple", "none") else c("optim", "simple", "none")
+  if (!allow_fixed) methods <- setdiff(methods, "none")
   prior <- pick(methods)
   if (prior == "none") {
     list(estimate_prior_variance = "FALSE")
@@ -284,7 +285,8 @@ draw_auto <- function(case_seed) {
       coverage = pick(c("0.8", "0.9", "0.95")),
       min_abs_corr = pick(c("0", "0.2", "0.5"))
     ),
-    draw_prior_arg(allow_em = TRUE)
+    # susie_auto passes estimate_prior_variance to susie() itself, so R stops when `...` names it.
+    draw_prior_arg(allow_em = TRUE, allow_fixed = FALSE)
   )
   list(dataset = dataset, fn = "susie_auto", args = args)
 }

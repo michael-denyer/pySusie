@@ -139,6 +139,19 @@ def test_missing_registered_handler_fails_parity(kriging_case, monkeypatch, flip
     assert parity.main(["--corpus", str(case.parent)]) == 1
 
 
+def test_a_refused_argument_fails_its_case_and_not_the_whole_slice(kriging_case, monkeypatch):
+    case = kriging_case([1.0], [1.0])
+
+    def refuse(ctx):
+        raise TypeError("susie_auto() sets estimate_prior_variance itself")
+
+    monkeypatch.setitem(_parity_runner._HANDLERS, "kriging_conditional_dist", refuse)
+    report = parity.run_case(case)
+    assert not report["passed"]
+    assert report["refused"] == "susie_auto() sets estimate_prior_variance itself"
+    assert parity.main(["--corpus", str(case.parent)]) == 1
+
+
 def test_no_r_only_call_hides_a_parity_handler():
     # run_case checks _NOT_EXPOSED first, so a listed call that gains a handler would be skipped.
     assert [name for name in parity._R_ONLY_CALLS if parity._handled(name)] == []
