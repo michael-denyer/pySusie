@@ -1,0 +1,1 @@
+max(nu, nv) must be strictly less than min(nrow(A), ncol(A))

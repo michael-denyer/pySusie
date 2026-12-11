@@ -19,12 +19,14 @@ mod eigen;
 mod potrf;
 mod solve;
 mod svd;
+mod svd_o;
 
 pub use chol::{Pstrf, dpstrf_upper};
 pub use eigen::{Eigen, dsyevr_all};
 pub use potrf::{dpotrf_upper, dpotri_upper};
 pub use solve::{GesvError, Lu, dgesv, rcond_one};
 pub use svd::{Svd, dgesdd_s};
+pub use svd_o::dgesdd_o_square;
 
 /// Why a LAPACK entry point returned no decomposition or solution.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

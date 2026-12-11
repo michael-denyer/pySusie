@@ -5,6 +5,7 @@
 //! `kriging_rss`) and `R/susie_utils.R` (`warn_R_not_psd`).
 
 pub mod estimate_s;
+pub mod irlba;
 pub mod kriging;
 mod mixsqp;
 
