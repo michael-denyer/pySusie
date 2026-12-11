@@ -98,7 +98,8 @@ the hosted macOS wheel tests, and the full macOS oracle run on the locked R inst
   the trend wrapper prepares a cold start after validating the MAD estimate. R forwards its
   first preparation result as `model_init`, which fails the later initialization check.
 - **Kriging output.** `kriging_rss` returns the `conditional_dist` table. The R plot is omitted.
-  The `logLR` column is compared statistically as described in [the corpus](corpus.md).
+  With the same `seed`, every column matches susieR, `logLR` included, as described in
+  [the corpus](corpus.md).
 - **Verbose output.** SuSiE fits ignore `verbose=True` and emit no progress lines (greedy tables,
   block-ascent lines, `Trying L=`, `mom_unmappable`, or `mr.ash` inner progress). Standalone
   `mr_ash(..., verbose=True)` prints only susieR's termination line, and `mr_ash_rss` prints the

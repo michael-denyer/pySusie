@@ -172,11 +172,10 @@ def kriging_rss(
     its alleles swapped between the summary statistics and the LD reference;
     :attr:`Kriging.outliers` lists them by susieR's rule.
 
-    Every column but ``logLR`` matches susieR bit for bit. ``logLR`` depends on mixture weights
-    that susieR fits with mixsqp, which starts from a randomly started truncated SVD when the
-    matrix is large, so susieR's own values move with the seed. This function draws that start
-    as susieR does: with the same seed, its ``logLR`` matches susieR's bit for bit on x86_64
-    Linux. On macOS arm64 that is not yet checked.
+    ``logLR`` depends on mixture weights that susieR fits with mixsqp on a truncated SVD, which
+    irlba starts from random numbers, so susieR's own values move with the seed. This function
+    draws that start as susieR does: with the same ``seed``, every column, ``logLR`` included,
+    matches susieR with mixsqp 0.3-54 and irlba 2.3.7 bit for bit.
 
     Args:
         z: p z-scores. A missing value is read as 0.

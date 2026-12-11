@@ -35,11 +35,9 @@ M2B_SLICES = [
 @pytest.mark.parametrize("slice_dir", M2B_SLICES, ids=lambda p: p.name)
 @needs_linux_fixtures
 def test_m2b_fixtures_match_the_oracle(slice_dir):
-    """Tier A for every field but kriging's `logLR`, which is held to its tier C bound."""
     summary = parity.run_slice(slice_dir)
     assert not summary["failed"] and not summary["refused"] and not summary["not_exposed"], summary
     assert summary["matched"] == summary["cases"]
-    assert all(row["max_abs_diff"] <= row["bound"] for row in summary["tier_c"])
 
 
 @needs_fits

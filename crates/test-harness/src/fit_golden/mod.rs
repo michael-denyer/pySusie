@@ -523,24 +523,6 @@ pub struct SliceResult {
     pub failures: Vec<String>,
     /// `case: option`, for each case the port refused as unsupported.
     pub refused: Vec<String>,
-    /// The largest absolute difference of each tier C field, as `(case, field, difference)`.
-    pub tier_c: Vec<(String, &'static str, f64)>,
-    /// The tier C cases held to a documented bound above the tolerance.
-    pub tier_c_exceptions: Vec<String>,
-}
-
-/// Whether `actual` matches `golden` as a lane judges it: tier C fields within their bounds and
-/// everything else bit for bit.
-#[allow(dead_code)] // only the m2b tests call it
-pub fn matches_with_tiers(golden: &Case, actual: Case) -> bool {
-    compare_cases(golden, &actual, &tier_options()).passed
-}
-
-fn tier_options() -> CompareOptions {
-    CompareOptions {
-        kriging_loglr: true,
-        ..CompareOptions::default()
-    }
 }
 
 fn check_case<P: OracleProfile>(golden: &Case, result: &mut SliceResult) {
@@ -559,16 +541,8 @@ fn check_case<P: OracleProfile>(golden: &Case, result: &mut SliceResult) {
         }
         None => {}
     }
-    let options = tier_options();
+    let options = CompareOptions::default();
     let report = compare_cases(golden, &actual, &options);
-    if let Some(loglr) = &report.loglr {
-        result
-            .tier_c
-            .push((golden.case_id.clone(), "logLR", loglr.max_abs_diff));
-        if loglr.used_exception() {
-            result.tier_c_exceptions.push(golden.case_id.clone());
-        }
-    }
     if report.passed {
         return;
     }
@@ -611,8 +585,6 @@ pub fn check_slice<P: OracleProfile>(base: &Path, slice: &str) -> SliceResult {
         trace_records: 0,
         failures: Vec::new(),
         refused: Vec::new(),
-        tier_c: Vec::new(),
-        tier_c_exceptions: Vec::new(),
     };
     for dir in &dirs {
         let golden = load_case(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
@@ -629,22 +601,6 @@ pub fn check_slice<P: OracleProfile>(base: &Path, slice: &str) -> SliceResult {
     for line in result.failures.iter().chain(&result.refused) {
         println!("  {line}");
     }
-    let tier_c_worst = result.tier_c.iter().map(|t| t.2).fold(0.0, f64::max);
-    if !result.tier_c.is_empty() {
-        let within = result
-            .tier_c
-            .iter()
-            .filter(|t| !result.tier_c_exceptions.contains(&t.0))
-            .map(|t| t.2)
-            .fold(0.0, f64::max);
-        println!(
-            "{slice}: tier C fields in {} cases; {} within tolerance, largest absolute \
-             difference {within:e}; documented exceptions {:?}, largest {tier_c_worst:e}",
-            result.tier_c.len(),
-            result.tier_c.len() - result.tier_c_exceptions.len(),
-            result.tier_c_exceptions,
-        );
-    }
     if let Some(dir) = std::env::var_os("SUSIE_IBSS_REPORT") {
         let report = serde_json::json!({
             "slice": slice,
@@ -653,12 +609,6 @@ pub fn check_slice<P: OracleProfile>(base: &Path, slice: &str) -> SliceResult {
             "refused": result.refused,
             "failed": result.failures,
             "trace_records_compared": result.trace_records,
-            "tier_c_cases": result.tier_c.len(),
-            "tier_c_largest_abs_diff": tier_c_worst,
-            "tier_c_documented_exceptions": result.tier_c_exceptions,
-            "tier_c": result.tier_c.iter().map(|(case, field, diff)| {
-                serde_json::json!({"case": case, "field": field, "max_abs_diff": diff})
-            }).collect::<Vec<_>>(),
         });
         let path = Path::new(&dir).join(format!("{slice}.json"));
         std::fs::write(&path, format!("{report:#}\n"))

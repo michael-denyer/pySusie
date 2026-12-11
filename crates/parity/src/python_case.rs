@@ -41,7 +41,7 @@ pub fn compare_python_case(
     let actual = parse_case(&manifest, &source)?;
     let report = compare_cases(&golden, &actual, options);
     let fields: Vec<_> = report.fields.iter().filter(|f| f.mismatches > 0).collect();
-    let mut json = serde_json::json!({
+    let json = serde_json::json!({
         "case_id": report.case_id,
         "passed": report.passed,
         "fields": fields,
@@ -50,9 +50,5 @@ pub fn compare_python_case(
         "trace_records": golden.trace.len(),
         "messages_dropped": report.messages_dropped,
     });
-    if let Some(loglr) = report.loglr {
-        json["loglr_max_abs_diff"] = serde_json::json!(loglr.max_abs_diff);
-        json["loglr_bound"] = serde_json::json!(loglr.bound);
-    }
     Ok(json)
 }

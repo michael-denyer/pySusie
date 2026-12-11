@@ -159,15 +159,10 @@ directory, `oracle/cases/m2a/<slice>.json`. The seconds are one run under Rosett
 
 A kriging case records the `conditional_dist` data frame alone, through the oracle's
 `kriging_conditional_dist()`, because the plot `kriging_rss()` also returns is not ported. Its
-`logLR` column depends on mixture weights that mixsqp fits from a randomly started SVD, so the
-oracle's own values move with the seed: `oracle/m2b/kriging_seed_spread.R` measures the spread
-over eight seeds, at most 1.06e-5. That column is compared at tier C and every other column at
-tier A. Tier C means the same variables are flagged (`logLR > 2` and `|z| > 2`) and `logLR`
-is within 1e-5 of the oracle's. Two cases have a wider bound, named in
-`crates/parity/src/kriging.rs`, which the Rust lanes and the wheel share: `k-sc1k-flip`
-(1e-3; at p = 1000 mixsqp works on a truncated SVD the port does not form, and the measured
-difference is 3e-4) and `k-sc-s-zero` (2.0; with `s = 0` mixsqp stops at a point that is not
-the optimum and depends on rounding, and the measured difference is 1.4).
+`logLR` column depends on mixture weights that mixsqp fits on a truncated SVD, which irlba
+starts from random numbers, so the oracle's own values move with the seed. The port runs
+mixsqp 0.3-54 and irlba 2.3.7 from R's random stream, seeded with the case's `seed`, and every
+column, `logLR` included, is compared bit for bit.
 
 The `refine` slice pins the order of `sample()` draws across candidate fits. In
 `decoy-s11-sampled`, `decoy-s01-sampled`, `decoy-s14-sampled-L10` and `decoy-s11-seed2`,

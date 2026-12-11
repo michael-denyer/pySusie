@@ -17,9 +17,8 @@ statistics, and :class:`LD` lets them and the fits share one eigendecomposition 
 matrix. ``mr_ash`` and ``mr_ash_rss`` are susieR's adaptive shrinkage regressions, with
 ``get_full_posterior``, ``univar_order``, ``absolute_order`` and ``path_order``: susieR's dotted
 names with underscores. On x86_64 Linux and macOS arm64 every number matches susieR 2.0.0 on
-that platform's R 4.5.2 with the reference BLAS, bit for bit, except the ``logLR`` column of
-``kriging_rss``, which is statistical: see :func:`kriging_rss` for how closely it agrees. On macOS
-arm64 ``mr_ash``, ``mr_ash_rss`` and SuSiE-ash raise ``NotImplementedError``. Other platforms
+that platform's R 4.5.2 with the reference BLAS, bit for bit. On macOS arm64 ``mr_ash``,
+``mr_ash_rss`` and SuSiE-ash raise ``NotImplementedError``. Other platforms
 are not supported yet.
 
 Where Python differs from R:
