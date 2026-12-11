@@ -410,7 +410,7 @@ pub fn run<P: OracleProfile>(entry: Entry, inputs: &Node, seed: Option<i64>) -> 
                 Entry::MrAsh(call) => mrash::run::<P>(call, inputs),
                 Entry::Outcome(call) => outcome::run::<P>(call, inputs, seed),
                 Entry::SparseKernels => sparse::run_kernels::<P>(inputs),
-                other => m2b::run_plain::<P>(other, inputs),
+                other => m2b::run_plain::<P>(other, inputs, seed),
             };
         }
     };

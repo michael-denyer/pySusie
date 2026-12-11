@@ -6,6 +6,7 @@
 //! Derived from: mixsqp 0.3-54 `R/tsvd.R` (`tsvd`) and `R/misc.R` (`scale.cols`).
 
 use super::irlba::{Stop, irlba};
+use crate::data::messages::{Error, unsupported};
 use crate::rmath::mat::{Mat, MatRef};
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::rng::MersenneTwister;
@@ -18,28 +19,29 @@ pub struct LowRank {
 }
 
 /// `tsvd(x, tol)`, drawing from `rng` as R does. `Ok(None)` is R's `NULL`: an `irlba` call
-/// warned or stopped, and `rng` is where R's stream was when it did. `Err` is a branch R takes
-/// that this port does not reproduce: [`Stop::Unported`] from `irlba`, or a NaN singular value,
-/// on which `min(out$d) < tol` stops R outside the `tryCatch`.
+/// warned or stopped, and `rng` is where R's stream was when it did. `Err` is
+/// [`Error::Unsupported`], a branch R takes that this port does not reproduce:
+/// [`Stop::Unported`] from `irlba`, or a NaN singular value, on which `min(out$d) < tol` stops R
+/// outside the `tryCatch`.
 pub fn tsvd<P: OracleProfile>(
     x: MatRef<'_>,
     tol: f64,
     rng: &mut MersenneTwister,
-) -> Result<Option<LowRank>, Stop> {
+) -> Result<Option<LowRank>, Error> {
     let r = x.nrow().min(x.ncol());
     let svtol = 0.01 * tol;
     let mut k = 2;
     let out = loop {
         let out = match irlba::<P>(x, k, 1.0, svtol, rng) {
             Ok(out) => out,
-            Err(stop @ Stop::Unported(_)) => return Err(stop),
+            Err(Stop::Unported(what)) => return Err(unsupported(what)),
             Err(_) => return Ok(None),
         };
         if k == r {
             break out;
         }
         if out.d.iter().any(|d| d.is_nan()) {
-            return Err(Stop::Unported("tsvd: irlba returned a NaN singular value"));
+            return Err(unsupported("tsvd: irlba returned a NaN singular value"));
         }
         // With no NaN, `min(out$d) < tol` holds exactly when some value is below `tol`.
         if out.d.iter().any(|&d| d < tol) {

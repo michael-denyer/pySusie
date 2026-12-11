@@ -42,6 +42,8 @@ const IDENTITY_CONTRIB_INCREASE: f64 = 10.0;
 const EPS: f64 = 1e-8;
 const MAXITER_SQP: usize = 1000;
 const NUMITER_EM: usize = 10;
+/// `tol.svd`, the tolerance mixsqp hands `tsvd`.
+pub(super) const TOL_SVD: f64 = 1e-6;
 
 /// R's error when a step leaves some row of `L x` at or below zero.
 const OBJECTIVE_INFINITE: &str = "Objective is -Inf";

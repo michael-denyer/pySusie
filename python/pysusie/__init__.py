@@ -30,7 +30,7 @@ Where Python differs from R:
 - An R ``stop()`` is a ``ValueError`` with susieR's message. An option the port does not cover
   yet raises ``NotImplementedError``.
 - ``seed=k`` stands for ``set.seed(k)`` before the call. It matters only when a credible set
-  is larger than ``n_purity``.
+  is larger than ``n_purity``, and for the ``logLR`` column of ``kriging_rss``.
 - A fit reads its input arrays in place, without the interpreter lock. Do not write to them
   from another thread until the fit returns.
 - ``n_threads`` limits a fit's threads, and :func:`fit_loci` fits independent loci

@@ -68,8 +68,8 @@ def test_ld_decomposes_once_and_shares_the_bits(locus, monkeypatch):
         locus.z, locus.R, locus.n
     )
     assert ld.computed and calls == [1]
-    shared = pysusie.kriging_rss(locus.z, ld, locus.n)
-    alone = pysusie.kriging_rss(locus.z, locus.R, locus.n)
+    shared = pysusie.kriging_rss(locus.z, ld, locus.n, seed=1)
+    alone = pysusie.kriging_rss(locus.z, locus.R, locus.n, seed=1)
     for column in ("z", "condmean", "condvar", "z_std_diff", "logLR"):
         assert same_bits(getattr(shared, column), getattr(alone, column)), column
     assert_same_fit(
@@ -96,10 +96,24 @@ def test_kriging_flags_a_flipped_allele():
     def outliers(case):
         case_dir = FIXTURES / "m2b/diagnostics" / case
         manifest = json.loads((case_dir / "manifest.json").read_text())
-        return pysusie.kriging_rss(**parity._arguments(manifest, case_dir)).outliers.tolist()
+        arguments = parity._arguments(manifest, case_dir)
+        return pysusie.kriging_rss(**arguments, seed=manifest["seed"]).outliers.tolist()
 
     assert outliers("k-mm-allele-flip") == [109]
     assert outliers("k-mm-allele-clean") == []
+
+
+@needs_fits
+def test_kriging_loglr_follows_the_seed(locus):
+    """``seed=k`` is ``set.seed(k)``, and only ``logLR`` reads the random stream."""
+    first, again, other, unseeded = (
+        pysusie.kriging_rss(locus.z, locus.R, locus.n, seed=seed) for seed in (1, 1, 2, None)
+    )
+    for column in ("z", "condmean", "condvar", "z_std_diff"):
+        for table in (again, other, unseeded):
+            assert same_bits(getattr(first, column), getattr(table, column)), column
+    assert same_bits(first.logLR, again.logLR)
+    assert not same_bits(first.logLR, other.logLR)
 
 
 @needs_fits

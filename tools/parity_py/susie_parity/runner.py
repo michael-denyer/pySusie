@@ -57,7 +57,6 @@ _ENTRIES: dict[str, Callable[..., SusieFit]] = {
 _PLAIN = (
     "eigen",
     "estimate_s_rss",
-    "kriging_conditional_dist",
     "univariate_regression",
     "calc_z",
     "compute_marginal_bhat_shat",
@@ -137,6 +136,13 @@ def _plain_handler(ctx: CaseContext) -> tuple[dict[str, Any], list[dict[str, Any
     return _plain_node(ctx.writer, ctx.function, arguments), []
 
 
+def _seeded_plain_handler(ctx: CaseContext) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """A call with no fit that draws from R's stream, seeded as the oracle seeds it."""
+    arguments = _arguments(ctx.manifest, ctx.case_dir, ctx.transform)
+    arguments["seed"] = ctx.manifest["seed"]
+    return _plain_node(ctx.writer, ctx.function, arguments), []
+
+
 def _slot_prior_handler(constructor: Callable[..., Any]) -> CaseHandler:
     def run(ctx: CaseContext) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         arguments = _arguments(ctx.manifest, ctx.case_dir, ctx.transform)
@@ -152,6 +158,7 @@ def _output_only(fn: Callable[[CaseContext], dict[str, Any]]) -> CaseHandler:
 _HANDLERS: dict[str, CaseHandler] = {
     **{name: _fit_handler(entry) for name, entry in _ENTRIES.items()},
     **dict.fromkeys(_PLAIN, _plain_handler),
+    "kriging_conditional_dist": _seeded_plain_handler,
     **{name: _slot_prior_handler(fn) for name, fn in _SLOT_PRIORS.items()},
     **dict.fromkeys(
         GETTER_FUNCTIONS,

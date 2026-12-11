@@ -15,6 +15,7 @@ use susie_core::diag::estimate_s::estimate_s_rss_from_r;
 use susie_core::diag::kriging::kriging_rss as core_kriging;
 use susie_core::rmath::lapack::Eigen;
 use susie_core::rmath::mat::Mat;
+use susie_core::rmath::rng::MersenneTwister;
 
 use crate::bridge::outcome;
 use crate::input::{MatArg, check_aligned, vector};
@@ -99,9 +100,11 @@ pub fn estimate_s_rss<'py>(
     )
 }
 
-/// `kriging_rss(z, R, n, r_tol, s)$conditional_dist`, as a dictionary of columns.
+/// `kriging_rss(z, R, n, r_tol, s)$conditional_dist` after `set.seed(seed)`, as a dictionary of
+/// columns.
 #[pyfunction]
-#[pyo3(signature = (z, r, eigen, n, r_tol, s))]
+#[pyo3(signature = (z, r, eigen, n, r_tol, s, seed))]
+#[allow(clippy::too_many_arguments)]
 pub fn kriging_rss<'py>(
     py: Python<'py>,
     z: &Bound<'py, PyAny>,
@@ -110,6 +113,7 @@ pub fn kriging_rss<'py>(
     n: Option<f64>,
     r_tol: f64,
     s: Option<f64>,
+    seed: i32,
 ) -> PyResult<Bound<'py, PyDict>> {
     let (z, r, eigen) = (
         vector("z", z)?,
@@ -126,7 +130,8 @@ pub fn kriging_rss<'py>(
                 r: m.view(),
                 eigen: eigen.as_ref(),
             };
-            with_host!(P => core_kriging::<P>(&z.data, ld, n, r_tol, s, log))
+            let mut rng = MersenneTwister::set_seed(seed);
+            with_host!(P => core_kriging::<P>(&z.data, ld, n, r_tol, s, &mut rng, log))
         },
         |d, table| {
             let columns = pydict!(py, {
