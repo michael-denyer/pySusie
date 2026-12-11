@@ -177,7 +177,8 @@ pub fn kriging_rss<P: OracleProfile>(
 
     let observed: Vec<f64> = (0..p).map(|i| z[i] - condmean[i]).collect();
     let (llik0, lfactors0) = scaled_loglik::<P>(&observed, sd.data(), k);
-    let mixture = mixsqp_log::<P>(&llik0, p, k)?;
+    // Without R's random stream there is no `tsvd`, so mixsqp stays on L, as `tol.svd = 0` keeps it.
+    let mixture = mixsqp_log::<P>(&llik0, p, k, |_| Ok(None))?;
     if mixture.zero_columns {
         log.push(Message::r_warning(ZERO_COLUMNS));
     }

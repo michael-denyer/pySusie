@@ -8,22 +8,25 @@
 //! `mixem_update`), `src/objective.cpp` and `src/misc.cpp`; Armadillo 15.2.3, as RcppArmadillo
 //! 15.2.3-1 ships it, for the operation order: `glue_solve_meat.hpp`, `op_chol_meat.hpp`,
 //! `band_helper.hpp`, `trimat_helper.hpp`, `sym_helper.hpp`, `mul_syrk.hpp`, `mul_gemv.hpp`,
-//! `op_accu_meat.hpp`, `op_dot_meat.hpp` and `op_min_meat.hpp`.
+//! `mul_gemm.hpp`, `glue_times_meat.hpp`, `unwrap.hpp`, `op_accu_meat.hpp`, `op_dot_meat.hpp`
+//! and `op_min_meat.hpp`.
 //!
-//! This is mixsqp on `L` itself, which R runs when `control$tol.svd` is 0 or `L` has at most four
-//! columns, in R's operation order: the Armadillo expressions as the oracle's build evaluates
-//! them, and the BLAS and LAPACK routines it calls as the reference routines it links. The
-//! oracle's `mixsqp.so` holds no fused multiply-add. With the default `tol.svd`, R replaces `L`
-//! with a truncated SVD that irlba computes from a random start when that SVD has lower rank, so
-//! `kriging_rss`'s weights stay tier C until the port computes it too; [`Problem`] is where its
-//! objective and gradient would read the factors.
+//! This is mixsqp in R's operation order: the Armadillo expressions as the oracle's build
+//! evaluates them, and the BLAS and LAPACK routines it calls as the reference routines it links.
+//! The oracle's `mixsqp.so` holds no fused multiply-add. With the default `tol.svd`, R hands `L`
+//! to `tsvd`, a truncated SVD that irlba computes from a random start, and when the factors `U`
+//! and `V` have lower rank than `L`, runs on `tcrossprod(U, V)` and the factors instead: the EM
+//! steps read the product, the SQP objective and gradient read the factors. [`mixsqp_log`] takes
+//! that `tsvd` call from its caller.
 
 use susie_lapack::armadillo::{self as lapack, Factored};
 
+use super::tsvd::LowRank;
 use crate::data::messages::{Error, stop, unsupported};
 use crate::mrash::arma;
 use crate::rmath::blas;
 use crate::rmath::mat::{Mat, MatRef};
+use crate::rmath::matprod::{Operand, tcrossprod};
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce;
 
@@ -103,19 +106,39 @@ fn index_min(x: &[f64]) -> usize {
 }
 
 /// The likelihood matrix and weights mixsqp's objective and gradient read: `L` (`n` by `m`), the
-/// row weights `w`, and the safeguard `e` added to every row of `L x`. mixsqp's `z` is 0 here:
-/// with `log = TRUE` the rows are normalized before `normalize.rows` could log a factor.
+/// factors with `L = tcrossprod(U, V)` when R kept the truncated SVD, the row weights `w`, and
+/// the safeguard `e` added to every row of `L x`. With factors, the objective and gradient read
+/// them instead of `L`. mixsqp's `z` is 0 here: with `log = TRUE` the rows are normalized before
+/// `normalize.rows` could log a factor.
+#[derive(Clone, Copy)]
 struct Problem<'a> {
     l: MatRef<'a>,
+    factors: Option<&'a LowRank>,
     w: &'a [f64],
     e: &'a [f64],
 }
 
 impl Problem<'_> {
-    /// `L x + e`.
+    /// The problem as the EM steps and the 5-argument `compute_objective` read it: on `L`, even
+    /// with factors.
+    fn on_l(&self) -> Self {
+        Problem {
+            factors: None,
+            ..*self
+        }
+    }
+
+    /// `L x + e`, or `U (t(V) x) + e` with factors.
     fn rows<P: OracleProfile>(&self, x: &[f64]) -> Vec<f64> {
         let mut u = vec![0.0; self.l.nrow()];
-        arma::gemv::<P>(self.l, x, &mut u, false);
+        match self.factors {
+            None => arma::gemv::<P>(self.l, x, &mut u, false),
+            Some(f) => {
+                let mut vx = vec![0.0; f.v.ncol()];
+                arma::gemv::<P>(f.v.as_ref(), x, &mut vx, true);
+                arma::gemv::<P>(f.u.as_ref(), &vx, &mut u, false);
+            }
+        }
         for (ui, ei) in u.iter_mut().zip(self.e) {
             *ui += ei;
         }
@@ -133,32 +156,64 @@ impl Problem<'_> {
     }
 
     /// `compute_grad`: the gradient `g = -t(L) (w / u)` and Hessian `H = t(Z) Z` at `x`, where
-    /// `u = L x + e` and `Z` is `L` with row `i` scaled by `sqrt(w[i]) / u[i]`.
+    /// `u = L x + e` and `Z` is `L` with row `i` scaled by `sqrt(w[i]) / u[i]`. With factors,
+    /// `g = -V (t(U) (w / u))`, `Z` scales `U` instead, and `H = V t(Z) Z t(V)`.
     fn gradient<P: OracleProfile>(&self, x: &[f64], g: &mut [f64], h: &mut Mat, z: &mut Mat) {
         let (n, m) = (self.l.nrow(), self.l.ncol());
         let u = self.rows::<P>(x);
-        // `-trans(L)` is materialized and multiplied with alpha -1: Armadillo's own product when
-        // it is square with at most four rows, else DGEMV, whose sums are those of DGEMV 'T' on
-        // `L` with the vector negated.
-        if n == m && n <= 4 {
-            let ratio: Vec<f64> = self.w.iter().zip(&u).map(|(w, u)| w / u).collect();
-            arma::gemv::<P>(self.l, &ratio, g, true);
-            for v in g.iter_mut() {
-                *v = -*v;
+        let scaled = match self.factors {
+            None => {
+                // `-trans(L)` is materialized and multiplied with alpha -1: Armadillo's own
+                // product when it is square with at most four rows, else DGEMV, whose sums are
+                // those of DGEMV 'T' on `L` with the vector negated.
+                if n == m && n <= 4 {
+                    let ratio: Vec<f64> = self.w.iter().zip(&u).map(|(w, u)| w / u).collect();
+                    arma::gemv::<P>(self.l, &ratio, g, true);
+                    for v in g.iter_mut() {
+                        *v = -*v;
+                    }
+                } else {
+                    let ratio: Vec<f64> = self.w.iter().zip(&u).map(|(w, u)| -(w / u)).collect();
+                    blas::dgemv_t::<P>(self.l, &ratio, g, 1);
+                }
+                self.l
             }
-        } else {
-            let ratio: Vec<f64> = self.w.iter().zip(&u).map(|(w, u)| -(w / u)).collect();
-            blas::dgemv_t::<P>(self.l, &ratio, g, 1);
-        }
-        z.data_mut().copy_from_slice(self.l.data());
+            Some(f) => {
+                let ratio: Vec<f64> = self.w.iter().zip(&u).map(|(w, u)| w / u).collect();
+                let mut t = vec![0.0; f.u.ncol()];
+                arma::gemv::<P>(f.u.as_ref(), &ratio, &mut t, true);
+                // `-V` reaches DGEMV 'N' as alpha -1, which scales the vector before the products.
+                // `V` has more rows than columns, so never Armadillo's own small product.
+                let t: Vec<f64> = t.iter().map(|v| -v).collect();
+                let threads = blas::threads_for(m * t.len(), blas::max_threads());
+                blas::dgemv_n::<P>(f.v.as_ref(), &t, g, threads);
+                f.u.as_ref()
+            }
+        };
+        z.data_mut().copy_from_slice(scaled.data());
         let scale: Vec<f64> = self.w.iter().zip(&u).map(|(w, u)| w.sqrt() / u).collect();
-        for j in 0..m {
+        for j in 0..z.ncol() {
             for (v, s) in z.col_mut(j).iter_mut().zip(&scale) {
                 *v *= s;
             }
         }
-        cross_product::<P>(z.as_ref(), h);
+        match self.factors {
+            None => cross_product::<P>(z.as_ref(), h),
+            Some(f) => *h = sandwich::<P>(f.v.as_ref(), z.as_ref()),
+        }
     }
+}
+
+/// `V * (trans(Z) * Z) * trans(V)`. Armadillo forms `trans(Z) * Z` through `syrk`, then, since
+/// both orders store an `m` by `k` intermediate, multiplies `V` by it first: DGEMM 'N', 'N', then
+/// DGEMM 'N', 'T' with `V`. Neither factor is square, so neither is Armadillo's own small product.
+fn sandwich<P: OracleProfile>(v: MatRef<'_>, z: MatRef<'_>) -> Mat {
+    let k = z.ncol();
+    let mut s = Mat::zeros(k, k);
+    cross_product::<P>(z, &mut s);
+    let threads = blas::threads_for(v.nrow() * k, blas::max_threads());
+    let vs = blas::dgemm_nn::<P>(v, s.as_ref(), threads);
+    blas::dgemm_nt::<P>(vs.as_ref(), v, threads)
 }
 
 /// `trans(Z) * Z`, which Armadillo hands to `syrk`: its own outer product for a vector, its own
@@ -364,11 +419,43 @@ fn guess_sympd(a: &Mat) -> bool {
     true
 }
 
+/// The `chol()` and `solve()` paths taken, counted under test so the gates can show that none
+/// reached a path this port refuses.
+mod census {
+    pub(super) const CHOL: &str = "chol()";
+    pub(super) const CHOL_BAND: &str = "chol() on a band matrix";
+    pub(super) const SOLVE: &str = "solve()";
+    pub(super) const SOLVE_BAND: &str = "solve() on a band matrix";
+    pub(super) const SOLVE_TRIANGULAR: &str = "solve() on a triangular matrix";
+
+    #[cfg(test)]
+    thread_local! {
+        static TAKEN: std::cell::RefCell<std::collections::BTreeMap<&'static str, usize>> =
+            const { std::cell::RefCell::new(std::collections::BTreeMap::new()) };
+    }
+
+    #[cfg(test)]
+    pub(super) fn record(path: &'static str) {
+        TAKEN.with(|t| *t.borrow_mut().entry(path).or_default() += 1);
+    }
+
+    #[cfg(not(test))]
+    pub(super) fn record(_: &'static str) {}
+
+    /// The counts on this thread since the last call.
+    #[cfg(test)]
+    pub(super) fn take() -> std::collections::BTreeMap<&'static str, usize> {
+        TAKEN.with(|t| std::mem::take(&mut *t.borrow_mut()))
+    }
+}
+
 /// `chol(R, B)` as `compute_activeset_searchdir` reads it: whether `DPOTRF('U')` factors `B`.
 fn chol_succeeds(b: &Mat) -> Result<bool, Error> {
     if is_band_upper(b) {
+        census::record(census::CHOL_BAND);
         return Err(unsupported("mixsqp's chol() on a band matrix"));
     }
+    census::record(census::CHOL);
     let mut a = b.data().to_vec();
     lapack::chol_upper_succeeds(b.nrow(), &mut a).map_err(|e| stop(e.to_string()))
 }
@@ -381,11 +468,14 @@ fn solve(b: &Mat, rhs: &[f64]) -> Result<Vec<f64>, Error> {
     let n = b.nrow();
     let lapack_error = |e: susie_lapack::Error| stop(e.to_string());
     if is_band(b) {
+        census::record(census::SOLVE_BAND);
         return Err(unsupported("mixsqp's solve() on a band matrix"));
     }
     if is_triangular(b, true) || is_triangular(b, false) {
+        census::record(census::SOLVE_TRIANGULAR);
         return Err(unsupported("mixsqp's solve() on a triangular matrix"));
     }
+    census::record(census::SOLVE);
     let mut out = rhs.to_vec();
     let lu = |out: &mut Vec<f64>| {
         out.copy_from_slice(rhs);
@@ -564,13 +654,15 @@ fn na_if_negative(v: f64) -> Option<f64> {
     if v < 0.0 { None } else { Some(v) }
 }
 
-/// `mixem_rcpp`: `numiter` EM steps from `x`, as `run.mixem.updates` reports them.
+/// `mixem_rcpp`: `numiter` EM steps from `x`, as `run.mixem.updates` reports them. Its objective
+/// reads `L` even when the SQP iterations read the factors.
 fn em<P: OracleProfile>(
     problem: &Problem<'_>,
     x: &mut [f64],
     numiter: usize,
     progress: &mut Vec<Step>,
 ) -> Result<(), Error> {
+    let problem = problem.on_l();
     let mut p = Mat::zeros(problem.l.nrow(), problem.l.ncol());
     for _ in 0..numiter {
         let old = x.to_vec();
@@ -599,7 +691,7 @@ fn sqp<P: OracleProfile>(
 ) -> Result<bool, Error> {
     let (n, m) = (problem.l.nrow(), problem.l.ncol());
     let mut p = Mat::zeros(n, m);
-    let mut z = Mat::zeros(n, m);
+    let mut z = Mat::zeros(n, problem.factors.map_or(m, |f| f.u.ncol()));
     let mut g = vec![0.0; m];
     let mut h = Mat::zeros(m, m);
     for _ in 0..maxiter {
@@ -652,7 +744,6 @@ enum Prepared {
         l: Mat,
         w: Vec<f64>,
         x0: Vec<f64>,
-        e: Vec<f64>,
         /// The columns of the original `L` that `l` keeps.
         nonzero: Vec<usize>,
         maxiter_activeset: usize,
@@ -705,26 +796,61 @@ fn prepare<P: OracleProfile>(loglik: &[f64], n: usize, m: usize) -> Result<Prepa
     } else {
         full
     };
-    let lmin = smallest(l.data().iter().copied());
-    let e = vec![EPS - if 0.0 < lmin { 0.0 } else { lmin }; n];
     Ok(Prepared::Problem {
         l,
         w,
         x0,
-        e,
         nonzero,
         maxiter_activeset: 20.min(m + 1),
     })
 }
 
-/// `mixsqp(L, log = TRUE, control = list(tol.svd = 0, verbose = FALSE))` for an `n` by `m`
-/// matrix of log-likelihoods, column-major, with equal weights on the rows and a uniform start.
+/// `mixsqp()`'s truncated SVD of the prepared `L`: R calls `tsvd` only when `L` keeps more than
+/// four columns, and keeps the factors only when they have lower rank than `L`, which it then
+/// replaces by `tcrossprod(U, V)`.
+fn factor<P: OracleProfile>(
+    l: Mat,
+    tsvd: impl FnOnce(MatRef<'_>) -> Result<Option<LowRank>, Error>,
+) -> Result<(Mat, Option<LowRank>), Error> {
+    let factors = if l.ncol() > 4 {
+        tsvd(l.as_ref())?.filter(|f| f.u.ncol() < l.ncol())
+    } else {
+        None
+    };
+    Ok(match factors {
+        Some(f) => {
+            let product = tcrossprod::<P>(
+                Operand::Matrix(f.u.as_ref()),
+                Operand::Matrix(f.v.as_ref()),
+                blas::threads_for(l.nrow() * l.ncol(), blas::max_threads()),
+            )
+            .expect("U and V have the same number of columns");
+            (product, Some(f))
+        }
+        None => (l, None),
+    })
+}
+
+/// `eps - min(0, min(L))` for every row: the safeguard on `L x`, raised by any negative entry of
+/// `L`, which `tcrossprod(U, V)` can hold.
+fn safeguard(l: &Mat) -> Vec<f64> {
+    let lmin = smallest(l.data().iter().copied());
+    vec![EPS - if 0.0 < lmin { 0.0 } else { lmin }; l.nrow()]
+}
+
+/// `mixsqp(L, log = TRUE, control = list(verbose = FALSE))` for an `n` by `m` matrix of
+/// log-likelihoods, column-major, with equal weights on the rows and a uniform start.
+///
+/// `tsvd` is mixsqp's `tsvd(L, 1e-6)` on the prepared `L`, which R calls only when `L` keeps
+/// more than four columns, so a caller that draws from R's stream there draws only when R does.
+/// `Ok(None)` is R's `NULL`, and keeps mixsqp on `L` itself, as `tol.svd = 0` does.
 pub(super) fn mixsqp_log<P: OracleProfile>(
     loglik: &[f64],
     n: usize,
     m: usize,
+    tsvd: impl FnOnce(MatRef<'_>) -> Result<Option<LowRank>, Error>,
 ) -> Result<Mixture, Error> {
-    let (l, w, mut x, e, nonzero, maxiter_activeset) = match prepare::<P>(loglik, n, m)? {
+    let (l, w, mut x, nonzero, maxiter_activeset) = match prepare::<P>(loglik, n, m)? {
         Prepared::Trivial(x) => {
             return Ok(Mixture {
                 x,
@@ -737,13 +863,15 @@ pub(super) fn mixsqp_log<P: OracleProfile>(
             l,
             w,
             x0,
-            e,
             nonzero,
             maxiter_activeset,
-        } => (l, w, x0, e, nonzero, maxiter_activeset),
+        } => (l, w, x0, nonzero, maxiter_activeset),
     };
+    let (l, factors) = factor::<P>(l, tsvd)?;
+    let e = safeguard(&l);
     let problem = Problem {
         l: l.as_ref(),
+        factors: factors.as_ref(),
         w: &w,
         e: &e,
     };
