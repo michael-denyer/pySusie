@@ -46,7 +46,7 @@ crates/susie-lapack/fortran holds 143 unmodified source files of LAPACK 3.12.0
 DGESDD, DPSTRF, DPOTRF, DPOTRI, DGESV, DLANGE, DGECON, DPOTRS, DPOCON and DGELSD and every LAPACK and reference BLAS routine they call,
 except XERBLA, which
 crates/susie-lapack/shim replaces. They are compiled into the library and the Python wheel.
-crates/susie-lapack/fortran-macos holds 17 routines of LAPACK 3.12.1, unmodified, as R 4.5.2
+crates/susie-lapack/fortran-macos holds 18 routines of LAPACK 3.12.1, unmodified, as R 4.5.2
 ships them in src/modules/lapack/dlapack.f (https://cran.r-project.org/src/base/R-4/); the macOS
 arm64 build compiles them in place of their 3.12.0 namesakes. LAPACK is distributed under the
 modified BSD license reproduced in full in licenses/LAPACK.txt, crates/susie-lapack/fortran/LICENSE
