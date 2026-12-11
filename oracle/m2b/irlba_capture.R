@@ -4,10 +4,9 @@
 #   SUSIE_ORACLE_OUT=<dir> oracle/run.sh oracle/m2b/irlba_capture.R <case> [<case> ...]
 #   SUSIE_ORACLE_OUT=<dir> oracle/run.sh oracle/m2b/irlba_capture.R --synthetic
 #
-# A <case> names a directory under tests/fixtures/m2b/diagnostics holding z (f64), R (f64) and
-# n (i32) as v0001.f64, v0002.f64 and v0003.i32, and a manifest whose "seed" the fixture was
-# generated under. The script runs kriging_rss on it under that seed, with mixsqp's imported
-# irlba replaced by a wrapper that records every call tsvd makes.
+# A <case> is a kriging fixture or diagnostics case, which oracle/m2b/kriging_case.R runs under
+# its seed, with mixsqp's imported irlba replaced by a wrapper that records every call tsvd
+# makes.
 #
 # --synthetic instead calls irlba(X, nv, tol, svtol) directly on small random matrices chosen to
 # reach each branch: base svd for min(m, n) < 6, the clamp of work to min(m, n), the invariant
@@ -22,7 +21,6 @@ suppressPackageStartupMessages(library(susieR))
 
 stopifnot(packageVersion("irlba") == "2.3.7", packageVersion("mixsqp") == "0.3.54")
 
-fixtures <- "tests/fixtures/m2b/diagnostics"
 args <- commandArgs(trailingOnly = TRUE)
 
 wr <- function(x, path, int = FALSE) {
@@ -31,11 +29,6 @@ wr <- function(x, path, int = FALSE) {
   } else {
     writeBin(as.double(x), path, size = 8L, endian = "little")
   }
-}
-
-rd <- function(path, n, int = FALSE) {
-  readBin(path, what = if (int) "integer" else "double", n = n,
-          size = if (int) 4L else 8L, endian = "little")
 }
 
 rng_state <- function() get(".Random.seed", envir = globalenv())
@@ -124,19 +117,11 @@ if (identical(args, "--synthetic")) {
   imports <- parent.env(asNamespace("mixsqp"))
   unlockBinding("irlba", imports)
   assign("irlba", function(A, nv, tol, svtol) capture(A, nv, tol, svtol), envir = imports)
+  source("oracle/m2b/kriging_case.R")
   for (case in args) {
-    src <- file.path(fixtures, case)
-    manifest <- readLines(file.path(src, "manifest.json"))
-    seed <- as.integer(sub('.*"seed": *([0-9-]+).*', "\\1",
-                           grep('"seed":', manifest, value = TRUE)[1]))
-    p <- as.integer(file.size(file.path(src, "v0001.f64")) / 8)
-    z <- rd(file.path(src, "v0001.f64"), p)
-    R <- matrix(rd(file.path(src, "v0002.f64"), p * p), p, p)
-    n <- rd(file.path(src, "v0003.i32"), 1L, int = TRUE)
     start_case(case)
-    set.seed(seed)
-    res <- kriging_rss(z = z, R = R, n = n)$conditional_dist
-    wr(res$logLR, file.path(state$dir, "logLR.f64"))
-    message(sprintf("%s: seed %d, %d irlba calls", case, seed, state$k))
+    res <- run_kriging_case(case)
+    wr(res$dist$logLR, file.path(state$dir, "logLR.f64"))
+    message(sprintf("%s: seed %d, %d irlba calls", case, res$seed, state$k))
   }
 }

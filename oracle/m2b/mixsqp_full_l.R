@@ -2,8 +2,8 @@
 #
 #   oracle/run.sh oracle/m2b/mixsqp_full_l.R
 #
-# For each kriging fixture under tests/fixtures/m2b/diagnostics, reruns the fixture's call with
-# its seed and captures the log-likelihood matrix kriging_rss() passes to mixsqp(). Three
+# For each kriging case of oracle/m2b/kriging_case.R, reruns its call with its seed and captures
+# the log-likelihood matrix kriging_rss() passes to mixsqp(). Three
 # synthetic matrices join them: one whose components have disjoint supports; one with an
 # all-zero column and few enough entries that Armadillo forms the Hessian with its own dots; and
 # the first 8 columns of k-fr-quiet's with 4 all-zero columns between them, where the active-set
@@ -16,17 +16,10 @@
 # iteration with 1 and with 20 active-set iterations, taken from mixsqp's own compiled routines
 # as mixsqp() calls them.
 suppressPackageStartupMessages(library(susieR))
-source("oracle/R/golden.R")
+source("oracle/m2b/kriging_case.R")
 
-fixtures <- "tests/fixtures/m2b/diagnostics"
-kriging <- c("fuzz-20261211-f00086", "k-fr", "k-fr-quiet", "k-mm-allele-clean", "k-mm-allele-flip")
+kriging <- kriging_case_ids
 call <- "mixsqp(L, log = TRUE, control = list(tol.svd = 0, verbose = FALSE))"
-read_leaf <- function(dir, leaf) {
-  what <- if (leaf$kind == "f64") "double" else "integer"
-  n <- prod(unlist(leaf$shape))
-  readBin(file.path(dir, leaf$file), what = what, n = n, size = if (what == "double") 8 else 4,
-          endian = "little")
-}
 
 imports <- parent.env(asNamespace("susieR"))
 mixsqp_installed <- mixsqp::mixsqp
@@ -60,15 +53,9 @@ sqp <- function(p, x, maxiter, activeset) {
 }
 
 capture <- function(case) {
-  dir <- file.path(fixtures, case)
-  man <- jsonlite::fromJSON(file.path(dir, "manifest.json"), simplifyVector = FALSE)
-  inputs <- lapply(man$inputs$items, read_leaf, dir = dir)
-  p <- length(inputs[[1]])
-  set.seed(man$seed)
   captured <<- NULL
-  invisible(suppressMessages(suppressWarnings(
-    kriging_rss(z = inputs[[1]], R = matrix(inputs[[2]], p, p), n = inputs[[3]]))))
-  list(A = captured, seed = man$seed)
+  res <- suppressMessages(suppressWarnings(run_kriging_case(case)))
+  list(A = captured, seed = res$seed)
 }
 
 disjoint <- matrix(-Inf, 10, 2)

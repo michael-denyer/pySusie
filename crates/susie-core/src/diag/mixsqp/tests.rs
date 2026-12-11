@@ -1,8 +1,8 @@
 //! mixsqp on the full likelihood matrix against R's, after the EM warm-up, after one SQP
 //! iteration, and at the end with its progress table. The fixtures under
 //! `tests/fixtures/m2b/mixsqp` come from `oracle/m2b/mixsqp_full_l.R`: the likelihood matrices
-//! `kriging_rss` hands to mixsqp in the f00086 fuzz case and in the kriging fixtures, and three
-//! synthetic ones.
+//! `kriging_rss` hands to mixsqp in the f00086 fuzz case and in the kriging cases of the
+//! diagnostics slice, and three synthetic ones.
 
 use std::path::{Path, PathBuf};
 
@@ -11,12 +11,24 @@ use parity::{Case, Node, Value, load_case};
 use super::*;
 use crate::rmath::profile::Host as P;
 
-const CASES: [&str; 8] = [
+const CASES: [&str; 20] = [
     "fuzz-20261211-f00086",
     "k-fr",
     "k-fr-quiet",
     "k-mm-allele-clean",
     "k-mm-allele-flip",
+    "k-mm-ld-mismatch",
+    "k-mm-ser-fallback",
+    "k-mm-sketch",
+    "k-rd",
+    "k-sc-clean",
+    "k-sc-flip",
+    "k-sc-no-n",
+    "k-sc-s-above-1",
+    "k-sc-s-given",
+    "k-sc-s-zero",
+    "k-sc-z-na",
+    "k-sc1k-flip",
     "synthetic-disjoint",
     "synthetic-zero-column",
     "k-fr-quiet-zero-columns",
