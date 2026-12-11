@@ -25,6 +25,7 @@ cargo test --workspace --locked --lib --tests
 cargo run --manifest-path tools/lint/Cargo.toml --locked -- all
 uv run --frozen --only-group dev ruff check
 uv run --frozen --only-group dev ruff format --check python tools oracle crates
+uv run --frozen --only-group dev ty check python/pysusie
 ```
 
 `tools/lint` reads `git ls-files`, so it must run from the root of a checkout. The ruff format

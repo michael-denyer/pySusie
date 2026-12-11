@@ -116,14 +116,14 @@ jobs:
           fail-on-severity: low
 
   # typos, shellcheck, actionlint, ruff, large files and merge markers, from prek.toml.
-  # The cargo hooks and susie-lint run in the jobs above, and gitleaks runs over commit ranges in
-  # gitleaks.yml (the prek hook checks staged changes locally), so they are skipped here. A hook
-  # added to the config runs here by default.
+  # The cargo hooks and susie-lint run in the jobs above, ty in python-types, and gitleaks over
+  # commit ranges in gitleaks.yml (the prek hook checks staged changes locally), so they are skipped
+  # here. A hook added to the config runs here by default.
   hygiene:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      SKIP: cargo-fmt,cargo-fmt-lint-crate,cargo-clippy,cargo-clippy-lint-crate,cargo-test,cargo-test-lint-crate,susie-lint,gitleaks
+      SKIP: cargo-fmt,cargo-fmt-lint-crate,cargo-clippy,cargo-clippy-lint-crate,cargo-test,cargo-test-lint-crate,susie-lint,gitleaks,ty
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
