@@ -24,7 +24,11 @@ from pysusie import _core
 
 # --- susie_rss_lambda, the RSS diagnostics and the reference-mismatch options -------------------
 
-M2B_SLICES = sorted(path for path in (FIXTURES / "m2b").iterdir() if path.is_dir())
+# The golden slices, as crates/susie-core/tests/m2b.rs names them. m2b/mixsqp and m2b/mixsqp-svd
+# hold mixsqp's internals, which only the Rust tests read.
+M2B_SLICES = [
+    FIXTURES / "m2b" / name for name in ("eigen-gate", "rss-lambda", "diagnostics", "mismatch")
+]
 
 
 @needs_fits
