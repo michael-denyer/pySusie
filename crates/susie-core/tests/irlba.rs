@@ -1,13 +1,16 @@
 //! `diag::irlba::irlba` against irlba 2.3.7 on the x86_64 Linux oracle: every call under
 //! `tests/fixtures/irlba`, replayed from R's random-number state before it, must return R's
 //! `d`, `u`, `v`, `iter` and `mprod` bit for bit, or stop with R's first condition, and leave
-//! the stream where R left it. `oracle/m2b/irlba_capture.R` writes the dumps.
+//! the stream where R left it. `oracle/m2b/irlba_capture.R` writes the dumps. The same holds
+//! for `diag::tsvd::tsvd` against mixsqp 0.3-54's `tsvd` under `tests/fixtures/tsvd`, which
+//! `oracle/m2b/tsvd_capture.R` writes.
 #![cfg(all(oracle_profile, not(kani)))]
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use susie_core::diag::irlba::irlba;
+use susie_core::diag::tsvd::tsvd;
 use susie_core::rmath::mat::MatRef;
 use susie_core::rmath::profile::Host as P;
 use susie_core::rmath::random::rnorm;
@@ -194,4 +197,70 @@ fn rnorm_start_vectors_match_the_oracle() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     eprintln!("{checked} rnorm draws match R");
+}
+
+/// One `tsvd` call: R's `U` and `V`, or `NULL`, and the stream after it.
+fn check_tsvd_call(what: &str, call: &Path, failures: &mut Vec<String>) {
+    let dim = i32s(&call.join("dim.i32"));
+    let (m, n) = (dim[0] as usize, dim[1] as usize);
+    let data = f64s(&call.join("x.f64"));
+    let x = MatRef::new(m, n, &data).expect("nrow * ncol values");
+    let tol = f64s(&call.join("tol.f64"))[0];
+    let mut rng =
+        MersenneTwister::from_state(&seed(&call.join("seed_before.i32"))).expect("a state");
+    let rank = i32s(&call.join("rank.i32"))[0];
+    match tsvd::<P>(x, tol, &mut rng) {
+        Err(stop) => failures.push(format!("{what}: stopped with {stop:?}")),
+        Ok(None) if rank >= 0 => failures.push(format!("{what}: NULL, R kept rank {rank}")),
+        Ok(Some(fit)) if rank < 0 => {
+            failures.push(format!("{what}: rank {}, R returned NULL", fit.u.ncol()));
+        }
+        Ok(None) => {}
+        Ok(Some(fit)) => {
+            diff(
+                &format!("{what} U"),
+                fit.u.data(),
+                &f64s(&call.join("u.f64")),
+                failures,
+            );
+            diff(
+                &format!("{what} V"),
+                fit.v.data(),
+                &f64s(&call.join("v.f64")),
+                failures,
+            );
+        }
+    }
+    if rng.state() != seed(&call.join("seed_after.i32")) {
+        failures.push(format!(
+            "{what}: the random-number state differs from R's after"
+        ));
+    }
+}
+
+#[test]
+#[cfg_attr(
+    not(target_os = "linux"),
+    ignore = "compares with the Linux oracle's irlba 2.3.7; macOS has 2.4.1"
+)]
+fn tsvd_matches_the_oracle_bit_for_bit() {
+    let root = repo_root().join("tests/fixtures/tsvd");
+    let mut calls: Vec<PathBuf> = fs::read_dir(&root)
+        .unwrap_or_else(|e| panic!("{}: {e}", root.display()))
+        .flat_map(|case| fs::read_dir(case.expect("an entry").path()).expect("a case directory"))
+        .map(|e| e.expect("an entry").path())
+        .collect();
+    calls.sort();
+    let mut failures = Vec::new();
+    for call in &calls {
+        let what = call
+            .strip_prefix(&root)
+            .expect("under root")
+            .display()
+            .to_string();
+        check_tsvd_call(&what, call, &mut failures);
+    }
+    assert!(!calls.is_empty(), "no tsvd calls under {}", root.display());
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    eprintln!("{} tsvd calls match R", calls.len());
 }

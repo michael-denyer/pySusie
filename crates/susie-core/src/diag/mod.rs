@@ -8,6 +8,7 @@ pub mod estimate_s;
 pub mod irlba;
 pub mod kriging;
 mod mixsqp;
+pub mod tsvd;
 
 use std::borrow::Cow;
 
