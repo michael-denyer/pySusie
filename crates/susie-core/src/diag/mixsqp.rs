@@ -2,71 +2,30 @@
 //! FALSE))$x`, the maximum-likelihood weights of a mixture whose component likelihoods are the
 //! columns of `L`.
 //!
-//! Derived from: mixsqp 0.3-54 `R/mixsqp.R` (`mixsqp`), `src/mixsqp.cpp` (`mixsqp_rcpp`,
-//! `compute_grad`, `activesetqp`, `compute_activeset_searchdir`, `backtracking_line_search`),
-//! `src/mixem.cpp` (`mixem_update`) and `src/objective.cpp` (`compute_objective`).
+//! Derived from: mixsqp 0.3-54 `R/mixsqp.R` (`mixsqp`, `run.mixem.updates`), `R/misc.R`,
+//! `src/mixsqp.cpp` (`mixsqp_rcpp`, `compute_grad`, `feasible_stepsize`, `activesetqp`,
+//! `compute_activeset_searchdir`, `backtracking_line_search`), `src/mixem.cpp` (`mixem_rcpp`,
+//! `mixem_update`), `src/objective.cpp` and `src/misc.cpp`; Armadillo 15.2.3, as RcppArmadillo
+//! 15.2.3-1 ships it, for the operation order: `glue_solve_meat.hpp`, `op_chol_meat.hpp`,
+//! `band_helper.hpp`, `trimat_helper.hpp`, `sym_helper.hpp`, `mul_syrk.hpp`, `mul_gemv.hpp`,
+//! `op_accu_meat.hpp`, `op_dot_meat.hpp` and `op_min_meat.hpp`.
 //!
-//! This is the one tier C kernel. mixsqp replaces `L` with a truncated SVD when `L` has more
-//! than four columns and is numerically low-rank, and computes that SVD with irlba from a random
-//! start. The port always works on `L` itself, so its weights agree with R's to the optimiser's
-//! tolerance and not bit for bit, and it leaves R's random stream alone. Armadillo's operation
-//! order is not reproduced either.
+//! This is mixsqp on `L` itself, which R runs when `control$tol.svd` is 0 or `L` has at most four
+//! columns, in R's operation order: the Armadillo expressions as the oracle's build evaluates
+//! them, and the BLAS and LAPACK routines it calls as the reference routines it links. The
+//! oracle's `mixsqp.so` holds no fused multiply-add. With the default `tol.svd`, R replaces `L`
+//! with a truncated SVD that irlba computes from a random start when that SVD has lower rank, so
+//! `kriging_rss`'s weights stay tier C until the port computes it too; [`Problem`] is where its
+//! objective and gradient would read the factors.
 
-use crate::rmath::lapack::eigen_symmetric;
-use crate::rmath::mat::Mat;
+use susie_lapack::armadillo::{self as lapack, Factored};
 
-/// `A x`.
-fn mat_times(a: &Mat, x: &[f64]) -> Vec<f64> {
-    let mut out = vec![0.0; a.nrow()];
-    for (j, &xj) in x.iter().enumerate() {
-        for (o, v) in out.iter_mut().zip(a.col(j)) {
-            *o += v * xj;
-        }
-    }
-    out
-}
-
-/// `A' x`.
-fn mat_t_times(a: &Mat, x: &[f64]) -> Vec<f64> {
-    (0..a.ncol()).map(|j| dot(a.col(j), x)).collect()
-}
-
-fn dot(a: &[f64], b: &[f64]) -> f64 {
-    let mut s = 0.0;
-    for (x, y) in a.iter().zip(b) {
-        s += x * y;
-    }
-    s
-}
-
-fn total(x: &[f64]) -> f64 {
-    let mut s = 0.0;
-    for v in x {
-        s += v;
-    }
-    s
-}
-
-fn smallest(x: &[f64]) -> f64 {
-    let mut m = f64::INFINITY;
-    for &v in x {
-        if v < m {
-            m = v;
-        }
-    }
-    m
-}
-
-/// The index of the first smallest value.
-fn index_min(x: &[f64]) -> usize {
-    let mut at = 0;
-    for (k, &v) in x.iter().enumerate() {
-        if v < x[at] {
-            at = k;
-        }
-    }
-    at
-}
+use crate::data::messages::{Error, stop, unsupported};
+use crate::mrash::arma;
+use crate::rmath::blas;
+use crate::rmath::mat::{Mat, MatRef};
+use crate::rmath::profile::OracleProfile;
+use crate::rmath::reduce;
 
 /// mixsqp's control defaults (`mixsqp_control_default`), the ones `kriging_rss` runs with.
 const CONVTOL_SQP: f64 = 1e-8;
@@ -81,6 +40,21 @@ const EPS: f64 = 1e-8;
 const MAXITER_SQP: usize = 1000;
 const NUMITER_EM: usize = 10;
 
+/// R's error when a step leaves some row of `L x` at or below zero.
+const OBJECTIVE_INFINITE: &str = "Objective is -Inf";
+
+/// One row of mixsqp's `progress` table; `None` is R's `NA`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Step {
+    pub objective: f64,
+    pub max_rdual: Option<f64>,
+    pub nnz: usize,
+    pub stepsize: Option<f64>,
+    pub max_diff: Option<f64>,
+    pub nqp: Option<usize>,
+    pub nls: Option<usize>,
+}
+
 /// What mixsqp reports beside the weights.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Mixture {
@@ -90,319 +64,375 @@ pub(super) struct Mixture {
     pub converged: bool,
     /// Columns of `L` without a positive entry, whose weight is 0, where R warns.
     pub zero_columns: bool,
+    /// The EM warm-up's rows, then the SQP iterations'.
+    pub progress: Vec<Step>,
 }
 
-/// R's error when a step leaves some row of `L x` at or below zero.
-const OBJECTIVE_INFINITE: &str = "Objective is -Inf";
-
-/// `compute_objective`: `-sum(w * log(L x + eps))`, with mixsqp's `z` equal to 0.
-fn objective(l: &Mat, w: &[f64], x: &[f64]) -> Result<f64, String> {
-    let u = mat_times(l, x);
-    let mut f = 0.0;
-    for (ui, wi) in u.iter().zip(w) {
-        let ui = ui + EPS;
-        if ui <= 0.0 {
-            return Err(OBJECTIVE_INFINITE.into());
+/// Armadillo's `min()` of a vector: the smallest element, from `+Inf`, so a NaN is never picked.
+fn smallest(x: impl IntoIterator<Item = f64>) -> f64 {
+    let mut best = f64::INFINITY;
+    for v in x {
+        if v < best {
+            best = v;
         }
-        f -= wi * ui.ln();
     }
-    Ok(f)
+    best
 }
 
-/// `mixem_update`: one EM step on the weights, reusing `scratch` (same shape as `l`).
-fn em_update(l: &Mat, w: &[f64], x: &mut [f64], scratch: &mut Mat) {
-    const E: f64 = 1e-15;
-    let (nrow, ncol) = (l.nrow(), l.ncol());
-    scratch.data_mut().copy_from_slice(l.data());
-    for (j, xj) in x.iter().enumerate() {
-        for v in scratch.col_mut(j) {
-            *v *= xj + E;
+/// Armadillo's `max()` of a vector, from `-Inf`.
+fn largest(x: impl IntoIterator<Item = f64>) -> f64 {
+    let mut best = f64::NEG_INFINITY;
+    for v in x {
+        if v > best {
+            best = v;
         }
     }
-    for i in 0..nrow {
-        let mut max = f64::NEG_INFINITY;
-        for j in 0..ncol {
-            max = max.max(scratch[(i, j)]);
-        }
-        let mut sum = 0.0;
-        for j in 0..ncol {
-            let v = scratch[(i, j)] / max + E;
-            scratch[(i, j)] = v;
-            sum += v;
-        }
-        for j in 0..ncol {
-            scratch[(i, j)] /= sum;
-        }
-    }
-    x.copy_from_slice(&mat_t_times(scratch, w));
+    best
 }
 
-/// `compute_grad`: the gradient and Hessian of the objective at `x`, reusing `scratch`.
-fn gradient(l: &Mat, w: &[f64], x: &[f64], scratch: &mut Mat) -> (Vec<f64>, Mat) {
-    let u: Vec<f64> = mat_times(l, x).iter().map(|v| v + EPS).collect();
-    let ratio: Vec<f64> = w.iter().zip(&u).map(|(w, u)| w / u).collect();
-    let g: Vec<f64> = mat_t_times(l, &ratio).iter().map(|v| -v).collect();
-    let (nrow, m) = (l.nrow(), l.ncol());
-    scratch.data_mut().copy_from_slice(l.data());
-    for i in 0..nrow {
-        let scale = w[i].sqrt() / u[i];
+/// Armadillo's `index_min()`: the index of the first smallest element.
+fn index_min(x: &[f64]) -> usize {
+    let (mut best, mut at) = (f64::INFINITY, 0);
+    for (k, &v) in x.iter().enumerate() {
+        if v < best {
+            best = v;
+            at = k;
+        }
+    }
+    at
+}
+
+/// The likelihood matrix and weights mixsqp's objective and gradient read: `L` (`n` by `m`), the
+/// row weights `w`, and the safeguard `e` added to every row of `L x`. mixsqp's `z` is 0 here:
+/// with `log = TRUE` the rows are normalized before `normalize.rows` could log a factor.
+struct Problem<'a> {
+    l: MatRef<'a>,
+    w: &'a [f64],
+    e: &'a [f64],
+}
+
+impl Problem<'_> {
+    /// `L x + e`.
+    fn rows<P: OracleProfile>(&self, x: &[f64]) -> Vec<f64> {
+        let mut u = vec![0.0; self.l.nrow()];
+        arma::gemv::<P>(self.l, x, &mut u, false);
+        for (ui, ei) in u.iter_mut().zip(self.e) {
+            *ui += ei;
+        }
+        u
+    }
+
+    /// `compute_objective`: `-sum(w * (z + log(L x + e)))`, a sum Armadillo takes over the
+    /// expression with two accumulators.
+    fn objective<P: OracleProfile>(&self, x: &[f64]) -> Result<f64, Error> {
+        let u = self.rows::<P>(x);
+        if smallest(u.iter().copied()) <= 0.0 {
+            return Err(stop(OBJECTIVE_INFINITE));
+        }
+        Ok(-arma::pairwise(u.len(), |i| self.w[i] * (0.0 + u[i].ln())))
+    }
+
+    /// `compute_grad`: the gradient `g = -t(L) (w / u)` and Hessian `H = t(Z) Z` at `x`, where
+    /// `u = L x + e` and `Z` is `L` with row `i` scaled by `sqrt(w[i]) / u[i]`.
+    fn gradient<P: OracleProfile>(&self, x: &[f64], g: &mut [f64], h: &mut Mat, z: &mut Mat) {
+        let (n, m) = (self.l.nrow(), self.l.ncol());
+        let u = self.rows::<P>(x);
+        // `-trans(L)` is materialized and multiplied with alpha -1: Armadillo's own product when
+        // it is square with at most four rows, else DGEMV, whose sums are those of DGEMV 'T' on
+        // `L` with the vector negated.
+        if n == m && n <= 4 {
+            let ratio: Vec<f64> = self.w.iter().zip(&u).map(|(w, u)| w / u).collect();
+            arma::gemv::<P>(self.l, &ratio, g, true);
+            for v in g.iter_mut() {
+                *v = -*v;
+            }
+        } else {
+            let ratio: Vec<f64> = self.w.iter().zip(&u).map(|(w, u)| -(w / u)).collect();
+            blas::dgemv_t::<P>(self.l, &ratio, g, 1);
+        }
+        z.data_mut().copy_from_slice(self.l.data());
+        let scale: Vec<f64> = self.w.iter().zip(&u).map(|(w, u)| w.sqrt() / u).collect();
         for j in 0..m {
-            scratch[(i, j)] *= scale;
+            for (v, s) in z.col_mut(j).iter_mut().zip(&scale) {
+                *v *= s;
+            }
+        }
+        cross_product::<P>(z.as_ref(), h);
+    }
+}
+
+/// `trans(Z) * Z`, which Armadillo hands to `syrk`: its own outer product for a vector, its own
+/// dots for at most 48 elements, else DSYRK on the upper triangle, copied to the lower.
+fn cross_product<P: OracleProfile>(z: MatRef<'_>, h: &mut Mat) {
+    let (n, m) = (z.nrow(), z.ncol());
+    if m == 1 {
+        h[(0, 0)] = arma::dot::<P>(z.col(0), z.col(0));
+    } else if n == 1 {
+        let row = z.data();
+        for a in 0..m {
+            for b in a..m {
+                let v = row[a] * row[b];
+                h[(a, b)] = v;
+                h[(b, a)] = v;
+            }
+        }
+    } else if n * m <= 48 {
+        for a in 0..m {
+            for b in a..m {
+                let v = arma::dot::<P>(z.col(a), z.col(b));
+                h[(a, b)] = v;
+                h[(b, a)] = v;
+            }
+        }
+    } else {
+        *h = blas::dsyrk_ut::<P>(z, 1);
+        for b in 1..m {
+            for a in 0..b {
+                h[(b, a)] = h[(a, b)];
+            }
         }
     }
-    let mut h = Mat::zeros(m, m);
-    for a in 0..m {
-        for b in a..m {
-            let v = dot(scratch.col(a), scratch.col(b));
-            h[(a, b)] = v;
-            h[(b, a)] = v;
+}
+
+/// `mixem_update`: one EM step on `x`, with `p` the scratch copy of `L`.
+fn em_update<P: OracleProfile>(l: MatRef<'_>, w: &[f64], x: &mut [f64], p: &mut Mat) {
+    const E: f64 = 1e-15;
+    let m = l.ncol();
+    p.data_mut().copy_from_slice(l.data());
+    for (j, &xj) in x.iter().enumerate() {
+        let s = xj + E;
+        for v in p.col_mut(j) {
+            *v *= s;
         }
     }
-    (g, h)
+    // `max(P, 1)` and `sum(P, 1)` take the first column, then fold in the others in order.
+    let mut b = p.col(0).to_vec();
+    for j in 1..m {
+        for (bi, &v) in b.iter_mut().zip(p.col(j)) {
+            if v > *bi {
+                *bi = v;
+            }
+        }
+    }
+    for j in 0..m {
+        for (v, bi) in p.col_mut(j).iter_mut().zip(&b) {
+            *v = *v / bi + E;
+        }
+    }
+    b.copy_from_slice(p.col(0));
+    for j in 1..m {
+        for (bi, &v) in b.iter_mut().zip(p.col(j)) {
+            *bi += v;
+        }
+    }
+    for j in 0..m {
+        for (v, bi) in p.col_mut(j).iter_mut().zip(&b) {
+            *v /= bi;
+        }
+    }
+    arma::gemv::<P>(p.as_ref(), w, x, true);
 }
 
 /// `feasible_stepsize`: the largest step in [0, 1] along `p` that keeps `x >= 0`, and the
 /// coordinate that bounds it, which is set whenever some `p` is negative.
 fn feasible_stepsize(x: &[f64], p: &[f64]) -> (Option<usize>, f64) {
-    let mut best: Option<(usize, f64)> = None;
-    for (k, (&xk, &pk)) in x.iter().zip(p).enumerate() {
-        if pk < 0.0 {
-            let t = -xk / pk;
-            if best.is_none_or(|(_, b)| t < b) {
-                best = Some((k, t));
+    let negative: Vec<usize> = (0..p.len()).filter(|&k| p[k] < 0.0).collect();
+    if negative.is_empty() {
+        return (None, 1.0);
+    }
+    let t: Vec<f64> = negative.iter().map(|&k| -x[k] / p[k]).collect();
+    let j = index_min(&t);
+    (Some(negative[j]), if t[j] < 1.0 { t[j] } else { 1.0 })
+}
+
+/// `band_helper::is_band`: whether `solve()` would take `a`, `n` by `n`, as a band matrix.
+fn is_band(a: &Mat) -> bool {
+    let n = a.nrow();
+    if n < 32 {
+        return false;
+    }
+    let corners = [
+        (n - 2, 0),
+        (n - 1, 0),
+        (n - 2, 1),
+        (n - 1, 1),
+        (0, n - 2),
+        (1, n - 2),
+        (0, n - 1),
+        (1, n - 1),
+    ];
+    if corners.iter().any(|&at| a[at] != 0.0) {
+        return false;
+    }
+    let (mut kl, mut ku) = (0, 0);
+    for col in 0..n {
+        let first = (0..col).find(|&row| a[(row, col)] != 0.0).unwrap_or(col);
+        let last = (col + 1..n)
+            .rev()
+            .find(|&row| a[(row, col)] != 0.0)
+            .unwrap_or(col);
+        let (below, above) = (last - col, col - first);
+        if below > kl || above > ku {
+            kl = kl.max(below);
+            ku = ku.max(above);
+            if n * (kl + ku + 1) - (kl * (kl + 1) + ku * (ku + 1)) / 2 > n * n / 4 {
+                return false;
             }
         }
     }
-    match best {
-        Some((k, t)) => (Some(k), if t < 1.0 { t } else { 1.0 }),
-        None => (None, 1.0),
-    }
+    true
 }
 
-/// The upper Cholesky factor of a symmetric matrix, or `None` when it is not positive definite.
-fn cholesky(b: &Mat) -> Option<Mat> {
-    let n = b.nrow();
-    let mut r = Mat::zeros(n, n);
+/// `band_helper::is_band_upper`: whether `chol()` would take `a` as a band matrix.
+fn is_band_upper(a: &Mat) -> bool {
+    let n = a.nrow();
+    if n < 32 {
+        return false;
+    }
+    if [(0, n - 2), (1, n - 2), (0, n - 1), (1, n - 1)]
+        .iter()
+        .any(|&at| a[at] != 0.0)
+    {
+        return false;
+    }
+    let mut ku = 0;
+    for col in 0..n {
+        let first = (0..col).find(|&row| a[(row, col)] != 0.0).unwrap_or(col);
+        if col - first > ku {
+            ku = col - first;
+            if n * (ku + 1) - ku * (ku + 1) / 2 > (n * n - n * (n - 1) / 2) / 4 {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// `trimat_helper::is_triu` (`upper`) or `is_tril`: whether every element below (above) the
+/// diagonal is zero.
+fn is_triangular(a: &Mat, upper: bool) -> bool {
+    let n = a.nrow();
+    n >= 2
+        && (0..n).all(|col| {
+            let mut off = if upper { col + 1..n } else { 0..col };
+            off.all(|row| a[(row, col)] == 0.0)
+        })
+}
+
+/// `sym_helper::guess_sympd(A, 16)`: the necessary conditions for a positive definite matrix
+/// that `solve()` checks before it tries Cholesky.
+fn guess_sympd(a: &Mat) -> bool {
+    let n = a.nrow();
+    if n < 16 {
+        return false;
+    }
+    let tol = 100.0 * f64::EPSILON;
+    let mut below_tol = true;
+    let mut max_diag = 0.0;
     for j in 0..n {
-        let mut d = b[(j, j)];
-        for k in 0..j {
-            d -= r[(k, j)] * r[(k, j)];
+        let d = a[(j, j)];
+        if d <= 0.0 || !d.is_finite() {
+            return false;
         }
-        if d.is_nan() || d <= 0.0 {
-            return None;
+        if d >= tol {
+            below_tol = false;
         }
-        let d = d.sqrt();
-        r[(j, j)] = d;
-        for c in j + 1..n {
-            let mut v = b[(j, c)];
-            for k in 0..j {
-                v -= r[(k, j)] * r[(k, c)];
+        if d > max_diag {
+            max_diag = d;
+        }
+    }
+    if below_tol {
+        return false;
+    }
+    for j in 0..n - 1 {
+        let ajj = a[(j, j)];
+        for i in j + 1..n {
+            let (aij, aji) = (a[(i, j)], a[(j, i)]);
+            let (aij_abs, aji_abs) = (aij.abs(), aji.abs());
+            if aij_abs >= max_diag {
+                return false;
             }
-            r[(j, c)] = v / d;
+            let delta = (aij - aji).abs();
+            if delta > tol && delta > aij_abs.max(aji_abs) * tol {
+                return false;
+            }
+            if aij_abs + aij_abs >= a[(i, i)] + ajj {
+                return false;
+            }
         }
     }
-    Some(r)
+    true
 }
 
-/// `solve(B, rhs)` from the Cholesky factor `R` of `B = R'R`.
-fn cholesky_solve(r: &Mat, rhs: &[f64]) -> Vec<f64> {
-    let n = r.nrow();
-    let mut y = rhs.to_vec();
-    for i in 0..n {
-        for k in 0..i {
-            y[i] -= r[(k, i)] * y[k];
-        }
-        y[i] /= r[(i, i)];
+/// `chol(R, B)` as `compute_activeset_searchdir` reads it: whether `DPOTRF('U')` factors `B`.
+fn chol_succeeds(b: &Mat) -> Result<bool, Error> {
+    if is_band_upper(b) {
+        return Err(unsupported("mixsqp's chol() on a band matrix"));
     }
-    for i in (0..n).rev() {
-        for k in i + 1..n {
-            y[i] -= r[(i, k)] * y[k];
-        }
-        y[i] /= r[(i, i)];
-    }
-    y
+    let mut a = b.data().to_vec();
+    lapack::chol_upper_succeeds(b.nrow(), &mut a).map_err(|e| stop(e.to_string()))
 }
 
-/// LU factorization with partial pivoting (`P B = L U`), storing `L` (unit diagonal) strictly
-/// below the diagonal and `U` on and above the diagonal of `lu`.
-struct LuFactor {
-    lu: Mat,
-    pivots: Vec<usize>,
-}
-
-/// Factors `b` once in `O(n^3)` time; returns `None` when `b` is singular or holds a NaN pivot.
-fn lu_factor(b: &Mat) -> Option<LuFactor> {
+/// `solve(B, rhs)` without options for a square `B` (`glue_solve_gen_full`): LAPACK's Cholesky
+/// or LU solve, and when that fails or its condition estimate is below machine epsilon, the
+/// minimum-norm least-squares solution of `DGELSD`. Armadillo's band and triangular solvers,
+/// which no oracle run of mixsqp has reached, are refused.
+fn solve(b: &Mat, rhs: &[f64]) -> Result<Vec<f64>, Error> {
     let n = b.nrow();
-    let mut a = b.clone();
-    let mut pivots = Vec::with_capacity(n);
-    for c in 0..n {
-        let mut pivot = c;
-        for i in c + 1..n {
-            if a[(i, c)].abs() > a[(pivot, c)].abs() {
-                pivot = i;
-            }
-        }
-        if a[(pivot, c)] == 0.0 || a[(pivot, c)].is_nan() {
-            return None;
-        }
-        pivots.push(pivot);
-        if pivot != c {
-            for j in 0..n {
-                a.data_mut().swap(c + j * n, pivot + j * n);
-            }
-        }
-        let diag = a[(c, c)];
-        for i in c + 1..n {
-            let f = a[(i, c)] / diag;
-            a[(i, c)] = f;
-            for j in c + 1..n {
-                let v = a[(c, j)];
-                a[(i, j)] -= f * v;
-            }
-        }
+    let lapack_error = |e: susie_lapack::Error| stop(e.to_string());
+    if is_band(b) {
+        return Err(unsupported("mixsqp's solve() on a band matrix"));
     }
-    Some(LuFactor { lu: a, pivots })
-}
-
-/// `solve(B, rhs)` in `O(n^2)` time from a precomputed [`LuFactor`].
-fn lu_solve_factored(factor: &LuFactor, rhs: &[f64]) -> Vec<f64> {
-    let n = factor.lu.nrow();
-    let mut y = rhs.to_vec();
-    for (c, &pivot) in factor.pivots.iter().enumerate() {
-        if pivot != c {
-            y.swap(c, pivot);
-        }
+    if is_triangular(b, true) || is_triangular(b, false) {
+        return Err(unsupported("mixsqp's solve() on a triangular matrix"));
     }
-    for i in 0..n {
-        for k in 0..i {
-            y[i] -= factor.lu[(i, k)] * y[k];
-        }
-    }
-    for i in (0..n).rev() {
-        for k in i + 1..n {
-            y[i] -= factor.lu[(i, k)] * y[k];
-        }
-        y[i] /= factor.lu[(i, i)];
-    }
-    y
-}
-
-/// The 1-norm of a square matrix: its largest absolute column sum.
-fn norm1(a: &Mat) -> f64 {
-    let mut largest = 0.0f64;
-    for j in 0..a.ncol() {
-        let mut sum = 0.0;
-        for v in a.col(j) {
-            sum += v.abs();
-        }
-        largest = largest.max(sum);
-    }
-    largest
-}
-
-/// A precomputed factorization of `B` for `O(n^2)` right-hand-side solves.
-enum Factor<'a> {
-    Cholesky(&'a Mat),
-    Lu(LuFactor),
-}
-
-impl Factor<'_> {
-    fn solve(&self, rhs: &[f64]) -> Vec<f64> {
-        match self {
-            Factor::Cholesky(r) => cholesky_solve(r, rhs),
-            Factor::Lu(lu) => lu_solve_factored(lu, rhs),
-        }
-    }
-}
-
-/// Armadillo's `solve(B, rhs)` for a symmetric `B`, as far as the result depends on more than
-/// rounding. Armadillo factors `B` (by Cholesky when it looks positive definite, else by LU),
-/// takes LAPACK's estimate of the reciprocal 1-norm condition number, and when that is below
-/// machine epsilon replaces the solution with the minimum-norm least-squares one from an SVD
-/// that drops singular values below `n * eps` times the largest. The stopping rule of mixsqp
-/// looks only at the non-zero weights, so on an ill-conditioned problem which of the two
-/// solutions the search direction takes decides which weights survive.
-///
-/// Here the condition number is computed from the inverse instead of estimated, and the SVD is
-/// `eigen()`'s decomposition, whose absolute eigenvalues are a symmetric matrix's singular
-/// values.
-fn arma_solve(b: &Mat, rhs: &[f64], cholesky_factor: Option<&Mat>) -> Result<Vec<f64>, String> {
-    let n = b.nrow();
-    let factor = match cholesky_factor {
-        Some(r) => Some(Factor::Cholesky(r)),
-        None => lu_factor(b).map(Factor::Lu),
+    let mut out = rhs.to_vec();
+    let lu = |out: &mut Vec<f64>| {
+        out.copy_from_slice(rhs);
+        let mut a = b.data().to_vec();
+        lapack::solve_square_rcond(n, &mut a, out).map_err(lapack_error)
     };
-    if let Some(factor) = factor {
-        // The 1-norm of the inverse, one column at a time, reusing the single O(n^3) factor.
-        let mut inverse_norm = 0.0f64;
-        let mut unit = vec![0.0; n];
-        for j in 0..n {
-            unit[j] = 1.0;
-            let column = factor.solve(&unit);
-            let mut sum = 0.0;
-            for v in &column {
-                sum += v.abs();
-            }
-            inverse_norm = inverse_norm.max(sum);
-            unit[j] = 0.0;
+    let factored = if guess_sympd(b) {
+        let mut a = b.data().to_vec();
+        match lapack::solve_sympd_rcond(n, &mut a, &mut out).map_err(lapack_error)? {
+            Factored::Failed => lu(&mut out)?,
+            solved => solved,
         }
-        let rcond = 1.0 / (norm1(b) * inverse_norm);
-        if rcond >= f64::EPSILON {
-            return Ok(factor.solve(rhs));
-        }
-    }
-    let Ok(eigen) = eigen_symmetric(b.as_ref()) else {
-        return Err("solve(): solution not found".into());
+    } else {
+        lu(&mut out)?
     };
-    let mut largest = 0.0f64;
-    for value in &eigen.values {
-        largest = largest.max(value.abs());
+    if let Factored::Solved { rcond } = factored
+        && rcond >= f64::EPSILON
+    {
+        return Ok(out);
     }
-    let cutoff = n as f64 * f64::EPSILON * largest;
-    let vectors = eigen.vectors.as_ref();
-    let mut x = vec![0.0; n];
-    for (k, &value) in eigen.values.iter().enumerate() {
-        if value.abs() <= cutoff {
-            continue;
-        }
-        let column = vectors.col(k);
-        let coefficient = dot(column, rhs) / value;
-        for (xi, vi) in x.iter_mut().zip(column) {
-            *xi += coefficient * vi;
-        }
+    out.copy_from_slice(rhs);
+    let mut a = b.data().to_vec();
+    if lapack::solve_approx_svd(n, &mut a, &mut out).map_err(lapack_error)? {
+        Ok(out)
+    } else {
+        Err(stop("solve(): solution not found"))
     }
-    Ok(x)
 }
 
 /// `compute_activeset_searchdir`: `solve(H + a I, -y)`, where `a` grows from 0 until the
 /// modified Hessian is positive definite (Nocedal and Wright, algorithm 3.3).
-fn searchdir(h: &Mat, y: &[f64]) -> Result<Vec<f64>, String> {
+fn searchdir(h: &Mat, y: &[f64]) -> Result<Vec<f64>, Error> {
     const A0: f64 = 1e-15;
     const AMAX: f64 = 1e15;
     let n = y.len();
-    if n == 0 {
-        return Ok(Vec::new());
-    }
-    let mut smallest_diag = f64::INFINITY;
-    for k in 0..n {
-        smallest_diag = smallest_diag.min(h[(k, k)]);
-    }
-    let mut a = if smallest_diag > A0 {
-        0.0
-    } else {
-        A0 - smallest_diag
-    };
-    let rhs: Vec<f64> = y.iter().map(|v| -v).collect();
+    let dmin = smallest((0..n).map(|k| h[(k, k)]));
+    let mut a = if dmin > A0 { 0.0 } else { A0 - dmin };
+    let mut b = Mat::zeros(n, n);
     loop {
-        let mut b = h.clone();
-        for k in 0..n {
-            b[(k, k)] += a;
+        for col in 0..n {
+            for row in 0..n {
+                let identity = if row == col { 1.0 } else { 0.0 };
+                b[(row, col)] = h[(row, col)] + identity * a;
+            }
         }
-        if a * IDENTITY_CONTRIB_INCREASE > AMAX {
-            return arma_solve(&b, &rhs, None);
-        }
-        if let Some(r) = cholesky(&b) {
-            return arma_solve(&b, &rhs, Some(&r));
+        if a * IDENTITY_CONTRIB_INCREASE > AMAX || chol_succeeds(&b)? {
+            break;
         }
         a = if a <= 0.0 {
             A0
@@ -410,75 +440,84 @@ fn searchdir(h: &Mat, y: &[f64]) -> Result<Vec<f64>, String> {
             a * IDENTITY_CONTRIB_INCREASE
         };
     }
+    let rhs: Vec<f64> = y.iter().map(|v| -v).collect();
+    solve(&b, &rhs)
 }
 
 /// `activesetqp`: the active-set method for the quadratic subproblem (Nocedal and Wright,
-/// p. 472), starting from `y`, which it overwrites with the solution.
-fn activeset_qp(h: &Mat, g: &[f64], y: &mut [f64], maxiter: usize) -> Result<(), String> {
+/// p. 472), starting from `y`, which it overwrites with the solution. Returns the iterations
+/// taken, counting the one that stops.
+fn activeset_qp<P: OracleProfile>(
+    h: &Mat,
+    g: &[f64],
+    y: &mut [f64],
+    maxiter: usize,
+) -> Result<usize, Error> {
     let m = g.len();
     // The coordinates outside the working set; the others are held at zero.
     let mut free: Vec<bool> = y.iter().map(|&v| v > 0.0).collect();
-    for _ in 0..maxiter {
+    let mut iter = 0;
+    while iter < maxiter {
         let inside: Vec<usize> = (0..m).filter(|&k| free[k]).collect();
         let held: Vec<usize> = (0..m).filter(|&k| !free[k]).collect();
         for &k in &held {
             y[k] = 0.0;
         }
-        let mut hs = Mat::zeros(inside.len(), inside.len());
+        let s = inside.len();
+        let mut hs = Mat::zeros(s, s);
         for (b, &jb) in inside.iter().enumerate() {
             for (a, &ja) in inside.iter().enumerate() {
                 hs[(a, b)] = h[(ja, jb)];
             }
         }
         let ys: Vec<f64> = inside.iter().map(|&k| y[k]).collect();
-        let hy = mat_times(&hs, &ys);
+        let mut hy = vec![0.0; s];
+        arma::gemv::<P>(hs.as_ref(), &ys, &mut hy, false);
         let bs: Vec<f64> = inside.iter().zip(&hy).map(|(&k, v)| g[k] + v).collect();
         let ps = searchdir(&hs, &bs)?;
         let mut p = vec![0.0; m];
         for (&k, &v) in inside.iter().zip(&ps) {
             p[k] = v;
         }
-        let mut norm = 0.0f64;
-        for v in &p {
-            norm = norm.max(v.abs());
-        }
-        if norm <= ZERO_THRESHOLD_SEARCHDIR {
+        if largest(p.iter().map(|v| v.abs())) <= ZERO_THRESHOLD_SEARCHDIR {
             // The multipliers of the held coordinates decide whether this is the solution.
-            let hy = mat_times(h, y);
-            let b: Vec<f64> = g.iter().zip(&hy).map(|(g, v)| g + v).collect();
-            let held_b: Vec<f64> = held.iter().map(|&k| b[k]).collect();
-            if held.is_empty() || smallest(&held_b) >= -CONVTOL_ACTIVESET {
-                break;
+            let mut hy = vec![0.0; m];
+            arma::gemv::<P>(h.as_ref(), y, &mut hy, false);
+            let held_b: Vec<f64> = held.iter().map(|&k| g[k] + hy[k]).collect();
+            if held.is_empty() || smallest(held_b.iter().copied()) >= -CONVTOL_ACTIVESET {
+                return Ok(iter + 1);
             }
             free[held[index_min(&held_b)]] = true;
         } else {
             let (blocking, a) = feasible_stepsize(y, &p);
-            let add = blocking.is_some() && a < 1.0 && inside.len() > 1;
             for (yk, pk) in y.iter_mut().zip(&p) {
                 *yk += a * pk;
                 if *yk < 0.0 {
                     *yk = 0.0;
                 }
             }
-            if let (true, Some(k)) = (add, blocking) {
+            if let Some(k) = blocking
+                && a < 1.0
+                && s > 1
+            {
                 free[k] = false;
                 y[k] = 0.0;
             }
         }
+        iter += 1;
     }
-    Ok(())
+    Ok(iter)
 }
 
-/// `backtracking_line_search` from `x` toward `y` (Nocedal and Wright, p. 37): the accepted
-/// point.
-fn line_search(
+/// `backtracking_line_search` from `x` toward `y` (Nocedal and Wright, p. 37): the objectives
+/// computed, the step taken and the accepted point.
+fn line_search<P: OracleProfile>(
     f: f64,
-    l: &Mat,
-    w: &[f64],
+    problem: &Problem<'_>,
     g: &[f64],
     x: &[f64],
     y: &[f64],
-) -> Result<Vec<f64>, String> {
+) -> Result<(usize, f64, Vec<f64>), Error> {
     let p: Vec<f64> = y.iter().zip(x).map(|(y, x)| y - x).collect();
     let (_, afeas) = feasible_stepsize(x, &p);
     let blend = |a: f64| -> Vec<f64> {
@@ -488,177 +527,247 @@ fn line_search(
             .collect()
     };
     if afeas <= MINSTEPSIZE {
-        return Ok(blend(afeas));
+        return Ok((0, afeas, blend(afeas)));
     }
-    let mut slope = 0.0;
-    for (pk, gk) in p.iter().zip(g) {
-        slope += pk * (gk + 1.0);
-    }
-    let reference = f + total(x);
-    let mut a = afeas.min(1.0);
+    let slope = arma::pairwise(x.len(), |i| (y[i] - x[i]) * (g[i] + 1.0));
+    let mut a = if 1.0 < afeas { 1.0 } else { afeas };
+    let mut nls = 0;
     loop {
         let xnew = blend(a);
-        let fnew = objective(l, w, &xnew)?;
-        if smallest(&xnew) >= 0.0
-            && fnew + total(&xnew) <= reference + SUFFDECR_LINESEARCH * a * slope
+        let fnew = problem.objective::<P>(&xnew)?;
+        nls += 1;
+        if smallest(xnew.iter().copied()) >= 0.0
+            && fnew + arma::accumulate(&xnew)
+                <= f + arma::accumulate(x) + SUFFDECR_LINESEARCH * a * slope
         {
-            return Ok(xnew);
+            return Ok((nls, a, xnew));
         }
         if a * STEPSIZEREDUCE < MINSTEPSIZE {
             let xnew = blend(MINSTEPSIZE);
-            return Ok(if smallest(&xnew) < 0.0 {
-                x.to_vec()
+            return Ok(if smallest(xnew.iter().copied()) < 0.0 {
+                (nls, 0.0, x.to_vec())
             } else {
-                xnew
+                (nls, MINSTEPSIZE, xnew)
             });
         }
         a *= STEPSIZEREDUCE;
     }
 }
 
-/// `mixsqp_rcpp` on the full matrix, after the EM warm-up: SQP steps until the largest dual
-/// residual is within the tolerance.
-fn sqp(l: &Mat, w: &[f64], x: &mut Vec<f64>, scratch: &mut Mat) -> Result<bool, String> {
-    let m = l.ncol();
-    let maxiter_activeset = 20.min(m + 1);
-    for _ in 0..MAXITER_SQP {
-        em_update(l, w, x, scratch);
+/// The largest absolute change between two weight vectors.
+fn max_diff(new: &[f64], old: &[f64]) -> f64 {
+    largest(new.iter().zip(old).map(|(a, b)| (a - b).abs()))
+}
+
+/// R's `NA` for the SQP columns mixsqp leaves at -1.
+fn na_if_negative(v: f64) -> Option<f64> {
+    if v < 0.0 { None } else { Some(v) }
+}
+
+/// `mixem_rcpp`: `numiter` EM steps from `x`, as `run.mixem.updates` reports them.
+fn em<P: OracleProfile>(
+    problem: &Problem<'_>,
+    x: &mut [f64],
+    numiter: usize,
+    progress: &mut Vec<Step>,
+) -> Result<(), Error> {
+    let mut p = Mat::zeros(problem.l.nrow(), problem.l.ncol());
+    for _ in 0..numiter {
+        let old = x.to_vec();
+        em_update::<P>(problem.l, problem.w, x, &mut p);
+        progress.push(Step {
+            objective: problem.objective::<P>(x)?,
+            max_rdual: None,
+            nnz: x.iter().filter(|&&v| v > ZERO_THRESHOLD_SOLUTION).count(),
+            stepsize: Some(1.0),
+            max_diff: Some(max_diff(x, &old)),
+            nqp: None,
+            nls: None,
+        });
+    }
+    Ok(())
+}
+
+/// `mixsqp_rcpp` on the full matrix with `runem = TRUE`: SQP steps until the largest dual
+/// residual is within the tolerance. True when it converged.
+fn sqp<P: OracleProfile>(
+    problem: &Problem<'_>,
+    x: &mut Vec<f64>,
+    maxiter: usize,
+    maxiter_activeset: usize,
+    progress: &mut Vec<Step>,
+) -> Result<bool, Error> {
+    let (n, m) = (problem.l.nrow(), problem.l.ncol());
+    let mut p = Mat::zeros(n, m);
+    let mut z = Mat::zeros(n, m);
+    let mut g = vec![0.0; m];
+    let mut h = Mat::zeros(m, m);
+    for _ in 0..maxiter {
+        let old = x.clone();
+        em_update::<P>(problem.l, problem.w, x, &mut p);
+        let nonzero: Vec<usize> = (0..m).filter(|&k| x[k] > ZERO_THRESHOLD_SOLUTION).collect();
         for v in x.iter_mut() {
             if *v <= ZERO_THRESHOLD_SOLUTION {
                 *v = 0.0;
             }
         }
-        let f = objective(l, w, x)?;
-        let (g, h) = gradient(l, w, x, scratch);
-        let positive: Vec<f64> = (0..m).filter(|&k| x[k] > 0.0).map(|k| g[k]).collect();
-        if 1.0 + smallest(&positive) >= -CONVTOL_SQP {
+        let objective = problem.objective::<P>(x)?;
+        problem.gradient::<P>(x, &mut g, &mut h, &mut z);
+        let gmin = 1.0 + smallest(nonzero.iter().map(|&k| g[k]));
+        let mut step = Step {
+            objective,
+            max_rdual: Some(-gmin),
+            nnz: x.iter().filter(|&&v| v > 0.0).count(),
+            stepsize: None,
+            max_diff: None,
+            nqp: None,
+            nls: None,
+        };
+        if gmin >= -CONVTOL_SQP {
+            progress.push(step);
             return Ok(true);
         }
-        let hx = mat_times(&h, x);
+        let mut hx = vec![0.0; m];
+        arma::gemv::<P>(h.as_ref(), x, &mut hx, false);
         let ghat: Vec<f64> = g.iter().zip(&hx).map(|(g, v)| g - v + 1.0).collect();
         let mut y = x.clone();
-        activeset_qp(&h, &ghat, &mut y, maxiter_activeset)?;
-        *x = line_search(f, l, w, &g, x, &y)?;
+        let nqp = activeset_qp::<P>(&h, &ghat, &mut y, maxiter_activeset)?;
+        let (nls, stepsize, xnew) = line_search::<P>(objective, problem, &g, x, &y)?;
+        step.stepsize = na_if_negative(stepsize);
+        step.max_diff = na_if_negative(max_diff(&xnew, &old));
+        step.nqp = Some(nqp);
+        step.nls = Some(nls);
+        progress.push(step);
+        *x = xnew;
     }
     Ok(false)
 }
 
-/// `mixsqp(exp(loglik), control = list(verbose = FALSE))` for an `n` by `m` matrix of
-/// log-likelihoods, column-major, whose rows each have maximum 0, with equal weights on the
-/// rows and a uniform start. The error is the text of R's `stop()`.
-pub(super) fn mixsqp_log(loglik: &[f64], n: usize, m: usize) -> Result<Mixture, String> {
+/// mixsqp's problem after the checks and preparation of `mixsqp()`.
+enum Prepared {
+    /// At most one column has a positive entry; R returns its indicator without optimizing.
+    Trivial(Vec<f64>),
+    Problem {
+        /// `L` without its all-zero columns.
+        l: Mat,
+        w: Vec<f64>,
+        x0: Vec<f64>,
+        e: Vec<f64>,
+        /// The columns of the original `L` that `l` keeps.
+        nonzero: Vec<usize>,
+        maxiter_activeset: usize,
+    },
+}
+
+/// `mixsqp()`'s handling of its inputs for `log = TRUE` and the default `w`, `x0` and controls,
+/// up to the call of the compiled code.
+fn prepare<P: OracleProfile>(loglik: &[f64], n: usize, m: usize) -> Result<Prepared, Error> {
     assert_eq!(loglik.len(), n * m);
-    let full = Mat::from_vec(n, m, loglik.iter().map(|v| v.exp()).collect()).expect("n by m");
+    let rowmax: Vec<f64> = (0..n)
+        .map(|i| largest((0..m).map(|j| loglik[i + j * n])))
+        .collect();
+    let full = Mat::from_vec(
+        n,
+        m,
+        loglik
+            .iter()
+            .enumerate()
+            .map(|(k, v)| (v - rowmax[k % n]).exp())
+            .collect(),
+    )
+    .expect("n by m");
     if n == 0 || m == 0 || full.data().iter().any(|v| !v.is_finite() || *v < 0.0) {
-        return Err(
+        return Err(stop(
             "Input argument \"L\" should be a numeric matrix with >= 2 columns, >= 1 rows, all \
              its entries should be non-negative, finite and not NA, and some entries should be \
-             positive"
-                .into(),
-        );
+             positive",
+        ));
     }
     let nonzero: Vec<usize> = (0..m)
-        .filter(|&j| full.col(j).iter().any(|&v| v > 0.0))
+        .filter(|&j| largest(full.col(j).iter().copied()) > 0.0)
         .collect();
     if m == 1 || nonzero.len() <= 1 {
         let mut x = vec![0.0; m];
         for &j in &nonzero {
             x[j] = 1.0;
         }
-        return Ok(Mixture {
-            x,
-            converged: true,
-            zero_columns: true,
-        });
+        return Ok(Prepared::Trivial(x));
     }
-    let mut l = Mat::zeros(n, nonzero.len());
-    for (k, &j) in nonzero.iter().enumerate() {
-        l.col_mut(k).copy_from_slice(full.col(j));
-    }
-    let mut scratch = Mat::zeros(n, nonzero.len());
-    let w = vec![1.0 / n as f64; n];
-    let mut x = vec![1.0 / nonzero.len() as f64; nonzero.len()];
-    for _ in 0..NUMITER_EM {
-        em_update(&l, &w, &mut x, &mut scratch);
-    }
-    let converged = sqp(&l, &w, &mut x, &mut scratch)?;
-    let sum = total(&x);
+    let w = vec![1.0 / reduce::sum::<P>(&vec![1.0; n], false); n];
+    let mut x0 = vec![1.0 / reduce::sum::<P>(&vec![1.0; m], false); m];
+    let l = if nonzero.len() < m {
+        x0 = nonzero.iter().map(|&j| x0[j]).collect();
+        let total = reduce::sum::<P>(&x0, false);
+        for v in &mut x0 {
+            *v /= total;
+        }
+        full.columns(&nonzero)
+    } else {
+        full
+    };
+    let lmin = smallest(l.data().iter().copied());
+    let e = vec![EPS - if 0.0 < lmin { 0.0 } else { lmin }; n];
+    Ok(Prepared::Problem {
+        l,
+        w,
+        x0,
+        e,
+        nonzero,
+        maxiter_activeset: 20.min(m + 1),
+    })
+}
+
+/// `mixsqp(L, log = TRUE, control = list(tol.svd = 0, verbose = FALSE))` for an `n` by `m`
+/// matrix of log-likelihoods, column-major, with equal weights on the rows and a uniform start.
+pub(super) fn mixsqp_log<P: OracleProfile>(
+    loglik: &[f64],
+    n: usize,
+    m: usize,
+) -> Result<Mixture, Error> {
+    let (l, w, mut x, e, nonzero, maxiter_activeset) = match prepare::<P>(loglik, n, m)? {
+        Prepared::Trivial(x) => {
+            return Ok(Mixture {
+                x,
+                converged: true,
+                zero_columns: true,
+                progress: Vec::new(),
+            });
+        }
+        Prepared::Problem {
+            l,
+            w,
+            x0,
+            e,
+            nonzero,
+            maxiter_activeset,
+        } => (l, w, x0, e, nonzero, maxiter_activeset),
+    };
+    let problem = Problem {
+        l: l.as_ref(),
+        w: &w,
+        e: &e,
+    };
+    let mut progress = Vec::new();
+    em::<P>(&problem, &mut x, NUMITER_EM, &mut progress)?;
+    let converged = sqp::<P>(
+        &problem,
+        &mut x,
+        MAXITER_SQP,
+        maxiter_activeset,
+        &mut progress,
+    )?;
+    let total = reduce::sum::<P>(&x, false);
     let mut out = vec![0.0; m];
     for (&j, v) in nonzero.iter().zip(&x) {
-        out[j] = v / sum;
+        out[j] = v / total;
     }
     Ok(Mixture {
         x: out,
         converged,
         zero_columns: nonzero.len() < m,
+        progress,
     })
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// With two components whose likelihoods are each 1 on their own rows and 0 on the other's,
-    /// the weights are the shares of the rows.
-    #[test]
-    fn mixsqp_recovers_the_row_shares_of_two_disjoint_components() {
-        let (n, m) = (10, 2);
-        let mut loglik = vec![f64::NEG_INFINITY; n * m];
-        for i in 0..n {
-            let j = usize::from(i >= 7);
-            loglik[i + j * n] = 0.0;
-        }
-        let fit = mixsqp_log(&loglik, n, m).unwrap();
-        assert!(fit.converged);
-        assert!((fit.x[0] - 0.7).abs() < 1e-6, "{:?}", fit.x);
-        assert!((fit.x[1] - 0.3).abs() < 1e-6, "{:?}", fit.x);
-    }
-
-    /// The solution satisfies the optimality conditions of the problem mixsqp solves: every
-    /// gradient entry is at least -1, with equality where the weight is positive.
-    #[test]
-    fn mixsqp_solution_meets_the_optimality_conditions() {
-        let (n, m) = (40, 6);
-        let mut loglik = vec![0.0; n * m];
-        for i in 0..n {
-            let x = (i as f64 * 0.37).sin() * 3.0;
-            let mut max = f64::NEG_INFINITY;
-            for j in 0..m {
-                let sd = 0.5 * 1.6f64.powi(j as i32);
-                let v = -0.5 * (x / sd) * (x / sd) - sd.ln();
-                loglik[i + j * n] = v;
-                max = max.max(v);
-            }
-            for j in 0..m {
-                loglik[i + j * n] -= max;
-            }
-        }
-        let fit = mixsqp_log(&loglik, n, m).unwrap();
-        assert!(fit.converged);
-        assert!((total(&fit.x) - 1.0).abs() < 1e-12);
-        let l = Mat::from_vec(n, m, loglik.iter().map(|v| v.exp()).collect()).unwrap();
-        let mut scratch = Mat::zeros(n, m);
-        let w = vec![1.0 / n as f64; n];
-        let (g, _) = gradient(&l, &w, &fit.x, &mut scratch);
-        for (j, &gj) in g.iter().enumerate() {
-            assert!(gj >= -1.0 - 1e-6, "column {j}: {gj}");
-            if fit.x[j] > 1e-6 {
-                assert!((gj + 1.0).abs() < 1e-6, "column {j}: {gj}");
-            }
-        }
-    }
-
-    #[test]
-    fn lu_factor_matches_exact_solution_and_rejects_singular() {
-        // Non-symmetric / indefinite system: [[0, 2], [3, 1]] x = [4, 5] => x = [1, 2].
-        let a = Mat::from_vec(2, 2, vec![0.0, 3.0, 2.0, 1.0]).unwrap();
-        let factor = lu_factor(&a).expect("invertible");
-        let x = lu_solve_factored(&factor, &[4.0, 5.0]);
-        assert!(
-            (x[0] - 1.0).abs() < 1e-15 && (x[1] - 2.0).abs() < 1e-15,
-            "{x:?}"
-        );
-        let singular = Mat::from_vec(2, 2, vec![1.0, 2.0, 2.0, 4.0]).unwrap();
-        assert!(lu_factor(&singular).is_none());
-    }
-}
+mod tests;

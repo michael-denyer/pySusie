@@ -177,7 +177,7 @@ pub fn kriging_rss<P: OracleProfile>(
 
     let observed: Vec<f64> = (0..p).map(|i| z[i] - condmean[i]).collect();
     let (llik0, lfactors0) = scaled_loglik::<P>(&observed, sd.data(), k);
-    let mixture = mixsqp_log(&llik0, p, k).map_err(stop)?;
+    let mixture = mixsqp_log::<P>(&llik0, p, k)?;
     if mixture.zero_columns {
         log.push(Message::r_warning(ZERO_COLUMNS));
     }
