@@ -145,7 +145,7 @@ fn check_case(dir: &Path, failures: &mut Vec<String>) -> usize {
 #[test]
 #[cfg_attr(
     not(target_os = "linux"),
-    ignore = "compares with the Linux oracle's irlba 2.3.7; macOS has 2.4.1"
+    ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn irlba_matches_the_oracle_bit_for_bit() {
     let root = repo_root().join("tests/fixtures/irlba");
@@ -241,7 +241,7 @@ fn check_tsvd_call(what: &str, call: &Path, failures: &mut Vec<String>) {
 #[test]
 #[cfg_attr(
     not(target_os = "linux"),
-    ignore = "compares with the Linux oracle's irlba 2.3.7; macOS has 2.4.1"
+    ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn tsvd_matches_the_oracle_bit_for_bit() {
     let root = repo_root().join("tests/fixtures/tsvd");

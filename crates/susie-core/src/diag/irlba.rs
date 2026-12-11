@@ -11,8 +11,8 @@
 //!
 //! The BLAS calls are the reference BLAS 3.12.0 loops of the oracle's `libblas3` and the
 //! projected SVD is the vendored reference LAPACK 3.12.0 `dgesdd`, so on x86_64 Linux the result
-//! is R's bit for bit (`oracle/m2b/irlba_capture.R`). The macOS arm64 oracle has irlba 2.4.1,
-//! a different implementation, which this module does not reproduce.
+//! is R's bit for bit (`oracle/m2b/irlba_capture.R`). The macOS arm64 oracle builds the same
+//! irlba 2.3.7 from source (`oracle/macos/setup.sh`).
 //!
 //! Derived from: irlba 2.3.7 `R/irlba.R` (`irlba`), `src/irlb.c` (`IRLB`, `irlb`) and
 //! `src/utility.c` (`orthog`, `convtests`).
