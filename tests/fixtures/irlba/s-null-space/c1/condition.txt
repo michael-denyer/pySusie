@@ -1,0 +1,1 @@
+fast code path error starting vector near the null space; re-trying with fastpath=FALSE.

@@ -10,7 +10,7 @@ GPL-2-or-later) and matrixStats (https://cran.r-project.org/package=matrixStats,
 Ported files name the R, Rfast or matrixStats source they derive from.
 
 Some ported files follow sources distributed under the GNU General Public License, version 3, or
-the Apache License, Version 2.0: Armadillo, libstdc++ and Matrix, each listed below with its
+the Apache License, Version 2.0: Armadillo, irlba, libstdc++ and Matrix, each listed below with its
 notice. The licenses directory holds the full texts of those licenses.
 
 ------------------------------------------------------------------------------------------------
@@ -58,9 +58,9 @@ Foundation. All rights reserved.
 Copyright (c) 2000-2023 The University of California Berkeley. All rights reserved.
 Copyright (c) 2006-2023 The University of Colorado Denver. All rights reserved.
 
-crates/susie-core/src/diag/mixsqp.rs is a port of parts of mixsqp 0.3-54
-(https://cran.r-project.org/package=mixsqp, https://github.com/stephenslab/mixsqp), which is
-distributed under the MIT license:
+crates/susie-core/src/diag/mixsqp.rs and crates/susie-core/src/diag/tsvd.rs are ports of parts of
+mixsqp 0.3-54 (https://cran.r-project.org/package=mixsqp, https://github.com/stephenslab/mixsqp),
+which is distributed under the MIT license:
 
 Copyright (c) 2017-2020, Youngseok Kim, Peter Carbonetto, Matthew Stephens and Mihai Anitescu.
 
@@ -127,6 +127,15 @@ source under the GNU General Public License, version 3, in licenses/GPL-3.0.txt.
 
 Copyright (C) 1999-2020 Douglas Bates, Martin Maechler
 Copyright (C) 2021-2024 Douglas Bates, Martin Maechler, Mikael Jagan
+
+crates/susie-core/src/diag/irlba.rs is a port of parts of the R package irlba 2.3.7
+(https://cran.r-project.org/package=irlba, https://github.com/bwlewis/irlba): R/irlba.R,
+src/irlb.c and src/utility.c. crates/susie-lapack/src/svd_o.rs follows the DGESDD call of
+src/irlb.c. irlba is distributed under the GNU General Public License, version 3, in
+licenses/GPL-3.0.txt.
+
+Copyright (c) 2016 by Bryan W. Lewis
+Authors and copyright holders: Jim Baglama, Lothar Reichel, B. W. Lewis
 
 The same file follows cholmod_sdmult.c of the CHOLMOD MatrixOps module of SuiteSparse
 (https://github.com/DrTimothyAldenDavis/SuiteSparse), as Matrix 1.7-4 bundles it, distributed
