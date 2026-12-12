@@ -205,7 +205,8 @@ class _SusieValueError(ValueError):
 
     r_stop: bool
 
-    def __init__(self, text: str, *, r_stop: bool) -> None:
+    # Pickle reconstructs exceptions from .args (just the text) before restoring r_stop.
+    def __init__(self, text: str, *, r_stop: bool = False) -> None:
         super().__init__(text)
         self.r_stop = r_stop
 

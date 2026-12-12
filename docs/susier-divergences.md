@@ -68,7 +68,9 @@ the hosted macOS wheel tests, and the full macOS oracle run on the locked R inst
   `susie_get_cs_attainable` adds a keyword-only `dedup` option, enabled by default as in R.
 - **Python fit controls.** `seed` supplies the seed for R-compatible draws and `n_threads` sets
   the thread budget. `fit_loci` runs independent fits under one shared budget. These controls are
-  additions to the R interface.
+  additions to the R interface. `susie_rss` and `susie_rss_lambda` also accept
+  [`check_variant_order=True`](python-api.md#checking-variant-order) to reject mismatched
+  variant labels. The default keeps susieR's positional matching.
 - **`None` vs `missing()`.** Python has no `missing()`. `None` stands for R's `NULL` wherever
   susieR's default is `NULL`, and for an omitted argument where susieR distinguishes missing from
   `NULL`. In `predict()`, `newx=None` returns `fit.fitted` (or coefficients for

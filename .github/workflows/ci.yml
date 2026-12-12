@@ -150,5 +150,5 @@ jobs:
         with:
           version: "0.13.13"
           enable-cache: true
-      - name: Type-check Python bindings
-        run: uv run --frozen --only-group dev ty check python/pysusie
+      - name: Type-check Python bindings and public fit calls
+        run: uv run --frozen --only-group dev ty check python/pysusie python/tests/typing

@@ -100,6 +100,7 @@ DEFAULTS = {
         "R_finite": None,
         "R_mismatch": "none",
         "control": None,
+        "check_variant_order": False,
         "init_only": False,
     },
     pysusie.susie_ser: {
@@ -149,8 +150,17 @@ NOT_OPTIONS = {
     pysusie.susie: {"X", "y", "init_only", "seed", "n_threads"},
     pysusie.susie_ss: {"XtX", "Xty", "yty", "n", "init_only", "seed", "n_threads"},
     pysusie.susie_rss: {"z", "R", "n", "X", "bhat", "shat", "var_y", "control", "init_only"}
-    | {"seed", "n_threads"},
-    pysusie.susie_rss_lambda: {"z", "R", "n", "X", "init_only", "seed", "n_threads"},
+    | {"check_variant_order", "seed", "n_threads"},
+    pysusie.susie_rss_lambda: {
+        "z",
+        "R",
+        "n",
+        "X",
+        "init_only",
+        "check_variant_order",
+        "seed",
+        "n_threads",
+    },
     pysusie.susie_ser: {"z", "bhat", "shat", "n", "var_y", "seed", "n_threads"},
 }
 # The arguments the option dictionary keeps under R's name.

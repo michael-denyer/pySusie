@@ -20,6 +20,69 @@ import pysusie as sr
 from pysusie import _core, _fit
 
 
+@needs_fits
+@pytest.mark.parametrize(
+    ("fit", "options"),
+    [
+        (sr.susie_rss, {"control": sr.susie_rss_control(check_input=True)}),
+        (sr.susie_rss_lambda, {"lambda_": 0.1}),
+    ],
+)
+def test_rss_can_check_variant_order_without_changing_positional_fits(fit, options):
+    names = ["rs1", "rs2", "rs3"]
+    R = sr.Named(np.eye(3), rownames=names, colnames=names)
+    z = sr.Named([8, 0, 0], names=["rs2", "rs1", "rs3"])
+    positional = fit(z, R, n=500, L=1, seed=1, **options)
+    assert positional.pip[0] > 0.99
+    with pytest.raises(ValueError, match="variant order.*rs2.*rs1"):
+        fit(z, R, n=500, L=1, check_variant_order=True, **options)
+
+    aligned = sr.Named([0, 8, 0], names=names)
+    checked = fit(aligned, R, n=500, L=1, seed=1, check_variant_order=True, **options)
+    assert checked.pip[1] > 0.99
+    assert_same_fit(checked, fit(aligned, R, n=500, L=1, seed=1, **options))
+
+
+@needs_fits
+def test_variant_order_checks_each_reference_panel_and_both_ld_axes():
+    names = ["a", "b", "c"]
+    z = sr.Named([4, 2, 1], names=names)
+    R = sr.Named(np.eye(3), rownames=names, colnames=names)
+    X = sr.Named(np.arange(12).reshape(4, 3), colnames=names)
+    swapped = ["b", "a", "c"]
+    with pytest.raises(ValueError, match="R rows"):
+        sr.susie_rss(z, sr.LD(replace(R, rownames=swapped)), n=100, check_variant_order=True)
+    with pytest.raises(ValueError, match=r"R\[1\] columns"):
+        sr.susie_rss(z, [R, replace(R, colnames=swapped)], n=100, check_variant_order=True)
+    with pytest.raises(ValueError, match=r"X\[1\] columns"):
+        sr.susie_rss(z, X=[X, replace(X, colnames=swapped)], n=100, check_variant_order=True)
+
+
+@needs_fits
+def test_variant_order_checks_standard_errors_unless_shared_across_variants():
+    names = ["a", "b", "c"]
+    R = sr.Named(np.eye(3), colnames=names)
+    bhat = sr.Named([0.4, 0.2, 0.1], names=names)
+    shat = sr.Named([0.1, 0.1, 0.1], names=["a", "c", "b"])
+    args = {"bhat": bhat, "R": R, "n": 100, "L": 1, "seed": 3, "check_variant_order": True}
+    with pytest.raises(ValueError, match="shat"):
+        sr.susie_rss(shat=shat, **args)
+    assert_same_fit(
+        sr.susie_rss(shat=0.1, **args),
+        sr.susie_rss(shat=replace(shat, names=names), **args),
+    )
+
+
+@needs_fits
+def test_variant_order_needs_unambiguous_labels():
+    R = sr.Named(np.eye(2), colnames=["a", "b"])
+    for names in (None, ["a", "a"], ["a", ""], ["a"]):
+        with pytest.raises(ValueError, match="unique.*z"):
+            sr.susie_rss(sr.Named([4, 2], names=names), R, n=100, check_variant_order=True)
+    with pytest.raises(ValueError, match="R columns"):
+        sr.susie_rss(sr.Named([4, 2], names=["a", "b"]), np.eye(2), n=100, check_variant_order=True)
+
+
 @pytest.mark.parametrize("dtype", [np.float64, np.float32, np.int64, np.bool_])
 def test_dense_masks_preserve_missing_values_and_unmasked_buffers(dtype):
     values = np.array([1, 0, 1], dtype=dtype)

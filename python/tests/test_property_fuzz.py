@@ -108,8 +108,9 @@ def test_susie_layout_and_readonly_invariance(problem: tuple[np.ndarray, np.ndar
     padded = np.zeros((X.shape[0] * 2, X.shape[1] * 2), dtype=np.float64)
     padded[::2, ::2] = X
     x_strided = padded[::2, ::2]
-    # Negative-stride view
-    x_rev = X[::-1, ::-1][::-1, ::-1]
+    # Reverse the copy so the values match X while both strides stay negative.
+    x_rev = X[::-1, ::-1].copy()[::-1, ::-1]
+    assert all(stride < 0 for stride in x_rev.strides)
     # Read-only copy to guarantee caller buffers are never mutated
     x_ro = x_f.copy(order="F")
     y_ro = y.copy()
