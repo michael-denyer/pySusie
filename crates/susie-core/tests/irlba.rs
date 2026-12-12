@@ -42,8 +42,9 @@ fn seed(path: &Path) -> Vec<i32> {
     s[1..].to_vec()
 }
 
-/// The values whose bits differ, as a count and the first one.
-fn diff(what: &str, ours: &[f64], theirs: &[f64], failures: &mut Vec<String>) {
+/// The values whose bits differ from R's under `path`, as a count and the first one.
+fn diff(what: &str, ours: &[f64], path: &Path, failures: &mut Vec<String>) {
+    let theirs = f64s(path);
     if ours.len() != theirs.len() {
         failures.push(format!(
             "{what}: {} values against R's {}",
@@ -62,6 +63,15 @@ fn diff(what: &str, ours: &[f64], theirs: &[f64], failures: &mut Vec<String>) {
             ours.len(),
             ours[i],
             theirs[i]
+        ));
+    }
+}
+
+/// Checks that `rng` is where R's stream was after the call, as the seed under `path` holds it.
+fn check_stream(what: &str, rng: &MersenneTwister, path: &Path, failures: &mut Vec<String>) {
+    if rng.state() != seed(path) {
+        failures.push(format!(
+            "{what}: the random-number state differs from R's after"
         ));
     }
 }
@@ -106,22 +116,17 @@ fn check_case(dir: &Path, failures: &mut Vec<String>) -> usize {
                 failures.push(format!("{what}: returned, R stopped"));
             }
             Ok(svd) => {
-                diff(
-                    &format!("{what} d"),
-                    &svd.d,
-                    &f64s(&call.join("d.f64")),
-                    failures,
-                );
+                diff(&format!("{what} d"), &svd.d, &call.join("d.f64"), failures);
                 diff(
                     &format!("{what} u"),
                     svd.u.data(),
-                    &f64s(&call.join("u.f64")),
+                    &call.join("u.f64"),
                     failures,
                 );
                 diff(
                     &format!("{what} v"),
                     svd.v.data(),
-                    &f64s(&call.join("v.f64")),
+                    &call.join("v.f64"),
                     failures,
                 );
                 let counts = i32s(&call.join("iter_mprod.i32"));
@@ -133,11 +138,7 @@ fn check_case(dir: &Path, failures: &mut Vec<String>) -> usize {
                 }
             }
         }
-        if rng.state() != seed(&call.join("seed_after.i32")) {
-            failures.push(format!(
-                "{what}: the random-number state differs from R's after"
-            ));
-        }
+        check_stream(&what, &rng, &call.join("seed_after.i32"), failures);
     }
     calls.len()
 }
@@ -184,14 +185,15 @@ fn rnorm_start_vectors_match_the_oracle() {
             diff(
                 &stem,
                 &ours,
-                &f64s(&dir.join(format!("{stem}.f64"))),
+                &dir.join(format!("{stem}.f64")),
                 &mut failures,
             );
-            if rng.state() != seed(&dir.join(format!("{stem}.seed.i32"))) {
-                failures.push(format!(
-                    "{stem}: the random-number state differs from R's after"
-                ));
-            }
+            check_stream(
+                &stem,
+                &rng,
+                &dir.join(format!("{stem}.seed.i32")),
+                &mut failures,
+            );
             checked += 1;
         }
     }
@@ -220,22 +222,18 @@ fn check_tsvd_call(what: &str, call: &Path, failures: &mut Vec<String>) {
             diff(
                 &format!("{what} U"),
                 fit.u.data(),
-                &f64s(&call.join("u.f64")),
+                &call.join("u.f64"),
                 failures,
             );
             diff(
                 &format!("{what} V"),
                 fit.v.data(),
-                &f64s(&call.join("v.f64")),
+                &call.join("v.f64"),
                 failures,
             );
         }
     }
-    if rng.state() != seed(&call.join("seed_after.i32")) {
-        failures.push(format!(
-            "{what}: the random-number state differs from R's after"
-        ));
-    }
+    check_stream(what, &rng, &call.join("seed_after.i32"), failures);
 }
 
 #[test]

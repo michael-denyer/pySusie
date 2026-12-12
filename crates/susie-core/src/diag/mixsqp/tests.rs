@@ -11,7 +11,10 @@ use parity::{Case, Node, Value, load_case};
 use super::*;
 use crate::rmath::profile::Host as P;
 
-const CASES: [&str; 20] = [
+/// The kriging cases, which both fixture sets hold. `tests/fixtures/m2b/mixsqp-svd` holds them
+/// alone, from `oracle/m2b/mixsqp_svd.R`: mixsqp with its default truncated SVD, step by step,
+/// and the `tsvd` value R's call used.
+const KRIGING_CASES: [&str; 17] = [
     "fuzz-20261211-f00086",
     "k-fr",
     "k-fr-quiet",
@@ -29,14 +32,22 @@ const CASES: [&str; 20] = [
     "k-sc-s-zero",
     "k-sc-z-na",
     "k-sc1k-flip",
-    "synthetic-disjoint",
-    "synthetic-zero-column",
-    "k-fr-quiet-zero-columns",
 ];
 
-fn fixture(case: &str) -> Case {
+/// The cases under `tests/fixtures/m2b/mixsqp`: the kriging cases, then the synthetic ones.
+fn full_l_cases() -> impl Iterator<Item = &'static str> {
+    KRIGING_CASES.into_iter().chain([
+        "synthetic-disjoint",
+        "synthetic-zero-column",
+        "k-fr-quiet-zero-columns",
+    ])
+}
+
+/// A case of the fixture set under `tests/fixtures/m2b/<set>`.
+fn fixture(set: &str, case: &str) -> Case {
     let dir: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/fixtures/m2b/mixsqp")
+        .join("../../tests/fixtures/m2b")
+        .join(set)
         .join(case);
     load_case(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
 }
@@ -46,6 +57,11 @@ fn doubles(node: &Node) -> (&[usize], &[f64]) {
         Value::F64 { shape, data } => (shape, data),
         other => panic!("expected doubles, got {}", other.kind()),
     }
+}
+
+/// The log-likelihood matrix R's call received: its shape and its values, column-major.
+fn input_l(case: &Case) -> (&[usize], &[f64]) {
+    doubles(case.inputs.get("L").expect("input L"))
 }
 
 fn output<'c>(case: &'c Case, name: &str) -> &'c [f64] {
@@ -83,7 +99,7 @@ fn assert_column(case: &str, what: &str, port: impl Iterator<Item = Option<f64>>
 /// The likelihood matrix, row weights, start, safeguard and active-set limit that `mixsqp()`
 /// hands to the compiled code on `L` itself.
 fn prepared(case: &Case) -> (Mat, Vec<f64>, Vec<f64>, Vec<f64>, usize) {
-    let (shape, l) = doubles(case.inputs.get("L").expect("input L"));
+    let (shape, l) = input_l(case);
     match prepare::<P>(l, shape[0], shape[1]).unwrap() {
         Prepared::Problem {
             l,
@@ -134,8 +150,8 @@ fn assert_fit(name: &str, case: &Case, fit: &Mixture) {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn em_warm_up_matches_r() {
-    for name in CASES {
-        let case = fixture(name);
+    for name in full_l_cases() {
+        let case = fixture("mixsqp", name);
         let (l, w, mut x, e, _) = prepared(&case);
         let problem = Problem {
             l: l.as_ref(),
@@ -154,8 +170,8 @@ fn em_warm_up_matches_r() {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn one_sqp_iteration_matches_r() {
-    for name in CASES {
-        let case = fixture(name);
+    for name in full_l_cases() {
+        let case = fixture("mixsqp", name);
         for (activeset, key) in [(1, "sqp1_activeset1_x"), (20, "sqp1_activeset20_x")] {
             let (l, w, mut x, e, _) = prepared(&case);
             let problem = Problem {
@@ -177,9 +193,9 @@ fn one_sqp_iteration_matches_r() {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn mixsqp_matches_r_on_the_full_matrix() {
-    for name in CASES {
-        let case = fixture(name);
-        let (shape, l) = doubles(case.inputs.get("L").expect("input L"));
+    for name in full_l_cases() {
+        let case = fixture("mixsqp", name);
+        let (shape, l) = input_l(&case);
         let fit = mixsqp_log::<P>(l, shape[0], shape[1], |_| Ok(None)).unwrap();
         assert_bits(name, "x", &fit.x, output(&case, "x"));
         assert_fit(name, &case, &fit);
@@ -243,35 +259,6 @@ fn mixsqp_solution_meets_the_optimality_conditions() {
     }
 }
 
-/// The kriging cases under `tests/fixtures/m2b/mixsqp-svd`, from `oracle/m2b/mixsqp_svd.R`:
-/// mixsqp with its default truncated SVD, step by step, and the `tsvd` value R's call used.
-const SVD_CASES: [&str; 17] = [
-    "fuzz-20261211-f00086",
-    "k-fr",
-    "k-fr-quiet",
-    "k-mm-allele-clean",
-    "k-mm-allele-flip",
-    "k-mm-ld-mismatch",
-    "k-mm-ser-fallback",
-    "k-mm-sketch",
-    "k-rd",
-    "k-sc-clean",
-    "k-sc-flip",
-    "k-sc-no-n",
-    "k-sc-s-above-1",
-    "k-sc-s-given",
-    "k-sc-s-zero",
-    "k-sc-z-na",
-    "k-sc1k-flip",
-];
-
-fn svd_fixture(case: &str) -> Case {
-    let dir: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/fixtures/m2b/mixsqp-svd")
-        .join(case);
-    load_case(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
-}
-
 fn matrix(node: &Node) -> Mat {
     let (shape, data) = doubles(node);
     Mat::from_vec(shape[0], shape[1], data.to_vec()).expect("shape covers the data")
@@ -327,8 +314,8 @@ fn factored(
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn em_warm_up_with_the_truncated_svd_matches_r() {
-    for name in SVD_CASES {
-        let case = svd_fixture(name);
+    for name in KRIGING_CASES {
+        let case = fixture("mixsqp-svd", name);
         let (l, factors, w, mut x, e, _) = factored(name, &case);
         let problem = Problem {
             l: l.as_ref(),
@@ -347,8 +334,8 @@ fn em_warm_up_with_the_truncated_svd_matches_r() {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn each_sqp_iteration_with_the_truncated_svd_matches_r() {
-    for name in SVD_CASES {
-        let case = svd_fixture(name);
+    for name in KRIGING_CASES {
+        let case = fixture("mixsqp-svd", name);
         let (l, factors, w, mut x, e, activeset) = factored(name, &case);
         let problem = Problem {
             l: l.as_ref(),
@@ -373,14 +360,12 @@ fn each_sqp_iteration_with_the_truncated_svd_matches_r() {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn mixsqp_matches_r_with_the_truncated_svd() {
-    for name in SVD_CASES {
-        let case = svd_fixture(name);
-        let (shape, l) = doubles(case.inputs.get("L").expect("input L"));
+    for name in KRIGING_CASES {
+        let case = fixture("mixsqp-svd", name);
+        let (shape, l) = input_l(&case);
         let r = r_tsvd(&case);
-        let fit = mixsqp_log::<P>(l, shape[0], shape[1], |_| {
-            Ok(r.clone().expect("R called tsvd"))
-        })
-        .unwrap();
+        let fit =
+            mixsqp_log::<P>(l, shape[0], shape[1], |_| Ok(r.expect("R called tsvd"))).unwrap();
         assert_bits(name, "x", &fit.x, output(&case, "x"));
         assert_fit(name, &case, &fit);
     }
@@ -396,20 +381,18 @@ fn mixsqp_matches_r_with_the_truncated_svd() {
 fn no_captured_solve_reaches_a_band_or_triangular_path() {
     census::take();
     let mut failures = Vec::new();
-    for name in CASES {
-        let case = fixture(name);
-        let (shape, l) = doubles(case.inputs.get("L").expect("input L"));
+    for name in full_l_cases() {
+        let case = fixture("mixsqp", name);
+        let (shape, l) = input_l(&case);
         if let Err(e) = mixsqp_log::<P>(l, shape[0], shape[1], |_| Ok(None)) {
             failures.push(format!("{name} on L: {e:?}"));
         }
     }
-    for name in SVD_CASES {
-        let case = svd_fixture(name);
-        let (shape, l) = doubles(case.inputs.get("L").expect("input L"));
+    for name in KRIGING_CASES {
+        let case = fixture("mixsqp-svd", name);
+        let (shape, l) = input_l(&case);
         let r = r_tsvd(&case);
-        if let Err(e) = mixsqp_log::<P>(l, shape[0], shape[1], |_| {
-            Ok(r.clone().expect("R called tsvd"))
-        }) {
+        if let Err(e) = mixsqp_log::<P>(l, shape[0], shape[1], |_| Ok(r.expect("R called tsvd"))) {
             failures.push(format!("{name} with the truncated SVD: {e:?}"));
         }
     }
