@@ -99,7 +99,9 @@ the hosted macOS wheel tests, and the full macOS oracle run on the locked R inst
   first preparation result as `model_init`, which fails the later initialization check.
 - **Kriging output.** `kriging_rss` returns the `conditional_dist` table. The R plot is omitted.
   With the same `seed`, every column matches susieR, `logLR` included, as described in
-  [the corpus](corpus.md).
+  [the corpus](corpus.md). `kriging_rss` raises `NotImplementedError` where irlba takes a branch
+  the port does not cover: a NaN or Inf in mixsqp's likelihood matrix, or a random start vector
+  with a norm below 3e-13.
 - **Verbose output.** SuSiE fits ignore `verbose=True` and emit no progress lines (greedy tables,
   block-ascent lines, `Trying L=`, `mom_unmappable`, or `mr.ash` inner progress). Standalone
   `mr_ash(..., verbose=True)` prints only susieR's termination line, and `mr_ash_rss` prints the

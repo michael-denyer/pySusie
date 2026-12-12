@@ -188,6 +188,8 @@ def kriging_rss(
 
     Raises:
         ValueError: susieR would stop, with susieR's message.
+        NotImplementedError: irlba takes a branch the port does not cover. Each needs a NaN or
+            Inf in mixsqp's likelihood matrix, or a random start vector with a norm below 3e-13.
     """
     r_seed = _seed(seed)
     matrix, eigen = _ld(R, decompose=True)
