@@ -1,5 +1,5 @@
 # Captures mixsqp 0.3-54's tsvd(X, tol) on the oracle, with R's random-number state before and
-# after each call, as raw little-endian binary for crates/susie-core/tests/tsvd.rs.
+# after each call, as raw little-endian binary for crates/susie-core/tests/irlba.rs.
 #
 #   SUSIE_ORACLE_OUT=<dir> oracle/run.sh oracle/m2b/tsvd_capture.R <case> [<case> ...]
 #   SUSIE_ORACLE_OUT=<dir> oracle/run.sh oracle/m2b/tsvd_capture.R --synthetic

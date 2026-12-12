@@ -10,7 +10,7 @@
 //!
 //! [`armadillo`] calls `dpotrf`, `dpotrs`, `dgetrs`, `dgelsd` and their condition estimates as
 //! Armadillo's `chol()` and `solve()` do for mixsqp; through it, susie-core's mixsqp tests give
-//! the oracle's bits on every iteration of eight likelihood matrices.
+//! the oracle's bits on every iteration of every captured likelihood matrix.
 
 // The foreign LAPACK calls are the point of this crate.
 #![allow(unsafe_code)]
