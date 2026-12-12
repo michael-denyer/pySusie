@@ -67,19 +67,6 @@ pub enum Stop {
     Unported(&'static str),
 }
 
-impl Stop {
-    /// Whether R signals this as a warning rather than an error.
-    pub fn is_warning(self) -> bool {
-        matches!(
-            self,
-            Stop::LargeFraction
-                | Stop::NullSpaceStart
-                | Stop::BelowMachineEpsilon
-                | Stop::NotConverged
-        )
-    }
-}
-
 impl fmt::Display for Stop {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {

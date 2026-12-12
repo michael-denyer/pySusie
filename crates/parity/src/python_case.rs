@@ -41,7 +41,7 @@ pub fn compare_python_case(
     let actual = parse_case(&manifest, &source)?;
     let report = compare_cases(&golden, &actual, options);
     let fields: Vec<_> = report.fields.iter().filter(|f| f.mismatches > 0).collect();
-    let json = serde_json::json!({
+    Ok(serde_json::json!({
         "case_id": report.case_id,
         "passed": report.passed,
         "fields": fields,
@@ -49,6 +49,5 @@ pub fn compare_python_case(
         "divergence": bisect(&golden, &actual, options),
         "trace_records": golden.trace.len(),
         "messages_dropped": report.messages_dropped,
-    });
-    Ok(json)
+    }))
 }
