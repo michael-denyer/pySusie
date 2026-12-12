@@ -15,6 +15,18 @@ from ._marshal import _diagnostic, _error, _matrix, _vector
 from ._types import Eigen, Kriging
 
 
+def _partial_row_names(R: Any) -> list[str] | None:
+    """Keep mixed DataFrame labels for order checks only. Numeric indices are unnamed."""
+    if isinstance(R, LD):
+        return R._partial_rows
+    if not callable(getattr(R, "to_numpy", None)):
+        return None
+    index = getattr(R, "index", None)
+    if index is None or not any(isinstance(label, str) for label in index):
+        return None
+    return [label if isinstance(label, str) else "" for label in index]
+
+
 class LD:
     """An LD matrix that computes its eigendecomposition once, on first use.
 
@@ -37,8 +49,12 @@ class LD:
         ValueError: ``eigen`` does not hold p values and a p by p matrix of vectors.
     """
 
+    _partial_rows: list[str] | None = None  # Also covers pickles written before order checks.
+
     def __init__(self, R: Any, eigen: Eigen | None = None) -> None:
         self._matrix = _matrix("R", R)
+        if self._matrix[1] is None:
+            self._partial_rows = _partial_row_names(R)
         self._supplied = eigen is not None
         if eigen is not None:
             p = self._matrix[0].shape[0]

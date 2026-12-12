@@ -40,7 +40,7 @@ PYSUSIE_MEMORY=5g oracle/python/lanes.sh "$SUSIE_REPRODUCE_OUT/corpus/corpus" \
 | `shellcheck` | Shell scripts | `shellcheck <script>` | `prek`, `hygiene` |
 | `actionlint` | Workflow syntax, expressions and `run:` scripts (through `shellcheck`) | `actionlint` | `prek`, `hygiene` |
 | `ruff` | Python lint and format, configured by [`pyproject.toml`](../pyproject.toml). The format check leaves Markdown out | `ruff check` and `ruff format --check python tools oracle crates` | `prek`, `hygiene` |
-| `ty` | Static type checks over `python/pysusie` and its `_core.pyi` stub | `uv run --frozen --only-group dev ty check python/pysusie` | `prek`, `python-types` |
+| `ty` | Static type checks over the package, its stubs and public fit calls | `uv run --frozen --only-group dev ty check python/pysusie python/tests/typing` | `prek`, `python-types` |
 | Property fuzzing | Hypothesis tests over Python/PyO3 memory layouts, sparse formats, and adversarial inputs | `pytest python/tests/test_property_fuzz.py` | `wheels`, `parity-macos` |
 | Wheel compatibility | Wheel tests without optional `matplotlib` (`no-extras`), at the declared `numpy>=1.23` floor (`min-numpy`), and on Python 3.10–3.14 | `tools/wheel/test-wheel-compat.sh <no-extras\|min-numpy> <py>` | `wheels` |
 | Sanitizers and Miri | Weekly ASan (`parity`, `susie-lapack`, `susie-core`), TSan (`susie-core`), and Miri (in-memory `parity` tests) | `RUSTFLAGS=-Zsanitizer=address cargo test ...` | `sanitizers`, weekly |

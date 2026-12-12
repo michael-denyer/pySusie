@@ -12,6 +12,8 @@ from typing import Any
 
 import numpy as np
 
+ReferenceSize = bool | float | Sequence[float] | np.ndarray
+
 
 class SusieInternalError(RuntimeError):
     """The Rust core panicked. The fit returned nothing; please report the message."""

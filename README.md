@@ -44,12 +44,15 @@ R[1, 2] = R[2, 1] = 0.98
 
 fit = pysusie.susie_rss(z, R, n=500, L=1)
 print(fit.pip.round(3))  # [0.    0.625 0.375 0.   ]
-print(fit.sets.cs)       # (array([1, 2]),)
+if fit.sets is not None:
+    print(fit.sets.cs)   # (array([1, 2]),)
 ```
 
 Variants 1 and 2 (counting from zero) have posterior inclusion probabilities of about 63% and 37%.
 Their high correlation makes them hard to distinguish, and both appear in the same 95% credible
-set. With individual-level genotypes `X` and a trait vector `y`, use `pysusie.susie(X, y)`.
+set. With labelled inputs, use [`check_variant_order=True`](https://github.com/michael-denyer/pySusie/blob/main/docs/python-api.md#checking-variant-order)
+to catch a mismatch between the z-scores and LD matrix before fitting.
+With individual-level genotypes `X` and a trait vector `y`, use `pysusie.susie(X, y)`.
 
 ## Documentation
 

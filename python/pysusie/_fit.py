@@ -18,15 +18,17 @@ import os
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from functools import wraps
-from typing import Any, ParamSpec, cast
+from itertools import zip_longest
+from typing import TYPE_CHECKING, Any, Literal, ParamSpec, cast, overload
 
 import numpy as np
 
 from . import _codec, _core, _types
 from ._ibss import PreparedSusie, _prepared
-from ._ld import LD, _ld
+from ._ld import LD, _ld, _partial_row_names
 from ._marshal import (
     _NAMES_DROPPED,
+    MatPayload,
     _bare,
     _control,
     _control_options,
@@ -49,8 +51,13 @@ from ._marshal import (
     _x,
     last_handled,
 )
-from ._types import Named, RssControl, SlotPrior, SusieFit, SusieInit
+from ._types import Named, ReferenceSize, RssControl, SlotPrior, SusieFit, SusieInit
 from ._warnings import emit
+
+if TYPE_CHECKING:
+    from typing_extensions import Unpack
+
+    from ._fit_options import IndividualOptions, RssLambdaOptions, RssOptions, SuffStatOptions
 
 _FitArgs = ParamSpec("_FitArgs")
 _LOCI_FITS: dict[Callable[..., SusieFit | PreparedSusie], Callable[..., Mapping[str, Any]]] = {}
@@ -191,6 +198,11 @@ def _fit_entry(
     return fit
 
 
+def _fit_only(raw: Callable[_FitArgs, Mapping[str, Any]]) -> Callable[_FitArgs, SusieFit]:
+    """Entry points without an init_only mode always return a completed fit."""
+    return cast(Callable[_FitArgs, SusieFit], _fit_entry(raw))
+
+
 # --- the fits -----------------------------------------------------------------------------------
 
 
@@ -208,7 +220,7 @@ def _panel_list(value: Any) -> bool:
         return True
 
 
-def _panels(name: str, value: Any) -> list[Any] | None:
+def _panels(name: str, value: Any) -> list[MatPayload] | None:
     """Each panel of a list of ``R`` or ``X`` panels as the core takes it, or None for a single
     matrix."""
     if not _panel_list(value):
@@ -219,12 +231,70 @@ def _panels(name: str, value: Any) -> list[Any] | None:
     ]
 
 
+def _check_variant_order(
+    name: str,
+    vector: tuple[np.ndarray, list[str] | None],
+    *,
+    R: Any,
+    r_matrix: MatPayload | None,
+    X: MatPayload | None,
+    r_panels: list[MatPayload] | None = None,
+    x_panels: list[MatPayload] | None = None,
+    shat: tuple[np.ndarray, list[str] | None] | None = None,
+) -> None:
+    """Compare the labels already read for the core. Never reorder the caller's data."""
+    values, names = vector
+    if (
+        names is None
+        or len(names) != len(values)
+        or len(set(names)) != len(names)
+        or any(not n.strip() for n in names)
+    ):
+        raise ValueError(f"Checking variant order requires a unique nonempty name for each {name}")
+
+    def compare(label: str, other: list[str] | None) -> None:
+        if other is None:
+            raise ValueError(f"Checking variant order requires {len(names)} names for {label}")
+        for i, (expected, actual) in enumerate(zip_longest(names, other)):
+            if expected != actual:
+                raise ValueError(
+                    f"Different variant order at index {i} ({name} {expected!r}, {label} {actual!r})"
+                )
+
+    if shat is not None and len(shat[0]) != 1:
+        compare("shat", shat[1])
+    for kind, matrix, panels in (("R", r_matrix, r_panels), ("X", X, x_panels)):
+        for i, panel in enumerate(panels if panels is not None else [matrix]):
+            if panel is None:
+                continue
+            label = kind if panels is None else f"{kind}[{i}]"
+            _, rows, columns, _ = panel
+            compare(f"{label} columns", columns)
+            if kind == "R":
+                if rows is None:
+                    rows = _partial_row_names(R if panels is None else R[i])
+                if rows is not None:
+                    compare(f"{label} rows", rows)
+
+
 def _xty(Xty: Any) -> tuple[np.ndarray, list[str] | None]:
     """``Xty`` as a vector. R reads a one-column matrix by position, without its row names."""
     values = _unwrap(Xty)[0]
     if np.ndim(values) == 2 and np.shape(values)[1] == 1:
         return _vector("Xty", _real("Xty", values)[:, 0])
     return _vector("Xty", Xty)
+
+
+@overload
+def susie(
+    X: Any, y: Any, *, init_only: Literal[False] = False, **kwargs: Unpack[IndividualOptions]
+) -> SusieFit: ...
+
+
+@overload
+def susie(
+    X: Any, y: Any, *, init_only: Literal[True], **kwargs: Unpack[IndividualOptions]
+) -> PreparedSusie: ...
 
 
 @_fit_entry
@@ -303,6 +373,30 @@ def susie(
         _control(seed, n_threads),
         **({"prepare": True} if init_only else {}),
     )
+
+
+@overload
+def susie_ss(
+    XtX: Any,
+    Xty: Any,
+    yty: float,
+    n: float,
+    *,
+    init_only: Literal[False] = False,
+    **kwargs: Unpack[SuffStatOptions],
+) -> SusieFit: ...
+
+
+@overload
+def susie_ss(
+    XtX: Any,
+    Xty: Any,
+    yty: float,
+    n: float,
+    *,
+    init_only: Literal[True],
+    **kwargs: Unpack[SuffStatOptions],
+) -> PreparedSusie: ...
 
 
 @_fit_entry
@@ -392,6 +486,28 @@ def susie_ss(
     )
 
 
+@overload
+def susie_rss(
+    z: Any = None,
+    R: Any = None,
+    n: float | None = None,
+    *,
+    init_only: Literal[False] = False,
+    **kwargs: Unpack[RssOptions],
+) -> SusieFit: ...
+
+
+@overload
+def susie_rss(
+    z: Any = None,
+    R: Any = None,
+    n: float | None = None,
+    *,
+    init_only: Literal[True],
+    **kwargs: Unpack[RssOptions],
+) -> PreparedSusie: ...
+
+
 @_fit_entry
 def susie_rss(
     z: Any = None,
@@ -437,9 +553,10 @@ def susie_rss(
     median_abs_corr: float | None = None,
     cs_extension_corr: float | None = None,
     refine: bool = False,
-    R_finite: bool | float | None = None,
+    R_finite: ReferenceSize | None = None,
     R_mismatch: str = "none",
     control: RssControl | None = None,
+    check_variant_order: bool = False,
     alpha0: Any = None,
     beta0: Any = None,
     init_only: bool = False,
@@ -458,9 +575,12 @@ def susie_rss(
         R: A p by p correlation matrix, an :class:`LD`, or a list of panels.
         n: The sample size. An integer stays an integer, as in R.
         X: A B by p factor matrix, instead of ``R``, or a list of them.
-        R_finite: The reference panel's sample size, or True to take the rows of ``X``.
+        R_finite: A sample size shared by all panels, one size per panel, or True to use
+            the row counts of ``X``.
         R_mismatch: ``"eb"`` or ``"eb_mix"`` to estimate and absorb a reference mismatch.
         control: The result of :func:`susie_rss_control`.
+        check_variant_order: Require matching variant names on the summary statistics
+            and reference panels. The default uses positional order, as in susieR.
         seed: R's ``set.seed()`` value for the purity subsample of a large credible set.
         n_threads: The most threads the fit may use. None uses every core.
 
@@ -485,15 +605,30 @@ def susie_rss(
         )
     else:
         r_matrix, r_eigen = None, None
+    z_arg = _summary_stat("z", z)
+    bhat_arg = _summary_stat("bhat", bhat)
+    shat_arg = _summary_stat("shat", shat)
+    x_matrix = None if X is None or x_list is not None else _matrix("X", X, policy="panel")
+    if check_variant_order and (stat := z_arg or bhat_arg) is not None:
+        _check_variant_order(
+            "z" if z_arg is not None else "bhat",
+            stat[0],
+            R=R,
+            r_matrix=r_matrix,
+            X=x_matrix,
+            r_panels=r_list,
+            x_panels=x_list,
+            shat=None if shat_arg is None else shat_arg[0],
+        )
     data = {
-        "z": _summary_stat("z", z),
-        "bhat": _summary_stat("bhat", bhat),
-        "shat": _summary_stat("shat", shat),
+        "z": z_arg,
+        "bhat": bhat_arg,
+        "shat": shat_arg,
         "R": r_matrix,
         "R_eigen": r_eigen,
         "R_list": r_list,
         "X_list": x_list,
-        "X": None if X is None or x_list is not None else _matrix("X", X, policy="panel"),
+        "X": x_matrix,
         "n": None if n is None else _count(n),
         "var_y": None if var_y is None else float(var_y),
     }
@@ -518,6 +653,28 @@ def _rss_lambda_options(args: Mapping[str, Any]) -> dict[str, Any]:
     options["residual_variance"] = None if rv is None else np.array(rv, dtype=np.float64)
     options["lambda"] = lam if lam is None or isinstance(lam, str) else float(lam)
     return options
+
+
+@overload
+def susie_rss_lambda(
+    z: Any = None,
+    R: Any = None,
+    n: float | None = None,
+    *,
+    init_only: Literal[False] = False,
+    **kwargs: Unpack[RssLambdaOptions],
+) -> SusieFit: ...
+
+
+@overload
+def susie_rss_lambda(
+    z: Any = None,
+    R: Any = None,
+    n: float | None = None,
+    *,
+    init_only: Literal[True],
+    **kwargs: Unpack[RssLambdaOptions],
+) -> PreparedSusie: ...
 
 
 @_fit_entry
@@ -559,6 +716,7 @@ def susie_rss_lambda(
     check_prior: bool = True,
     check_R: bool = True,
     check_z: bool = False,
+    check_variant_order: bool = False,
     n_purity: str | float = "auto",
     median_abs_corr: float | None = None,
     cs_extension_corr: float | None = None,
@@ -580,6 +738,7 @@ def susie_rss_lambda(
         n: The sample size, used to adjust the z-scores. Optional.
         X: A B by p factor matrix instead of ``R``.
         lambda_: R's ``lambda``, which is required: a number, or ``"estimate"``.
+        check_variant_order: Require the variant names on ``z`` to match the reference panel.
         seed: R's ``set.seed()`` value for the purity subsample of a large credible set.
         n_threads: The most threads the fit may use. None uses every core.
 
@@ -606,12 +765,16 @@ def susie_rss_lambda(
     if z is not None:
         values, names, _, _ = _unwrap(z)
         z = Named(np.atleast_1d(values), names=names)
+    z_arg = _optional_vector("z", z)
+    x_matrix = None if X is None or x_list else _matrix("X", X, policy="computed")
+    if check_variant_order and z_arg is not None:
+        _check_variant_order("z", z_arg, R=R, r_matrix=r_matrix, X=x_matrix)
     data = {
-        "z": _optional_vector("z", z),
+        "z": z_arg,
         "R": r_matrix,
         "R_eigen": r_eigen,
         "R_list": r_list,
-        "X": None if X is None or x_list else _matrix("X", X, policy="computed"),
+        "X": x_matrix,
         "X_list": x_list,
         "n": None if n is None else _count(n),
     }
@@ -644,7 +807,7 @@ def _passed_on(function: str, passed: Mapping[str, Any], sets: Sequence[str]) ->
     return {**_SUSIE_DEFAULTS, **passed}
 
 
-@_fit_entry
+@_fit_only
 def susie_auto(
     X: Any,
     y: Any,
@@ -677,6 +840,34 @@ def susie_auto(
         "tol": tol,
     }
     return _core.susie_auto(_x(X), _vector("y", y), auto, options, _control(seed, n_threads))
+
+
+@overload
+def susie_trendfilter(
+    y: Any,
+    *,
+    order: int = 0,
+    standardize: bool = False,
+    use_mad: bool = True,
+    init_only: Literal[False] = False,
+    seed: int | None = None,
+    n_threads: int | None = None,
+    **susie_args: Any,
+) -> SusieFit: ...
+
+
+@overload
+def susie_trendfilter(
+    y: Any,
+    *,
+    order: int = 0,
+    standardize: bool = False,
+    use_mad: bool = True,
+    init_only: Literal[True],
+    seed: int | None = None,
+    n_threads: int | None = None,
+    **susie_args: Any,
+) -> PreparedSusie: ...
 
 
 @_fit_entry
@@ -729,7 +920,7 @@ def susie_init_coef(coef_index: Any, coef_value: Any, p: float) -> SusieInit:
     return SusieInit(alpha=outcome["alpha"], mu=outcome["mu"], mu2=outcome["mu2"])
 
 
-@_fit_entry
+@_fit_only
 def susie_ser(
     z: Any = None,
     bhat: Any = None,

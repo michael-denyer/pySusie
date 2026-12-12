@@ -44,7 +44,9 @@ def test_x_layouts_and_dtypes_give_the_same_bits(locus):
 
     column_y = locus.y.reshape(-1, 1)
     assert_same_fit(base, pysusie.susie(locus.X, column_y, seed=1))
-    assert_same_fit(base, pysusie.susie(locus.X, locus.y[::-1][::-1], seed=1))
+    negative_stride_y = locus.y[::-1].copy()[::-1]
+    assert negative_stride_y.strides[0] < 0
+    assert_same_fit(base, pysusie.susie(locus.X, negative_stride_y, seed=1))
     assert_same_fit(base, pysusie.susie(locus.X, locus.y.tolist(), seed=1))
 
 

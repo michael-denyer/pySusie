@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import multiprocessing
 import threading
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pytest
@@ -17,6 +19,22 @@ import pysusie
 from pysusie import SusieWarning, _core
 
 # --- threads and loci ---------------------------------------------------------------------------
+
+
+@needs_fits
+def test_fit_errors_leave_a_process_pool_usable():
+    z, R = [4.0, 0.1], np.eye(2)
+    with ProcessPoolExecutor(
+        max_workers=1, mp_context=multiprocessing.get_context("spawn")
+    ) as pool:
+        with pytest.raises(ValueError, match="n must be greater than 1") as stop:
+            pool.submit(pysusie.susie_rss, z, R, n=1).result()
+        assert stop.value.r_stop is True
+        with pytest.raises(ValueError, match="L must be at least 1") as invalid:
+            pool.submit(pysusie.susie_rss, z, R, n=100, L=0).result()
+        assert invalid.value.r_stop is False
+        fit = pool.submit(pysusie.susie_rss, z, R, n=100, L=1, seed=1).result()
+    assert_same_fit(fit, pysusie.susie_rss(z, R, n=100, L=1, seed=1))
 
 
 @needs_parity_harness

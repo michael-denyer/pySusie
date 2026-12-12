@@ -124,10 +124,10 @@ pass_filenames = false
 # Same command as the ci job python-types.
 [[repos.hooks]]
 id = "ty"
-name = "ty check (python/pysusie)"
-entry = "uv run --frozen --only-group dev ty check python/pysusie"
+name = "ty check (Python package and public fit calls)"
+entry = "uv run --frozen --only-group dev ty check python/pysusie python/tests/typing"
 language = "system"
-files = '^(python/pysusie/.*\.pyi?|pyproject\.toml|uv\.lock)$'
+files = '^(python/(pysusie|tests/typing)/.*\.pyi?|pyproject\.toml|uv\.lock)$'
 pass_filenames = false
 
 [[repos]]
