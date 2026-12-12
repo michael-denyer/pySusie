@@ -459,7 +459,7 @@ fn chol_succeeds(b: &Mat) -> Result<bool, Error> {
     }
     census::record(census::CHOL);
     let mut a = b.data().to_vec();
-    lapack::chol_upper_succeeds(b.nrow(), &mut a).map_err(|e| stop(e.to_string()))
+    lapack::chol_upper_succeeds(b.nrow(), &mut a).map_err(|e| Error::Invalid(e.to_string()))
 }
 
 /// `solve(B, rhs)` without options for a square `B` (`glue_solve_gen_full`): LAPACK's Cholesky
@@ -468,7 +468,7 @@ fn chol_succeeds(b: &Mat) -> Result<bool, Error> {
 /// which no oracle run of mixsqp has reached, are refused.
 fn solve(b: &Mat, rhs: &[f64]) -> Result<Vec<f64>, Error> {
     let n = b.nrow();
-    let lapack_error = |e: susie_lapack::Error| stop(e.to_string());
+    let lapack_error = |e: susie_lapack::Error| Error::Invalid(e.to_string());
     if is_band(b) {
         census::record(census::SOLVE_BAND);
         return Err(unsupported("mixsqp's solve() on a band matrix"));

@@ -77,6 +77,7 @@ COPYFILE_DISABLE=1 tar -C "$src" --exclude '*.o' --exclude '*.so' -cf - . | tar 
 # the copy.
 "$root/oracle/macos/rref.sh" -e 'invisible(0)' || exit 1
 makevars=$(mktemp "${TMPDIR:-/tmp}/susie-makevars.XXXXXX") || exit 1
+trap 'rm -rf "$makevars" ${cran_makevars:+"$cran_makevars"} ${headers:+"$headers"}' EXIT
 # -Wl,-S leaves out the linker's debug map, which names each object by its absolute path and
 # mtime, so that susieR.so has the same bytes in any folder and at any time.
 printf 'BLAS_LIBS = %s\nLDFLAGS += -Wl,-S\n' "$blas" > "$makevars"
@@ -96,7 +97,11 @@ done <<< "$pins"
 R_MAKEVARS_USER="$makevars" R_LIBS="$rlib" "$r_home/bin/R" CMD INSTALL --no-test-load \
   --library="$rlib" "$dest" >&2 || exit 1
 for p in irlba mixsqp susieR; do
-  if nm -m -u "$rlib/$p/libs/$p.so" | grep 'from Accelerate' >&2; then
+  undefined=$(nm -m -u "$rlib/$p/libs/$p.so") || {
+    echo "setup.sh: nm cannot read $p.so" >&2
+    exit 1
+  }
+  if grep 'from Accelerate' <<< "$undefined" >&2; then
     echo "setup.sh: $p.so binds the symbols above to Accelerate, not the reference BLAS" >&2
     exit 1
   fi

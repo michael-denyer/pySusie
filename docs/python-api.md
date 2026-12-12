@@ -40,9 +40,12 @@ which an `LD` object computes once and shares:
 ```python
 ld = pysusie.LD(R)
 s = pysusie.estimate_s_rss(z, ld, n=574)
-flipped = pysusie.kriging_rss(z, ld, n=574, s=s).outliers  # possible allele flips
+flipped = pysusie.kriging_rss(z, ld, n=574, s=s, seed=1).outliers  # possible allele flips
 fit = pysusie.susie_rss(z, ld, n=574, R_mismatch="eb")
 ```
+
+`kriging_rss` draws random numbers as susieR does, so its `logLR` column changes between calls
+unless you pass `seed`. `seed=1` stands for R's `set.seed(1)`.
 
 The decomposition is LAPACK 3.12.0's `dsyevr`, compiled from the Fortran sources in
 [crates/susie-lapack](../crates/susie-lapack) so that it matches R's `eigen()` bit for bit

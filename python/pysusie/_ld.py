@@ -189,6 +189,7 @@ def kriging_rss(
     Raises:
         ValueError: susieR would stop, with susieR's message.
     """
+    r_seed = _seed(seed)
     matrix, eigen = _ld(R, decompose=True)
     vector = _vector("z", z)
     outcome = _diagnostic(
@@ -199,7 +200,7 @@ def kriging_rss(
             _sample_size(n),
             float(r_tol),
             None if s is None else float(s),
-            _seed(seed),
+            r_seed,
         )
     )
     table = outcome["conditional_dist"]
