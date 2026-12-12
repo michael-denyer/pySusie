@@ -1,23 +1,24 @@
 //! Original work: Kani verification harnesses for rmath/blas.rs.
 
-// Source read at 2e20a0c4. The harnesses in `proofs` call these items of this file: `threads_for`
-// (lines 60-62), `for_each_chunk` (106-128), `dgemv_n` (138-168), `dgemv_n_reference` (172-181),
-// `dot` (185-191) through `dgemm_tn` and `dsyrk_ut`, and `dgemm_nn`, `dgemm_tn`, `dgemm_nt`,
-// `dsyrk_ut` and `dsyrk_un` (205-306), at zero output rows and on one small shape each. `dgemv_t`,
-// `max_threads`, `with_thread_budget` and `hardware_threads` are not covered.
+// Source read at be81a025. The harnesses in `proofs` call these items of this file: `threads_for`
+// (lines 59-61), `for_each_chunk` (105-127), `dgemv_n` (137-167), `dgemv_n_reference` (171-180),
+// `dot` (184-190) through `dgemv_t_reference`, `dgemm_tn` and `dsyrk_ut`, `dgemv_t` (198-222),
+// `dgemv_t_reference` (226-232), and `dgemm_nn`, `dgemm_tn`, `dgemm_nt`, `dsyrk_ut` and `dsyrk_un`
+// (235-336), at zero output rows and on one small shape each. `max_threads`, `with_thread_budget`
+// and `hardware_threads` are not covered.
 //
 // Threads: under Kani the `thread` module at lines 23-35 stands in for `std::thread`. Its `spawn`
 // runs each chunk at once, so the harnesses run the same lines of `for_each_chunk` the threads
-// run, one chunk after another. The hardware cap at lines 111-112 is left out under Kani, and no
+// run, one chunk after another. The hardware cap at lines 110-111 is left out under Kani, and no
 // test guards it: it only keeps a kernel from starting more threads than the machine has, which
 // changes no output, and no test counts the threads a kernel starts.
 //
-// Stub: the eight harnesses that compare operand chains replace `update` with `update_in_order`,
+// Stub: the nine harnesses that compare operand chains replace `update` with `update_in_order`,
 // so they prove which operands meet in which order, not the float arithmetic; `update` is
 // deterministic, so equal chains give equal bits. The stub also tells `a * b` from `b * a`, which
 // is stricter than the bits need, and the kernels and the loop nests both keep the Fortran's
 // operand order. `zero_row_products_return_empty_matrices` reaches no `update`, so no harness in
-// the default run executes the real one (42-48). `dgemv_n_partitioned_equals_sequential` does,
+// the default run executes the real one (42-44). `dgemv_n_partitioned_equals_sequential` does,
 // behind `cfg(kani_heavy)`, but its doc records no finished run. The oracle tests check it:
 // `tests/blas.rs` `blas_products_match_oracle_fixtures` checks the unfused `acc + a * b` on every
 // kernel against the x86_64 Linux oracle, and runs only on x86_64 Linux.
@@ -26,13 +27,14 @@
 // fused `mul_add` through `dgemv_t`, `dgemv_n`, `dgemm_nn` and `dsyrk_ut` against the macOS arm64
 // oracle, on macOS arm64 only.
 //
-// Oracle: each of the eight compares a kernel with a reference chain: `dgemv_n_reference` for
-// `dgemv_n`, and for the `dgemm` and `dsyrk` kernels the loop nests written out in `proofs`, which
+// Oracle: each of the nine compares a kernel with a reference chain: `dgemv_n_reference` for
+// `dgemv_n`, `dgemv_t_reference` for `dgemv_t`, and for the `dgemm` and `dsyrk` kernels the loop nests written out in `proofs`, which
 // follow the kernels' doc comments, `DSYRK`'s zero skip included. Nothing in Kani ties either to
 // R's `blas.f`; the oracle tests above tie the shipped kernels to R on the fixtures' shapes. No
 // test compares `dgemv_n_reference` with an oracle: it meets R only through `dgemv_n`, which the
 // `dgemv_n` harnesses and `tests/blas.rs` `blas_blocked_dgemv_n_equals_reference_loop` hold equal
-// to it.
+// to it. The same holds for `dgemv_t_reference`, through `dgemv_t`,
+// `dgemv_t_blocks_keep_operand_order` and `blas_blocked_dgemv_t_equals_reference_loop`.
 //
 // Caller constraint: `chunks_never_outnumber_threads` assumes `out` holds whole units, as at
 // every shipped call site (`dgemv_n`, `dgemv_t` and `sparse::xty` pass unit 1; the `dgemm` and
