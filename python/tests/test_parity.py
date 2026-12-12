@@ -55,6 +55,13 @@ def kriging_case(tmp_path, monkeypatch):
     return make
 
 
+def test_loglr_is_compared_bit_for_bit(kriging_case):
+    """The ordinary runner, not only the flip-bit control, fails a one-ulp `logLR` difference."""
+    report = parity.run_case(kriging_case([1.0], [np.nextafter(1.0, 2.0)]))
+    assert not report["passed"], report
+    assert report["fields"] == [{"path": "output/logLR", "mismatches": 1, "max_ulp": 1}]
+
+
 def test_loglr_flip_bit_control_fails(kriging_case):
     case_dir = kriging_case([1.0], [1.0])
     assert parity.run_case(case_dir)["passed"]
