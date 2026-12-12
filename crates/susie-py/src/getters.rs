@@ -25,6 +25,7 @@ use susie_core::post::pip::susie_get_pip;
 use susie_core::post::predict::{PredictType, coef as core_coef, predict_with_operand};
 use susie_core::post::samples::{PosteriorSamples, posterior_samples as core_samples};
 use susie_core::post::summary::summary as core_summary;
+use susie_core::rmath::blas::with_thread_budget;
 use susie_core::rmath::mat::MatRef;
 use susie_core::rmath::rng::MersenneTwister;
 
@@ -340,10 +341,14 @@ pub fn cs<'py>(
                 .map(|(kind, m)| m.matrix(false).map(|(m, _)| (kind, m)))
                 .transpose()?;
             let corr = corr.as_ref().map(|(kind, m)| kind.corr(m));
-            with_host!(P => {
-                let mut rng = rng_from(seed, state.as_deref())?;
-                susie_get_cs::<P>(f.alpha, f.v, f.null_index, corr, &opts, &mut rng, log)
-                    .map_err(post_error)
+            // Outside a fit no thread budget is set, so purity's correlations would take every
+            // core; one thread keeps concurrent getter calls from oversubscribing.
+            with_thread_budget(1, || {
+                with_host!(P => {
+                    let mut rng = rng_from(seed, state.as_deref())?;
+                    susie_get_cs::<P>(f.alpha, f.v, f.null_index, corr, &opts, &mut rng, log)
+                        .map_err(post_error)
+                })
             })
         },
         move |d, sets: CredibleSets| d.set_item("sets", output::credible_sets(py, sets)?),
@@ -496,7 +501,11 @@ pub fn cs_correlation<'py>(
                 .map(|(kind, m)| m.matrix(false).map(|(m, _)| (kind, m)))
                 .transpose()?;
             let corr = corr.as_ref().map(|(kind, m)| kind.corr_matrix(m));
-            with_host!(P => get_cs_correlation::<P>(f, corr, max, log).map_err(post_error))
+            // One thread, as in `cs`.
+            with_thread_budget(
+                1,
+                || with_host!(P => get_cs_correlation::<P>(f, corr, max, log).map_err(post_error)),
+            )
         },
         move |d, value: CsCorrelation| match value {
             CsCorrelation::Na => d.set_item("kind", "na"),
