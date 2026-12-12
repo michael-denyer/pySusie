@@ -725,3 +725,26 @@ fn post_perf_get_cs() {
     );
     t.finish("perf probe result");
 }
+
+/// `safe_cor` gives the same bits on one thread as on the budget's four, with and without a
+/// constant column, so purity can run its cross product on the caller's threads.
+#[test]
+fn post_safe_cor_bits_do_not_depend_on_threads() {
+    use susie_core::rmath::blas::with_thread_budget;
+    let (n, p) = (300, 80);
+    let x: Vec<f64> = (0..n * p)
+        .map(|k| ((k * 7919 % 1009) as f64 * 0.37).sin())
+        .collect();
+    let mut xc = x.clone();
+    xc[3 * n..4 * n].fill(2.5);
+    for (label, data) in [("varying", &x), ("constant column", &xc)] {
+        let m = MatRef::new(n, p, data).unwrap();
+        let on = |threads| {
+            with_thread_budget(threads, || {
+                let r = safe_cor::<P>(m, &mut Messages::new()).unwrap();
+                r.data().iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+            })
+        };
+        assert_eq!(on(4), on(1), "{label}");
+    }
+}
