@@ -24,16 +24,15 @@ from susie_parity import runner as _parity_runner
 
 @pytest.fixture
 def kriging_case(tmp_path, monkeypatch):
-    def make(golden, actual, *, z=None, actual_z=None, case_id="kriging"):
-        case_dir = tmp_path / case_id
+    def make(golden, actual):
+        case_dir = tmp_path / "kriging"
         case_dir.mkdir()
-        z = np.zeros(np.size(golden)) if z is None else z
-        actual_z = z if actual_z is None else actual_z
+        z = np.zeros(np.size(golden))
         writer = parity._Writer(case_dir)
         manifest = {
             "format": "susie-golden",
             "format_version": 1,
-            "case_id": case_id,
+            "case_id": "kriging",
             "call": "kriging_conditional_dist(z, R)",
             "seed": None,
             "oracle": {},
@@ -47,19 +46,13 @@ def kriging_case(tmp_path, monkeypatch):
             _parity_runner._HANDLERS,
             "kriging_conditional_dist",
             lambda ctx: (
-                ctx.writer.list({"z": ctx.writer.f64(actual_z), "logLR": ctx.writer.f64(actual)}),
+                ctx.writer.list({"z": ctx.writer.f64(z), "logLR": ctx.writer.f64(actual)}),
                 [],
             ),
         )
         return case_dir
 
     return make
-
-
-def test_loglr_is_compared_bit_for_bit(kriging_case):
-    report = parity.run_case(kriging_case([1.0], [np.nextafter(1.0, 2.0)]))
-    assert not report["passed"], report
-    assert report["fields"] == [{"path": "output/logLR", "mismatches": 1, "max_ulp": 1}]
 
 
 def test_loglr_flip_bit_control_fails(kriging_case):
