@@ -188,6 +188,31 @@ fn blas_blocked_dgemv_n_equals_reference_loop() {
     }
 }
 
+/// The column-blocked, threaded `dgemv_t` equals one dot product per column bit for bit at
+/// every column count around the block size and every thread count.
+#[test]
+fn blas_blocked_dgemv_t_equals_reference_loop() {
+    let mut seed = 11;
+    for m in (0..=20).chain([100]) {
+        for n in (0..=3 * blas::DGEMV_T_COL_BLOCK + 1).chain([64]) {
+            let a: Vec<f64> = (0..m * n).map(|_| lcg(&mut seed)).collect();
+            let x: Vec<f64> = (0..m).map(|_| lcg(&mut seed)).collect();
+            let a = MatRef::new(m, n, &a).unwrap();
+            let mut want = vec![f64::NAN; n];
+            blas::dgemv_t_reference::<P>(a, &x, &mut want);
+            for threads in 1..=5 {
+                let mut got = vec![f64::NAN; n];
+                blas::dgemv_t::<P>(a, &x, &mut got, threads);
+                let same = got
+                    .iter()
+                    .zip(&want)
+                    .all(|(g, w)| g.to_bits() == w.to_bits());
+                assert!(same, "m={m} n={n} threads={threads}");
+            }
+        }
+    }
+}
+
 #[test]
 #[cfg_attr(
     not(target_os = "linux"),
