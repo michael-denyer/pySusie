@@ -10,7 +10,7 @@ GPL-2-or-later) and matrixStats (https://cran.r-project.org/package=matrixStats,
 Ported files name the R, Rfast or matrixStats source they derive from.
 
 Some ported files follow sources distributed under the GNU General Public License, version 3, or
-the Apache License, Version 2.0: Armadillo, libstdc++ and Matrix, each listed below with its
+the Apache License, Version 2.0: Armadillo, irlba, libstdc++ and Matrix, each listed below with its
 notice. The licenses directory holds the full texts of those licenses.
 
 ------------------------------------------------------------------------------------------------
@@ -41,12 +41,12 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF 
 IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-crates/susie-lapack/fortran holds 137 unmodified source files of LAPACK 3.12.0
+crates/susie-lapack/fortran holds 143 unmodified source files of LAPACK 3.12.0
 (https://www.netlib.org/lapack, https://github.com/Reference-LAPACK/lapack): the routines DSYEVR,
-DGESDD, DPSTRF, DPOTRF, DPOTRI, DGESV, DLANGE and DGECON and every LAPACK and reference BLAS routine they call,
+DGESDD, DPSTRF, DPOTRF, DPOTRI, DGESV, DLANGE, DGECON, DPOTRS, DPOCON and DGELSD and every LAPACK and reference BLAS routine they call,
 except XERBLA, which
 crates/susie-lapack/shim replaces. They are compiled into the library and the Python wheel.
-crates/susie-lapack/fortran-macos holds 17 routines of LAPACK 3.12.1, unmodified, as R 4.5.2
+crates/susie-lapack/fortran-macos holds 18 routines of LAPACK 3.12.1, unmodified, as R 4.5.2
 ships them in src/modules/lapack/dlapack.f (https://cran.r-project.org/src/base/R-4/); the macOS
 arm64 build compiles them in place of their 3.12.0 namesakes. LAPACK is distributed under the
 modified BSD license reproduced in full in licenses/LAPACK.txt, crates/susie-lapack/fortran/LICENSE
@@ -58,9 +58,9 @@ Foundation. All rights reserved.
 Copyright (c) 2000-2023 The University of California Berkeley. All rights reserved.
 Copyright (c) 2006-2023 The University of Colorado Denver. All rights reserved.
 
-crates/susie-core/src/diag/mixsqp.rs is a port of parts of mixsqp 0.3-54
-(https://cran.r-project.org/package=mixsqp, https://github.com/stephenslab/mixsqp), which is
-distributed under the MIT license:
+crates/susie-core/src/diag/mixsqp.rs and crates/susie-core/src/diag/tsvd.rs are ports of parts of
+mixsqp 0.3-54 (https://cran.r-project.org/package=mixsqp, https://github.com/stephenslab/mixsqp),
+which is distributed under the MIT license:
 
 Copyright (c) 2017-2020, Youngseok Kim, Peter Carbonetto, Matthew Stephens and Mihai Anitescu.
 
@@ -79,8 +79,9 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FO
 DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
 OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-crates/susie-core/src/mrash/arma.rs, crates/susie-core/src/mrash/rng.rs and
-crates/susie-core/src/rmath/rfast.rs follow parts of Armadillo 14.2.2 and 15.2.3
+crates/susie-core/src/mrash/arma.rs, crates/susie-core/src/mrash/rng.rs,
+crates/susie-core/src/rmath/rfast.rs, crates/susie-core/src/diag/mixsqp.rs and
+crates/susie-lapack/src/armadillo.rs follow parts of Armadillo 14.2.2 and 15.2.3
 (https://arma.sourceforge.net), which is distributed under the Apache License, Version 2.0, in
 licenses/Apache-2.0.txt. Each file names the Armadillo headers it derives from. The headers carry
 this notice:
@@ -126,6 +127,15 @@ source under the GNU General Public License, version 3, in licenses/GPL-3.0.txt.
 
 Copyright (C) 1999-2020 Douglas Bates, Martin Maechler
 Copyright (C) 2021-2024 Douglas Bates, Martin Maechler, Mikael Jagan
+
+crates/susie-core/src/diag/irlba.rs is a port of parts of the R package irlba 2.3.7
+(https://cran.r-project.org/package=irlba, https://github.com/bwlewis/irlba): R/irlba.R,
+src/irlb.c and src/utility.c. crates/susie-lapack/src/svd_o.rs follows the DGESDD call of
+src/irlb.c. irlba is distributed under the GNU General Public License, version 3, in
+licenses/GPL-3.0.txt.
+
+Copyright (c) 2016 by Bryan W. Lewis
+Authors and copyright holders: Jim Baglama, Lothar Reichel, B. W. Lewis
 
 The same file follows cholmod_sdmult.c of the CHOLMOD MatrixOps module of SuiteSparse
 (https://github.com/DrTimothyAldenDavis/SuiteSparse), as Matrix 1.7-4 bundles it, distributed

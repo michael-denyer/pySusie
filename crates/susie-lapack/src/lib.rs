@@ -1,5 +1,5 @@
-//! Reference LAPACK 3.12.0 `dsyevr`, `dgesdd`, `dpstrf`, `dpotrf`, `dpotri` and `dgesv`, compiled
-//! from the Fortran under `fortran/`.
+//! Reference LAPACK 3.12.0 `dsyevr`, `dgesdd`, `dpstrf`, `dpotrf`, `dpotri`, `dgesv`, `dpotrs`,
+//! `dpocon` and `dgelsd`, compiled from the Fortran under `fortran/`.
 //!
 //! R's `eigen(symmetric = TRUE)` calls `dsyevr`, its `svd` calls `dgesdd`, `chol(pivot = TRUE)`
 //! calls `dpstrf`, `chol` calls `dpotrf`, `chol2inv` calls `dpotri` and `solve` calls `dgesv`,
@@ -7,6 +7,10 @@
 //! sources give R's bits on the pinned oracle (`docs/gates/eigen-gate.md`,
 //! `docs/gates/svd-gate.md`, `docs/gates/chol-solve-gate.md`, `docs/gates/potrf-gate.md`). The
 //! crate holds no arithmetic of its own: it calls the Fortran exactly as R does.
+//!
+//! [`armadillo`] calls `dpotrf`, `dpotrs`, `dgetrs`, `dgelsd` and their condition estimates as
+//! Armadillo's `chol()` and `solve()` do for mixsqp; through it, susie-core's mixsqp tests give
+//! the oracle's bits on every iteration of every captured likelihood matrix.
 
 // The foreign LAPACK calls are the point of this crate.
 #![allow(unsafe_code)]
@@ -14,17 +18,20 @@
 use std::ffi::c_int;
 use std::fmt;
 
+pub mod armadillo;
 mod chol;
 mod eigen;
 mod potrf;
 mod solve;
 mod svd;
+mod svd_o;
 
 pub use chol::{Pstrf, dpstrf_upper};
 pub use eigen::{Eigen, dsyevr_all};
 pub use potrf::{dpotrf_upper, dpotri_upper};
 pub use solve::{GesvError, Lu, dgesv, rcond_one};
 pub use svd::{Svd, dgesdd_s};
+pub use svd_o::dgesdd_o_square;
 
 /// Why a LAPACK entry point returned no decomposition or solution.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

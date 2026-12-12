@@ -54,7 +54,10 @@ script inside it.
 
 The macOS arm64 oracle is CRAN's R 4.5.2 for arm64 with its reference BLAS, pinned by
 [oracle/macos/oracle.lock](../oracle/macos/oracle.lock). `oracle/macos/setup.sh` builds its package
-library and susieR `4134b03`, `oracle/macos/run.sh <script.R>` runs an R script against it, and
+library and susieR `4134b03`. It builds irlba 2.3.7 and mixsqp 0.3-54 from source, with mixsqp
+compiled against RcppArmadillo 15.2.3-1's headers, so that both match the Linux oracle, and it
+checks those sources against their SHA-256 in the lock. `oracle/macos/run.sh <script.R>` runs an R
+script against the library, and
 `oracle/macos/rref.sh` refuses another R or BLAS. Its LAPACK is 3.12.1, so the macOS build
 compiles R's 3.12.1 routines from `crates/susie-lapack/fortran-macos`, with CRAN's GNU Fortran
 14.2.0 from `gfortran-14.2-universal.pkg` (mac.r-project.org/tools), which installs in

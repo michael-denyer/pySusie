@@ -1,6 +1,5 @@
 use serde::Serialize;
 
-use crate::kriging::{LogLrComparison, compare_loglr};
 use crate::node::{Case, F64Class, List, Message, Node, Value, classify, same_f64, ulp_distance};
 use crate::verbose::is_verbose_progress;
 
@@ -14,8 +13,6 @@ pub struct CompareOptions {
     pub ignore_verbose_progress: bool,
     /// Compare `trace` records. Turn off when the actual run was not traced.
     pub compare_trace: bool,
-    /// Apply the shared tier C bound to kriging output/logLR. Off for bit-flip controls.
-    pub kriging_loglr: bool,
     /// Detailed mismatches kept per leaf path. Counts are always complete.
     pub max_details_per_field: usize,
 }
@@ -26,7 +23,6 @@ impl Default for CompareOptions {
             ignore_message_prefixes: Vec::new(),
             ignore_verbose_progress: false,
             compare_trace: true,
-            kriging_loglr: false,
             max_details_per_field: 10,
         }
     }
@@ -116,8 +112,6 @@ pub struct Report {
     pub passed: bool,
     pub fields: Vec<FieldSummary>,
     pub mismatches: Vec<Mismatch>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub loglr: Option<LogLrComparison>,
     pub messages_dropped: DroppedMessages,
 }
 
@@ -140,9 +134,6 @@ pub struct Divergence {
 /// Compares a whole case: case id, call, seed, inputs, output, messages and, by default, trace.
 pub fn compare_cases(golden: &Case, actual: &Case, options: &CompareOptions) -> Report {
     let mut cmp = Comparer::new(options);
-    if options.kriging_loglr {
-        cmp.loglr = compare_loglr(golden, actual);
-    }
     if golden.case_id != actual.case_id {
         cmp.push(
             "case_id",
@@ -247,7 +238,6 @@ struct Comparer<'a> {
     options: &'a CompareOptions,
     details: Vec<Mismatch>,
     fields: Vec<FieldSummary>,
-    loglr: Option<LogLrComparison>,
     dropped: DroppedMessages,
 }
 
@@ -257,7 +247,6 @@ impl<'a> Comparer<'a> {
             options,
             details: Vec::new(),
             fields: Vec::new(),
-            loglr: None,
             dropped: DroppedMessages::default(),
         }
     }
@@ -268,7 +257,6 @@ impl<'a> Comparer<'a> {
             passed: self.fields.is_empty(),
             fields: self.fields,
             mismatches: self.details,
-            loglr: self.loglr,
             messages_dropped: self.dropped,
         }
     }
@@ -417,9 +405,6 @@ impl<'a> Comparer<'a> {
     }
 
     fn f64s(&mut self, golden: &[f64], actual: &[f64], path: &str, shape: &[usize]) {
-        if path == "output/logLR" && self.loglr.as_ref().is_some_and(|r| r.accepted) {
-            return;
-        }
         for (i, (g, a)) in golden.iter().zip(actual).enumerate() {
             let (gb, ab) = (g.to_bits(), a.to_bits());
             let (gc, ac) = (classify(gb), classify(ab));

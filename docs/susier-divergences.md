@@ -17,7 +17,7 @@ representative cases in each feature family across the Python suite and the orac
 | `susie_auto`, `susie_trendfilter`, `susie_init_coef`, `susie_rss_control` | Same names. The `wrappers`, `trendfilter`, and `mismatch2-*` slices and [wrapper tests](../python/tests/test_wrappers_and_getters.py) cover fitting, warm starts, and the behavior of forwarded arguments. [Signature and control tests](../python/tests/test_api_signatures.py) check the defaults. |
 | `slot_prior_betabinom`, `slot_prior_poisson` | Same names. The `slot` and `slot-sumstats` slices and [prior tests](../python/tests/test_priors_and_nig.py) cover both constructors, update schedules, fitted slot weights, NIG, and mixture priors. The corpus also covers refinement, greedy selection, SuSiE-inf, SuSiE-ash, and archived masking across the fit functions. |
 | `univariate_regression`, `calc_z`, `compute_marginal_bhat_shat`, `compute_suff_stat` | Same names. The `univariate` slice and [univariate tests](../python/tests/test_univariate.py) cover dense inputs, residuals, covariates, and `compute_suff_stat` feeding `susie_ss`. [Sparse statistics cases](../oracle/python/cases/sparse-suff-stat.json) compare CSC, CSR, and logical matrices with the oracle. |
-| `estimate_s_rss`, `kriging_rss` | Same names. The `diagnostics` and `mismatch2-*` slices and [RSS diagnostic tests](../python/tests/test_rss_diagnostics_and_mismatch.py) cover all `estimate_s_rss` methods, allele flips, and finite-reference and mismatch corrections. `kriging_rss` has the output and numerical exceptions listed below. |
+| `estimate_s_rss`, `kriging_rss` | Same names. The `diagnostics` and `mismatch2-*` slices and [RSS diagnostic tests](../python/tests/test_rss_diagnostics_and_mismatch.py) cover all `estimate_s_rss` methods, allele flips, and finite-reference and mismatch corrections. `kriging_rss` has the output exception listed below. |
 | `susie_get_cs`, `susie_get_cs_attainable`, `get_cs_correlation`, `susie_get_pip`, `susie_get_lfsr`, `susie_get_posterior_mean`, `susie_get_posterior_sd`, `susie_get_posterior_samples`, `susie_get_objective`, `susie_get_niter`, `susie_get_prior_variance`, `susie_get_residual_variance` | Same names. The `cs-*`, `getters`, and `getters2` slices and [getter tests](../python/tests/test_wrappers_and_getters.py) cover credible sets, purity, seeded posterior draws, and the requested fit fields. |
 | `coef.susie`, `predict.susie`, `summary.susie`, `print.summary.susie` | `coef(fit)`, `predict(fit, ...)`, `summary(fit)`, and `print_summary_susie(summary(fit))`. The `getters`, `inf-getters`, and `ash-getters` slices compare summaries and predictions. [Printing tests](../python/tests/test_plot_and_print.py) cover credible-set rows and empty output. |
 | `mr.ash`, `mr.ash.rss`, `get.full.posterior`, `univar.order`, `absolute.order`, `path.order`, `coef.mr.ash`, `predict.mr.ash` | `mr_ash`, `mr_ash_rss`, `get_full_posterior`, `univar_order`, `absolute_order`, `path_order`, `coef(fit)`, and `predict(fit, ...)`. The `mrash*` slices and [mr.ash tests](../python/tests/test_mrash.py) cover both regressions, effect orders, posterior extraction, and predictions on Linux. [macOS tests](../python/tests/test_armadillo_refusal.py) check the platform refusals. |
@@ -99,8 +99,11 @@ the hosted macOS wheel tests, and the full macOS oracle run on the locked R inst
   `susie_auto`, `fit_loci`, and multi-panel RSS lists reject preparation. With MAD enabled,
   the trend wrapper prepares a cold start after validating the MAD estimate. R forwards its
   first preparation result as `model_init`, which fails the later initialization check.
-- **Kriging output.** `kriging_rss` returns the `conditional_dist` table. The R plot and its RNG
-  use are omitted. The `logLR` column is compared statistically as described in [the corpus](corpus.md).
+- **Kriging output.** `kriging_rss` returns the `conditional_dist` table. The R plot is omitted.
+  With the same `seed`, every column matches susieR, `logLR` included, as described in
+  [the corpus](corpus.md). `kriging_rss` raises `NotImplementedError` where irlba takes a branch
+  the port does not cover: a NaN or Inf in mixsqp's likelihood matrix, or a random start vector
+  with a norm below 3e-13.
 - **Verbose output.** SuSiE fits ignore `verbose=True` and emit no progress lines (greedy tables,
   block-ascent lines, `Trying L=`, `mom_unmappable`, or `mr.ash` inner progress). Standalone
   `mr_ash(..., verbose=True)` prints only susieR's termination line, and `mr_ash_rss` prints the

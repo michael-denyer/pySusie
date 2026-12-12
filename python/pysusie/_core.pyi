@@ -168,6 +168,7 @@ def kriging_rss(
     n: float | None,
     r_tol: float,
     s: float | None,
+    seed: int,
 ) -> dict[str, Any]: ...
 def posterior_samples(
     fit: Any, num_samples: int, seed: int, state: Sequence[int] | None

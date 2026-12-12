@@ -91,6 +91,15 @@ oracle_lock_text <- function(checked) {
     "#   md5 11dcc10582f785990e0495642277e3e0",
     "#   sha256 0d71ff7106ec69cd7c67e1e95ed1a3cee355880931f2eb78c530014a9e379f20",
     "#   crates/susie-lapack/fortran-macos is oracle/macos/extract_lapack.py's output from it",
+    "# oracle/macos/setup.sh builds irlba and mixsqp from these sources, as the Linux oracle has them,",
+    "# with R's flags plus -ffp-contract=off; SHA-256 computed, CRAN publishes none:",
+    "# source irlba_2.3.7.tar.gz sha256 33acd384832443df378c2e906440a90a1928f79a57ef324852f0fe846ff66899",
+    "#   https://cran.r-project.org/src/contrib/Archive/irlba/irlba_2.3.7.tar.gz",
+    "# source mixsqp_0.3-54.tar.gz sha256 f7d0de918a221c58b3618dc3290a0ebe052256999ee3be35a19384f26b1dfb8e",
+    "#   https://cran.r-project.org/src/contrib/mixsqp_0.3-54.tar.gz, or src/contrib/Archive/mixsqp/",
+    "# source RcppArmadillo sha256 cd26dfd079e93be6e64f4980fbd649a4524023d16bb4b3d4c156bf5f88c67cd4",
+    "#   DESCRIPTION and include/ of RcppArmadillo 15.2.3-1 from the Linux oracle image, whose headers",
+    "#   mixsqp is compiled against; the SHA-256 is setup.sh's digest of the tree",
     oracle_departures(checked),
     checked)
 }

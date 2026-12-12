@@ -59,7 +59,7 @@ def golden_flags(case_dir: Path) -> list[int]:
 def package_flags(case_dir: Path) -> list[int]:
     manifest = json.loads((case_dir / "manifest.json").read_text())
     arguments = parity._arguments(manifest, case_dir, None)
-    return pysusie.kriging_rss(**arguments).outliers.tolist()
+    return pysusie.kriging_rss(**arguments, seed=manifest["seed"]).outliers.tolist()
 
 
 def main(corpus: str, report: str) -> int:

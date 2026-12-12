@@ -12,6 +12,7 @@ use susie_core::fit::mismatch::{BfAttenuation, MismatchFit, SerModel, TraceRow};
 use susie_core::rmath::lapack::{Eigen, eigen_symmetric};
 use susie_core::rmath::mat::{Mat, MatRef};
 use susie_core::rmath::profile::OracleProfile;
+use susie_core::rmath::rng::MersenneTwister;
 use susie_core::rss_lambda::{PanelArg, RssLambdaOptions};
 
 use super::{Entry, Run, i32n, i32s, matrix_node, opt_strs, unnamed_list};
@@ -75,8 +76,9 @@ fn conditional_dist_node(d: &ConditionalDist, names: Option<&Vec<String>>) -> No
     )
 }
 
-/// Runs an `eigen()`, `estimate_s_rss()` or `kriging_conditional_dist()` case.
-pub fn run_plain<P: OracleProfile>(entry: Entry, inputs: &Node) -> Run {
+/// Runs an `eigen()`, `estimate_s_rss()` or `kriging_conditional_dist()` case. Only kriging draws
+/// from R's random stream, seeded with the case's `seed`.
+pub fn run_plain<P: OracleProfile>(entry: Entry, inputs: &Node, seed: Option<i64>) -> Run {
     let mut inp = Inputs::new(inputs);
     let mut messages: Vec<Message> = Vec::new();
     let result = match entry {
@@ -108,7 +110,8 @@ pub fn run_plain<P: OracleProfile>(entry: Entry, inputs: &Node) -> Run {
             let r_tol = inp.f64("r_tol").unwrap_or(1e-8);
             let s = inp.f64("s");
             inp.done();
-            kriging_rss::<P>(&z.data, r.ld(), n, r_tol, s, &mut messages)
+            let mut rng = MersenneTwister::set_seed(seed.expect("the case has a seed") as i32);
+            kriging_rss::<P>(&z.data, r.ld(), n, r_tol, s, &mut rng, &mut messages)
                 .map(|d| conditional_dist_node(&d, z.names.as_ref()))
         }
         other => unreachable!("{other:?} returns a fit"),

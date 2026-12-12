@@ -4,12 +4,20 @@
 #   md5 11dcc10582f785990e0495642277e3e0
 #   sha256 0d71ff7106ec69cd7c67e1e95ed1a3cee355880931f2eb78c530014a9e379f20
 #   crates/susie-lapack/fortran-macos is oracle/macos/extract_lapack.py's output from it
+# oracle/macos/setup.sh builds irlba and mixsqp from these sources, as the Linux oracle has them,
+# with R's flags plus -ffp-contract=off; SHA-256 computed, CRAN publishes none:
+# source irlba_2.3.7.tar.gz sha256 33acd384832443df378c2e906440a90a1928f79a57ef324852f0fe846ff66899
+#   https://cran.r-project.org/src/contrib/Archive/irlba/irlba_2.3.7.tar.gz
+# source mixsqp_0.3-54.tar.gz sha256 f7d0de918a221c58b3618dc3290a0ebe052256999ee3be35a19384f26b1dfb8e
+#   https://cran.r-project.org/src/contrib/mixsqp_0.3-54.tar.gz, or src/contrib/Archive/mixsqp/
+# source RcppArmadillo sha256 cd26dfd079e93be6e64f4980fbd649a4524023d16bb4b3d4c156bf5f88c67cd4
+#   DESCRIPTION and include/ of RcppArmadillo 15.2.3-1 from the Linux oracle image, whose headers
+#   mixsqp is compiled against; the SHA-256 is setup.sh's digest of the tree
 # departs from oracle/oracle.lock: Rcpp 1.1.0 (Linux 1.1.1)
 # departs from oracle/oracle.lock: RcppArmadillo 15.0.2-2 (Linux 15.2.3-1)
 # departs from oracle/oracle.lock: RcppParallel 6.2.1 (Linux 5.1.11-2)
 # departs from oracle/oracle.lock: cpp11 0.5.2 (Linux 0.5.3)
 # departs from oracle/oracle.lock: ggplot2 4.0.1 (Linux 4.0.2)
-# departs from oracle/oracle.lock: irlba 2.4.1 (Linux 2.3.7)
 # departs from oracle/oracle.lock: isoband 0.2.7 (Linux 0.3.0)
 # departs from oracle/oracle.lock: lifecycle 1.0.4 (Linux 1.0.5)
 # departs from oracle/oracle.lock: rlang 1.1.6 (Linux 1.1.7)
@@ -48,7 +56,7 @@ package grDevices 4.5.2
 package graphics 4.5.2
 package grid 4.5.2
 package gtable 0.3.6
-package irlba 2.4.1
+package irlba 2.3.7
 package isoband 0.2.7
 package jsonlite 2.0.0
 package labeling 0.4.3
@@ -100,7 +108,7 @@ binds none RcppParallel/lib/libtbb.dylib
 binds none RcppParallel/lib/libtbbmalloc.dylib
 binds none RcppParallel/libs/RcppParallel.so
 binds libRblas,libRlapack Rfast/libs/Rfast.so
-binds Accelerate irlba/libs/irlba.so
+binds libRblas,libRlapack irlba/libs/irlba.so
 binds libRblas,libRlapack mixsqp/libs/mixsqp.so
 binds libRblas susieR/libs/susieR.so
 binds none zigg/libs/zigg.so
@@ -136,8 +144,8 @@ sha256 d50b0fae4c799789cef7b249bc40a5930113d85d5d2bbe1fe828377352e919ac RcppPara
 sha256 e66cedca6293812b63b25fb0bdf74bc9ff2941de330656e6f517c292011e9bfd RcppParallel/lib/libtbbmalloc.dylib
 sha256 814165673b7e293c1b1078d2af284edf65c2c0fdacc2a3e56454b7c1976e1825 RcppParallel/libs/RcppParallel.so
 sha256 4d39ff5e205b096006348ba0568f09eec86bfe115cf3ade85eddaf44cffb5e66 Rfast/libs/Rfast.so
-sha256 835033b98b9255ffa8ac4a1117f70e9597a0e8b4deef2bc2d2637be7f0a9ee88 irlba/libs/irlba.so
-sha256 37b1143965c646133d0fa068df172b8e650b5d27002e9de350859467f7e53929 mixsqp/libs/mixsqp.so
+sha256 94d3f35482f0783942af332bd2ee82aa1e868f683a473e597cce874d42a1022c irlba/libs/irlba.so
+sha256 48f200763832b2adce4c428dcf8f26f8c02f3c1d65d4a5a27025db7f8a111c36 mixsqp/libs/mixsqp.so
 sha256 327e824ee7b21ab6942aa61135fb24bd09a98ac5573e500f969250ad1c97240c susieR/libs/susieR.so
 sha256 ceb1dd654bf72cdae0c60f45dfe3f745f2e4a1c11cf2a7cd20d5387dfd41be07 zigg/libs/zigg.so
-oracle_hash e1536af2abddb87331db1597dd54e998dfaa548408e219dc50129e7831b56204
+oracle_hash 1a0ae53e82bc392611f97c9c43fc6c032776d0580d4c260fb24f46bf003a4578

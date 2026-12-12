@@ -57,7 +57,6 @@ _ENTRIES: dict[str, Callable[..., SusieFit]] = {
 _PLAIN = (
     "eigen",
     "estimate_s_rss",
-    "kriging_conditional_dist",
     "univariate_regression",
     "calc_z",
     "compute_marginal_bhat_shat",
@@ -137,6 +136,13 @@ def _plain_handler(ctx: CaseContext) -> tuple[dict[str, Any], list[dict[str, Any
     return _plain_node(ctx.writer, ctx.function, arguments), []
 
 
+def _seeded_plain_handler(ctx: CaseContext) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """A call with no fit that draws from R's stream, seeded as the oracle seeds it."""
+    arguments = _arguments(ctx.manifest, ctx.case_dir, ctx.transform)
+    arguments["seed"] = ctx.manifest["seed"]
+    return _plain_node(ctx.writer, ctx.function, arguments), []
+
+
 def _slot_prior_handler(constructor: Callable[..., Any]) -> CaseHandler:
     def run(ctx: CaseContext) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         arguments = _arguments(ctx.manifest, ctx.case_dir, ctx.transform)
@@ -152,6 +158,7 @@ def _output_only(fn: Callable[[CaseContext], dict[str, Any]]) -> CaseHandler:
 _HANDLERS: dict[str, CaseHandler] = {
     **{name: _fit_handler(entry) for name, entry in _ENTRIES.items()},
     **dict.fromkeys(_PLAIN, _plain_handler),
+    "kriging_conditional_dist": _seeded_plain_handler,
     **{name: _slot_prior_handler(fn) for name, fn in _SLOT_PRIORS.items()},
     **dict.fromkeys(
         GETTER_FUNCTIONS,
@@ -234,21 +241,17 @@ def run_case(
             "trace": trace,
         }
         (actual_dir / "manifest.json").write_text(json.dumps(actual))
-        return _compare(
-            case_dir, actual_dir, ignore_message_prefixes, kriging_loglr=flip_bit is None
-        )
+        return _compare(case_dir, actual_dir, ignore_message_prefixes)
 
 
 def _compare(
     golden_dir: Path,
     actual_dir: Path,
     ignore_message_prefixes: Sequence[str],
-    *,
-    kriging_loglr: bool,
 ) -> dict[str, Any]:
     if hasattr(_core, "parity_compare"):
         report = _core.parity_compare(
-            str(golden_dir), str(actual_dir), list(ignore_message_prefixes), kriging_loglr
+            str(golden_dir), str(actual_dir), list(ignore_message_prefixes)
         )
     else:
         binary = os.environ.get("SUSIE_PARITY_BIN")
@@ -257,8 +260,6 @@ def _compare(
         args = [binary, "check", str(golden_dir.absolute()), str(actual_dir), "--python-actual"]
         for prefix in ignore_message_prefixes:
             args.extend(("--ignore-message-prefix", prefix))
-        if kriging_loglr:
-            args.append("--kriging-loglr")
         completed = subprocess.run(args, capture_output=True, text=True, check=False)
         if completed.returncode not in (0, 1):
             raise ValueError(completed.stderr.strip())
@@ -301,7 +302,6 @@ def run_slice(
         "refused": [],
         "not_exposed": [],
         "trace_records_compared": 0,
-        "tier_c": [],
     }
     for case_dir in case_dirs:
         try:
@@ -312,15 +312,6 @@ def run_slice(
             summary["not_exposed"].append(f"{case_dir.name}: {reason}")
             continue
         summary["trace_records_compared"] += report.get("trace_records", 0)
-        if "loglr_max_abs_diff" in report:
-            summary["tier_c"].append(
-                {
-                    "case": case_dir.name,
-                    "field": "logLR",
-                    "max_abs_diff": report["loglr_max_abs_diff"],
-                    "bound": report["loglr_bound"],
-                }
-            )
         if report["passed"]:
             summary["matched"] += 1
         else:

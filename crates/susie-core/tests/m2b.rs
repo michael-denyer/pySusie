@@ -8,7 +8,7 @@ use std::path::PathBuf;
 
 use parity::{Case, CompareOptions, Node, Value, compare_cases, load_case};
 use susie_core::rmath::profile::Host as P;
-use susie_test_harness::fit_golden::{actual_case, check_slice, matches_with_tiers};
+use susie_test_harness::fit_golden::{actual_case, check_slice};
 use susie_test_harness::support::ctor_golden::repo_root;
 
 const SLICES: [&str; 4] = ["eigen-gate", "rss-lambda", "diagnostics", "mismatch"];
@@ -121,46 +121,22 @@ fn diagnostics_a_flipped_output_bit_fails() {
     a_flipped_bit_fails("diagnostics/s-rd-partialmle", "", 0);
 }
 
-/// The kriging table is tier A except `logLR`: one flipped bit in a tier A column fails, and so
-/// does a `logLR` moved by more than its tolerance, while one moved by less passes.
+/// Every kriging column, `logLR` included, is compared bit for bit.
 #[test]
 #[cfg_attr(
     not(target_os = "linux"),
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
-fn kriging_tiers_are_enforced_per_field() {
-    let golden = fixture("diagnostics/k-mm-allele-flip");
-    let (actual, refused) = actual_case::<P>(&golden);
-    assert!(refused.is_none(), "{refused:?}");
-    assert!(matches_with_tiers(&golden, actual.clone()));
-
+fn a_flipped_bit_in_any_kriging_column_fails() {
     for (field, at) in [
         ("z", 0),
         ("condmean", 5),
         ("condvar", 9),
         ("z_std_diff", 17),
+        ("logLR", 3),
     ] {
-        let mut flipped = actual.clone();
-        let leaf = output_f64(&mut flipped, field);
-        leaf[at] = f64::from_bits(leaf[at].to_bits() ^ 1);
-        assert!(!matches_with_tiers(&golden, flipped), "{field}");
+        a_flipped_bit_fails("diagnostics/k-mm-allele-flip", field, at);
     }
-
-    let mut nudged = actual.clone();
-    output_f64(&mut nudged, "logLR")[3] += 1e-9;
-    assert!(matches_with_tiers(&golden, nudged));
-    let mut moved = actual.clone();
-    output_f64(&mut moved, "logLR")[3] += 1e-4;
-    assert!(!matches_with_tiers(&golden, moved));
-
-    // A logLR that changes which variables are flagged fails whatever its size.
-    let flip = output_f64(&mut actual.clone(), "logLR")
-        .iter()
-        .position(|v| *v > 2.0)
-        .expect("the flipped allele is flagged");
-    let mut unflagged = actual;
-    output_f64(&mut unflagged, "logLR")[flip] = 2.0;
-    assert!(!matches_with_tiers(&golden, unflagged));
 }
 
 #[test]

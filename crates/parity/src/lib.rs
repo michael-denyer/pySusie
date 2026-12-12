@@ -9,7 +9,6 @@
 
 mod codec;
 mod compare;
-mod kriging;
 mod load;
 mod node;
 mod python_case;
@@ -21,7 +20,6 @@ pub use compare::{
     CompareOptions, Detail, Divergence, DroppedMessages, FieldSummary, Mismatch, Report, bisect,
     compare_cases, compare_nodes,
 };
-pub use kriging::LogLrComparison;
 pub use load::{
     DirSource, LeafSource, LoadError, MAX_LEAF_BYTES, MAX_MANIFEST_BYTES, MemorySource, load_case,
     parse_case, read_manifest, unpack_bundle,

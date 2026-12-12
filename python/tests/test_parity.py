@@ -21,23 +21,18 @@ import susie_parity as parity
 from pysusie import _codec, _core, _fit, slot_prior_betabinom, slot_prior_poisson
 from susie_parity import runner as _parity_runner
 
-NA = np.array([0x7FF00000000007A2], dtype=np.uint64).view(np.float64)[0]
-QUIET_NA = np.array([0x7FF80000000007A2], dtype=np.uint64).view(np.float64)[0]
-OTHER_NAN = np.array([0x7FF80000DEADBEEF], dtype=np.uint64).view(np.float64)[0]
-
 
 @pytest.fixture
 def kriging_case(tmp_path, monkeypatch):
-    def make(golden, actual, *, z=None, actual_z=None, case_id="kriging"):
-        case_dir = tmp_path / case_id
+    def make(golden, actual):
+        case_dir = tmp_path / "kriging"
         case_dir.mkdir()
-        z = np.zeros(np.size(golden)) if z is None else z
-        actual_z = z if actual_z is None else actual_z
+        z = np.zeros(np.size(golden))
         writer = parity._Writer(case_dir)
         manifest = {
             "format": "susie-golden",
             "format_version": 1,
-            "case_id": case_id,
+            "case_id": "kriging",
             "call": "kriging_conditional_dist(z, R)",
             "seed": None,
             "oracle": {},
@@ -51,7 +46,7 @@ def kriging_case(tmp_path, monkeypatch):
             _parity_runner._HANDLERS,
             "kriging_conditional_dist",
             lambda ctx: (
-                ctx.writer.list({"z": ctx.writer.f64(actual_z), "logLR": ctx.writer.f64(actual)}),
+                ctx.writer.list({"z": ctx.writer.f64(z), "logLR": ctx.writer.f64(actual)}),
                 [],
             ),
         )
@@ -60,72 +55,18 @@ def kriging_case(tmp_path, monkeypatch):
     return make
 
 
-@pytest.mark.parametrize(
-    ("golden", "actual", "passed", "spread"),
-    [
-        ([np.inf, 0], [np.inf, 1e-9], True, 1e-9),
-        ([-np.inf, 0], [-np.inf, -1e-9], True, 1e-9),
-        ([np.inf, 0], [np.inf, 2e-5], False, 2e-5),
-        ([NA], [QUIET_NA], True, 0),
-        ([np.nan], [OTHER_NAN], True, 0),
-        ([NA], [np.nan], False, 0),
-        ([np.nan], [NA], False, 0),
-        ([np.inf], [-np.inf], False, 0),
-        ([np.inf], [1.0], False, 0),
-        ([1.0], [np.inf], False, 0),
-        ([], [], True, 0),
-    ],
-)
-def test_loglr_shared_policy_in_ordinary_runner(kriging_case, golden, actual, passed, spread):
-    report = parity.run_case(kriging_case(golden, actual))
-    assert report["passed"] is passed, report
-    assert report["loglr_max_abs_diff"] == spread
-    assert report["loglr_bound"] == 1e-5
-    if not passed:
-        mismatch = report["mismatches"][0]
-        assert mismatch["path"] == "output/logLR"
-        index = mismatch["index"]
-        bits = np.asarray(actual, dtype=np.float64).view(np.uint64)[index]
-        assert mismatch["detail"]["actual_bits"] == f"0x{bits:016x}"
-
-
-@pytest.mark.parametrize("z", [3.0, -3.0])
-def test_loglr_cannot_change_flagged_variants(kriging_case, z):
-    report = parity.run_case(kriging_case([2.0], [2.0 + 1e-9], z=[z]))
+def test_loglr_is_compared_bit_for_bit(kriging_case):
+    """The ordinary runner, not only the flip-bit control, fails a one-ulp `logLR` difference."""
+    report = parity.run_case(kriging_case([1.0], [np.nextafter(1.0, 2.0)]))
     assert not report["passed"], report
+    assert report["fields"] == [{"path": "output/logLR", "mismatches": 1, "max_ulp": 1}]
 
 
-@pytest.mark.parametrize(
-    ("actual", "actual_z", "path"),
-    [
-        ([[0.0, 1.0]], [0.0, 0.0], "output/logLR"),
-        ([0.0], [0.0, 0.0], "output/logLR"),
-        ([0.0, 1.0 + 1e-9], [0.0], "output/z"),
-        ([0.0, 1.0 + 1e-9], [0.0, 1e-9], "output/z"),
-    ],
-)
-def test_loglr_preserves_shapes_lengths_and_other_columns(kriging_case, actual, actual_z, path):
-    report = parity.run_case(kriging_case([0.0, 1.0], actual, actual_z=actual_z))
-    assert not report["passed"], report
-    assert path in [field["path"] for field in report["fields"]]
-
-
-@pytest.mark.parametrize(("case_id", "bound"), [("k-sc1k-flip", 1e-3), ("k-sc-s-zero", 2.0)])
-def test_loglr_case_bounds_reach_slice_reports(kriging_case, case_id, bound):
-    case_dir = kriging_case([0.0], [bound], case_id=case_id)
-    summary = parity.run_slice(case_dir.parent)
-    assert summary["matched"] == 1, summary
-    assert summary["tier_c"] == [
-        {"case": case_id, "field": "logLR", "max_abs_diff": bound, "bound": bound}
-    ]
-
-
-def test_loglr_flip_bit_control_remains_exact(kriging_case):
+def test_loglr_flip_bit_control_fails(kriging_case):
     case_dir = kriging_case([1.0], [1.0])
     assert parity.run_case(case_dir)["passed"]
     report = parity.run_case(case_dir, flip_bit="logLR")
     assert not report["passed"], report
-    assert "loglr_max_abs_diff" not in report
     assert report["fields"] == [{"path": "output/logLR", "mismatches": 1, "max_ulp": 1}]
 
 

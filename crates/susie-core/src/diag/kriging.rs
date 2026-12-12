@@ -5,11 +5,12 @@
 //! src/library/base/R/outer.R (`outer`), which multiplies through `%*%`.
 //!
 //! Everything up to the mixture weights follows R's operation order. The weights come from
-//! [`super::mixsqp`], which is tier C, so `logLR` inherits its tolerance; `z`, `condmean`,
-//! `condvar` and `z_std_diff` do not depend on it. The plot is not produced.
+//! [`super::mixsqp`], whose truncated SVD draws from R's random stream, so `logLR` depends on the
+//! stream as well; `z`, `condmean`, `condvar` and `z_std_diff` do not. The plot is not produced.
 
 use super::estimate_s::{EstimateSMethod, conditional_moments, estimate_s_rss, weighted_outer};
-use super::mixsqp::mixsqp_log;
+use super::mixsqp::{TOL_SVD, mixsqp_log};
+use super::tsvd::tsvd;
 use super::{Ld, prepare, pve_adjust, threads};
 use crate::data::messages::{Error, Message, na_condition, stop};
 use crate::rmath::dnorm::dnorm;
@@ -17,6 +18,7 @@ use crate::rmath::mat::MatRef;
 use crate::rmath::matprod::{Operand, matprod};
 use crate::rmath::ops::r_max;
 use crate::rmath::profile::OracleProfile;
+use crate::rmath::rng::MersenneTwister;
 
 /// The `conditional_dist` data frame, one row per variable.
 #[derive(Clone, Debug, PartialEq)]
@@ -90,12 +92,16 @@ fn mixture_loglik<P: OracleProfile>(
 /// `kriging_rss(z, R, n, r_tol, s)$conditional_dist`. `n` is `None` when the R call leaves it
 /// out, and `s` is `None` for R's default, `estimate_s_rss(z, R, n, r_tol, method =
 /// "null-mle")`, which reuses the decomposition this function took or computed.
+///
+/// `rng` supplies the random start of mixsqp's truncated SVD; seed it as R's `set.seed` before
+/// the call to reproduce R's `logLR`. Nothing before mixsqp draws from it.
 pub fn kriging_rss<P: OracleProfile>(
     z: &[f64],
     ld: Ld<'_>,
     n: Option<f64>,
     r_tol: f64,
     s: Option<f64>,
+    rng: &mut MersenneTwister,
     log: &mut Vec<Message>,
 ) -> Result<ConditionalDist, Error> {
     let (z, eigen) = prepare(z, ld, r_tol, log)?;
@@ -177,7 +183,7 @@ pub fn kriging_rss<P: OracleProfile>(
 
     let observed: Vec<f64> = (0..p).map(|i| z[i] - condmean[i]).collect();
     let (llik0, lfactors0) = scaled_loglik::<P>(&observed, sd.data(), k);
-    let mixture = mixsqp_log(&llik0, p, k).map_err(stop)?;
+    let mixture = mixsqp_log::<P>(&llik0, p, k, |l| tsvd::<P>(l, TOL_SVD, rng))?;
     if mixture.zero_columns {
         log.push(Message::r_warning(ZERO_COLUMNS));
     }

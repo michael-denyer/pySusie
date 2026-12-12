@@ -26,7 +26,7 @@
    - The callers of `LD.eigen`: `_ld` (_ld.py:103-126), which turns a
      ValueError into "no decomposition" and lets every other exception
      through, from `_susie_rss_raw` and `_susie_rss_lambda_raw` in `_fit.py`,
-     `estimate_s_rss` (_ld.py:153) and `kriging_rss` (_ld.py:187); and
+     `estimate_s_rss` (_ld.py:153) and `kriging_rss` (_ld.py:195); and
      `tools/parity_py/susie_parity/`, on an LD of its own. `fit_loci` in `_fit.py`
      runs `_susie_rss_raw` for its loci on a ThreadPoolExecutor, so loci that
      share one LD read it from several threads at once. No caller in

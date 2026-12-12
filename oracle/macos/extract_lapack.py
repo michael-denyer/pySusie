@@ -23,8 +23,8 @@ import tarfile
 SHA256 = "0d71ff7106ec69cd7c67e1e95ed1a3cee355880931f2eb78c530014a9e379f20"
 LAPACK = "R-4.5.2/src/modules/lapack/"
 ROUTINES = (
-    "dbdsqr", "dgebd2", "dgebrd", "dgelq2", "dgelqf", "dgeqr2", "dgesdd", "dlarf1f", "dlarf1l",
-    "dlarft", "dorg2r", "dorgl2", "dorm2l", "dorm2r", "dorml2", "dsyevr", "dsytrd",
+    "dbdsqr", "dgebd2", "dgebrd", "dgelq2", "dgelqf", "dgelsd", "dgeqr2", "dgesdd", "dlarf1f",
+    "dlarf1l", "dlarft", "dorg2r", "dorgl2", "dorm2l", "dorm2r", "dorml2", "dsyevr", "dsytrd",
 )  # fmt: skip
 HEAD = re.compile(
     r"^ {6}\s*(?:(?:DOUBLE PRECISION|INTEGER|LOGICAL)\s+)?(?:RECURSIVE\s+)?"

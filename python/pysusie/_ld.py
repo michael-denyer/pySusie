@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 
 from . import _core
-from ._marshal import _diagnostic, _error, _matrix, _vector
+from ._marshal import _diagnostic, _error, _matrix, _seed, _vector
 from ._types import Eigen, Kriging
 
 
@@ -174,7 +174,13 @@ def estimate_s_rss(
 
 
 def kriging_rss(
-    z: Any, R: Any, n: float | None = None, r_tol: float = 1e-8, s: float | None = None
+    z: Any,
+    R: Any,
+    n: float | None = None,
+    r_tol: float = 1e-8,
+    s: float | None = None,
+    *,
+    seed: int | None = None,
 ) -> Kriging:
     """Compare each z-score with its distribution given the others, as susieR's ``kriging_rss``.
 
@@ -182,13 +188,10 @@ def kriging_rss(
     its alleles swapped between the summary statistics and the LD reference;
     :attr:`Kriging.outliers` lists them by susieR's rule.
 
-    Every column but ``logLR`` matches susieR bit for bit. ``logLR`` depends on mixture weights
-    that susieR fits with mixsqp, which starts from a randomly started truncated SVD when the
-    matrix is large, so susieR's own values move with the seed. This function fits the weights
-    without that SVD and draws no random numbers. On the checked cases it flags the same
-    variables as susieR, and its ``logLR`` differs from susieR's by at most 1e-5, except at
-    p = 1000, where the difference reaches 3e-4, and with ``s = 0``, where mixsqp stops short
-    of the optimum and single values differ by more than 1.
+    ``logLR`` depends on mixture weights that susieR fits with mixsqp on a truncated SVD, which
+    irlba starts from random numbers, so susieR's own values move with the seed. This function
+    draws that start as susieR does: with the same ``seed``, every column, ``logLR`` included,
+    matches susieR with mixsqp 0.3-54 and irlba 2.3.7 bit for bit.
 
     Args:
         z: p z-scores. A missing value is read as 0.
@@ -196,15 +199,26 @@ def kriging_rss(
         n: The sample size, used to adjust the z-scores. Optional, and recommended.
         r_tol: Eigenvalues below this are taken as 0.
         s: The result of :func:`estimate_s_rss`. None estimates it by ``"null-mle"``.
+        seed: R's ``set.seed()`` value, which sets the random start of mixsqp's truncated SVD.
+            None draws a seed from the operating system.
 
     Raises:
         ValueError: susieR would stop, with susieR's message.
+        NotImplementedError: irlba takes a branch the port does not cover. Each needs a NaN or
+            Inf in mixsqp's likelihood matrix, or a random start vector with a norm below 3e-13.
     """
+    r_seed = _seed(seed)
     matrix, eigen = _ld(R, decompose=True)
     vector = _vector("z", z)
     outcome = _diagnostic(
         _core.kriging_rss(
-            vector, matrix, eigen, _sample_size(n), float(r_tol), None if s is None else float(s)
+            vector,
+            matrix,
+            eigen,
+            _sample_size(n),
+            float(r_tol),
+            None if s is None else float(s),
+            r_seed,
         )
     )
     table = outcome["conditional_dist"]

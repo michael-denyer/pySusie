@@ -11,7 +11,7 @@ use parity::{
 const USAGE: &str = "usage:
   parity check <golden-dir> <actual-dir> [--report <file.json>] [--no-trace]
                [--ignore-message-prefix <text>]... [--ignore-verbose-progress]
-               [--kriging-loglr] [--python-actual]
+               [--python-actual]
   parity bisect <golden-dir> <actual-dir>
   parity self-test";
 
@@ -52,7 +52,6 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             "--no-trace" => args.options.compare_trace = false,
             "--ignore-verbose-progress" => args.options.ignore_verbose_progress = true,
             "--python-actual" => args.python_actual = true,
-            "--kriging-loglr" => args.options.kriging_loglr = true,
             flag if flag.starts_with("--") => return Err(format!("unknown flag {flag}\n{USAGE}")),
             dir => args.dirs.push(dir.into()),
         }
