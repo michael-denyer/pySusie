@@ -106,6 +106,9 @@ checksum = "149309498a5f7334b12ddae0cad8aba81ce785fe91755068867e017cf98fee46"
 [[package]]
 name = "susie-core"
 version = "0.0.0"
+dependencies = [
+ "susie-lapack",
+]
 
 [[package]]
 name = "susie-core-fuzz"
@@ -115,3 +118,7 @@ dependencies = [
  "rustc_apfloat",
  "susie-core",
 ]
+
+[[package]]
+name = "susie-lapack"
+version = "0.0.0"

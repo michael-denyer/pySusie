@@ -11,7 +11,7 @@ use crate::data::trend::TrendFilterData;
 use crate::data::{IndividualData, Message, XMatrix};
 use crate::rmath::blas;
 use crate::rmath::mat::{Mat, MatRef};
-use crate::rmath::matprod::{Operand, crossprod, matprod, tcrossprod};
+use crate::rmath::matprod::{Operand, Scanned, crossprod, matprod, tcrossprod};
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce;
 use crate::rmath::sparse::Csc;
@@ -20,7 +20,7 @@ use crate::rmath::sparse::Csc;
 /// package's, or the trend-filtering basis of an order, whose products are running sums.
 #[derive(Clone, Copy, Debug)]
 enum Basis<'a> {
-    Dense(MatRef<'a>),
+    Dense(Scanned<'a>),
     Sparse(&'a Csc<'a>),
     Trend { order: u32 },
 }
@@ -44,7 +44,7 @@ impl<'a> Design<'a> {
     pub(crate) fn new(data: &'a IndividualData<'a>) -> Design<'a> {
         let max = blas::max_threads();
         let (x, work) = match &data.x {
-            XMatrix::Dense(m) => (Basis::Dense(m.view()), m.nrow() * m.ncol()),
+            XMatrix::Dense(m) => (Basis::Dense(Scanned::new(m.view())), m.nrow() * m.ncol()),
             XMatrix::Sparse(s) => (Basis::Sparse(&s.csc), s.csc.nnz()),
         };
         Design {
@@ -74,7 +74,7 @@ impl<'a> Design<'a> {
         let scaled: Vec<f64> = b.iter().zip(self.csd).map(|(&b, &s)| b / s).collect();
         let xb = match self.x {
             Basis::Dense(x) => tcrossprod::<P>(
-                Operand::Matrix(x),
+                Operand::Scanned(x),
                 matrix(1, scaled.len(), &scaled),
                 self.threads,
             )
@@ -96,9 +96,11 @@ impl<'a> Design<'a> {
     /// `t(crossprod(y, X) / csd) - cm / csd * sum(y)`.
     pub(crate) fn xty<P: OracleProfile>(&self, y: &[f64]) -> Vec<f64> {
         let ytx = match self.x {
-            Basis::Dense(x) => crossprod::<P>(Operand::Vector(y), Operand::Matrix(x), self.threads)
-                .expect("y has one entry per row of X")
-                .into_vec(),
+            Basis::Dense(x) => {
+                crossprod::<P>(Operand::Vector(y), Operand::Scanned(x), self.threads)
+                    .expect("y has one entry per row of X")
+                    .into_vec()
+            }
             Basis::Sparse(x) => x.xty::<P>(y, self.threads),
             Basis::Trend { order } => tf_xty::<P>(order, y.to_vec()),
         };
@@ -134,7 +136,7 @@ impl<'a> Design<'a> {
         let scaled = MatRef::new(p, l, &scaled).expect("p by L");
         let xm = match self.x {
             Basis::Dense(x) => {
-                matprod::<P>(Operand::Matrix(x), Operand::Matrix(scaled), self.threads)
+                matprod::<P>(Operand::Scanned(x), Operand::Matrix(scaled), self.threads)
                     .expect("M has one column per column of X")
             }
             Basis::Sparse(x) => x.xm::<P>(scaled, self.threads),

@@ -168,8 +168,12 @@ pub struct SafeCorNa;
 /// `safe_cor(X)`: `Rfast::cora(X)`, unless some column's centered sum of squares is exactly 0.
 /// Returns `(cor, warned_sqrt)` where `warned_sqrt` is true when `sqrt(var)` produced NaNs from
 /// negative centered sums of squares.
+///
+/// Its `p` by `p` cross product runs on up to the calling thread's budget, which leaves the bits
+/// unchanged.
 pub fn safe_cor<P: OracleProfile>(x: MatRef<'_>) -> Result<(Mat, bool), SafeCorNa> {
     let (n, p) = (x.nrow(), x.ncol());
+    let threads = blas::threads_for(n * p * p / 2, blas::max_threads());
     let nf = n as f64;
     let cm = reduce::col_means::<P>(x, false);
     let colsq = col_sums_sq::<P>(x, false);
@@ -183,7 +187,7 @@ pub fn safe_cor<P: OracleProfile>(x: MatRef<'_>) -> Result<(Mat, bool), SafeCorN
         if css.iter().any(|c| c.is_nan()) {
             return Err(SafeCorNa);
         }
-        return Ok((rfast::cora::<P>(x, 1), false));
+        return Ok((rfast::cora::<P>(x, threads), false));
     }
     let var: Vec<f64> = css.iter().map(|&c| c / nf).collect();
     let warned = var.iter().any(|&v| v < 0.0);
@@ -195,7 +199,10 @@ pub fn safe_cor<P: OracleProfile>(x: MatRef<'_>) -> Result<(Mat, bool), SafeCorN
             *v = (*v - cm[j]) * sds_inv[j];
         }
     }
-    let mut r = crossprod_self::<P>(MatRef::new(n, p, &scaled).expect("same shape as X"), 1);
+    let mut r = crossprod_self::<P>(
+        MatRef::new(n, p, &scaled).expect("same shape as X"),
+        threads,
+    );
     let rd = r.data_mut();
     for v in rd.iter_mut() {
         *v /= nf;

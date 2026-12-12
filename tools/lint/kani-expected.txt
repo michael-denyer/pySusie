@@ -1,4 +1,4 @@
 # Verified Kani harnesses and satisfied covers per package. run-kani.sh fails when either differs.
 # Format: <package> <harnesses> <covers>
 parity 7 22
-susie-core 50 95
+susie-core 51 96

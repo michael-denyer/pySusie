@@ -67,9 +67,9 @@ fuzz_target!(|data: &[u8]| {
 
     let mut t1 = vec![0.0; n];
     let mut tt = vec![0.0; n];
-    blas::dgemv_t::<Unfused>(am, &z, &mut t1, 1);
+    blas::dgemv_t_reference::<Unfused>(am, &z, &mut t1);
     blas::dgemv_t::<Unfused>(am, &z, &mut tt, threads);
-    assert!(same(&tt, &t1), "dgemv_t on {threads} threads");
+    assert!(same(&tt, &t1), "dgemv_t blocked on {threads} threads");
 
     let pairs: [(&str, Box<dyn Fn(usize) -> Vec<f64>>); 5] = [
         (

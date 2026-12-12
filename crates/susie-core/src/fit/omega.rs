@@ -41,6 +41,7 @@ fn threads(m: MatRef<'_>) -> usize {
 pub(crate) fn mm<P: OracleProfile>(x: Operand<'_>, y: Operand<'_>) -> Mat {
     let t = match &x {
         Operand::Matrix(m) => threads(*m),
+        Operand::Scanned(s) => threads(s.view()),
         Operand::Vector(_) => 1,
     };
     matprod::<P>(x, y, t).expect("conformable by construction")
@@ -50,6 +51,7 @@ pub(crate) fn mm<P: OracleProfile>(x: Operand<'_>, y: Operand<'_>) -> Mat {
 pub(crate) fn cp<P: OracleProfile>(x: Operand<'_>, y: Operand<'_>) -> Mat {
     let t = match &x {
         Operand::Matrix(m) => threads(*m),
+        Operand::Scanned(s) => threads(s.view()),
         Operand::Vector(_) => 1,
     };
     crossprod::<P>(x, y, t).expect("conformable by construction")

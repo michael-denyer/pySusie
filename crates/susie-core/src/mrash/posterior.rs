@@ -34,6 +34,7 @@ pub fn predict<P: OracleProfile>(
     let work = match &newx {
         Operand::Vector(v) => v.len(),
         Operand::Matrix(m) => m.nrow() * m.ncol(),
+        Operand::Scanned(s) => s.view().nrow() * s.view().ncol(),
     };
     let product =
         matprod::<P>(newx, Operand::Vector(beta), threads(work)).map_err(non_conformable)?;
