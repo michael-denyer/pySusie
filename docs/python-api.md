@@ -47,9 +47,10 @@ fit = pysusie.susie_rss(z, R, n=500, L=1, check_variant_order=True)
 
 String labels from a pandas Series and DataFrame work too. The check requires a unique,
 nonempty name for each `z` or `bhat` entry and matching column names on every `R` or `X` panel.
-It also checks `R` row names when present and the names of per-variant `shat` values. A shared
-scalar `shat` needs no name. A mismatch raises `ValueError` with the first differing zero-based
-index. The check leaves all inputs in their original order.
+It also checks `R` row names when present and the names of per-variant `shat` values. If any
+DataFrame row label on `R` is a string, all rows must have matching string labels. A numeric
+index counts as unnamed. A shared scalar `shat` needs no name. A mismatch raises `ValueError`
+with the first differing zero-based index. The check leaves all inputs in their original order.
 
 ## LD diagnostics and reference panels
 

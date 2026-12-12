@@ -4,7 +4,7 @@ from typing import Any
 
 from typing_extensions import TypedDict
 
-from ._types import RssControl
+from ._types import ReferenceSize, RssControl
 
 class _FitOptions(TypedDict, total=False):
     L: float | None
@@ -69,7 +69,7 @@ class RssOptions(_ScaledOptions, total=False, closed=True):
     maf: Any
     maf_thresh: float
     z_method: str
-    R_finite: bool | float | None
+    R_finite: ReferenceSize | None
     R_mismatch: str
     control: RssControl | None
     check_variant_order: bool

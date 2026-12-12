@@ -59,6 +59,42 @@ def test_variant_order_checks_each_reference_panel_and_both_ld_axes():
 
 
 @needs_fits
+@pytest.mark.parametrize(("index", "first"), [(["c", None, "a"], 0), (["a", None, "c"], 1)])
+def test_variant_order_checks_partial_dataframe_row_labels(index, first):
+    names = ["a", "b", "c"]
+    z = sr.Named([4, 2, 1], names=names)
+
+    class Frame:
+        columns = names
+
+        def __init__(self, rows):
+            self.index = rows
+
+        def to_numpy(self):
+            return np.eye(3)
+
+    args = {"n": 100, "L": 1, "seed": 3}
+    expected = sr.susie_rss(z, Frame(range(3)), check_variant_order=True, **args)
+    for panel in (Frame(index), sr.LD(Frame(index))):
+        assert_same_fit(expected, sr.susie_rss(z, panel, **args))
+        with pytest.raises(ValueError, match=rf"index {first} .*R rows"):
+            sr.susie_rss(z, panel, check_variant_order=True, **args)
+        with pytest.raises(ValueError, match=rf"index {first} .*R\[0\] rows"):
+            sr.susie_rss(z, [panel], check_variant_order=True, **args)
+
+
+@needs_fits
+@pytest.mark.parametrize(
+    ("columns", "first"), [(["b", "a"], 0), (["a", "b"], 2), (["a", "b", "c", "d"], 3)]
+)
+def test_variant_order_reports_first_mismatch_for_unequal_lengths(columns, first):
+    z = sr.Named([4, 2, 1], names=["a", "b", "c"])
+    R = sr.Named(np.eye(len(columns)), colnames=columns)
+    with pytest.raises(ValueError, match=rf"index {first} .*R columns"):
+        sr.susie_rss(z, R, n=100, check_variant_order=True)
+
+
+@needs_fits
 def test_variant_order_checks_standard_errors_unless_shared_across_variants():
     names = ["a", "b", "c"]
     R = sr.Named(np.eye(3), colnames=names)

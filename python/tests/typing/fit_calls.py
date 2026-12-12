@@ -2,6 +2,7 @@
 
 from typing import Any
 
+import numpy as np
 from typing_extensions import assert_type
 
 import pysusie as sr
@@ -15,6 +16,8 @@ def fit_results(X: Any, y: Any, z: Any, R: Any, prepare: bool) -> None:
         print(fit.sets.cs)
     assert_type(sr.susie_rss(z, R, init_only=True, check_variant_order=True), sr.PreparedSusie)
     assert_type(sr.susie_rss(z, R, init_only=prepare), sr.SusieFit | sr.PreparedSusie)
+    assert_type(sr.susie_rss(z, [R, R], n=500, R_finite=[400, 250]), sr.SusieFit)
+    assert_type(sr.susie_rss(z, [R, R], n=500, R_finite=np.array([400, 250])), sr.SusieFit)
 
     assert_type(sr.susie(X, y), sr.SusieFit)
     assert_type(sr.susie(X, y, init_only=True), sr.PreparedSusie)

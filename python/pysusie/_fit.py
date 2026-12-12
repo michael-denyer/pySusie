@@ -18,13 +18,14 @@ import os
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from functools import wraps
+from itertools import zip_longest
 from typing import TYPE_CHECKING, Any, Literal, ParamSpec, cast, overload
 
 import numpy as np
 
 from . import _codec, _core, _types
 from ._ibss import PreparedSusie, _prepared
-from ._ld import LD, _ld
+from ._ld import LD, _ld, _partial_row_names
 from ._marshal import (
     _NAMES_DROPPED,
     MatPayload,
@@ -50,7 +51,7 @@ from ._marshal import (
     _x,
     last_handled,
 )
-from ._types import Named, RssControl, SlotPrior, SusieFit, SusieInit
+from ._types import Named, ReferenceSize, RssControl, SlotPrior, SusieFit, SusieInit
 from ._warnings import emit
 
 if TYPE_CHECKING:
@@ -234,7 +235,8 @@ def _check_variant_order(
     name: str,
     vector: tuple[np.ndarray, list[str] | None],
     *,
-    R: MatPayload | None,
+    R: Any,
+    r_matrix: MatPayload | None,
     X: MatPayload | None,
     r_panels: list[MatPayload] | None = None,
     x_panels: list[MatPayload] | None = None,
@@ -251,9 +253,9 @@ def _check_variant_order(
         raise ValueError(f"Checking variant order requires a unique nonempty name for each {name}")
 
     def compare(label: str, other: list[str] | None) -> None:
-        if other is None or len(other) != len(names):
+        if other is None:
             raise ValueError(f"Checking variant order requires {len(names)} names for {label}")
-        for i, (expected, actual) in enumerate(zip(names, other, strict=True)):
+        for i, (expected, actual) in enumerate(zip_longest(names, other)):
             if expected != actual:
                 raise ValueError(
                     f"Different variant order at index {i} ({name} {expected!r}, {label} {actual!r})"
@@ -261,15 +263,18 @@ def _check_variant_order(
 
     if shat is not None and len(shat[0]) != 1:
         compare("shat", shat[1])
-    for kind, matrix, panels in (("R", R, r_panels), ("X", X, x_panels)):
+    for kind, matrix, panels in (("R", r_matrix, r_panels), ("X", X, x_panels)):
         for i, panel in enumerate(panels if panels is not None else [matrix]):
             if panel is None:
                 continue
             label = kind if panels is None else f"{kind}[{i}]"
             _, rows, columns, _ = panel
             compare(f"{label} columns", columns)
-            if kind == "R" and rows is not None:
-                compare(f"{label} rows", rows)
+            if kind == "R":
+                if rows is None:
+                    rows = _partial_row_names(R if panels is None else R[i])
+                if rows is not None:
+                    compare(f"{label} rows", rows)
 
 
 def _xty(Xty: Any) -> tuple[np.ndarray, list[str] | None]:
@@ -548,7 +553,7 @@ def susie_rss(
     median_abs_corr: float | None = None,
     cs_extension_corr: float | None = None,
     refine: bool = False,
-    R_finite: bool | float | None = None,
+    R_finite: ReferenceSize | None = None,
     R_mismatch: str = "none",
     control: RssControl | None = None,
     check_variant_order: bool = False,
@@ -570,7 +575,8 @@ def susie_rss(
         R: A p by p correlation matrix, an :class:`LD`, or a list of panels.
         n: The sample size. An integer stays an integer, as in R.
         X: A B by p factor matrix, instead of ``R``, or a list of them.
-        R_finite: The reference panel's sample size, or True to take the rows of ``X``.
+        R_finite: A sample size shared by all panels, one size per panel, or True to use
+            the row counts of ``X``.
         R_mismatch: ``"eb"`` or ``"eb_mix"`` to estimate and absorb a reference mismatch.
         control: The result of :func:`susie_rss_control`.
         check_variant_order: Require matching variant names on the summary statistics
@@ -607,7 +613,8 @@ def susie_rss(
         _check_variant_order(
             "z" if z_arg is not None else "bhat",
             stat[0],
-            R=r_matrix,
+            R=R,
+            r_matrix=r_matrix,
             X=x_matrix,
             r_panels=r_list,
             x_panels=x_list,
@@ -761,7 +768,7 @@ def susie_rss_lambda(
     z_arg = _optional_vector("z", z)
     x_matrix = None if X is None or x_list else _matrix("X", X, policy="computed")
     if check_variant_order and z_arg is not None:
-        _check_variant_order("z", z_arg, R=r_matrix, X=x_matrix)
+        _check_variant_order("z", z_arg, R=R, r_matrix=r_matrix, X=x_matrix)
     data = {
         "z": z_arg,
         "R": r_matrix,
