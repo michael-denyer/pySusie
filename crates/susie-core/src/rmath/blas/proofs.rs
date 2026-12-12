@@ -156,6 +156,33 @@ fn dgemv_n_two_blocks_advance_the_column_offset() {
     );
 }
 
+/// The column-partitioned, blocked `dgemv_t` gives every output the same operand pairs in the
+/// same order as one dot product per column, from the same `+0`. On 2 by 9 on one thread: one
+/// whole block of [`DGEMV_T_COL_BLOCK`] columns and a tail. On 1 by 17 on two threads: the
+/// second chunk is a whole block starting at column 9, so it must start its column offset there.
+#[kani::proof]
+#[kani::stub(super::update, update_in_order)]
+#[kani::unwind(18)]
+fn dgemv_t_blocks_keep_operand_order() {
+    const MAX_N: usize = 2 * DGEMV_T_COL_BLOCK + 1;
+    let a: [f64; 2 * (DGEMV_T_COL_BLOCK + 1)] = kani::any();
+    let x: [f64; 2] = kani::any();
+    for (m, n, threads) in [(2, DGEMV_T_COL_BLOCK + 1, 1), (1, MAX_N, 2)] {
+        let am = MatRef::new(m, n, &a[..m * n]).unwrap();
+        let mut want = [0.0; MAX_N];
+        dgemv_t_reference::<Unfused>(am, &x[..m], &mut want[..n]);
+        let mut got = [0.0; MAX_N];
+        dgemv_t::<Unfused>(am, &x[..m], &mut got[..n], threads);
+        for j in 0..n {
+            assert!(got[j].to_bits() == want[j].to_bits());
+        }
+        kani::cover!(
+            threads == 2 && got[n - 1].to_bits() != 0,
+            "the second chunk's whole block reaches a nonzero last column"
+        );
+    }
+}
+
 /// `for_each_chunk` hands every element to exactly one call, at the unit offset it reports.
 #[kani::proof]
 #[kani::unwind(10)]
