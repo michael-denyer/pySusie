@@ -39,7 +39,8 @@ chance <- function(prob) runif(1L) < prob
 
 draw_ld_dataset <- function(case_seed, n_range = 50:400, p_range = 10:200, max_k = 5L) {
   n <- sample(n_range, 1L)
-  p <- sample(p_range, 1L)
+  # pick, not sample: sample(12L, 1L) draws from 1:12, so a one-value p_range would not hold.
+  p <- pick(p_range)
   ld <- pick(c("indep", "ar1", "block"))
   list(
     name = "sim_ld",
