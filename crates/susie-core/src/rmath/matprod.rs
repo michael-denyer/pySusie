@@ -438,9 +438,9 @@ mod tests {
     #[test]
     fn scanned_operand_routes_like_the_plain_one() {
         use crate::rmath::profile::Host;
-        let finite: Vec<f64> = (0..12).map(|i| (f64::from(i) - 5.5) * 0.37).collect();
+        let base: Vec<f64> = (0..12).map(|i| (f64::from(i) - 5.5) * 0.37).collect();
         let with = |i: usize, j: usize, v: f64| {
-            let mut d = finite.clone();
+            let mut d = base.clone();
             d[i] = v;
             d[j] = v;
             d
@@ -449,7 +449,7 @@ mod tests {
         let w = [0.5, 1.5, -2.5, 0.75, 1.0, -0.5];
         let w = MatRef::new(3, 2, &w).unwrap();
         for (data, finite) in [
-            (finite.clone(), true),
+            (base.clone(), true),
             (with(7, 7, f64::NAN), false),
             (with(2, 2, f64::NEG_INFINITY), false),
             (with(4, 5, 1e308), false),
