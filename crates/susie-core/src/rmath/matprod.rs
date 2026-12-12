@@ -16,21 +16,53 @@ use super::profile::{FusedSite, OracleProfile};
 pub enum Operand<'a> {
     Vector(&'a [f64]),
     Matrix(MatRef<'a>),
+    /// A matrix whose [`may_have_nan_or_inf`] result is already known.
+    Scanned(Scanned<'a>),
 }
 
 impl Operand<'_> {
     fn data(&self) -> &[f64] {
         match self {
             Operand::Vector(v) => v,
-            Operand::Matrix(m) => m.data(),
+            Operand::Matrix(m) | Operand::Scanned(Scanned { m, .. }) => m.data(),
         }
     }
 
     fn dims(&self) -> Option<(usize, usize)> {
         match self {
             Operand::Vector(_) => None,
-            Operand::Matrix(m) => Some((m.nrow(), m.ncol())),
+            Operand::Matrix(m) | Operand::Scanned(Scanned { m, .. }) => Some((m.nrow(), m.ncol())),
         }
+    }
+
+    fn may_have_nan_or_inf(&self) -> bool {
+        match self {
+            Operand::Scanned(s) => s.may_have_nan_or_inf,
+            _ => may_have_nan_or_inf(self.data()),
+        }
+    }
+}
+
+/// A matrix with its [`may_have_nan_or_inf`] result, found once when it was built. A fit that
+/// multiplies by the same `X` or `XtX` on every iteration builds one, so R's scan of that
+/// operand, which costs as much as a matrix-vector product, runs once per fit instead of once
+/// per product. The borrow keeps the data, and so the result, fixed.
+#[derive(Clone, Copy, Debug)]
+pub struct Scanned<'a> {
+    m: MatRef<'a>,
+    may_have_nan_or_inf: bool,
+}
+
+impl<'a> Scanned<'a> {
+    pub fn new(m: MatRef<'a>) -> Scanned<'a> {
+        Scanned {
+            m,
+            may_have_nan_or_inf: may_have_nan_or_inf(m.data()),
+        }
+    }
+
+    pub fn view(&self) -> MatRef<'a> {
+        self.m
     }
 }
 
@@ -265,9 +297,9 @@ pub fn product<P: OracleProfile>(
         });
     }
     let scan = if sym {
-        may_have_nan_or_inf(xd)
+        x.may_have_nan_or_inf()
     } else {
-        may_have_nan_or_inf(xd) || may_have_nan_or_inf(yd)
+        x.may_have_nan_or_inf() || y.may_have_nan_or_inf()
     };
     if scan {
         return Ok(Computed {
@@ -398,5 +430,57 @@ mod tests {
             "odd length pairs from index 1"
         );
         assert!(may_have_nan_or_inf(&[f64::NEG_INFINITY, 1.0, 1.0]));
+    }
+
+    /// A scanned matrix takes the route, and gives the bits, that the same matrix gives
+    /// unscanned: R's loops when it holds NaN or Inf, or finite neighbours whose sum overflows,
+    /// and each BLAS replica otherwise.
+    #[test]
+    fn scanned_operand_routes_like_the_plain_one() {
+        use crate::rmath::profile::Host;
+        let finite: Vec<f64> = (0..12).map(|i| (f64::from(i) - 5.5) * 0.37).collect();
+        let with = |i: usize, j: usize, v: f64| {
+            let mut d = finite.clone();
+            d[i] = v;
+            d[j] = v;
+            d
+        };
+        let (v3, v4) = ([0.5, -1.25, 2.0], [1.0, -2.0, 0.25, 3.5]);
+        let w = [0.5, 1.5, -2.5, 0.75, 1.0, -0.5];
+        let w = MatRef::new(3, 2, &w).unwrap();
+        for (data, finite) in [
+            (finite.clone(), true),
+            (with(7, 7, f64::NAN), false),
+            (with(2, 2, f64::NEG_INFINITY), false),
+            (with(4, 5, 1e308), false),
+        ] {
+            let m = MatRef::new(4, 3, &data).unwrap();
+            // `(product, m on the left, the other operand)`; `None` is the one-argument form.
+            let cases = [
+                (Product::MatProd, true, Some(Operand::Vector(&v3))),
+                (Product::MatProd, false, Some(Operand::Vector(&v4))),
+                (Product::MatProd, true, Some(Operand::Matrix(w))),
+                (Product::CrossProd, true, Some(Operand::Vector(&v4))),
+                (Product::TCrossProd, false, Some(Operand::Vector(&v3))),
+                (Product::CrossProd, true, None),
+                (Product::TCrossProd, true, None),
+            ];
+            for (op, left, other) in cases {
+                let run = |m: Operand<'_>| {
+                    let (x, y) = match other {
+                        Some(o) if !left => (o, Some(m)),
+                        _ => (m, other),
+                    };
+                    product::<Host>(op, x, y, 1).unwrap()
+                };
+                let plain = run(Operand::Matrix(m));
+                let scanned = run(Operand::Scanned(Scanned::new(m)));
+                assert_eq!(scanned.route, plain.route, "{op:?}, finite {finite}");
+                assert_eq!(plain.route == Route::Simple, !finite, "{op:?}");
+                let bits =
+                    |c: &Computed| c.z.data().iter().map(|v| v.to_bits()).collect::<Vec<_>>();
+                assert_eq!(bits(&scanned), bits(&plain), "{op:?}, finite {finite}");
+            }
+        }
     }
 }

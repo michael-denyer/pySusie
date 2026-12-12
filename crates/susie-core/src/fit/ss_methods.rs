@@ -19,7 +19,9 @@ use crate::data::ss::bitwise_symmetric;
 use crate::data::{Error, Message, Predictor, RssData, SsData};
 use crate::rmath::blas;
 use crate::rmath::mat::Mat;
-use crate::rmath::matprod::{Operand, crossprod, matprod, may_have_nan_or_inf, tcrossprod};
+use crate::rmath::matprod::{
+    Operand, Scanned, crossprod, matprod, may_have_nan_or_inf, tcrossprod,
+};
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce;
 
@@ -27,6 +29,8 @@ use crate::rmath::reduce;
 pub(crate) struct Ss<'a> {
     data: &'a SsData<'a>,
     rss: Option<&'a RssData<'a>>,
+    /// `XtX` or the factor matrix `X`, which every product multiplies by.
+    pm: Scanned<'a>,
     threads: usize,
     /// Whether row l of `compute_BR(data, B)` holds the bits of `compute_Rv(data, B[l, ])`: with
     /// the factor matrix, or an `XtX` whose mirrored entries are bit for bit equal. The
@@ -41,6 +45,7 @@ impl<'a> Ss<'a> {
         Ss {
             data,
             rss: None,
+            pm: Scanned::new(pm.view()),
             threads: blas::threads_for(pm.nrow() * pm.ncol(), max),
             rows_are_products: match &data.predictor {
                 Predictor::X(_) => true,
@@ -59,13 +64,13 @@ impl<'a> Ss<'a> {
     /// matrix.
     fn br<P: OracleProfile>(&self, b: &Mat) -> Mat {
         let b = Operand::Matrix(b.as_ref());
+        let pm = Operand::Scanned(self.pm);
         match &self.data.predictor {
-            Predictor::XtX(xtx) => matprod::<P>(b, Operand::Matrix(xtx.view()), self.threads),
-            Predictor::X(x) => {
-                let x = Operand::Matrix(x.view());
+            Predictor::XtX(_) => matprod::<P>(b, pm, self.threads),
+            Predictor::X(_) => {
                 let bxt =
-                    tcrossprod::<P>(b, x, self.threads).expect("B has one column per variable");
-                matprod::<P>(Operand::Matrix(bxt.as_ref()), x, self.threads)
+                    tcrossprod::<P>(b, pm, self.threads).expect("B has one column per variable");
+                matprod::<P>(Operand::Matrix(bxt.as_ref()), pm, self.threads)
             }
         }
         .expect("B has one column per variable")
@@ -93,12 +98,12 @@ impl DataMethods for Ss<'_> {
     /// the factor matrix.
     fn multiply<P: OracleProfile>(&self, b: &[f64]) -> Vec<f64> {
         let v = Operand::Vector(b);
+        let pm = Operand::Scanned(self.pm);
         match &self.data.predictor {
-            Predictor::XtX(xtx) => matprod::<P>(Operand::Matrix(xtx.view()), v, self.threads),
-            Predictor::X(x) => {
-                let x = Operand::Matrix(x.view());
-                let xv = matprod::<P>(x, v, self.threads).expect("v has one entry per variable");
-                crossprod::<P>(x, Operand::Matrix(xv.as_ref()), self.threads)
+            Predictor::XtX(_) => matprod::<P>(pm, v, self.threads),
+            Predictor::X(_) => {
+                let xv = matprod::<P>(pm, v, self.threads).expect("v has one entry per variable");
+                crossprod::<P>(pm, Operand::Matrix(xv.as_ref()), self.threads)
             }
         }
         .expect("v has one entry per variable")

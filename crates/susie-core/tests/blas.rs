@@ -4,7 +4,7 @@
 
 use susie_core::rmath::blas;
 use susie_core::rmath::mat::MatRef;
-use susie_core::rmath::matprod::{Operand, Product, Route, product};
+use susie_core::rmath::matprod::{Operand, Product, Route, Scanned, product};
 use susie_core::rmath::profile::{FusedSite, Host as P, NanPropagation, OracleProfile};
 use susie_test_harness::common::{
     self, Case, KernelNode, Node, Report, corpus_cases, fixture_cases,
@@ -15,6 +15,14 @@ fn operand(node: &Node) -> Operand<'_> {
         [_] => Operand::Vector(node.f64s()),
         [n, p] => Operand::Matrix(MatRef::new(*n, *p, node.f64s()).unwrap()),
         s => panic!("unexpected shape {s:?}"),
+    }
+}
+
+/// `o` with its scan done up front, as a fit holds its `X` or `XtX`.
+fn scanned(o: Operand<'_>) -> Operand<'_> {
+    match o {
+        Operand::Matrix(m) => Operand::Scanned(Scanned::new(m)),
+        o => o,
     }
 }
 
@@ -72,6 +80,19 @@ fn check(cases: &[Case], threads: &[usize], what: &str) {
                     want.dims()
                 ));
             }
+            let held = product::<P>(op, scanned(x), y.map(scanned), threads[0]).unwrap();
+            if held.route != first.route {
+                r.fail(format!(
+                    "{} {field}: scanned took {:?}, plain {:?}",
+                    c.case_id, held.route, first.route
+                ));
+            }
+            r.f64s(
+                &c.case_id,
+                &format!("{field} scanned"),
+                held.z.data(),
+                first.z.data(),
+            );
             for &t in &threads[1..] {
                 let again = product::<P>(op, x, y, t).unwrap();
                 r.f64s(
