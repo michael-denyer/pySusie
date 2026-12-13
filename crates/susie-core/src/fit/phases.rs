@@ -88,6 +88,18 @@ macro_rules! dispatch {
 }
 
 impl PreparedFit {
+    /// Reconcile a standalone posterior replacement before objective or finalization.
+    pub fn refresh_fitted<P: OracleProfile>(&self, model: &mut Model) {
+        let coefficients = super::model::start_effect::<P>(model);
+        model.fitted = match self {
+            Self::Individual(x) => x.data.methods::<P>().reference_multiply::<P>(&coefficients),
+            Self::Sufficient(x) => x.data.methods::<P>().reference_multiply::<P>(&coefficients),
+            Self::Rss(x) => x.data.methods::<P>().reference_multiply::<P>(&coefficients),
+            Self::Lambda(x) => x.data.methods::<P>().reference_multiply::<P>(&coefficients),
+            Self::Trend(x) => x.data.methods::<P>().reference_multiply::<P>(&coefficients),
+        };
+    }
+
     pub fn kind(&self) -> &'static str {
         match self {
             Self::Individual(_) => "individual",

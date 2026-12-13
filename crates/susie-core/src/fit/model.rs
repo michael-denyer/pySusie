@@ -193,12 +193,24 @@ pub(crate) fn slot_weighted_mean(model: &Model, l: usize) -> Vec<f64> {
 /// `colSums(alpha * mu)`, or under a slot prior `recompute_fitted_weighted`'s running sum of
 /// each effect's weighted mean, which adds in plain doubles from 0.
 pub(crate) fn start_effect<P: OracleProfile>(model: &Model) -> Vec<f64> {
+    combined_effect::<P>(model, None)
+}
+
+/// Rebuild the coefficients after a posterior edit, optionally omitting the effect mid-update.
+pub(super) fn combined_effect<P: OracleProfile>(model: &Model, exclude: Option<usize>) -> Vec<f64> {
     let Some(slot) = &model.slot else {
-        return reduce::col_sums::<P>(hadamard(&model.alpha, &model.mu).as_ref(), false);
+        let mut products = hadamard(&model.alpha, &model.mu);
+        if let Some(l) = exclude {
+            set_row(&mut products, l, &vec![0.0; model.alpha.ncol()]);
+        }
+        return reduce::col_sums::<P>(products.as_ref(), false);
     };
     let (alpha, mu) = (model.alpha.as_ref(), model.mu.as_ref());
     let mut b = vec![0.0; alpha.ncol()];
     for (ll, &c_hat) in slot.weights.iter().enumerate() {
+        if Some(ll) == exclude {
+            continue;
+        }
         for (j, total) in b.iter_mut().enumerate() {
             *total += c_hat * alpha.get(ll, j) * mu.get(ll, j);
         }

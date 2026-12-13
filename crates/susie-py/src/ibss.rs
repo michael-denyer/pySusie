@@ -101,8 +101,8 @@ impl IbssModel {
     ) -> PyResult<Self> {
         let mut state = self.state.clone();
         let model = &mut state.model;
-        replace_matrix(&mut model.alpha, alpha, "alpha")?;
-        replace_matrix(&mut model.mu, mu, "mu")?;
+        let alpha_changed = replace_matrix(&mut model.alpha, alpha, "alpha")?;
+        let mu_changed = replace_matrix(&mut model.mu, mu, "mu")?;
         replace_matrix(&mut model.mu2, mu2, "mu2")?;
         replace_vector(&mut model.v, V, "V")?;
         replace_vector(&mut model.kl, KL, "KL")?;
@@ -111,6 +111,11 @@ impl IbssModel {
                 return Err(PyValueError::new_err("pi must keep its original length"));
             }
             model.pi.data = pi.into();
+        }
+        if alpha_changed || mu_changed {
+            #[cfg(oracle_profile)]
+            self.prepared
+                .refresh_fitted::<susie_core::rmath::profile::Host>(model);
         }
         Ok(Self {
             prepared: Arc::clone(&self.prepared),
@@ -123,7 +128,8 @@ fn replace_matrix(
     current: &mut Mat,
     replacement: Option<PyReadonlyArray2<'_, f64>>,
     name: &str,
-) -> PyResult<()> {
+) -> PyResult<bool> {
+    let mut changed = false;
     if let Some(replacement) = replacement {
         let matrix = replacement.as_array();
         if matrix.dim() != (current.nrow(), current.ncol()) {
@@ -132,10 +138,11 @@ fn replace_matrix(
             )));
         }
         for (output, input) in current.data_mut().iter_mut().zip(matrix.t().iter()) {
+            changed |= output.to_bits() != input.to_bits();
             *output = *input;
         }
     }
-    Ok(())
+    Ok(changed)
 }
 
 fn replace_vector(

@@ -262,3 +262,125 @@ def test_block_ascent_relative_tolerance_and_exhaustion():
     with pytest.warns(sr.SusieWarning, match="did not converge in 2"):
         result = sr.block_coordinate_ascent({"elbo": np.array([1.0])}, 2, step, max_iter=2)
     assert result["converged"] is False
+
+
+@needs_fits
+@pytest.mark.filterwarnings("ignore:.*IBSS algorithm did not converge")
+@pytest.mark.parametrize("phase", ["pre", "post"])
+def test_hook_replacing_another_effect_rebases_fitted(ibss_case, phase):
+    x, y, options = ibss_case
+    options.update(estimate_prior_variance=False, max_iter=1, intercept=False, standardize=False)
+    prepared = sr.susie(x, y, init_only=True, **options)
+
+    def negate_first(data, params, model, stats, effect, v):
+        if effect != 1:
+            return None
+        mu = model.mu.copy()
+        mu[0] *= -1
+        return sr.PriorHookResult(v, model.replace(mu=mu))
+
+    fit = sr.susie_workhorse(
+        prepared.data, prepared.params, hooks=sr.PriorHooks(**{phase: negate_first}), seed=7
+    )
+    actual = fit.fitted.ravel()
+    np.testing.assert_allclose(actual, sr.predict(fit, newx=x).ravel(), atol=1e-15)
+    # susieR 4134b03 on macOS arm64. The registered callback also sets fitted_without_l
+    # to compute_Xb(data$X, model$alpha[1,] * model$mu[1,]) after negating the first row.
+    reference = [
+        "-0x1.0578f755723b1p+0",
+        "0x1.2d216db4b7b65p+0",
+        "0x1.3d43b2fa2bda4p-3",
+        "-0x1.194d328514f8bp+1",
+        "0x1.0578f755723b1p+1",
+        "-0x1.2d216db4b7b65p+0",
+    ]
+    expected = [float.fromhex(value) for value in reference]
+    if platform.system() == "Darwin":
+        np.testing.assert_array_equal(actual, expected)
+    else:
+        np.testing.assert_allclose(actual, expected, rtol=1e-13)
+
+
+@needs_fits
+def test_standalone_replace_recomputes_only_changed_posterior(ibss_case):
+    x, y, options = ibss_case
+    prepared = sr.susie(x, y, init_only=True, intercept=False, standardize=False, **options)
+    model = sr.ibss_initialize(prepared.data, prepared.params)
+    mu = model.mu.copy()
+    mu[0, 0] = 2
+    changed = model.replace(mu=mu, mu2=mu**2)
+    np.testing.assert_array_equal(model.fitted, np.zeros(len(y)))
+    np.testing.assert_array_equal(changed.fitted, x[:, 0])
+    alpha = changed.alpha.copy()
+    alpha[0] = [1, 0]
+    changed = changed.replace(alpha=alpha)
+    fit = sr.ibss_finalize(prepared.data, prepared.params, changed, seed=7)
+    np.testing.assert_array_equal(fit.fitted.ravel(), 2 * x[:, 0])
+    np.testing.assert_array_equal(fit.fitted.ravel(), sr.predict(fit, newx=x).ravel())
+
+
+@needs_fits
+@pytest.mark.filterwarnings("ignore:.*IBSS algorithm did not converge")
+@pytest.mark.parametrize("kind", ["individual", "ss", "slot"])
+def test_hook_edits_reach_the_next_sweep(ibss_case, kind):
+    x, y, options = ibss_case
+    options.update(standardize=False, estimate_prior_variance=False, init_only=True)
+    if kind == "ss":
+        prepared = sr.susie_ss(x.T @ x, x.T @ y, y @ y, len(y), **options)
+    else:
+        if kind == "slot":
+            options["slot_prior"] = sr.slot_prior_betabinom(c_hat_init=[0.5, 0.25])
+        prepared = sr.susie(x, y, intercept=False, **options)
+    seen = []
+
+    def pre(data, params, model, stats, effect, v):
+        if effect == 0:
+            seen.append((model, stats.betahat.copy()))
+
+    def post(data, params, model, stats, effect, v):
+        if effect != 1:
+            return None
+        mu = model.mu.copy()
+        mu[0] *= -1
+        return sr.PriorHookResult(v, model.replace(mu=mu, pi=[0.75, 0.25]))
+
+    fit = sr.susie_workhorse(
+        prepared.data, prepared.params, hooks=sr.PriorHooks(pre=pre, post=post), seed=7
+    )
+    assert len(seen) == 2
+    model, betahat = seen[1]
+    np.testing.assert_array_equal(model.pi, [0.75, 0.25])
+    # Replacing only the other row must leave effect 0's regression on effect 1's residual.
+    mu = model.mu.copy()
+    mu[0] = 0
+    without = model.replace(mu=mu).fitted
+    xty = x.T @ y - without if kind == "ss" else x.T @ (y - without)
+    np.testing.assert_allclose(betahat, xty / np.diag(x.T @ x), rtol=2e-15)
+    if kind != "ss":
+        np.testing.assert_allclose(fit.fitted, sr.predict(fit, newx=x).ravel(), atol=1e-15)
+
+
+@needs_fits
+@pytest.mark.filterwarnings("ignore:.*IBSS algorithm did not converge")
+def test_noop_model_copy_preserves_bits_and_foreign_hook_is_rejected(ibss_case):
+    x, y, options = ibss_case
+    prepared = sr.susie(x, y, init_only=True, track_fit=True, **options)
+
+    def same(data, params, model, stats, effect, v):
+        return sr.PriorHookResult(v, model.replace(alpha=model.alpha, mu=model.mu, pi=model.pi))
+
+    def run(post):
+        return sr.susie_workhorse(
+            prepared.data, prepared.params, hooks=sr.PriorHooks(post=post), seed=7
+        )
+
+    unchanged = run(lambda data, params, model, stats, effect, v: sr.PriorHookResult(v, model))
+    copied = run(same)
+    assert_same_fit(copied, unchanged)
+    assert copied.fitted.tobytes() == unchanged.fitted.tobytes()
+    assert copied.trace["alpha"] == unchanged.trace["alpha"]
+
+    other = sr.susie(x, y, init_only=True, **options)
+    foreign = sr.ibss_initialize(other.data, other.params)
+    with pytest.raises(ValueError, match="model from another fit"):
+        run(lambda *args: sr.PriorHookResult(1, foreign))
