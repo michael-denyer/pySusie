@@ -18,17 +18,14 @@ import os
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from functools import wraps
-from itertools import zip_longest
 from typing import TYPE_CHECKING, Any, Literal, ParamSpec, cast, overload
 
 import numpy as np
 
-from . import _codec, _core, _types
+from . import _codec, _core, _ld, _types
 from ._ibss import PreparedSusie, _prepared
-from ._ld import LD, _ld, _partial_row_names
 from ._marshal import (
     _NAMES_DROPPED,
-    MatPayload,
     _bare,
     _control,
     _control_options,
@@ -51,6 +48,7 @@ from ._marshal import (
     _x,
     last_handled,
 )
+from ._reference import check_order, core_inputs, read_reference
 from ._types import Named, ReferenceSize, RssControl, SlotPrior, SusieFit, SusieInit
 from ._warnings import emit
 
@@ -65,6 +63,7 @@ _LOCI_FITS: dict[Callable[..., SusieFit | PreparedSusie], Callable[..., Mapping[
 # Pickles written before the type split resolve these names through this module.
 CredibleSets = _types.CredibleSets
 Eigen = _types.Eigen
+LD = _ld.LD
 Kriging = _types.Kriging
 PosteriorSamples = _types.PosteriorSamples
 SusieInternalError = _types.SusieInternalError
@@ -165,8 +164,9 @@ def _finish(outcome: Mapping[str, Any], *, stacklevel: int = 3) -> SusieFit:
     _local.handled = dict(outcome.get("handled", {}))
     if outcome["status"] != "ok":
         raise _error(outcome)
-    sink = _raw_sink.get()
-    if sink is not None:
+    capture = _raw_sink.get()
+    if capture is not None:
+        sink, _ = capture
         sink["ser_trace"] = outcome["ser_trace"]
         sink["seed_after"] = outcome["seed_after"]
         sink.update(_codec.r_layout(outcome["fit"]))
@@ -204,77 +204,6 @@ def _fit_only(raw: Callable[_FitArgs, Mapping[str, Any]]) -> Callable[_FitArgs, 
 
 
 # --- the fits -----------------------------------------------------------------------------------
-
-
-def _panel_list(value: Any) -> bool:
-    """Whether an ``R`` or ``X`` argument is a list or tuple, on which susieR stops.
-
-    A list of rows, each a 1-D sequence of numbers, is a matrix written as nested lists and not
-    a list of panels.
-    """
-    if not isinstance(value, (list, tuple)):
-        return False
-    try:
-        return not value or any(np.ndim(v) != 1 for v in value)
-    except ValueError:  # a ragged row
-        return True
-
-
-def _panels(name: str, value: Any) -> list[MatPayload] | None:
-    """Each panel of a list of ``R`` or ``X`` panels as the core takes it, or None for a single
-    matrix."""
-    if not _panel_list(value):
-        return None
-    return [
-        panel._matrix if isinstance(panel, LD) else _matrix(name, panel, policy="panel")
-        for panel in value
-    ]
-
-
-def _check_variant_order(
-    name: str,
-    vector: tuple[np.ndarray, list[str] | None],
-    *,
-    R: Any,
-    r_matrix: MatPayload | None,
-    X: MatPayload | None,
-    r_panels: list[MatPayload] | None = None,
-    x_panels: list[MatPayload] | None = None,
-    shat: tuple[np.ndarray, list[str] | None] | None = None,
-) -> None:
-    """Compare the labels already read for the core. Never reorder the caller's data."""
-    values, names = vector
-    if (
-        names is None
-        or len(names) != len(values)
-        or len(set(names)) != len(names)
-        or any(not n.strip() for n in names)
-    ):
-        raise ValueError(f"Checking variant order requires a unique nonempty name for each {name}")
-
-    def compare(label: str, other: list[str] | None) -> None:
-        if other is None:
-            raise ValueError(f"Checking variant order requires {len(names)} names for {label}")
-        for i, (expected, actual) in enumerate(zip_longest(names, other)):
-            if expected != actual:
-                raise ValueError(
-                    f"Different variant order at index {i} ({name} {expected!r}, {label} {actual!r})"
-                )
-
-    if shat is not None and len(shat[0]) != 1:
-        compare("shat", shat[1])
-    for kind, matrix, panels in (("R", r_matrix, r_panels), ("X", X, x_panels)):
-        for i, panel in enumerate(panels if panels is not None else [matrix]):
-            if panel is None:
-                continue
-            label = kind if panels is None else f"{kind}[{i}]"
-            _, rows, columns, _ = panel
-            compare(f"{label} columns", columns)
-            if kind == "R":
-                if rows is None:
-                    rows = _partial_row_names(R if panels is None else R[i])
-                if rows is not None:
-                    compare(f"{label} rows", rows)
 
 
 def _xty(Xty: Any) -> tuple[np.ndarray, list[str] | None]:
@@ -593,42 +522,24 @@ def susie_rss(
         control = RssControl()
     if not isinstance(control, RssControl):
         raise TypeError("control must come from susie_rss_control()")
-    # R_mismatch reads attr(R, "eigen"); an LD supplies it, computing it now if it has not yet.
-    # A list of panels never reads it.
-    r_list = _panels("R", R)
-    x_list = _panels("X", X)
-    if r_list is None:
-        r_matrix, r_eigen = _ld(
-            R,
-            decompose=R_mismatch != "none",
-            read=lambda name, v: _matrix(name, v, policy="computed"),
-        )
-    else:
-        r_matrix, r_eigen = None, None
+    r = read_reference("R", R)
     z_arg = _summary_stat("z", z)
     bhat_arg = _summary_stat("bhat", bhat)
     shat_arg = _summary_stat("shat", shat)
-    x_matrix = None if X is None or x_list is not None else _matrix("X", X, policy="panel")
+    x = read_reference("X", X)
     if check_variant_order and (stat := z_arg or bhat_arg) is not None:
-        _check_variant_order(
+        check_order(
             "z" if z_arg is not None else "bhat",
             stat[0],
-            R=R,
-            r_matrix=r_matrix,
-            X=x_matrix,
-            r_panels=r_list,
-            x_panels=x_list,
+            r,
+            x,
             shat=None if shat_arg is None else shat_arg[0],
         )
     data = {
         "z": z_arg,
         "bhat": bhat_arg,
         "shat": shat_arg,
-        "R": r_matrix,
-        "R_eigen": r_eigen,
-        "R_list": r_list,
-        "X_list": x_list,
-        "X": x_matrix,
+        **core_inputs(r, x, decompose=R_mismatch != "none" and options["maf"] is None),
         "n": None if n is None else _count(n),
         "var_y": None if var_y is None else float(var_y),
     }
@@ -749,33 +660,17 @@ def susie_rss_lambda(
     # susie_rss_lambda() stops on a missing lambda before it reads any other argument.
     _diagnostic(_core.require_lambda(lambda_))
     options = _rss_lambda_options(locals())
-    # The constructor always decomposes R itself, so an LD shares the one it computed and
-    # never one the caller attached. A list of panels reaches susieR's stop in the core.
-    r_list, x_list = _panel_list(R), _panel_list(X)
-    r_matrix, r_eigen = (
-        (None, None)
-        if r_list
-        else _ld(
-            R,
-            decompose=True,
-            supplied=False,
-            read=lambda name, v: _matrix(name, v, policy="computed"),
-        )
-    )
+    r = read_reference("R", R, lambda_fit=True)
     if z is not None:
         values, names, _, _ = _unwrap(z)
         z = Named(np.atleast_1d(values), names=names)
     z_arg = _optional_vector("z", z)
-    x_matrix = None if X is None or x_list else _matrix("X", X, policy="computed")
+    x = read_reference("X", X, lambda_fit=True)
     if check_variant_order and z_arg is not None:
-        _check_variant_order("z", z_arg, R=R, r_matrix=r_matrix, X=x_matrix)
+        check_order("z", z_arg, r, x)
     data = {
         "z": z_arg,
-        "R": r_matrix,
-        "R_eigen": r_eigen,
-        "R_list": r_list,
-        "X": x_matrix,
-        "X_list": x_list,
+        **core_inputs(r, x, decompose=options["maf"] is None, lambda_fit=True),
         "n": None if n is None else _count(n),
     }
     return _core.susie_rss_lambda(
@@ -1010,25 +905,12 @@ def fit_loci(
         return raw(**locus, n_threads=share)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        outcomes = list(pool.map(_caught(one), loci))
+        outcomes = pool.map(one, loci)
+    # All workers have finished. Retrieve errors and emit messages in input order.
     fits = []
     for outcome in outcomes:
-        if isinstance(outcome, BaseException):
-            raise outcome
         fits.append(_finish(outcome))
     return fits
-
-
-def _caught(call: Callable[[Any], Any]) -> Callable[[Any], Any]:
-    """Return a locus's argument error as a value, so that loci before it still report."""
-
-    def run(argument: Any) -> Any:
-        try:
-            return call(argument)
-        except Exception as error:  # noqa: BLE001 - re-raised in locus order by fit_loci
-            return error
-
-    return run
 
 
 _SUSIE_DEFAULTS = {
