@@ -5,14 +5,33 @@ from __future__ import annotations
 import json
 import os
 import pty
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+class WheelContentsTests(unittest.TestCase):
+    def test_fit_options_stub_is_required(self):
+        checks = runpy.run_path(str(ROOT / "tools/wheel/check_artifacts.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pysusie_v2-1-cp310-abi3-manylinux_2_28_x86_64.whl"
+            with zipfile.ZipFile(path, "w") as wheel:
+                for name in checks["LICENSE_FILES"]:
+                    wheel.writestr(f"pysusie.dist-info/licenses/{name}", "")
+                for name in ("py.typed", "_core.pyi", "_core.abi3.so"):
+                    wheel.writestr("pysusie/" + name, "")
+            _, problems = checks["check_wheel"](path)
+            self.assertEqual(problems, [f"{path.name}: no pysusie/_fit_options.pyi"])
+            with zipfile.ZipFile(path, "a") as wheel:
+                wheel.writestr("pysusie/_fit_options.pyi", "")
+            self.assertEqual(checks["check_wheel"](path)[1], [])
 
 
 class MacControlTests(unittest.TestCase):
@@ -29,6 +48,7 @@ class MacControlTests(unittest.TestCase):
         (self.root / "oracle/macos/build-env.sh").write_text("")
         package = self.root / "tools/parity_py/susie_parity"
         package.mkdir(parents=True)
+        shutil.copy2(ROOT / "tools/parity_py/susie_parity/inventory.py", package)
         (package / "__init__.py").write_text(
             "import json\n"
             "class NotExposed(Exception): pass\n"
@@ -50,7 +70,9 @@ class MacControlTests(unittest.TestCase):
         case = self.corpus / slice_name / case_name
         case.mkdir(parents=True)
         (case / "manifest.json").write_text(
-            json.dumps({"output": output or {"kind": "f64", "shape": [1]}, **extra})
+            json.dumps(
+                {"case_id": case_name, "output": output or {"kind": "f64", "shape": [1]}, **extra}
+            )
         )
         return case
 
@@ -137,6 +159,42 @@ class MacControlTests(unittest.TestCase):
         self.assertIn("cannot import", (self.report / "control.log").read_text())
         self.assertNotEqual(second.returncode, 0, second.stderr)
         self.assertFalse((self.report / "control.json").exists())
+
+    def test_python_import_failure_clears_stale_verdict(self):
+        self.report.mkdir()
+        report = self.report / "python.json"
+        report.write_text("previous")
+        (self.root / "tools/parity_py/susie_parity/__init__.py").write_text(
+            "raise RuntimeError('cannot import')"
+        )
+        self.assertNotEqual(self.lane("python").returncode, 0)
+        self.assertFalse(report.exists())
+
+    def test_control_checks_declared_cases_and_missing_slices(self):
+        directory = self.corpus / "fit"
+        (directory / "cases.json").write_text(
+            json.dumps({"cases": [{"id": "caught"}, {"id": "lost"}]})
+        )
+        self.assertNotEqual(self.lane().returncode, 0)
+        self.assertIn("missing cases", (self.report / "control.log").read_text())
+        self.add_case("fit", "lost")
+        self.assertEqual(self.lane().returncode, 0)
+        (self.root / "corpus.lock").write_text("slice fit cases 2\nslice lost cases 1\n")
+        self.assertNotEqual(self.lane().returncode, 0)
+        self.assertFalse((self.report / "control.json").exists())
+
+    def test_failed_producers_cannot_publish_partial_inputs(self):
+        self.report.mkdir()
+        for step, script in (("vignette", "run.sh"), ("layouts", "rref.sh"), ("loci", "rref.sh")):
+            producer = self.root / "oracle/macos" / script
+            producer.write_text("#!/bin/sh\necho partial >&2\nexit 9\n")
+            producer.chmod(0o755)
+            output = self.report / ("vignette-rss.json" if step == "vignette" else f"{step}.json")
+            output.write_text("stale")
+            self.assertNotEqual(self.lane(step).returncode, 0)
+            self.assertEqual((self.report / f"{step}.log").read_text().strip(), "partial")
+            self.assertFalse(output.exists())
+            self.assertFalse((self.report / "sim5000-ready").exists())
 
     def test_only_skipped_cases_fail(self):
         shutil.rmtree(self.corpus / "fit")

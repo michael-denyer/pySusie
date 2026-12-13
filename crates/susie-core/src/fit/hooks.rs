@@ -36,8 +36,19 @@ pub trait PriorHooks: Send {
     fn call(&mut self, call: HookCall<'_>) -> Result<Option<HookReply>, Error>;
 }
 
+#[derive(Default)]
+pub(crate) struct ModelEdit {
+    pub active: bool,
+    pub others: bool,
+    pub prior: bool,
+}
+
 /// Apply the posterior and prior fields that a scalar hook can replace without rebuilding data.
-pub(crate) fn adopt_model(current: &mut Model, replacement: Model) -> Result<(), Error> {
+pub(crate) fn adopt_model(
+    current: &mut Model,
+    replacement: Model,
+    effect: usize,
+) -> Result<ModelEdit, Error> {
     let rows = current.alpha.nrow();
     let cols = current.alpha.ncol();
     let matches = |m: &crate::rmath::mat::Mat| m.nrow() == rows && m.ncol() == cols;
@@ -52,13 +63,31 @@ pub(crate) fn adopt_model(current: &mut Model, replacement: Model) -> Result<(),
             "prior hook changed the model dimensions".into(),
         ));
     }
+    let mut edit = ModelEdit {
+        prior: !super::model::same_bits(&current.pi.data, &replacement.pi.data),
+        ..ModelEdit::default()
+    };
+    for (old, new) in [
+        (&current.alpha, &replacement.alpha),
+        (&current.mu, &replacement.mu),
+    ] {
+        for (i, (a, b)) in old.data().iter().zip(new.data()).enumerate() {
+            if a.to_bits() != b.to_bits() {
+                if i % rows == effect {
+                    edit.active = true;
+                } else {
+                    edit.others = true;
+                }
+            }
+        }
+    }
     current.alpha = replacement.alpha;
     current.mu = replacement.mu;
     current.mu2 = replacement.mu2;
     current.v = replacement.v;
     current.kl = replacement.kl;
     current.pi = replacement.pi;
-    Ok(())
+    Ok(edit)
 }
 
 pub fn default_hook<P: OracleProfile>(

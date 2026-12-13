@@ -88,6 +88,18 @@ macro_rules! dispatch {
 }
 
 impl PreparedFit {
+    /// The fitted values of a standalone model whose posterior was replaced.
+    pub fn fitted<P: OracleProfile>(&self, model: &Model) -> Vec<f64> {
+        let coefficients = super::model::start_effect::<P>(model);
+        match self {
+            Self::Individual(x) => x.data.methods::<P>().reference_multiply::<P>(&coefficients),
+            Self::Sufficient(x) => x.data.methods::<P>().reference_multiply::<P>(&coefficients),
+            Self::Rss(x) => x.data.methods::<P>().reference_multiply::<P>(&coefficients),
+            Self::Lambda(x) => x.data.methods::<P>().reference_multiply::<P>(&coefficients),
+            Self::Trend(x) => x.data.methods::<P>().reference_multiply::<P>(&coefficients),
+        }
+    }
+
     pub fn kind(&self) -> &'static str {
         match self {
             Self::Individual(_) => "individual",

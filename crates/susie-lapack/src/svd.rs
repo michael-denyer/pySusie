@@ -14,7 +14,7 @@ use super::{Error, checked_dim, checked_lwork};
 unsafe extern "C" {
     /// `DGESDD` as gfortran exports it: every argument by reference, and the length of the
     /// character argument appended by value.
-    fn dgesdd_(
+    pub(super) fn dgesdd_(
         jobz: *const c_char,
         m: *const c_int,
         n: *const c_int,

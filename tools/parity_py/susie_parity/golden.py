@@ -323,7 +323,9 @@ def _arguments(
     for name, node in zip(inputs.get("names") or (), inputs["items"], strict=True):
         arguments[_RENAMED.get(name, name)] = _argument(name, node, case_dir, transform)
     if arguments.get("init_only") or "init_only = TRUE" in manifest["call"]:
-        raise NotExposed("init_only = TRUE returns the constructed data, which is not exposed")
+        raise NotExposed(
+            "init_only = TRUE returns PreparedSusie without the private R constructor layout"
+        )
     if "control" in arguments:
         arguments["control"] = RssControl(**arguments["control"])
     return arguments

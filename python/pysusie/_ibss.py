@@ -128,6 +128,13 @@ def ibss_finalize(
     fit = _finish(_core.ibss_finalize(handle, model, niter or 0, _control(seed, n_threads)))
     trace = fit.trace
     if trace is not None:
+        if tracking is not None and "meta" in tracking:
+            previous_meta = tracking["meta"]
+            if not isinstance(previous_meta, Mapping) or any(
+                previous_meta.get(k) != trace["meta"].get(k)
+                for k in ("L", "p", "null_index", "variable_names")
+            ):
+                raise ValueError("tracking has incompatible dimensions or null index")
         for section in ("alpha", "effect", "iteration"):
             columns = trace[section]
             if niter is None:

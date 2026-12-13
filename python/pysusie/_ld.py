@@ -4,27 +4,27 @@
 from __future__ import annotations
 
 import threading
-from collections.abc import Callable
 from types import MemberDescriptorType
 from typing import Any
 
 import numpy as np
 
 from . import _core
-from ._marshal import _diagnostic, _error, _matrix, _seed, _vector
-from ._types import Eigen, Kriging
+from ._marshal import MatPayload, _diagnostic, _error, _labels, _matrix, _seed, _vector
+from ._types import Eigen, Kriging, Named
 
 
-def _partial_row_names(R: Any) -> list[str] | None:
-    """Keep mixed DataFrame labels for order checks only. Numeric indices are unnamed."""
-    if isinstance(R, LD):
-        return R._partial_rows
-    if not callable(getattr(R, "to_numpy", None)):
-        return None
-    index = getattr(R, "index", None)
-    if index is None or not any(isinstance(label, str) for label in index):
-        return None
-    return [label if isinstance(label, str) else "" for label in index]
+def _correlation(value: Any, policy: str) -> tuple[MatPayload, list[str] | None]:
+    """Read a frame once. Mixed row labels are for order checks only."""
+    partial = None
+    to_numpy = getattr(value, "to_numpy", None)
+    if callable(to_numpy) and (index := getattr(value, "index", None)) is not None:
+        labels = tuple(index)
+        rows = _labels(labels)
+        if rows is None and any(isinstance(label, str) for label in labels):
+            partial = [label if isinstance(label, str) else "" for label in labels]
+        value = Named(to_numpy(), rownames=rows, colnames=_labels(getattr(value, "columns", None)))
+    return _matrix("R", value, policy=policy), partial
 
 
 class LD:
@@ -52,9 +52,7 @@ class LD:
     _partial_rows: list[str] | None = None  # Also covers pickles written before order checks.
 
     def __init__(self, R: Any, eigen: Eigen | None = None) -> None:
-        self._matrix = _matrix("R", R)
-        if self._matrix[1] is None:
-            self._partial_rows = _partial_row_names(R)
+        self._matrix, self._partial_rows = _correlation(R, "strict")
         self._supplied = eigen is not None
         if eigen is not None:
             p = self._matrix[0].shape[0]
@@ -97,7 +95,9 @@ class LD:
 
     @property
     def computed(self) -> bool:
-        """Whether the decomposition exists yet."""
+        """Whether a decomposition is cached. Fits validate variant order before filling the
+        cache. MAF filtering discards an unfiltered decomposition and leaves a cold cache empty.
+        """
         return self._eigen is not None
 
     @property
@@ -115,31 +115,22 @@ class LD:
                     self._eigen = Eigen(outcome["values"], outcome["vectors"])
         return self._eigen
 
+    def _decomposition(self, *, supplied: bool = True) -> tuple[Any, Any] | None:
+        if self._supplied and not supplied:
+            return None
+        try:
+            eigen = self.eigen
+        except ValueError:
+            # The core checks invalid matrices in susieR's order and reports the error.
+            return None
+        return eigen.values, (eigen.vectors, None, None, None)
 
-def _ld(
-    R: Any,
-    *,
-    decompose: bool,
-    supplied: bool = True,
-    read: Callable[[str, Any], Any] | None = None,
-) -> tuple[Any, Any]:
-    """``R`` as the core takes it, and the decomposition of an ``LD`` when the call reads one.
 
-    With ``decompose``, the call reads a decomposition, and an ``LD`` computes its own now, which
-    is where the functions that need one share it. Without it nothing is passed. ``supplied``
-    is False for a function that never reads a decomposition the caller attached. ``read``
-    converts an ``R`` that is not an ``LD``, ``_matrix`` by default.
-    """
-    if not isinstance(R, LD):
-        return (None if R is None else (read or _matrix)("R", R)), None
-    if not decompose or (R._supplied and not supplied):
-        return R._matrix, None
-    try:
-        eigen = R.eigen
-    except ValueError:
-        # R cannot be decomposed. The core checks its inputs in susieR's order and reports it.
-        return R._matrix, None
-    return R._matrix, (eigen.values, (eigen.vectors, None, None, None))
+def _ld(R: Any) -> tuple[Any, Any]:
+    """Diagnostic calls always request the decomposition, including an attached one."""
+    if isinstance(R, LD):
+        return R._matrix, R._decomposition()
+    return (None if R is None else _matrix("R", R)), None
 
 
 def _sample_size(n: Any) -> float | None:
@@ -166,7 +157,7 @@ def estimate_s_rss(
     Raises:
         ValueError: susieR would stop, with susieR's message.
     """
-    matrix, eigen = _ld(R, decompose=True)
+    matrix, eigen = _ld(R)
     outcome = _core.estimate_s_rss(
         _vector("z", z), matrix, eigen, _sample_size(n), float(r_tol), str(method)
     )
@@ -208,7 +199,7 @@ def kriging_rss(
             Inf in mixsqp's likelihood matrix, or a random start vector with a norm below 3e-13.
     """
     r_seed = _seed(seed)
-    matrix, eigen = _ld(R, decompose=True)
+    matrix, eigen = _ld(R)
     vector = _vector("z", z)
     outcome = _diagnostic(
         _core.kriging_rss(

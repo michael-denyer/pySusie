@@ -521,7 +521,7 @@ fn _panic_probe<'py>(py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
     let control = Control {
         seed: 1,
         n_threads: Some(2),
-        ser_trace: false,
+        capture: bridge::Capture::Off,
     };
     execute(py, &control, |_, _| panic!("probe panic"))
 }

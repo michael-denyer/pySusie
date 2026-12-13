@@ -307,3 +307,38 @@ def test_track_fit_counts_effects_and_variables_from_zero(locus):
     assert set(effects["effect"]) == {0, 1, 2}
     assert min(fit.trace["alpha"]["variable"]) >= 0
     assert fit.trace["meta"]["L"] == 3
+
+
+def test_installed_fit_overloads_cover_keyword_parameters():
+    import ast
+    from pathlib import Path
+
+    root = Path(pysusie.__file__).parent
+    options = {}
+    for node in ast.parse((root / "_fit_options.pyi").read_text()).body:
+        if isinstance(node, ast.ClassDef):
+            fields = {
+                item.target.id: ast.unparse(item.annotation)
+                for item in node.body
+                if isinstance(item, ast.AnnAssign)
+            }
+            options[node.name] = {**options.get(ast.unparse(node.bases[0]), {}), **fields}
+    overloads = {}
+    checked = set()
+    for node in ast.parse((root / "_fit.py").read_text()).body:
+        if not isinstance(node, ast.FunctionDef):
+            continue
+        if any(ast.unparse(decorator) == "overload" for decorator in node.decorator_list):
+            annotation = node.args.kwarg.annotation
+            if isinstance(annotation, ast.Subscript):
+                overloads.setdefault(node.name, []).append(ast.unparse(annotation.slice))
+        elif node.name in overloads:
+            keywords = {
+                arg.arg: ast.unparse(arg.annotation)
+                for arg in node.args.kwonlyargs
+                if arg.arg != "init_only"
+            }
+            for option in overloads[node.name]:
+                assert options[option] == keywords, node.name
+            checked.add(node.name)
+    assert checked == {"susie", "susie_ss", "susie_rss", "susie_rss_lambda"}

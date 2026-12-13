@@ -64,16 +64,14 @@ pub fn extract_opt_vec_f64(obj: &Bound<'_, PyAny>) -> PyResult<Option<Vec<f64>>>
     if obj.is_none() {
         return Ok(None);
     }
-    if let Ok(a) = obj.extract::<PyReadonlyArray1<'_, f64>>()
-        && a.is_aligned()
-        && let Ok(slice) = a.as_slice()
-    {
-        return Ok(Some(slice.to_vec()));
+    if let Some(a) = plain_f64_vector(obj) {
+        return Ok(Some(a.as_slice()?.to_vec()));
     }
-    let np = obj.py().import("numpy")?;
-    let dtype = np.getattr("float64")?;
-    let arr = np.call_method1("asarray", (obj, dtype))?;
-    let flat = arr.call_method0("ravel")?;
+    let flat = masked_f64(obj)?.call_method0("ravel")?;
+    let array: PyReadonlyArray1<'_, f64> = flat.extract()?;
+    if array.is_aligned() {
+        return Ok(Some(array.as_slice()?.to_vec()));
+    }
     Ok(Some(flat.call_method0("tolist")?.extract()?))
 }
 
@@ -101,11 +99,8 @@ pub fn extract_prior_variance(obj: &Bound<'_, PyAny>) -> PyResult<Option<Vec<f64
     if obj.is_none() {
         return Ok(None);
     }
-    if let Ok(a) = obj.extract::<PyReadonlyArray1<'_, f64>>()
-        && a.is_aligned()
-        && let Ok(slice) = a.as_slice()
-    {
-        return Ok(Some(slice.to_vec()));
+    if let Some(a) = plain_f64_vector(obj) {
+        return Ok(Some(a.as_slice()?.to_vec()));
     }
     let np = obj.py().import("numpy")?;
     let arr = np.call_method1("asarray", (obj,))?;
@@ -113,11 +108,7 @@ pub fn extract_prior_variance(obj: &Bound<'_, PyAny>) -> PyResult<Option<Vec<f64
     if !matches!(kind.as_str(), "i" | "u" | "f") {
         return Ok(None);
     }
-    let float64 = np.getattr("float64")?;
-    let flat = arr
-        .call_method1("astype", (float64,))?
-        .call_method0("ravel")?;
-    Ok(Some(flat.call_method0("tolist")?.extract()?))
+    extract_opt_vec_f64(obj)
 }
 
 /// Borrows a plain aligned, contiguous float64 vector. Array subclasses may carry a mask.
@@ -153,10 +144,10 @@ fn numeric_vector<'py>(
     Ok(a)
 }
 
-fn credible_set_values<'py>(obj: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
+fn masked_f64<'py>(obj: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
     obj.py()
         .import("pysusie._marshal")?
-        .call_method1("_credible_set_values", (obj,))
+        .call_method1("_masked_f64", (obj,))
 }
 
 /// Reads a Python `CredibleSets` object directly into `susie_core::post::CredibleSets`.
@@ -192,7 +183,7 @@ pub fn extract_credible_sets(obj: &Bound<'_, PyAny>) -> PyResult<Option<Credible
             if let Some(a) = plain_f64_vector(&coverage_obj) {
                 return Ok(a);
             }
-            numeric_vector("coverage", &credible_set_values(&coverage_obj)?)
+            numeric_vector("coverage", &masked_f64(&coverage_obj)?)
         })
         .transpose()?;
     let coverage = coverage_array
@@ -209,7 +200,7 @@ pub fn extract_credible_sets(obj: &Bound<'_, PyAny>) -> PyResult<Option<Credible
     let purity_rows: Option<Vec<[f64; 3]>> = if purity_obj.is_none() {
         None
     } else {
-        let purity_obj = credible_set_values(&purity_obj)?;
+        let purity_obj = masked_f64(&purity_obj)?;
         let purity = MatArg::extract_direct("purity", &purity_obj, None)?;
         let (purity, _) = purity
             .view()

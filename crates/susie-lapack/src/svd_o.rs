@@ -4,30 +4,10 @@
 //! Derived from: irlba 2.3.7 `src/irlb.c` (`irlb`), for the call: `BU` passed as both `A` and
 //! `U`, a fixed `LWORK` of `7 * work * (1 + work)` with no workspace query, and `INFO` ignored.
 
-use std::ffi::{c_char, c_double, c_int};
+use std::ffi::{c_char, c_int};
 
-use super::{Error, checked_dim};
-
-unsafe extern "C" {
-    /// `DGESDD` as gfortran exports it, the length of the character argument appended by value.
-    fn dgesdd_(
-        jobz: *const c_char,
-        m: *const c_int,
-        n: *const c_int,
-        a: *mut c_double,
-        lda: *const c_int,
-        s: *mut c_double,
-        u: *mut c_double,
-        ldu: *const c_int,
-        vt: *mut c_double,
-        ldvt: *const c_int,
-        work: *mut c_double,
-        lwork: *const c_int,
-        iwork: *mut c_int,
-        info: *mut c_int,
-        jobz_len: usize,
-    );
-}
+use super::svd::dgesdd_;
+use super::{Error, checked_dim, checked_rect, checked_square};
 
 /// `DGESDD('O', N, N, A, N, S, A, N, VT, N, WORK, LWORK, IWORK, INFO)` with `LWORK = 7N(N + 1)`,
 /// as irlba's `irlb` makes it. On return `a` holds the left singular vectors, `s` the singular
@@ -47,17 +27,9 @@ pub fn dgesdd_o_square(
         .and_then(|n1| n1.checked_mul(7 * n))
         .and_then(|w| c_int::try_from(w).ok())
         .ok_or(Error::Order(n))?;
-    if n.checked_mul(n) != Some(a.len()) {
-        return Err(Error::Shape {
-            rows: n,
-            cols: n,
-            len: a.len(),
-        });
-    }
-    assert!(
-        s.len() == n && vt.len() == n * n,
-        "dgesdd_o_square: s and vt must hold n and n * n values"
-    );
+    checked_square(n, a.len())?;
+    checked_rect(n, 1, s.len())?;
+    checked_square(n, vt.len())?;
     if !a.iter().all(|v| v.is_finite()) {
         return Err(Error::NotFinite);
     }
@@ -119,6 +91,23 @@ mod tests {
         let (mut s, mut vt) = (vec![0.0; 2], vec![0.0; 4]);
         assert_eq!(
             dgesdd_o_square(2, &mut [0.0; 3], &mut s, &mut vt),
+            Err(Error::Shape {
+                rows: 2,
+                cols: 2,
+                len: 3
+            })
+        );
+        let mut a = [0.0; 4];
+        assert_eq!(
+            dgesdd_o_square(2, &mut a, &mut s[..1], &mut vt),
+            Err(Error::Shape {
+                rows: 2,
+                cols: 1,
+                len: 1
+            })
+        );
+        assert_eq!(
+            dgesdd_o_square(2, &mut a, &mut s, &mut vt[..3]),
             Err(Error::Shape {
                 rows: 2,
                 cols: 2,

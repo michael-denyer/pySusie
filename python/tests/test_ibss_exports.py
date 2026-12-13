@@ -1,12 +1,30 @@
 """Low-level IBSS entry points and user-supplied fit callbacks."""
 
 import platform
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pytest
-from conftest import needs_fits
+from conftest import REPO, needs_fits
 
 import pysusie as sr
+
+PRIOR_HOOKS = REPO / "oracle" / "probes" / "results" / "prior-hooks.txt"
+
+
+def oracle_values(label):
+    """One line of oracle/probes/results/prior-hooks.txt, from this host's oracle run."""
+    host = {("Darwin", "arm64"): "aarch64-apple-darwin", ("Linux", "x86_64"): "x86_64-pc-linux"}[
+        (platform.system(), platform.machine())
+    ]
+    ours = False
+    for line in PRIOR_HOOKS.read_text().splitlines():
+        name, *values = line.split()
+        if values[:1] == ["susieR"]:
+            ours = name.startswith(host)
+        elif ours and name == label:
+            return [float.fromhex(value) for value in values]
+    raise KeyError(label)
 
 
 @pytest.fixture
@@ -138,38 +156,10 @@ def test_live_prior_hooks_match_pinned_r_registration(ibss_case):
         ("pre", 1, 1.5),
         ("post", 1, 0.5),
     ]
-    # susieR 4134b03, R 4.5.2 and reference BLAS on macOS arm64, with both individual
-    # S3 methods registered. Each host uses its own R-compatible elementary functions.
-    expected = {
-        "alpha": [
-            "0x1.b2f439b358e24p-1",
-            "0x1.737b34fee61aap-1",
-            "0x1.342f19329c772p-3",
-            "0x1.1909960233cadp-2",
-        ],
-        "mu": [
-            "0x1.d365627c65596p-1",
-            "0x1.53ab1749e1a4bp-1",
-            "-0x1.033e6ca2f4955p-2",
-            "-0x1.6f7a054068318p-4",
-        ],
-        "mu2": [
-            "0x1.0e3a519711022p+0",
-            "0x1.531e6574ac527p-1",
-            "0x1.253010a630348p-2",
-            "0x1.d7986a70d9d3bp-3",
-        ],
-        "KL": ["0x1.1d69620a09268p+0", "0x1.1c0660fe9baap-1"],
-        "elbo": ["-0x1.771f3cc4c78a9p+3", "-0x1.726f431a6056fp+3"],
-    }
-    for name, reference in expected.items():
+    # oracle/probes/prior-hooks.R registers both hooks as S3 methods of the data's class.
+    for name in ("alpha", "mu", "mu2", "KL", "elbo", "V"):
         actual = getattr(result, name).ravel(order="F")
-        values = [float.fromhex(value) for value in reference]
-        if platform.system() == "Darwin":
-            np.testing.assert_array_equal(actual, values, err_msg=name)
-        else:
-            np.testing.assert_allclose(actual, values, rtol=1e-13, err_msg=name)
-    np.testing.assert_array_equal(result.V, [1.5, 1.5])
+        np.testing.assert_array_equal(actual, oracle_values(f"fixed-{name}"), err_msg=name)
 
 
 @needs_fits
@@ -262,3 +252,124 @@ def test_block_ascent_relative_tolerance_and_exhaustion():
     with pytest.warns(sr.SusieWarning, match="did not converge in 2"):
         result = sr.block_coordinate_ascent({"elbo": np.array([1.0])}, 2, step, max_iter=2)
     assert result["converged"] is False
+
+
+@needs_fits
+@pytest.mark.filterwarnings("ignore:.*IBSS algorithm did not converge")
+@pytest.mark.parametrize("phase", ["pre", "post"])
+def test_hook_replacing_another_effect_rebases_fitted(ibss_case, phase):
+    x, y, options = ibss_case
+    options.update(estimate_prior_variance=False, max_iter=1, intercept=False, standardize=False)
+    prepared = sr.susie(x, y, init_only=True, **options)
+
+    def negate_first(data, params, model, stats, effect, v):
+        if effect != 1:
+            return None
+        mu = model.mu.copy()
+        mu[0] *= -1
+        return sr.PriorHookResult(v, model.replace(mu=mu))
+
+    fit = sr.susie_workhorse(
+        prepared.data, prepared.params, hooks=sr.PriorHooks(**{phase: negate_first}), seed=7
+    )
+    actual = fit.fitted.ravel()
+    np.testing.assert_allclose(actual, sr.predict(fit, newx=x).ravel(), atol=1e-15)
+    # oracle/probes/prior-hooks.R, whose R hook also rebases fitted_without_l on effect 1.
+    np.testing.assert_array_equal(actual, oracle_values(f"rebase-{phase}"))
+
+
+@needs_fits
+def test_standalone_replace_recomputes_only_changed_posterior(ibss_case):
+    x, y, options = ibss_case
+    prepared = sr.susie(x, y, init_only=True, intercept=False, standardize=False, **options)
+    model = sr.ibss_initialize(prepared.data, prepared.params)
+    mu = model.mu.copy()
+    mu[0, 0] = 2
+    changed = model.replace(mu=mu, mu2=mu**2)
+    # The expected squared residual falls from |y|^2 = 24 to |y - x0|^2 + |x0|^2 = 16, so with
+    # sigma2 = 2 the objective rises by 2, also after a replace that keeps alpha and mu.
+    objectives = [
+        sr.get_objective(prepared.data, prepared.params, m)
+        for m in (model, changed.replace(V=model.V))
+    ]
+    assert objectives[1] - objectives[0] == pytest.approx(2.0)
+    stale = model.replace(mu=mu)
+    with ThreadPoolExecutor(8) as pool:
+        reads = list(pool.map(lambda _: stale.fitted, range(32)))
+    np.testing.assert_array_equal(reads, np.tile(x[:, 0], (32, 1)))
+    np.testing.assert_array_equal(model.fitted, np.zeros(len(y)))
+    np.testing.assert_array_equal(changed.fitted, x[:, 0])
+    np.testing.assert_array_equal(changed.replace(V=model.V).fitted, x[:, 0])
+    alpha = changed.alpha.copy()
+    alpha[0] = [1, 0]
+    changed = changed.replace(alpha=alpha)
+    fit = sr.ibss_finalize(prepared.data, prepared.params, changed, seed=7)
+    np.testing.assert_array_equal(fit.fitted.ravel(), 2 * x[:, 0])
+    np.testing.assert_array_equal(fit.fitted.ravel(), sr.predict(fit, newx=x).ravel())
+
+
+@needs_fits
+@pytest.mark.filterwarnings("ignore:.*IBSS algorithm did not converge")
+@pytest.mark.parametrize("kind", ["individual", "ss", "slot"])
+def test_hook_edits_reach_the_next_sweep(ibss_case, kind):
+    x, y, options = ibss_case
+    options.update(standardize=False, estimate_prior_variance=False, init_only=True)
+    if kind == "ss":
+        prepared = sr.susie_ss(x.T @ x, x.T @ y, y @ y, len(y), **options)
+    else:
+        if kind == "slot":
+            options["slot_prior"] = sr.slot_prior_betabinom(c_hat_init=[0.5, 0.25])
+        prepared = sr.susie(x, y, intercept=False, **options)
+    seen = []
+
+    def pre(data, params, model, stats, effect, v):
+        if effect == 0:
+            seen.append((model, stats.betahat.copy()))
+
+    def post(data, params, model, stats, effect, v):
+        if effect != 1:
+            return None
+        mu = model.mu.copy()
+        mu[0] *= -1
+        return sr.PriorHookResult(v, model.replace(mu=mu, pi=[0.75, 0.25]))
+
+    fit = sr.susie_workhorse(
+        prepared.data, prepared.params, hooks=sr.PriorHooks(pre=pre, post=post), seed=7
+    )
+    assert len(seen) == 2
+    model, betahat = seen[1]
+    np.testing.assert_array_equal(model.pi, [0.75, 0.25])
+    # Replacing only the other row must leave effect 0's regression on effect 1's residual.
+    mu = model.mu.copy()
+    mu[0] = 0
+    without = model.replace(mu=mu).fitted
+    xty = x.T @ y - without if kind == "ss" else x.T @ (y - without)
+    np.testing.assert_allclose(betahat, xty / np.diag(x.T @ x), rtol=2e-15)
+    if kind != "ss":
+        np.testing.assert_allclose(fit.fitted, sr.predict(fit, newx=x).ravel(), atol=1e-15)
+
+
+@needs_fits
+@pytest.mark.filterwarnings("ignore:.*IBSS algorithm did not converge")
+def test_noop_model_copy_preserves_bits_and_foreign_hook_is_rejected(ibss_case):
+    x, y, options = ibss_case
+    prepared = sr.susie(x, y, init_only=True, track_fit=True, **options)
+
+    def same(data, params, model, stats, effect, v):
+        return sr.PriorHookResult(v, model.replace(alpha=model.alpha, mu=model.mu, pi=model.pi))
+
+    def run(post):
+        return sr.susie_workhorse(
+            prepared.data, prepared.params, hooks=sr.PriorHooks(post=post), seed=7
+        )
+
+    unchanged = run(lambda data, params, model, stats, effect, v: sr.PriorHookResult(v, model))
+    copied = run(same)
+    assert_same_fit(copied, unchanged)
+    assert copied.fitted.tobytes() == unchanged.fitted.tobytes()
+    assert copied.trace["alpha"] == unchanged.trace["alpha"]
+
+    other = sr.susie(x, y, init_only=True, **options)
+    foreign = sr.ibss_initialize(other.data, other.params)
+    with pytest.raises(ValueError, match="model from another fit"):
+        run(lambda *args: sr.PriorHookResult(1, foreign))

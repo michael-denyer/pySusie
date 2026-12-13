@@ -1,4 +1,4 @@
-//! The LAPACK call sequences of Armadillo 15.2.3's dense `chol()` and `solve()`, as mixsqp 0.3-54
+//! The LAPACK call sequences of Armadillo 15.2.3's dense `solve()`, as mixsqp 0.3-54
 //! reaches them through RcppArmadillo 15.2.3-1 in `compute_activeset_searchdir`.
 //!
 //! `solve(A, B)` without options factors a dense matrix it guesses to be symmetric positive
@@ -9,23 +9,17 @@
 //! function here is one `auxlib` routine's calls, in order. The band and triangular solvers are
 //! not bound.
 //!
-//! Derived from: Armadillo 15.2.3 `auxlib_meat.hpp` (`auxlib::chol`, `solve_sympd_rcond`,
+//! Derived from: Armadillo 15.2.3 `auxlib_meat.hpp` (`solve_sympd_rcond`,
 //! `solve_square_rcond`, `solve_approx_svd`, `lu_rcond`, `lu_rcond_sympd`), for the call
 //! sequences.
 
 use std::ffi::{c_char, c_double, c_int};
 
+use super::potrf::dpotrf_;
+use super::solve::{dgecon_, dlange_};
 use super::{Error, checked_dim, checked_square};
 
 unsafe extern "C" {
-    fn dpotrf_(
-        uplo: *const c_char,
-        n: *const c_int,
-        a: *mut c_double,
-        lda: *const c_int,
-        info: *mut c_int,
-        uplo_len: usize,
-    );
     fn dpotrs_(
         uplo: *const c_char,
         n: *const c_int,
@@ -59,15 +53,6 @@ unsafe extern "C" {
         norm_len: usize,
         uplo_len: usize,
     ) -> c_double;
-    fn dlange_(
-        norm: *const c_char,
-        m: *const c_int,
-        n: *const c_int,
-        a: *const c_double,
-        lda: *const c_int,
-        work: *mut c_double,
-        norm_len: usize,
-    ) -> c_double;
     fn dgetrf_(
         m: *const c_int,
         n: *const c_int,
@@ -88,18 +73,6 @@ unsafe extern "C" {
         info: *mut c_int,
         trans_len: usize,
     );
-    fn dgecon_(
-        norm: *const c_char,
-        n: *const c_int,
-        a: *const c_double,
-        lda: *const c_int,
-        anorm: *const c_double,
-        rcond: *mut c_double,
-        work: *mut c_double,
-        iwork: *mut c_int,
-        info: *mut c_int,
-        norm_len: usize,
-    );
     fn dgelsd_(
         m: *const c_int,
         n: *const c_int,
@@ -116,20 +89,6 @@ unsafe extern "C" {
         iwork: *mut c_int,
         info: *mut c_int,
     );
-}
-
-/// `auxlib::chol` for the upper factor: `DPOTRF('U')` on `a`, `n` by `n` and column-major, which
-/// it overwrites. True when `INFO` is 0, the only part of the result mixsqp reads.
-pub fn chol_upper_succeeds(n: usize, a: &mut [f64]) -> Result<bool, Error> {
-    let order = checked_square(n, a.len())?;
-    let uplo = b'U' as c_char;
-    let mut info: c_int = 0;
-    // SAFETY: `a` holds n * n values with leading dimension n. DPOTRF keeps no pointer.
-    unsafe { dpotrf_(&uplo, &order, a.as_mut_ptr(), &order, &mut info, 1) };
-    if info < 0 {
-        return Err(Error::info("dpotrf", info));
-    }
-    Ok(info == 0)
 }
 
 /// What a factored solve returned, as Armadillo reads it.

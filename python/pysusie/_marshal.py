@@ -52,20 +52,23 @@ _NAMES_DROPPED = frozenset(
 )
 
 _local = threading.local()
-_raw_sink: ContextVar[dict[str, Any] | None] = ContextVar("pysusie_raw_sink", default=None)
+_raw_sink: ContextVar[tuple[dict[str, Any], bool] | None] = ContextVar(
+    "pysusie_raw_sink", default=None
+)
 
 
 @contextmanager
-def _raw() -> Generator[dict[str, Any], None, None]:
+def _raw(*, trace: bool = True) -> Generator[dict[str, Any], None, None]:
     """Ask the fits in this context for what R holds and a ``SusieFit`` does not.
 
-    The dictionary receives ``ser_trace``, the state after every single-effect update,
+    The dictionary receives ``ser_trace``, the state after every single-effect update
+    (empty when ``trace=False``),
     ``seed_after``, the generator's state after the fit, ``r_fields``, the names and kinds of
     R's object in R's order, and for a fit to a list of panels ``single_panel_fits``, the
     ``r_fields`` of each panel's fit. ``susie_parity`` compares them with the oracle.
     """
     sink: dict[str, Any] = {}
-    token = _raw_sink.set(sink)
+    token = _raw_sink.set((sink, trace))
     try:
         yield sink
     finally:
@@ -87,8 +90,8 @@ def _real(name: str, values: Any, *, masked_fill: float = np.nan) -> np.ndarray:
     return array
 
 
-def _credible_set_values(values: Any) -> np.ndarray:
-    """Coverage and purity use the float conversion of each visible entry."""
+def _masked_f64(values: Any) -> np.ndarray:
+    """Convert visible entries to float64 and represent masked entries as NaN."""
     array = np.asarray(values)
     if np.ma.isMaskedArray(values) and np.ma.is_masked(values):
         if array.dtype.kind not in "fiub":
@@ -359,8 +362,9 @@ def _whole(name: str, value: Any, least: int) -> int:
     return integer
 
 
-def _control(seed: Any, n_threads: Any) -> tuple[int, int | None, bool]:
-    return _seed(seed), _threads(n_threads), _raw_sink.get() is not None
+def _control(seed: Any, n_threads: Any) -> tuple[int, int | None, bool | None]:
+    capture = _raw_sink.get()
+    return _seed(seed), _threads(n_threads), None if capture is None else capture[1]
 
 
 def _control_options(control: RssControl) -> dict[str, Any]:

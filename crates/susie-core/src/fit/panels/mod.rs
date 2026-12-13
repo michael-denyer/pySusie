@@ -37,7 +37,9 @@ use crate::data::messages::{Error, Message, stop, unsupported};
 use crate::data::params::{
     Convergence, Params, RFinite, RMismatch, ResidualMethod, RssOptions, Unmappable,
 };
-use crate::data::rss::{Panels, Prelude, centered, joint_estimation_hint};
+use crate::data::rss::{
+    NumericPanel, Panel, Panels, Prelude, Reference, centered, joint_estimation_hint,
+};
 use crate::data::{Class, Dimnames, Matrix, RssInput};
 use crate::post::purity::safe_cov2cor;
 use crate::rmath::mat::{Mat, MatRef};
@@ -202,7 +204,7 @@ fn weighted_reference<P: OracleProfile>(
     panels: &Panels<'_>,
     omega: &[f64],
     log: &mut Vec<Message>,
-) -> Panels<'static> {
+) -> NumericPanel<'static> {
     let keep: Vec<usize> = (0..omega.len()).filter(|&k| omega[k] > 0.0).collect();
     match panels {
         Panels::R(list) => {
@@ -225,17 +227,15 @@ fn weighted_reference<P: OracleProfile>(
                 .iter()
                 .find_map(|&k| list[k].dimnames.as_ref())
                 .map(Dimnames::transposed);
-            Panels::R(vec![
-                Matrix::new(p, p, r.into_vec(), dimnames).expect("p by p"),
-            ])
+            Panel::R(Matrix::new(p, p, r.into_vec(), dimnames).expect("p by p"))
         }
         Panels::X(list) => {
             let std: Vec<Mat> = keep.iter().map(|&k| standardized::<P>(&list[k])).collect();
             let weights: Vec<f64> = keep.iter().map(|&k| omega[k]).collect();
             let meta = form_x_meta(&std, &weights);
-            Panels::X(vec![
+            Panel::X(
                 Matrix::new(meta.nrow(), meta.ncol(), meta.into_vec(), None).expect("rows by p"),
-            ])
+            )
         }
     }
 }
@@ -252,10 +252,10 @@ struct Setup {
 /// single-panel fits, and the `ss_mixture` data they start.
 fn setup<P: OracleProfile>(
     prelude: &Prelude<'_>,
+    panels: &Panels<'_>,
     opts: &RssOptions,
     ctx: &mut FitContext<'_>,
 ) -> Result<Setup, Error> {
-    let panels = prelude.panels().expect("a list of panels").clone();
     let k = panels.matrices().len();
     let b_list = resolve_r_finite_panels(opts.r_finite.as_ref(), k, panels.x_rows())?;
     joint_estimation_hint(opts, ctx.log);
@@ -276,9 +276,10 @@ fn setup<P: OracleProfile>(
         return Err(stop("Sample size 'n' is required for multi-panel mode."));
     }
     // R checks each panel's type and then its shape, panel by panel.
+    let centered_panels;
     let panels = match panels {
         Panels::R(list) => {
-            for r in &list {
+            for r in list {
                 if !r.storage().is_numeric() {
                     return Err(stop("Each element of R list must be a numeric matrix."));
                 }
@@ -286,23 +287,22 @@ fn setup<P: OracleProfile>(
                     return Err(stop("Each element of R list must be square."));
                 }
             }
-            Panels::R(list)
+            panels
         }
         Panels::X(list) => {
             if list.iter().any(|x| !x.storage().is_numeric()) {
                 return Err(stop("Each element of X list must be a numeric matrix."));
             }
-            Panels::X(
-                list.into_iter()
+            centered_panels = Panels::X(
+                list.iter()
+                    .cloned()
                     .map(centered::<P>)
                     .collect::<Result<Vec<_>, Error>>()?,
-            )
+            );
+            &centered_panels
         }
     };
-    let z_user: Vec<f64> = prelude
-        .z_user
-        .as_ref()
-        .map_or_else(Vec::new, |z| z.value.data.to_vec());
+    let z_user: &[f64] = prelude.z_user.as_ref().map_or(&[], |z| &z.value.data);
     if opts.common.convergence_method == Convergence::Elbo {
         ctx.log.push(Message::hint(
             "Switching to PIP-based convergence: multi-panel mixture weight updates change \
@@ -310,17 +310,16 @@ fn setup<P: OracleProfile>(
         ));
     }
 
-    let (fits, best) = single_panel_fits::<P>(prelude, &panels, b_list.as_deref(), opts, ctx)?;
+    let (fits, best) = single_panel_fits::<P>(prelude, panels, b_list.as_deref(), opts, ctx)?;
     // An empty list reaches ss_mixture_constructor's stop on no panels.
     if best.is_none() && !fits.is_empty() {
         return Err(unsupported(
             "a list of panels whose single-panel fits all end with a NaN ELBO",
         ));
     }
-    let (data, params) =
-        ss_mixture_constructor::<P>(prelude, &panels, b_list, best, opts, ctx.log)?;
+    let (data, params) = ss_mixture_constructor::<P>(prelude, panels, b_list, best, opts, ctx.log)?;
     // susieR fails by accident on these only after its own stops in the constructor.
-    refuse(opts, &panels, &z_user)?;
+    refuse(opts, panels, z_user)?;
     Ok(Setup { data, params, fits })
 }
 
@@ -345,13 +344,13 @@ pub fn susie_rss_panel_stage1<P: OracleProfile>(
     opts: &RssOptions,
     ctx: &mut FitContext<'_>,
 ) -> Result<SusieFit, Error> {
-    let prelude = crate::data::rss::prelude::<P>(input, opts, ctx.log)?;
-    if prelude.panels().is_none() {
+    let (prelude, reference) = crate::data::rss::prelude::<P>(input, opts, ctx.log)?;
+    let Reference::List(panels) = reference else {
         return Err(Error::Invalid(
             "the joint fit needs R or X as a list of panels".to_string(),
         ));
-    }
-    let setup = setup::<P>(&prelude, opts, ctx)?;
+    };
+    let setup = setup::<P>(&prelude, &panels, opts, ctx)?;
     joint_fit::<P>(&setup.data, &setup.params, ctx)
 }
 
@@ -359,11 +358,12 @@ pub fn susie_rss_panel_stage1<P: OracleProfile>(
 /// `summary_stats_constructor`.
 pub(crate) fn susie_rss_panels<P: OracleProfile>(
     prelude: Prelude<'_>,
+    caller: &Panels<'_>,
     opts: &RssOptions,
     ctx: &mut FitContext<'_>,
 ) -> Result<SusieFit, Error> {
-    let k = prelude.panels().expect("a list of panels").matrices().len();
-    let Setup { data, params, fits } = setup::<P>(&prelude, opts, ctx)?;
+    let k = caller.matrices().len();
+    let Setup { data, params, fits } = setup::<P>(&prelude, caller, opts, ctx)?;
     if k == 1 {
         let mut fit = joint_fit::<P>(&data, &params, ctx)?;
         fit.panels = Some(PanelFit {
@@ -399,10 +399,9 @@ pub(crate) fn susie_rss_panels<P: OracleProfile>(
     let omega: Vec<f64> = omega.iter().map(|w| w / total).collect();
 
     // Stage 2: a single-panel fit on the weighted reference, from the caller's arguments.
-    let caller = prelude.panels().expect("a list of panels");
     let (r, x) = match weighted_reference::<P>(caller, &omega, ctx.log) {
-        Panels::R(list) => (list.into_iter().next(), None),
-        Panels::X(list) => (None, list.into_iter().next()),
+        Panel::R(r) => (Some(r), None),
+        Panel::X(x) => (None, Some(x)),
     };
     if verbose {
         let weights: Vec<String> = (0..k)
@@ -434,8 +433,8 @@ pub(crate) fn susie_rss_panels<P: OracleProfile>(
         }
     };
     let input = RssInput {
-        z: prelude.z_user.clone(),
-        n: prelude.n.clone(),
+        z: prelude.z_user,
+        n: prelude.n,
         r: r.map(Into::into),
         x,
         ..RssInput::default()
@@ -578,9 +577,13 @@ mod tests {
             trace: None,
             passes: None,
         };
-        let prelude = crate::data::rss::prelude::<P>(input, &opts, ctx.log).expect("the prelude");
+        let (prelude, reference) =
+            crate::data::rss::prelude::<P>(input, &opts, ctx.log).expect("the prelude");
+        let Reference::List(panels) = reference else {
+            panic!("expected a panel list")
+        };
         let Setup { data, params, .. } =
-            setup::<P>(&prelude, &opts, &mut ctx).expect("the ss_mixture data");
+            setup::<P>(&prelude, &panels, &opts, &mut ctx).expect("the ss_mixture data");
         let methods = data.methods::<P>();
         let reference = methods
             .mismatch_ref()

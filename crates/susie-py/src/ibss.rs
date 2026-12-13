@@ -1,6 +1,7 @@
 //! Owned prepared inputs and IBSS working state for the low-level Python API.
 
-use std::sync::Arc;
+use std::borrow::Cow;
+use std::sync::{Arc, OnceLock};
 
 use numpy::PyReadonlyArray2;
 use pyo3::exceptions::PyValueError;
@@ -41,6 +42,39 @@ impl PreparedHandle {
 pub struct IbssModel {
     prepared: Arc<PreparedFit>,
     state: IbssState,
+    /// Set when `replace` changed alpha or mu, which leaves `state.model.fitted` stale. A prior
+    /// hook's replacement never reads the fitted values, so they are computed on first use.
+    refitted: Option<OnceLock<Vec<f64>>>,
+}
+
+impl IbssModel {
+    fn new(prepared: Arc<PreparedFit>, state: IbssState) -> Self {
+        Self {
+            prepared,
+            state,
+            refitted: None,
+        }
+    }
+
+    fn fitted_values(&self) -> &[f64] {
+        match &self.refitted {
+            #[cfg(oracle_profile)]
+            Some(cell) => cell.get_or_init(|| {
+                self.prepared
+                    .fitted::<susie_core::rmath::profile::Host>(&self.state.model)
+            }),
+            _ => &self.state.model.fitted,
+        }
+    }
+
+    fn current_state(&self) -> Cow<'_, IbssState> {
+        if self.refitted.is_none() {
+            return Cow::Borrowed(&self.state);
+        }
+        let mut state = self.state.clone();
+        state.model.fitted = self.fitted_values().to_vec();
+        Cow::Owned(state)
+    }
 }
 
 #[pymethods]
@@ -79,7 +113,7 @@ impl IbssModel {
 
     #[getter]
     fn fitted<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, numpy::PyArray1<f64>>> {
-        output::array(py, self.state.model.fitted.clone())
+        output::array(py, self.fitted_values().to_vec())
     }
 
     #[getter]
@@ -101,8 +135,8 @@ impl IbssModel {
     ) -> PyResult<Self> {
         let mut state = self.state.clone();
         let model = &mut state.model;
-        replace_matrix(&mut model.alpha, alpha, "alpha")?;
-        replace_matrix(&mut model.mu, mu, "mu")?;
+        let alpha_changed = replace_matrix(&mut model.alpha, alpha, "alpha")?;
+        let mu_changed = replace_matrix(&mut model.mu, mu, "mu")?;
         replace_matrix(&mut model.mu2, mu2, "mu2")?;
         replace_vector(&mut model.v, V, "V")?;
         replace_vector(&mut model.kl, KL, "KL")?;
@@ -112,9 +146,15 @@ impl IbssModel {
             }
             model.pi.data = pi.into();
         }
+        let refitted = if alpha_changed || mu_changed {
+            Some(OnceLock::new())
+        } else {
+            self.refitted.clone()
+        };
         Ok(Self {
             prepared: Arc::clone(&self.prepared),
             state,
+            refitted,
         })
     }
 }
@@ -123,7 +163,8 @@ fn replace_matrix(
     current: &mut Mat,
     replacement: Option<PyReadonlyArray2<'_, f64>>,
     name: &str,
-) -> PyResult<()> {
+) -> PyResult<bool> {
+    let mut changed = false;
     if let Some(replacement) = replacement {
         let matrix = replacement.as_array();
         if matrix.dim() != (current.nrow(), current.ncol()) {
@@ -132,10 +173,11 @@ fn replace_matrix(
             )));
         }
         for (output, input) in current.data_mut().iter_mut().zip(matrix.t().iter()) {
+            changed |= output.to_bits() != input.to_bits();
             *output = *input;
         }
     }
-    Ok(())
+    Ok(changed)
 }
 
 fn replace_vector(
@@ -251,7 +293,7 @@ pub fn ibss_initialize<'py>(
                 Some(n) => with_thread_budget(n, initialize),
                 None => initialize(),
             }?;
-            Ok(IbssModel { prepared, state })
+            Ok(IbssModel::new(prepared, state))
         },
         |d, state| d.set_item("model", state),
     )
@@ -264,10 +306,9 @@ pub fn get_objective<'py>(
     model: &IbssModel,
 ) -> PyResult<Bound<'py, PyDict>> {
     let prepared = matching(prepared, model)?;
-    let state = &model.state;
     outcome(
         py,
-        move |log| with_host!(P => prepared.objective::<P>(state, log)),
+        move |log| with_host!(P => prepared.objective::<P>(&model.current_state(), log)),
         |d, result| d.set_item("objective", result),
     )
 }
@@ -281,11 +322,10 @@ pub fn ibss_finalize<'py>(
     control: Control,
 ) -> PyResult<Bound<'py, PyDict>> {
     let prepared = matching(prepared, model)?;
-    let state = model.state.clone();
     execute(
         py,
         &control,
-        move |ctx, _| with_host!(P => prepared.finalize::<P>(state, niter, ctx)),
+        move |ctx, _| with_host!(P => prepared.finalize::<P>(model.current_state().into_owned(), niter, ctx)),
     )
 }
 
@@ -343,10 +383,10 @@ impl PriorHooks for PythonHooks<'_> {
         let reply = Python::attach(|py| {
             let original = Bound::new(
                 py,
-                IbssModel {
-                    prepared: Arc::clone(&self.prepared),
-                    state: IbssState::from_hook_model(call.model.clone()),
-                },
+                IbssModel::new(
+                    Arc::clone(&self.prepared),
+                    IbssState::from_hook_model(call.model.clone()),
+                ),
             )?;
             let stats = SerStatistics(call.stats.clone());
             let result = callback

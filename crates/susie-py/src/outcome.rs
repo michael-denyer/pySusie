@@ -44,6 +44,10 @@ type SusiexTupleArg = (Vec<usize>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<bool>);
 
 #[pymethods]
 impl OutcomeHandle {
+    pub fn configuration<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        configuration_dict(py, Arc::clone(&self.inner))
+    }
+
     pub fn __copy__(&self) -> OutcomeHandle {
         OutcomeHandle {
             inner: Arc::clone(&self.inner),
@@ -314,7 +318,7 @@ pub fn outcome_configuration<'py>(
         },
         |d, result: Option<OutcomeConfiguration>| match result {
             None => d.set_item("value", py.None()),
-            Some(x) => d.set_item("value", configuration_dict(py, x)?),
+            Some(x) => d.set_item("value", configuration_dict(py, Arc::new(x))?),
         },
     )
 }
@@ -351,8 +355,9 @@ fn coloc_dict<'py>(py: Python<'py>, rows: &[Option<&ColocRow>]) -> PyResult<Boun
 
 fn configuration_dict<'py>(
     py: Python<'py>,
-    x: OutcomeConfiguration,
+    inner: Arc<OutcomeConfiguration>,
 ) -> PyResult<Bound<'py, PyDict>> {
+    let x = &*inner;
     let d = pydict!(py, {
         "trait_names" => x.trait_names.clone(),
         "method" => x.method.r_str(),
@@ -372,7 +377,7 @@ fn configuration_dict<'py>(
             coloc_dict(py, &rows.iter().map(Some).collect::<Vec<_>>())?,
         )?,
     }
-    d.set_item("handle", Py::new(py, OutcomeHandle { inner: Arc::new(x) })?)?;
+    d.set_item("handle", Py::new(py, OutcomeHandle { inner })?)?;
     Ok(d)
 }
 

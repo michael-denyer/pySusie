@@ -13,7 +13,7 @@ from pathlib import Path
 DIST_PREFIX = "pysusie_v2-"
 WHEEL_SUFFIX = "-cp310-abi3-manylinux_2_28_x86_64.whl"
 SDIST_SUFFIX = ".tar.gz"
-TYPING_FILES = ("pysusie/py.typed", "pysusie/_core.pyi")
+TYPING_FILES = ("pysusie/py.typed", "pysusie/_core.pyi", "pysusie/_fit_options.pyi")
 LICENSE_FILES = (
     "LICENSE",
     "NOTICE",

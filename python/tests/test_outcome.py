@@ -187,7 +187,12 @@ def test_coloc_partial_nan_subset_matches_r(signal_only):
 @needs_fits
 def test_outcome_configuration_survives_copy_and_pickle(locus):
     import copy
+    import dataclasses
     import pickle
+
+    def copies(value):
+        # Protocol 4, unlike 5, rebuilds NumPy arrays as writable.
+        return [value, copy.deepcopy(value), pickle.loads(pickle.dumps(value, protocol=4))]
 
     fit1 = pysusie.susie(locus.X, locus.y, L=3, seed=1)
     fit2 = pysusie.susie(locus.X, locus.y, L=3, seed=2)
@@ -198,9 +203,37 @@ def test_outcome_configuration_survives_copy_and_pickle(locus):
         for roundtripped in (
             copy.copy(out),
             copy.deepcopy(out),
-            pickle.loads(pickle.dumps(out)),
+            pickle.loads(pickle.dumps(out, protocol=4)),
+            pickle.loads(pickle.dumps(out, protocol=5)),
         ):
+            full = roundtripped.summary(signal_only=False)
+            if method == "susiex":
+                mappings = copies(roundtripped.susiex)
+                for mapping in mappings:
+                    assert list(mapping) == list(roundtripped.susiex)
+                    with pytest.raises(TypeError):
+                        mapping["config_1"] = mapping["config_1"]
+                as_dict = dataclasses.asdict(roundtripped)["susiex"]["config_1"]
+                config = roundtripped.susiex["config_1"]
+                np.testing.assert_array_equal(as_dict["config_prob"], config.config_prob)
+                names = ("configs", "config_prob", "logBF_trait", "marginal_prob", "active")
+                arrays = [getattr(m["config_1"], name) for m in mappings for name in names]
+                arrays += [a for s in copies(full.susiex) for a in (s.top_prob, *s.probs.values())]
+            else:
+                tables = copies(roundtripped.coloc_pairwise)
+                arrays = [getattr(t, name) for t in tables for name in ("pp", "l1", "l2")]
+                arrays += [a for s in copies(full.coloc_pairwise) for a in (s.top_pp, s.table.pp)]
+            for array in arrays:
+                assert not array.flags.writeable
+                with pytest.raises(ValueError):
+                    array.flat[0] = 0
             got = roundtripped.summary()
+            if roundtripped.susiex:
+                summary = full.susiex
+                for i, restored in enumerate(roundtripped.susiex.values()):
+                    best = restored.config_prob.argmax()
+                    assert summary.top_pattern[i] == "".join(map(str, restored.configs[best]))
+                    assert summary.top_prob[i] == restored.config_prob[best]
             assert str(got) == str(expected)
             assert got.susiex_n_total == expected.susiex_n_total
             assert got.coloc_n_total == expected.coloc_n_total
@@ -209,6 +242,8 @@ def test_outcome_configuration_survives_copy_and_pickle(locus):
 @needs_fits
 @pytest.mark.parametrize("method", ["susiex", "coloc_pairwise"])
 def test_outcome_loads_the_old_raw_state(method):
+    import copyreg
+    import io
     import pickle
 
     from pysusie._outcome import _configuration
@@ -216,9 +251,17 @@ def test_outcome_loads_the_old_raw_state(method):
     _, fit1, fit2 = _two_traits()
     raw = _core.outcome_configuration([("a", fit1), ("b", fit2)], {"method": method})["value"]
     outcome = _configuration(raw)
-    legacy = object.__new__(type(outcome))
-    legacy.__dict__.update({key: value for key, value in vars(outcome).items() if key != "_handle"})
-    legacy.__dict__["_raw"] = {key: value for key, value in raw.items() if key != "handle"}
-    restored = pickle.loads(pickle.dumps(legacy))
+    legacy = {"_raw": {key: value for key, value in raw.items() if key != "handle"}}
+
+    class LegacyPickler(pickle.Pickler):
+        # Writes the configuration with the state of releases that kept no handle.
+        def reducer_override(self, obj):
+            if obj is outcome:
+                return copyreg.__newobj__, (type(outcome),), legacy
+            return NotImplemented
+
+    buffer = io.BytesIO()
+    LegacyPickler(buffer).dump(outcome)
+    restored = pickle.loads(buffer.getvalue())
     assert str(restored.summary(signal_only=False)) == str(outcome.summary(signal_only=False))
     assert "_raw" not in vars(restored)

@@ -841,3 +841,40 @@ def test_old_fit_and_computed_ld_pickles_resolve_types(locus, monkeypatch):
     np.testing.assert_array_equal(loaded_fit.alpha, fit.alpha)
     assert loaded_panel.computed
     np.testing.assert_array_equal(loaded_panel.eigen.values, eigen.values)
+
+
+@needs_fits
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_masked_fit_fields_ignore_hidden_storage(dtype):
+    fit = sr.susie_rss([4.0, 2.0, 0.5], np.eye(3), n=100, L=1, seed=3)
+    expected_pip = sr.susie_get_pip(replace(fit, V=[np.nan]))
+    expected_coef = sr.coef(replace(fit, X_column_scale_factors=[np.nan, 1, 1]))
+    for hidden in (0, 1, 2):
+        masked = np.ma.array([hidden], dtype=dtype, mask=True)
+        np.testing.assert_array_equal(sr.susie_get_pip(replace(fit, V=masked)), expected_pip)
+        scale = np.ma.array([hidden, 5, 1, 5, 1], dtype=dtype, mask=[1, 0, 0, 0, 0])[::2]
+        np.testing.assert_array_equal(
+            sr.coef(replace(fit, X_column_scale_factors=scale)), expected_coef
+        )
+
+
+@pytest.mark.parametrize(
+    ("fit", "options"),
+    [
+        (sr.susie_rss, {"R_mismatch": "eb"}),
+        (sr.susie_rss_lambda, {"lambda_": 0.1}),
+    ],
+)
+@needs_fits
+def test_ld_order_checks_and_maf_do_not_warm_cache(fit, options):
+    ids = ["a", "b", "c", "d"]
+    ld = sr.LD(sr.Named(np.eye(4), rownames=ids, colnames=ids))
+    z = sr.Named([2, 1, -0.5, 3], names=ids)
+    args = dict(n=100, L=1, seed=1, init_only=True, check_variant_order=True, **options)
+    with pytest.raises(ValueError, match="Different variant order at index 0"):
+        fit(replace(z, names=ids[::-1]), ld, **args)
+    assert not ld.computed
+    fit(z, ld, maf=[0.1, 0.2, 0.3, 0.4], maf_thresh=0.15, **args)
+    assert not ld.computed
+    fit(z, ld, **args)
+    assert ld.computed

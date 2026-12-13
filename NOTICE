@@ -80,8 +80,8 @@ DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
 OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 crates/susie-core/src/mrash/arma.rs, crates/susie-core/src/mrash/rng.rs,
-crates/susie-core/src/rmath/rfast.rs, crates/susie-core/src/diag/mixsqp.rs and
-crates/susie-lapack/src/armadillo.rs follow parts of Armadillo 14.2.2 and 15.2.3
+crates/susie-core/src/rmath/rfast.rs, crates/susie-core/src/diag/mixsqp.rs,
+crates/susie-core/src/diag/mixsqp/solve.rs and crates/susie-lapack/src/armadillo.rs follow parts of Armadillo 14.2.2 and 15.2.3
 (https://arma.sourceforge.net), which is distributed under the Apache License, Version 2.0, in
 licenses/Apache-2.0.txt. Each file names the Armadillo headers it derives from. The headers carry
 this notice:

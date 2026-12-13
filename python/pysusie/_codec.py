@@ -57,6 +57,11 @@ def decode_fit(raw: dict[str, Any]) -> SusieFit:
     if panels is not None:
         single = tuple(None if f is None else decode_fit(f) for f in panels["single_panel_fits"])
 
+    trace = raw["trace"]
+    if trace is not None and raw["null_index"] is not None:
+        # R counts predictors in p but its sparse alpha rows also include the null column.
+        trace = {**trace, "meta": {**trace["meta"], "null_index": raw["null_index"]}}
+
     pi = vectors["pi"]
     pip = vectors["pip"]
     assert pi is not None
@@ -85,7 +90,7 @@ def decode_fit(raw: dict[str, Any]) -> SusieFit:
         sets=raw["sets"],
         pip=pip,
         z=vectors["z"],
-        trace=raw["trace"],
+        trace=trace,
         variable_names=None if variable_names is None else tuple(variable_names),
         names=names,
         mismatch=_mismatch_fields(raw["mismatch"]),

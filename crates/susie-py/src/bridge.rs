@@ -66,6 +66,13 @@ pub(crate) struct Run {
     pub capture_raw: bool,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Capture {
+    Off,
+    Layout,
+    Trace,
+}
+
 /// What the Python-facing fits share beyond their data: the seed of R's random stream, the
 /// thread budget and whether to record parity metadata (`ser_trace`, `r_fields`, `seed_after`).
 /// Extracted from the `(seed, n_threads, ser_trace)` 3-tuple produced by Python's `_control()`.
@@ -73,18 +80,22 @@ pub(crate) struct Run {
 pub(crate) struct Control {
     pub seed: i32,
     pub n_threads: Option<usize>,
-    pub ser_trace: bool,
+    pub capture: Capture,
 }
 
 impl<'a, 'py> FromPyObject<'a, 'py> for Control {
     type Error = PyErr;
 
     fn extract(ob: pyo3::Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
-        let (seed, n_threads, ser_trace): (i32, Option<usize>, bool) = ob.extract()?;
+        let (seed, n_threads, ser_trace): (i32, Option<usize>, Option<bool>) = ob.extract()?;
         Ok(Control {
             seed,
             n_threads,
-            ser_trace,
+            capture: match ser_trace {
+                None => Capture::Off,
+                Some(false) => Capture::Layout,
+                Some(true) => Capture::Trace,
+            },
         })
     }
 }
@@ -120,8 +131,9 @@ where
     let Control {
         seed,
         n_threads,
-        ser_trace,
+        capture,
     } = *control;
+    let capture_raw = capture != Capture::Off;
     let outcome = py.detach(move || {
         let mut messages = Vec::new();
         let mut trace = Vec::new();
@@ -131,14 +143,14 @@ where
             let mut ctx = FitContext {
                 rng: &mut rng,
                 log: &mut messages,
-                trace: ser_trace.then_some(&mut trace),
+                trace: (capture == Capture::Trace).then_some(&mut trace),
                 passes: None,
             };
             let result = match n_threads {
                 Some(n) => with_thread_budget(n, || job(&mut ctx, &mut handled)),
                 None => job(&mut ctx, &mut handled),
             };
-            let seed_after = if ser_trace { rng.state() } else { Vec::new() };
+            let seed_after = if capture_raw { rng.state() } else { Vec::new() };
             (result, seed_after)
         }));
         caught
@@ -148,7 +160,7 @@ where
                 trace,
                 handled,
                 seed_after,
-                capture_raw: ser_trace,
+                capture_raw,
             })
             .map_err(|payload| panic_text(payload.as_ref()))
     });

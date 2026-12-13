@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 
 import susie_parity as parity
+from susie_parity.inventory import checked_cases, publish
 
 SLICES = ("eigen-gate", "rss-lambda", "diagnostics", "mismatch")
 FIELDS = (
@@ -65,8 +66,9 @@ def flippable(node: dict | None) -> bool:
 
 def run_slice(slice_dir: Path) -> dict:
     summary = {"slice": slice_dir.name, "cases": 0, "caught": 0, "skipped": [], "bad": []}
-    for manifest_path in sorted(slice_dir.glob("*/manifest.json")):
-        case_dir = manifest_path.parent
+    summary["inventory"], cases = checked_cases(slice_dir)
+    for case_dir in cases:
+        manifest_path = case_dir / "manifest.json"
         summary["cases"] += 1
         field = field_of(json.loads(manifest_path.read_text())["output"])
         if field is None:
@@ -99,7 +101,7 @@ def main(corpus: str, report: str, *slices: str, allow_empty_slices: bool = Fals
     # A failed rerun must not leave an earlier verdict available to its caller.
     Path(report).unlink(missing_ok=True)
     summaries = [run_slice(Path(corpus) / s) for s in (slices or SLICES)]
-    Path(report).write_text(json.dumps({"slices": summaries}, indent=2) + "\n")
+    publish(Path(report), {"slices": summaries})
     ok = True
     for s in summaries:
         print(
