@@ -332,3 +332,66 @@ def test_parity_passes_a_case_control_as_a_list(monkeypatch, tmp_path):
             np.ones(3), np.eye(3), n=50, estimate_residual_method="bogus", control=control
         )
     assert error.value.r_stop
+
+
+@needs_fits
+def test_raw_metadata_without_update_trace():
+    with _fit._raw() as full:
+        with _fit._raw(trace=False) as metadata:
+            a = pysusie.susie_rss([4, 2, 0.5], np.eye(3), n=100, L=1, seed=3, track_fit=True)
+        b = pysusie.susie_rss([4, 2, 0.5], np.eye(3), n=100, L=1, seed=3, track_fit=True)
+    assert full["ser_trace"] and not metadata["ser_trace"]
+    assert full["r_fields"] == metadata["r_fields"]
+    np.testing.assert_array_equal(full["seed_after"], metadata["seed_after"])
+    assert a.trace is not None and b.trace is not None
+    np.testing.assert_array_equal(a.alpha, b.alpha)
+
+
+@needs_fits
+def test_indexed_slice_rejects_loss_and_stale_reports(tmp_path):
+    directory = tmp_path / "seed-test"
+    report = tmp_path / "result.json"
+    names = ["s-error-n-1", "s-rd-eigen-attr-is-used"]
+    for name in names:
+        shutil.copytree(FIXTURES / "m2b/diagnostics" / name, directory / name)
+    index = directory / "cases.json"
+    index.write_text(json.dumps({"cases": [{"id": name} for name in names]}))
+    args = ["--corpus", str(directory), "--report", str(report)]
+    with pytest.raises(ValueError, match="expected 3"):
+        parity.main([*args, "--expected-count", "3"])
+    with pytest.raises(ValueError, match="unexpected cases"):
+        index.write_text(json.dumps({"cases": [{"id": names[0]}]}))
+        parity.main(args)
+    index.write_text(json.dumps({"cases": [{"id": names[0]}] * 2}))
+    with pytest.raises(ValueError, match="duplicate"):
+        parity.main(args)
+    index.write_text(json.dumps({"cases": [{"id": name} for name in names]}))
+    assert parity.main(args) == 0
+    [summary] = json.loads(report.read_text())["slices"]
+    assert summary["matched_stops"] == summary["matched_values"] == 1
+    manifest = directory / names[1] / "manifest.json"
+    manifest.unlink()
+    with pytest.raises(ValueError, match="missing cases"):
+        parity.main(args)
+    assert not report.exists()
+    manifest.write_text(json.dumps({"case_id": "wrong"}))
+    with pytest.raises(ValueError, match="manifest case_id"):
+        parity.main(args)
+    report.write_text("old")
+    manifest.write_text("{")
+    with pytest.raises(json.JSONDecodeError):
+        parity.main(args)
+    assert not report.exists()
+
+
+def test_frozen_slice_checks_lock_inventory(tmp_path):
+    locks = tmp_path / "corpus-lock"
+    locks.mkdir()
+    directory = tmp_path / "corpus" / "test"
+    (directory / "kept").mkdir(parents=True)
+    (directory / "kept/manifest.json").write_text(json.dumps({"case_id": "kept"}))
+    (locks / "test.lock").write_text(
+        "hash  test/kept/manifest.json\nhash  test/lost/manifest.json\n"
+    )
+    with pytest.raises(ValueError, match="missing cases.*lost"):
+        parity.run_slice(directory)

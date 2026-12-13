@@ -122,10 +122,11 @@ for step in "$@"; do
         args=()
         # inf-gaps, sparse-gaps, panels-gaps and ash-gaps record what the package refuses; Rust
         # tests check the refusals.
-        for s in /lanes-py/corpus/*/; do
-          case "$(basename "$s")" in inf-gaps|sparse-gaps|panels-gaps|ash-gaps) continue ;; esac
-          args+=(--corpus "$s")
-        done
+        while read -r kind s _; do
+          [ "$kind" = slice ] || continue
+          case "$s" in inf-gaps|sparse-gaps|panels-gaps|ash-gaps) continue ;; esac
+          args+=(--corpus "/lanes-py/corpus/$s")
+        done < /src/oracle/corpus.lock
         "$1" -m susie_parity "${args[@]}" --report /lanes-py/report/regress.json
       ' -- "$python" || status=1
       fetch regress.json || status=1
@@ -137,9 +138,10 @@ for step in "$@"; do
       # shellcheck disable=SC2016  # $s and $1 expand inside the container bash.
       in_container bash -c '
         args=()
+        if [ -n "$2" ]; then args+=(--expected-count "$2"); fi
         for s in /lanes-py/corpus/*/; do args+=(--corpus "$s"); done
         "$1" -m susie_parity "${args[@]}" --report /lanes-py/report/fuzz.json
-      ' -- "$python" || status=1
+      ' -- "$python" "${COUNT:-}" || status=1
       fetch fuzz.json || status=1
       in_container "$python" -I -c '
 import json, sys

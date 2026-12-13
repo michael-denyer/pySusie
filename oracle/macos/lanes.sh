@@ -40,10 +40,16 @@ compared() {
 }
 
 slices=()
-for d in "$corpus"/*/; do
-  name=$(basename "$d")
-  compared "$name" && slices+=("$name")
-done
+if [ -f "$corpus/../corpus.lock" ]; then
+  while read -r kind name _; do
+    if [ "$kind" = slice ] && compared "$name"; then slices+=("$name"); fi
+  done < "$corpus/../corpus.lock"
+else
+  for d in "$corpus"/*/; do
+    name=$(basename "$d")
+    compared "$name" && slices+=("$name")
+  done
+fi
 
 # Each target must execute its own named corpus test. Cargo accepts a filter matching zero.
 cargo_test() {
@@ -101,6 +107,7 @@ for step in "$@"; do
         > "$report/$step.log" 2>&1 || status=1
       ;;
     python)
+      rm -f "$report/python.json" || exit 1
       args=()
       for s in "${slices[@]}"; do args+=(--corpus "$corpus/$s"); done
       (cd /tmp && "$venv/bin/python" -m susie_parity "${args[@]}" --report "$report/python.json") \
@@ -109,8 +116,8 @@ for step in "$@"; do
     vignette)
       (
         rm -rf "$report/vignette-corpus" "$report/vignette-finemapping.json" \
-          "$report/vignette-rss.json" "$report/sparse-suff-stat.json"
-        SUSIE_ORACLE_OUT="$report/vignette-corpus" "$root/oracle/macos/run.sh" oracle/python/gen.R
+          "$report/vignette-rss.json" "$report/sparse-suff-stat.json" || exit 1
+        SUSIE_ORACLE_OUT="$report/vignette-corpus" "$root/oracle/macos/run.sh" oracle/python/gen.R || exit 1
         rc=0
         for v in vignette-finemapping vignette-rss sparse-suff-stat; do
           (cd /tmp && "$venv/bin/python" -m susie_parity \
@@ -123,11 +130,13 @@ for step in "$@"; do
       ;;
     layouts | loci)
       (
-        sim=$report/sim5000
-        if [ ! -f "$sim/R.f64" ]; then
-          (cd "$root" && "$root/oracle/macos/rref.sh" -f oracle/sumstats/perf.R --args sim5000 "$sim")
+        rm -f "$report/$step.json" || exit 1
+        sim=$report/sim5000-ready
+        if [ ! -d "$sim" ]; then
+          stage=$(mktemp -d "$report/sim5000.XXXXXX") || exit 1
+          (cd "$root" && "$root/oracle/macos/rref.sh" -f oracle/sumstats/perf.R --args sim5000 "$stage") || exit 1
+          mv "$stage" "$sim" || exit 1
         fi
-        rm -f "$report/$step.json"
         (cd /tmp && "$venv/bin/python" "$root/oracle/python/$step.py" --perf-dir "$sim" \
           "$corpus" "$report")
       ) > "$report/$step.log" 2>&1 || status=1

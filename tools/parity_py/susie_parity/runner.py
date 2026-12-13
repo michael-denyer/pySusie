@@ -41,6 +41,7 @@ from .golden import (
     _slot_prior_node,
     _Writer,
 )
+from .inventory import checked_cases, publish
 from .outcome import OUTCOME_FUNCTIONS, outcome_output_node
 
 _ENTRIES: dict[str, Callable[..., SusieFit]] = {
@@ -218,7 +219,12 @@ def run_case(
         actual_dir = Path(scratch)
         w = _Writer(actual_dir)
         trace: list[dict[str, Any]] = []
-        with record() as messages, _raw() as raw, warnings.catch_warnings():
+        stopped = False
+        with (
+            record() as messages,
+            _raw(trace=bool(manifest["trace"])) as raw,
+            warnings.catch_warnings(),
+        ):
             warnings.simplefilter("ignore", SusieWarning)
             ctx = CaseContext(w, function, manifest, case_dir, raw, transform)
             try:
@@ -230,6 +236,7 @@ def run_case(
             except ValueError as error:
                 if not getattr(error, "r_stop", False):
                     return {"case_id": manifest["case_id"], "passed": False, "refused": str(error)}
+                stopped = True
                 output = _error_node(w, str(error))
         if flip_bit is not None:
             _flip_bit(output, flip_bit, actual_dir)
@@ -241,7 +248,7 @@ def run_case(
             "trace": trace,
         }
         (actual_dir / "manifest.json").write_text(json.dumps(actual))
-        return _compare(case_dir, actual_dir, ignore_message_prefixes)
+        return {**_compare(case_dir, actual_dir, ignore_message_prefixes), "stopped": stopped}
 
 
 def _compare(
@@ -289,15 +296,17 @@ def run_slice(
     *,
     flip_bit: str | None = None,
     ignore_message_prefixes: Sequence[str] = (),
+    expected_count: int | None = None,
 ) -> dict[str, Any]:
     """Run every case of one slice directory and summarize the results."""
-    case_dirs = sorted(p.parent for p in slice_dir.glob("*/manifest.json"))
-    if not case_dirs:
-        raise FileNotFoundError(f"{slice_dir} holds no cases")
+    inventory, case_dirs = checked_cases(slice_dir, expected_count)
     summary: dict[str, Any] = {
         "slice": slice_dir.name,
         "cases": len(case_dirs),
+        "inventory": inventory,
         "matched": 0,
+        "matched_stops": 0,
+        "matched_values": 0,
         "failed": [],
         "refused": [],
         "not_exposed": [],
@@ -314,6 +323,7 @@ def run_slice(
         summary["trace_records_compared"] += report.get("trace_records", 0)
         if report["passed"]:
             summary["matched"] += 1
+            summary["matched_stops" if report["stopped"] else "matched_values"] += 1
         else:
             summary["refused" if "refused" in report else "failed"].append(_describe(report))
     return summary
@@ -339,12 +349,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=[],
         help="drop messages that start with this text from both sides; repeatable",
     )
+    parser.add_argument("--expected-count", type=int, help="required case count per fuzz seed")
     options = parser.parse_args(argv)
+    if options.report is not None:
+        options.report.unlink(missing_ok=True)
     summaries = []
     for slice_dir in options.corpus:
         summary = run_slice(
             slice_dir,
             flip_bit=options.flip_bit,
+            expected_count=options.expected_count,
             ignore_message_prefixes=options.ignore_message_prefix,
         )
         summaries.append(summary)
@@ -362,6 +376,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             "flip_bit": options.flip_bit,
             "slices": summaries,
         }
-        options.report.write_text(json.dumps(report, indent=2) + "\n")
+        publish(options.report, report)
     clean = all(not s["failed"] and not s["refused"] for s in summaries)
     return 0 if clean else 1
