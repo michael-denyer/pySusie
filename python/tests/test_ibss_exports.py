@@ -1,12 +1,30 @@
 """Low-level IBSS entry points and user-supplied fit callbacks."""
 
 import platform
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pytest
-from conftest import needs_fits
+from conftest import REPO, needs_fits
 
 import pysusie as sr
+
+PRIOR_HOOKS = REPO / "oracle" / "probes" / "results" / "prior-hooks.txt"
+
+
+def oracle_values(label):
+    """One line of oracle/probes/results/prior-hooks.txt, from this host's oracle run."""
+    host = {("Darwin", "arm64"): "aarch64-apple-darwin", ("Linux", "x86_64"): "x86_64-pc-linux"}[
+        (platform.system(), platform.machine())
+    ]
+    ours = False
+    for line in PRIOR_HOOKS.read_text().splitlines():
+        name, *values = line.split()
+        if values[:1] == ["susieR"]:
+            ours = name.startswith(host)
+        elif ours and name == label:
+            return [float.fromhex(value) for value in values]
+    raise KeyError(label)
 
 
 @pytest.fixture
@@ -138,38 +156,10 @@ def test_live_prior_hooks_match_pinned_r_registration(ibss_case):
         ("pre", 1, 1.5),
         ("post", 1, 0.5),
     ]
-    # susieR 4134b03, R 4.5.2 and reference BLAS on macOS arm64, with both individual
-    # S3 methods registered. Each host uses its own R-compatible elementary functions.
-    expected = {
-        "alpha": [
-            "0x1.b2f439b358e24p-1",
-            "0x1.737b34fee61aap-1",
-            "0x1.342f19329c772p-3",
-            "0x1.1909960233cadp-2",
-        ],
-        "mu": [
-            "0x1.d365627c65596p-1",
-            "0x1.53ab1749e1a4bp-1",
-            "-0x1.033e6ca2f4955p-2",
-            "-0x1.6f7a054068318p-4",
-        ],
-        "mu2": [
-            "0x1.0e3a519711022p+0",
-            "0x1.531e6574ac527p-1",
-            "0x1.253010a630348p-2",
-            "0x1.d7986a70d9d3bp-3",
-        ],
-        "KL": ["0x1.1d69620a09268p+0", "0x1.1c0660fe9baap-1"],
-        "elbo": ["-0x1.771f3cc4c78a9p+3", "-0x1.726f431a6056fp+3"],
-    }
-    for name, reference in expected.items():
+    # oracle/probes/prior-hooks.R registers both hooks as S3 methods of the data's class.
+    for name in ("alpha", "mu", "mu2", "KL", "elbo", "V"):
         actual = getattr(result, name).ravel(order="F")
-        values = [float.fromhex(value) for value in reference]
-        if platform.system() == "Darwin":
-            np.testing.assert_array_equal(actual, values, err_msg=name)
-        else:
-            np.testing.assert_allclose(actual, values, rtol=1e-13, err_msg=name)
-    np.testing.assert_array_equal(result.V, [1.5, 1.5])
+        np.testing.assert_array_equal(actual, oracle_values(f"fixed-{name}"), err_msg=name)
 
 
 @needs_fits
@@ -284,21 +274,8 @@ def test_hook_replacing_another_effect_rebases_fitted(ibss_case, phase):
     )
     actual = fit.fitted.ravel()
     np.testing.assert_allclose(actual, sr.predict(fit, newx=x).ravel(), atol=1e-15)
-    # susieR 4134b03 on macOS arm64. The registered callback also sets fitted_without_l
-    # to compute_Xb(data$X, model$alpha[1,] * model$mu[1,]) after negating the first row.
-    reference = [
-        "-0x1.0578f755723b1p+0",
-        "0x1.2d216db4b7b65p+0",
-        "0x1.3d43b2fa2bda4p-3",
-        "-0x1.194d328514f8bp+1",
-        "0x1.0578f755723b1p+1",
-        "-0x1.2d216db4b7b65p+0",
-    ]
-    expected = [float.fromhex(value) for value in reference]
-    if platform.system() == "Darwin":
-        np.testing.assert_array_equal(actual, expected)
-    else:
-        np.testing.assert_allclose(actual, expected, rtol=1e-13)
+    # oracle/probes/prior-hooks.R, whose R hook also rebases fitted_without_l on effect 1.
+    np.testing.assert_array_equal(actual, oracle_values(f"rebase-{phase}"))
 
 
 @needs_fits
@@ -309,8 +286,20 @@ def test_standalone_replace_recomputes_only_changed_posterior(ibss_case):
     mu = model.mu.copy()
     mu[0, 0] = 2
     changed = model.replace(mu=mu, mu2=mu**2)
+    # The expected squared residual falls from |y|^2 = 24 to |y - x0|^2 + |x0|^2 = 16, so with
+    # sigma2 = 2 the objective rises by 2, also after a replace that keeps alpha and mu.
+    objectives = [
+        sr.get_objective(prepared.data, prepared.params, m)
+        for m in (model, changed.replace(V=model.V))
+    ]
+    assert objectives[1] - objectives[0] == pytest.approx(2.0)
+    stale = model.replace(mu=mu)
+    with ThreadPoolExecutor(8) as pool:
+        reads = list(pool.map(lambda _: stale.fitted, range(32)))
+    np.testing.assert_array_equal(reads, np.tile(x[:, 0], (32, 1)))
     np.testing.assert_array_equal(model.fitted, np.zeros(len(y)))
     np.testing.assert_array_equal(changed.fitted, x[:, 0])
+    np.testing.assert_array_equal(changed.replace(V=model.V).fitted, x[:, 0])
     alpha = changed.alpha.copy()
     alpha[0] = [1, 0]
     changed = changed.replace(alpha=alpha)

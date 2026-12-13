@@ -7,8 +7,7 @@ import os
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from types import MappingProxyType
-from typing import Any
+from typing import Any, NoReturn
 
 import numpy as np
 
@@ -18,6 +17,35 @@ from ._types import SusieFit
 
 # The coloc hypotheses, as the summary's verdict names them.
 COLOC_LABELS = ("H0 no signal", "H1 trait1-only", "H2 trait2-only", "H3 distinct", "H4 shared")
+
+
+class _ReadOnlyDict(dict):
+    """A dict whose mutating methods raise ``TypeError``, as a frozen dataclass refuses
+    assignment; ``dict.__setitem__`` still writes, as ``object.__setattr__`` does there. Unlike
+    ``MappingProxyType`` it copies, pickles, and goes through ``dataclasses.asdict``."""
+
+    def _refuse(self, *args: object, **kwargs: object) -> NoReturn:
+        raise TypeError(f"'{type(self).__name__}' object is read-only")
+
+    __setitem__ = __delitem__ = __ior__ = _refuse
+    clear = pop = popitem = setdefault = update = _refuse
+
+    def __reduce__(self) -> tuple[type, tuple[dict]]:
+        # The default reduction of a dict subclass restores the items through __setitem__.
+        return type(self), (dict(self),)
+
+
+def _read_only_arrays(self: Any, state: dict[str, Any]) -> None:
+    """Restore a copied or unpickled table with read-only arrays, as it was built."""
+
+    def frozen(value: Any) -> Any:
+        if isinstance(value, np.ndarray):
+            return _frozen(value)
+        if type(value) is dict:
+            return {key: frozen(item) for key, item in value.items()}
+        return value
+
+    self.__dict__.update({name: frozen(value) for name, value in state.items()})
 
 
 @dataclass(frozen=True)
@@ -43,6 +71,8 @@ class SusiexConfiguration:
     marginal_prob: np.ndarray
     active: np.ndarray
 
+    __setstate__ = _read_only_arrays
+
 
 @dataclass(frozen=True)
 class ColocTable:
@@ -66,6 +96,8 @@ class ColocTable:
     hit1: tuple[str | None, ...]
     hit2: tuple[str | None, ...]
     pp: np.ndarray
+
+    __setstate__ = _read_only_arrays
 
     def __len__(self) -> int:
         return len(self.trait1)
@@ -97,8 +129,6 @@ class OutcomeConfiguration:
     def __getstate__(self) -> dict[str, Any]:
         # The handle owns the numerical state. NumPy deep copies and older pickle
         # protocols can otherwise restore the public views as writable arrays.
-        if "_handle" not in vars(self):
-            return {"_raw": vars(self)["_raw"]}
         return {"_handle": self._handle}
 
     def __setstate__(self, state: dict[str, Any]) -> None:
@@ -152,6 +182,8 @@ class SusiexSummaryTable:
     top_pattern: tuple[str, ...]
     top_prob: np.ndarray
 
+    __setstate__ = _read_only_arrays
+
 
 @dataclass(frozen=True)
 class ColocSummaryTable:
@@ -170,6 +202,8 @@ class ColocSummaryTable:
     table: ColocTable
     verdict: tuple[str | None, ...]
     top_pp: np.ndarray
+
+    __setstate__ = _read_only_arrays
 
 
 @dataclass(frozen=True, eq=False)
@@ -342,7 +376,7 @@ def _configuration(raw: Mapping[str, Any]) -> OutcomeConfiguration:
         trait_names=names,
         prob_thresh=raw["prob_thresh"],
         single_effect_lfsr_cutoff=raw["single_effect_lfsr_cutoff"],
-        susiex=None if susiex is None else MappingProxyType(susiex),
+        susiex=None if susiex is None else _ReadOnlyDict(susiex),
         coloc_pairwise=coloc,
         _handle=raw["handle"],
     )
