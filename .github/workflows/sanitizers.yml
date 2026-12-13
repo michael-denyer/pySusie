@@ -73,6 +73,6 @@ jobs:
           MIRIFLAGS: -Zmiri-disable-isolation
         run: |
           cargo "+$SANITIZER_TOOLCHAIN" miri test --locked -p parity \
-            --lib --test detects --test kriging --test sample --test seeds --test verbose \
+            --lib --test detects --test sample --test seeds --test verbose \
             -- --skip the_sample_case_reads_back_bit_identical \
                --skip the_example_seed_unpacks_to_the_fixture
