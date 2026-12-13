@@ -384,6 +384,22 @@ pub struct RssParams {
     pub r_sensitivity_threshold: f64,
 }
 
+impl RssOptions {
+    pub(crate) fn rss_params(&self, eb_mix_z_ref: f64) -> RssParams {
+        let control = &self.control;
+        RssParams {
+            r_mismatch: self.r_mismatch,
+            r_mismatch_method: control.mismatch_estimator,
+            eb_mix_ref: control.mixture_reference_p,
+            eb_mix_z_ref,
+            eig_delta_rel: control.qc_eigen_tol_rel,
+            eig_delta_abs: control.qc_eigen_tol_abs,
+            artifact_threshold: control.artifact_threshold,
+            r_sensitivity_threshold: control.sensitivity_threshold,
+        }
+    }
+}
+
 /// The `lambda` argument.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Lambda {

@@ -9,7 +9,7 @@ use super::super::omega::{OmegaCache, effective_b, form_x_meta, weighted_sum};
 use super::methods::{MixtureData, pad_square, standardized, subset_square};
 use crate::data::finite_reference::{FinitePanel, r_finite_diagnostics};
 use crate::data::messages::{self, Error, Message, na_condition, stop, unsupported};
-use crate::data::params::{Convergence, Params, ParamsInput, RMismatch, RssOptions, RssParams};
+use crate::data::params::{Convergence, Params, ParamsInput, RMismatch, RssOptions};
 use crate::data::rss::{Panels, Prelude};
 use crate::data::ss::{is_symmetric, maf_keep, maf_keeps_too_few};
 use crate::data::weights::{normalize_null_weight, normalize_prior_weights};
@@ -24,7 +24,6 @@ use crate::rmath::mat::Mat;
 use crate::rmath::matprod::{Operand, crossprod};
 use crate::rmath::ops::symmetrize;
 use crate::rmath::profile::OracleProfile;
-use crate::rmath::qnorm::qnorm5;
 
 struct PanelCorrelations {
     panel_r: Vec<Mat>,
@@ -223,11 +222,9 @@ fn filter_and_pad_panels<P: OracleProfile>(
 }
 
 /// Form `R_init`, `R_finite` diagnostics, the initial predictor, `Params`, and `MixtureData`.
-#[allow(clippy::too_many_arguments)]
 fn assemble_mixture_data<P: OracleProfile>(
     filtered: FilteredPanels,
     n: RNum,
-    eb_mix_z_ref: f64,
     b_list: Option<Vec<f64>>,
     init_panel: Option<usize>,
     prelude: &Prelude<'_>,
@@ -311,16 +308,7 @@ fn assemble_mixture_data<P: OracleProfile>(
             check_prior: Some(control.check_prior),
             model_init: prelude.model_init.clone(),
             convergence_method,
-            rss: Some(RssParams {
-                r_mismatch: opts.r_mismatch,
-                r_mismatch_method: control.mismatch_estimator,
-                eb_mix_ref: control.mixture_reference_p,
-                eb_mix_z_ref,
-                eig_delta_rel: control.qc_eigen_tol_rel,
-                eig_delta_abs: control.qc_eigen_tol_abs,
-                artifact_threshold: control.artifact_threshold,
-                r_sensitivity_threshold: control.sensitivity_threshold,
-            }),
+            rss: Some(opts.rss_params(prelude.eb_mix_z_ref)),
             ..ParamsInput::from_common(c, prelude.l, n, prior_weights)
         },
         log,
@@ -349,7 +337,7 @@ fn assemble_mixture_data<P: OracleProfile>(
     let rss = RssData {
         ss,
         eb_mix_ref: control.mixture_reference_p,
-        eb_mix_z_ref,
+        eb_mix_z_ref: prelude.eb_mix_z_ref,
         z_marginal: Vector {
             data: Cow::Owned(z_data.clone()),
             names: z_names,
@@ -393,13 +381,6 @@ pub(super) fn ss_mixture_constructor<P: OracleProfile>(
         Some(n) if n.value() > 1.0 => n,
         _ => return Err(stop("Sample size 'n' is required for multi-panel mode.")),
     };
-    let eb_mix_z_ref = qnorm5::<P>(
-        opts.control.mixture_reference_p / 2.0,
-        0.0,
-        1.0,
-        false,
-        false,
-    );
     let z = prelude
         .z
         .clone()
@@ -409,14 +390,5 @@ pub(super) fn ss_mixture_constructor<P: OracleProfile>(
     }
     let built = build_panel_correlations::<P>(panels, &z.data, z.len(), log)?;
     let filtered = filter_and_pad_panels::<P>(built, z, prelude, opts, log)?;
-    assemble_mixture_data::<P>(
-        filtered,
-        n,
-        eb_mix_z_ref,
-        b_list,
-        init_panel,
-        prelude,
-        opts,
-        log,
-    )
+    assemble_mixture_data::<P>(filtered, n, b_list, init_panel, prelude, opts, log)
 }

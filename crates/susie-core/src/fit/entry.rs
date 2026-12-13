@@ -195,14 +195,15 @@ pub fn susie_rss<P: OracleProfile>(
     opts: &RssOptions,
     ctx: &mut FitContext<'_>,
 ) -> Result<SusieFit, Error> {
-    let prelude = crate::data::rss::prelude::<P>(input, opts, ctx.log)?;
-    let mut fit = if prelude.panels().is_some() {
-        super::panels::susie_rss_panels::<P>(prelude, opts, ctx)?
-    } else {
-        rss_workhorse::<P>(
-            crate::data::rss::single_panel::<P>(prelude, opts, ctx.log)?,
-            ctx,
-        )?
+    use crate::data::rss::{Reference, prelude, single_panel};
+    let (prelude, reference) = prelude::<P>(input, opts, ctx.log)?;
+    let mut fit = match reference {
+        Reference::List(panels) => {
+            super::panels::susie_rss_panels::<P>(prelude, &panels, opts, ctx)?
+        }
+        Reference::One(panel) => {
+            rss_workhorse::<P>(single_panel::<P>(prelude, panel, opts, ctx.log)?, ctx)?
+        }
     };
     // SER_fallback mirrors R_reliability_flag.
     if let Some(m) = fit.mismatch.as_mut() {

@@ -18,9 +18,9 @@ use super::finite_reference::{
 use super::messages::{self, Error, Message, na_condition, stop, unsupported};
 use super::params::{
     ColMeansInput, Convergence, ModelInit, RFinite, RMismatch, RSS_PRIOR_VARIANCE, ResidualMethod,
-    RssOptions, RssParams, Supported, ZMethod, default_l,
+    RssOptions, Supported, ZMethod, default_l,
 };
-use super::robj::{Dimnames, Given, Matrix, RNum, RNumeric, SampleSize, Storage, Vector};
+use super::robj::{Given, Matrix, RNum, RNumeric, SampleSize, Storage, Vector};
 use super::ss::{
     CoreOptions, Predictor, SsData, check_subscripts, maf_keep, maf_keeps_too_few, ss_core,
     subset_prior_weights, working_capacity,
@@ -29,10 +29,14 @@ use super::{CommonOptions, Constructed};
 use crate::rmath::blas;
 use crate::rmath::lapack::{Eigen, eigen_symmetric};
 use crate::rmath::matprod::crossprod_self;
-use crate::rmath::ops::{self, SafeCorNa};
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::qnorm::qnorm5;
-use crate::rmath::reduce;
+mod reference;
+use reference::center_or_correlate;
+pub use reference::{NonNumericReference, ReferenceMatrix};
+pub(crate) use reference::{
+    NumericPanel, Panel, Panels, RawPanel, Reference, centered, standardize_x,
+};
 
 /// The data arguments of `susie_rss`. Exactly one of `r`, `x`, `r_list` and `x_list` must be
 /// given, and either `z` or both `bhat` and `shat`; the constructor reports R's error otherwise.
@@ -84,165 +88,6 @@ impl RssData<'_> {
             ..self
         }
     }
-}
-
-/// Shape and symmetry are the only parts of a nonnumeric reference used by validation.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct NonNumericReference {
-    pub nrow: usize,
-    pub ncol: usize,
-    pub symmetric: bool,
-}
-
-/// A supplied reference before the constructor's type checks.
-#[derive(Clone, Debug, PartialEq)]
-pub enum ReferenceMatrix<'a> {
-    Values(Matrix<'a>),
-    NonNumeric(NonNumericReference),
-}
-
-impl<'a> From<Matrix<'a>> for ReferenceMatrix<'a> {
-    fn from(matrix: Matrix<'a>) -> Self {
-        Self::Values(matrix)
-    }
-}
-
-impl ReferenceMatrix<'_> {
-    pub(crate) fn nrow(&self) -> usize {
-        match self {
-            Self::Values(matrix) => matrix.nrow(),
-            Self::NonNumeric(meta) => meta.nrow,
-        }
-    }
-
-    pub(crate) fn ncol(&self) -> usize {
-        match self {
-            Self::Values(matrix) => matrix.ncol(),
-            Self::NonNumeric(meta) => meta.ncol,
-        }
-    }
-}
-
-/// The reference panel as a correlation matrix `R` or a factor matrix `X`.
-pub(crate) enum Panel<R, X> {
-    R(R),
-    X(X),
-}
-
-type RawPanel<'a> = Panel<ReferenceMatrix<'a>, Matrix<'a>>;
-type NumericPanel<'a> = Panel<Matrix<'a>, Matrix<'a>>;
-
-/// A list of reference panels: `R = list(R1, R2, ...)` or `X = list(X1, X2, ...)`.
-#[derive(Clone, Debug)]
-pub(crate) enum Panels<'a> {
-    R(Vec<Matrix<'a>>),
-    X(Vec<Matrix<'a>>),
-}
-
-impl<'a> Panels<'a> {
-    pub(crate) fn matrices(&self) -> &[Matrix<'a>] {
-        match self {
-            Panels::R(m) | Panels::X(m) => m,
-        }
-    }
-
-    /// The row count of each factor matrix, `None` for `R` panels.
-    pub(crate) fn x_rows(&self) -> Option<Vec<usize>> {
-        match self {
-            Panels::X(list) => Some(list.iter().map(Matrix::nrow).collect()),
-            Panels::R(_) => None,
-        }
-    }
-}
-
-/// One panel, or a list of them.
-enum Reference<'a> {
-    One(RawPanel<'a>),
-    List(Panels<'a>),
-}
-
-impl Reference<'_> {
-    /// `ncol(R)`, or `ncol(R[[1]])` for a list, which `susie_rss()`'s default L reads. `None` for
-    /// an empty list, where R's `R[[1]]` is out of bounds.
-    fn ncol(&self) -> Option<usize> {
-        match self {
-            Reference::One(Panel::R(m)) => Some(m.ncol()),
-            Reference::One(Panel::X(m)) => Some(m.ncol()),
-            Reference::List(list) => list.matrices().first().map(Matrix::ncol),
-        }
-    }
-}
-
-/// `max(abs(x))`, or `None` where R's `max` gives NA.
-fn max_abs(x: &[f64]) -> Option<f64> {
-    if x.iter().any(|v| v.is_nan()) {
-        return None;
-    }
-    let mut max = f64::NEG_INFINITY;
-    for v in x {
-        if v.abs() > max {
-            max = v.abs();
-        }
-    }
-    Some(max)
-}
-
-/// The single-panel `X` handling of `summary_stats_constructor`: the columns are centered unless
-/// their means are already negligible, and a panel with at least as many rows as columns, or one
-/// used with `var_y` and `shat`, becomes `safe_cor(X)`.
-fn center_or_correlate<'a, P: OracleProfile>(
-    x: Matrix<'a>,
-    needs_r: bool,
-    log: &mut Vec<Message>,
-) -> Result<RawPanel<'a>, Error> {
-    let x = centered::<P>(x)?;
-    let (rows, cols) = (x.nrow(), x.ncol());
-    if needs_r && rows < cols {
-        log.push(messages::low_rank_needs_r_hint());
-    }
-    if rows < cols && !needs_r {
-        return Ok(Panel::X(x));
-    }
-    let (r, warned) = ops::safe_cor::<P>(x.view()).map_err(|SafeCorNa| na_condition())?;
-    if warned {
-        log.push(Message::r_warning("NaNs produced"));
-    }
-    // The correlation matrix is named by X's columns on both sides.
-    let dimnames = x.colnames().map(|names| Dimnames {
-        rows: Some(names.clone()),
-        cols: Some(names.clone()),
-    });
-    Ok(Panel::R(
-        Matrix::from_parts(cols, cols, Cow::Owned(r.data().to_vec()), dimnames).into(),
-    ))
-}
-
-/// `X` with its column means subtracted, `t(t(X) - colMeans(X))`, unless they are already
-/// negligible next to its largest entry.
-pub(crate) fn centered<'a, P: OracleProfile>(x: Matrix<'a>) -> Result<Matrix<'a>, Error> {
-    let cm = reduce::col_means::<P>(x.view(), false);
-    let (Some(max_cm), Some(max_x)) = (max_abs(&cm), max_abs(x.data())) else {
-        return Err(na_condition());
-    };
-    let (rows, cols, mut data, dimnames) = x.into_parts();
-    if max_cm > 1e-10 * max_x {
-        for (column, &m) in data.to_mut().chunks_exact_mut(rows.max(1)).zip(&cm) {
-            for v in column {
-                *v -= m;
-            }
-        }
-    }
-    Ok(Matrix::from_parts(rows, cols, data, dimnames))
-}
-
-/// `standardize_X(X)`: the columns centered and divided by `sd * sqrt(n)`, so that `X'X` is the
-/// correlation matrix. A column whose `sd` is below `.Machine$double.eps` is only centered and
-/// divided by `sqrt(n)`.
-pub(crate) fn standardize_x<'a, P: OracleProfile>(x: Matrix<'a>) -> Matrix<'a> {
-    let dimnames = x.dimnames.clone();
-    let out = ops::standardize_x::<P>(x.view());
-    let (rows, cols) = (out.nrow(), out.ncol());
-    Matrix::from_parts(rows, cols, Cow::Owned(out.into_vec()), dimnames)
 }
 
 pub(crate) struct Pve {
@@ -390,7 +235,6 @@ pub(crate) fn normalize_summary_stats_input<'a>(
 
 /// What `summary_stats_constructor` resolves before it branches on a list of panels.
 pub(crate) struct Prelude<'a> {
-    reference: Reference<'a>,
     /// `L`, with `susie_rss()`'s default from the caller's panel.
     pub l: f64,
     /// `max_iter`, 50 when the caller left it out.
@@ -415,23 +259,13 @@ pub(crate) struct Prelude<'a> {
     pub supported: Supported,
 }
 
-impl<'a> Prelude<'a> {
-    /// The list of panels, when the caller gave one.
-    pub(crate) fn panels(&self) -> Option<&Panels<'a>> {
-        match &self.reference {
-            Reference::List(list) => Some(list),
-            Reference::One(_) => None,
-        }
-    }
-}
-
 /// The start of `summary_stats_constructor`, up to the PVE adjustment of `z`, which a single
 /// panel and a list of panels share.
 pub(crate) fn prelude<'a, P: OracleProfile>(
     input: RssInput<'a>,
     opts: &RssOptions,
     log: &mut Vec<Message>,
-) -> Result<Prelude<'a>, Error> {
+) -> Result<(Prelude<'a>, Reference<'a>), Error> {
     let c = &opts.common;
     let control = &opts.control;
     control.validate()?;
@@ -501,7 +335,10 @@ pub(crate) fn prelude<'a, P: OracleProfile>(
         log.push(messages::score_with_bhat_hint());
         z_method = ZMethod::Wald;
     }
-    let z_user = z.clone();
+    let z_user = match &reference {
+        Reference::One(_) => None,
+        Reference::List(_) => z.clone(),
+    };
     let (z, z_numeric, adj, adjusted) = match z {
         Some(Given { value: z, storage }) => {
             // apply_pve_adjustment() compares n with 1 first.
@@ -524,25 +361,27 @@ pub(crate) fn prelude<'a, P: OracleProfile>(
         }
         None => (None, true, None, false),
     };
-    Ok(Prelude {
+    Ok((
+        Prelude {
+            l,
+            max_iter,
+            model_init,
+            z_method,
+            z_user,
+            z,
+            z_numeric,
+            adj,
+            adjusted,
+            bhat,
+            shat,
+            n,
+            var_y,
+            r_eigen,
+            eb_mix_z_ref,
+            supported,
+        },
         reference,
-        l,
-        max_iter,
-        model_init,
-        z_method,
-        z_user,
-        z,
-        z_numeric,
-        adj,
-        adjusted,
-        bhat,
-        shat,
-        n,
-        var_y,
-        r_eigen,
-        eb_mix_z_ref,
-        supported,
-    })
+    ))
 }
 
 /// The hint on estimating `sigma2` and `lambda_bias` together.
@@ -565,11 +404,11 @@ pub fn summary_stats_constructor<'a, P: OracleProfile>(
     opts: &RssOptions,
     log: &mut Vec<Message>,
 ) -> Result<Constructed<RssData<'a>>, Error> {
-    let prelude = prelude::<P>(input, opts, log)?;
-    if prelude.panels().is_some() {
+    let (prelude, reference) = prelude::<P>(input, opts, log)?;
+    let Reference::One(panel) = reference else {
         return Err(unsupported("init_only = TRUE with a list of panels"));
-    }
-    single_panel::<P>(prelude, opts, log)
+    };
+    single_panel::<P>(prelude, panel, opts, log)
 }
 
 /// Outputs of the MAF-filtering step of `single_panel`.
@@ -840,13 +679,13 @@ fn build_working_predictor<'a>(
 /// The rest of `summary_stats_constructor` for a single panel.
 pub(crate) fn single_panel<'a, P: OracleProfile>(
     prelude: Prelude<'a>,
+    panel: RawPanel<'a>,
     opts: &RssOptions,
     log: &mut Vec<Message>,
 ) -> Result<Constructed<RssData<'a>>, Error> {
     let c = &opts.common;
     let control = &opts.control;
     let Prelude {
-        reference,
         l,
         max_iter,
         model_init,
@@ -864,10 +703,6 @@ pub(crate) fn single_panel<'a, P: OracleProfile>(
         eb_mix_z_ref,
         supported,
     } = prelude;
-    let Reference::One(panel) = reference else {
-        unreachable!("a list of panels does not reach the single-panel constructor")
-    };
-
     // R_finite is resolved on the caller's panel, before a tall X becomes a correlation matrix.
     let finite_is_false = opts.r_finite == Some(RFinite::False);
     let panel_rows = match &panel {
@@ -994,16 +829,7 @@ pub(crate) fn single_panel<'a, P: OracleProfile>(
             maf: None,
             check_input: control.check_input.then_some(control.r_tol),
             convergence_method,
-            rss: Some(RssParams {
-                r_mismatch: opts.r_mismatch,
-                r_mismatch_method: control.mismatch_estimator,
-                eb_mix_ref: control.mixture_reference_p,
-                eb_mix_z_ref,
-                eig_delta_rel: control.qc_eigen_tol_rel,
-                eig_delta_abs: control.qc_eigen_tol_abs,
-                artifact_threshold: control.artifact_threshold,
-                r_sensitivity_threshold: control.sensitivity_threshold,
-            }),
+            rss: Some(opts.rss_params(eb_mix_z_ref)),
             supported,
         },
         log,
