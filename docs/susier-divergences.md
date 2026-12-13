@@ -40,8 +40,10 @@ the hosted macOS wheel tests, and the full macOS oracle run on the locked R inst
 
 - **Plotting and summary output.** The optional `plot` extra supplies Matplotlib and Pillow 13 or newer
   on Python 3.11 and later. Plotting functions return axes or file paths and use Python's zero-based
-  indices. `susie_plot_iteration`
-  writes PDF and GIF directly without ImageMagick. Plot styling and `print_summary_susie`'s
+  indices. `susie_plot_iteration` writes PDF and GIF directly without ImageMagick. Its
+  `pos` indices refer to predictors only. A Python trace with a null column stores its
+  zero-based `null_index` in `meta`. For older traces, pass the full fit or supply that
+  index in the mapping. Plot styling and `print_summary_susie`'s
   spacing follow Python formatting conventions. The printed summary keeps R's one-based labels.
 - **Block ascent.** A Python callback takes `(model, data, iteration)` and returns an updated
   model and optional data, convergence flag, and message. Iteration counts start at 1.
@@ -53,7 +55,10 @@ the hosted macOS wheel tests, and the full macOS oracle run on the locked R inst
   `susie_workhorse(data, params, hooks=PriorHooks(pre=..., post=...))` accepts callbacks with a
   zero-based effect index. They can return a different variance and use `model.replace` to
   update `alpha`, `mu`, `mu2`, `V`, `KL`, or `pi`. Python uses explicit callbacks in place of
-  R's S3 method registration. Fixed mixture priors bypass both callbacks. Custom hooks support
+  R's S3 method registration. Replacing posterior means or probabilities updates fitted
+  values automatically. In R, editing another effect also requires the callback to update
+  `fitted_without_l`. The current regression keeps its pre-hook statistics in both interfaces.
+  Fixed mixture priors bypass both callbacks. Custom hooks support
   Gaussian scalar-prior fits. NIG, SuSiE-inf, greedy `L`, refinement, and finite-reference or
   mismatch corrections require the built-in fit path. Standalone pre-hook optimization also
   excludes SuSiE-inf.

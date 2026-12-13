@@ -198,17 +198,28 @@ def susie_plot(
 
 def _snapshots(model: SusieFit | Mapping[str, Any]):
     if isinstance(model, SusieFit) and model.trace is None:
-        return [(model.niter, model.alpha)], model.alpha.shape, False
+        alpha = model.alpha
+        if model.null_index is not None:
+            alpha = np.delete(alpha, model.null_index, axis=1)
+        return [(model.niter, alpha)], alpha.shape, False
     track = model.trace if isinstance(model, SusieFit) else model
     assert track is not None
     try:
         counts = np.asarray(track["iteration"]["iteration"], dtype=object)
         meta, table = track["meta"], track["alpha"]
         shape = (int(meta["L"]), int(meta["p"]))
+        null = meta.get("null_index", model.null_index if isinstance(model, SusieFit) else None)
         step = np.asarray(table["iteration"], dtype=object)
         effect, variable, values = (np.asarray(table[k]) for k in ("effect", "variable", "alpha"))
     except (TypeError, KeyError, ValueError) as error:
         raise ValueError("model must be a susie fit or a valid track mapping") from error
+    if null is not None and (
+        isinstance(null, bool)
+        or not isinstance(null, (int, np.integer))
+        or not 0 <= null <= shape[1]
+    ):
+        raise ValueError("the fit track has an invalid null index")
+    width = shape[1] + int(null is not None)
     if (
         counts.ndim != 1
         or not counts.size
@@ -218,9 +229,13 @@ def _snapshots(model: SusieFit | Mapping[str, Any]):
         or (step.size and any(a.dtype.kind not in "iu" for a in (effect, variable)))
         or any(v is not None and not isinstance(v, (int, np.integer)) for v in chain(counts, step))
         or np.any((effect < 0) | (effect >= shape[0]))
-        or np.any((variable < 0) | (variable >= shape[1]))
+        or np.any((variable < 0) | (variable >= width))
     ):
         raise ValueError("the fit track has invalid iteration data")
+    if null is not None:
+        keep = variable != null
+        step, effect, variable, values = (a[keep] for a in (step, effect, variable, values))
+        variable = variable - (variable > null)
     iterations = sorted({value for value in counts if value is not None})
     if None in counts:
         iterations.append(None)

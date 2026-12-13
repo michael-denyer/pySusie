@@ -150,3 +150,65 @@ def test_print_summary_displays_only_assigned_variables_and_the_set_tables():
     sr.print_summary_susie(sr.SusieSummary(summary.vars, None), file=stream)
     assert "<0 rows>" in stream.getvalue()
     assert stream.getvalue().endswith("NULL\n")
+
+
+@needs_fits
+@needs_plot
+def test_iteration_plot_omits_tracked_null_and_rejects_bad_indices(tmp_path):
+    from pysusie._plot import _snapshots
+
+    fit = sr.susie_rss(
+        [0.1, 0.2, 0.3],
+        np.eye(3),
+        n=100,
+        L=1,
+        seed=3,
+        null_weight=0.9,
+        track_fit=True,
+        estimate_prior_variance=False,
+    )
+    trace = fit.trace
+    assert trace["meta"]["null_index"] == trace["meta"]["p"] == 3
+    assert 3 in trace["alpha"]["variable"]
+    for name, value in (("fit", fit), ("trace", trace)):
+        frames, shape, tracked = _snapshots(value)
+        assert tracked and shape == (1, 3)
+        assert all(frame.shape == shape for _, frame in frames)
+        pdf, gif = sr.susie_plot_iteration(value, file_prefix=tmp_path / name)
+        assert pdf.stat().st_size and gif.stat().st_size
+    with pytest.raises(ValueError, match="invalid null index"):
+        _snapshots({**trace, "meta": {**trace["meta"], "null_index": 4}})
+    for bad in (-1, 4):
+        variables = list(trace["alpha"]["variable"])
+        variables[0] = bad
+        with pytest.raises(ValueError, match="invalid iteration"):
+            _snapshots({**trace, "alpha": {**trace["alpha"], "variable": variables}})
+
+
+@needs_fits
+def test_named_iteration_frames_and_standalone_tracking_use_predictor_axes():
+    from pysusie._plot import _snapshots
+
+    names = ["a", "b", "c"]
+    r = sr.Named(np.eye(3), rownames=names, colnames=names)
+    args = {"n": 100, "L": 1, "seed": 3, "null_weight": 0.01, "estimate_prior_variance": False}
+    z = [4.0, 0.2, 0.3]
+    plain = sr.susie_rss(z, r, **args)
+    frames, shape, tracked = _snapshots(plain)
+    assert not tracked and shape == (1, 3)
+    np.testing.assert_array_equal(frames[0][1], plain.alpha[:, :3])
+    p = sr.susie_rss(z, r, track_fit=True, init_only=True, **args)
+    model = sr.ibss_initialize(p.data, p.params)
+    fit = sr.ibss_finalize(p.data, p.params, model)
+    frames, shape, _ = _snapshots(fit.trace)
+    assert shape == (1, 3)
+    np.testing.assert_array_equal(next(frames)[1], np.zeros(shape))
+    fit = sr.susie_workhorse(p.data, p.params, seed=3)
+    trace = fit.trace
+    assert trace["meta"]["variable_names"] == names and 3 not in trace["alpha"]["variable"]
+    frames, _, _ = _snapshots(trace)
+    np.testing.assert_array_equal(list(frames)[-1][1], [[fit.alpha[0, 0], 0, 0]])
+    for change in ({"variable_names": names[::-1]}, {"null_index": None}, {"p": 4}):
+        incompatible = {**trace, "meta": {**trace["meta"], **change}}
+        with pytest.raises(ValueError, match="incompatible"):
+            sr.ibss_finalize(p.data, p.params, model, tracking=incompatible)
