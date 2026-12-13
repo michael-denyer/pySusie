@@ -5,6 +5,7 @@
 
 use std::fmt;
 
+pub mod cargo_test_targets;
 pub mod derived_from;
 pub mod discover;
 pub mod fused_math;
@@ -73,6 +74,7 @@ pub const LINTS: &[(&str, LintFn)] = &[
     (iter_reductions::NAME, iter_reductions::check),
     (numeric_flags::NAME, numeric_flags::check),
     (quiet_flags::NAME, quiet_flags::check),
+    (cargo_test_targets::NAME, cargo_test_targets::check),
     (derived_from::NAME, derived_from::check),
     (license_notice::NAME, license_notice::check),
     (workflows::PINS_NAME, workflows::check_pins),

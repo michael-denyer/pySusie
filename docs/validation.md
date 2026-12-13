@@ -197,6 +197,15 @@ silently leaves only an exit code. Filter noisy output instead. A flag that test
 `grep -q`, takes
 `# lint-allow(quiet-flags): <reason>` on the same line, or on a comment-only line above.
 
+### `cargo-test-targets`
+
+Every `--test <name>` in the files `quiet-flags` scans names an integration test that exists:
+`tests/<name>.rs` or `tests/<name>/main.rs` in a directory that also holds a `Cargo.toml`. Cargo
+stops with "no test target named" before it runs any test, and `sanitizers` runs only weekly, so a
+deleted test file can break a scheduled job days after its PR merged. A `--test` that is not
+cargo's takes `# lint-allow(cargo-test-targets): <reason>` on the same line, or on a comment-only
+line above.
+
 ### `derived-from`
 
 Every `.rs` file under `crates/susie-core/src` carries one of these in its leading comments:
@@ -412,6 +421,11 @@ agent-formal-verify 0.4.23's mutation runner: 12 in `parity/node.rs`, 25 in `mra
     clang gives Ivy Bridge no FMA.
   - GCC's `__optimize__` spelling of the `optimize` attribute, MSVC's `/fp:contract` and
     `-fcx-limited-range` pass.
+- `cargo-test-targets` accepts a name that is a test in any crate, not only in the one `-p`
+  selects, because most commands name the package on another line or through a wrapper. It skips
+  names that come from a shell variable, such as the target lists in `oracle/test-generated.sh`
+  and the arguments to `oracle/rust-lane.sh` and `oracle/macos/lanes.sh`. It does not read
+  `[[test]]` tables or `autotests = false`, which no crate uses.
 - `workflow-permissions` caps a workflow at 100,000 nodes, not bytes, so a long scalar that many
   aliases repeat can take hundreds of megabytes before the lint decides.
 - Other crates, integration tests under `crates/*/tests`, benches and the Python wrapper are not
