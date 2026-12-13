@@ -7,6 +7,7 @@ import os
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Any
 
 import numpy as np
@@ -93,11 +94,18 @@ class OutcomeConfiguration:
     # Opaque Rust handle over OutcomeConfiguration, avoiding dict re-serialization on summary().
     _handle: _core.OutcomeHandle = field(repr=False)
 
+    def __getstate__(self) -> dict[str, Any]:
+        # The handle owns the numerical state. NumPy deep copies and older pickle
+        # protocols can otherwise restore the public views as writable arrays.
+        if "_handle" not in vars(self):
+            return {"_raw": vars(self)["_raw"]}
+        return {"_handle": self._handle}
+
     def __setstate__(self, state: dict[str, Any]) -> None:
-        if "_handle" not in state:
-            state = state.copy()
-            state["_handle"] = _legacy_outcome_handle(state.pop("_raw"))
-        self.__dict__.update(state)
+        handle = state.get("_handle")
+        if handle is None:
+            handle = _legacy_outcome_handle(state["_raw"])
+        self.__dict__.update(vars(_configuration(handle.configuration())))
 
     def summary(
         self,
@@ -310,9 +318,10 @@ def _configuration(raw: Mapping[str, Any]) -> OutcomeConfiguration:
     susiex = coloc = None
     if "susiex" in raw:
         n = len(names)
-        configs = np.array(
-            [[(m >> t) & 1 for t in range(n)] for m in range(2**n)], dtype=np.int32, order="F"
-        )
+        configs = np.empty((1 << n, n), dtype=np.int32, order="F")
+        masks = np.arange(len(configs), dtype=np.int64)
+        for trait in range(n):
+            configs[:, trait] = (masks >> trait) & 1
         configs.flags.writeable = False
         susiex = {
             f"config_{k}": SusiexConfiguration(
@@ -333,7 +342,7 @@ def _configuration(raw: Mapping[str, Any]) -> OutcomeConfiguration:
         trait_names=names,
         prob_thresh=raw["prob_thresh"],
         single_effect_lfsr_cutoff=raw["single_effect_lfsr_cutoff"],
-        susiex=susiex,
+        susiex=None if susiex is None else MappingProxyType(susiex),
         coloc_pairwise=coloc,
         _handle=raw["handle"],
     )

@@ -198,9 +198,34 @@ def test_outcome_configuration_survives_copy_and_pickle(locus):
         for roundtripped in (
             copy.copy(out),
             copy.deepcopy(out),
-            pickle.loads(pickle.dumps(out)),
+            pickle.loads(pickle.dumps(out, protocol=4)),
+            pickle.loads(pickle.dumps(out, protocol=5)),
         ):
+            if method == "susiex":
+                table = roundtripped.susiex["config_1"]
+                with pytest.raises(TypeError):
+                    roundtripped.susiex["config_1"] = table
+                arrays = [
+                    table.configs,
+                    table.config_prob,
+                    table.logBF_trait,
+                    table.marginal_prob,
+                    table.active,
+                ]
+            else:
+                table = roundtripped.coloc_pairwise
+                arrays = [table.pp, table.l1, table.l2]
+            for array in arrays:
+                assert not array.flags.writeable
+                with pytest.raises(ValueError):
+                    array.flat[0] = 0
             got = roundtripped.summary()
+            if roundtripped.susiex:
+                summary = roundtripped.summary(signal_only=False).susiex
+                for i, restored in enumerate(roundtripped.susiex.values()):
+                    best = restored.config_prob.argmax()
+                    assert summary.top_pattern[i] == "".join(map(str, restored.configs[best]))
+                    assert summary.top_prob[i] == restored.config_prob[best]
             assert str(got) == str(expected)
             assert got.susiex_n_total == expected.susiex_n_total
             assert got.coloc_n_total == expected.coloc_n_total
