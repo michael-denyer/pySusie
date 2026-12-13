@@ -23,7 +23,7 @@ unsafe extern "C" {
         info: *mut c_int,
     );
     /// `DLANGE` returns its value as a Fortran double function result.
-    fn dlange_(
+    pub(super) fn dlange_(
         norm: *const c_char,
         m: *const c_int,
         n: *const c_int,
@@ -32,7 +32,7 @@ unsafe extern "C" {
         work: *mut c_double,
         norm_len: usize,
     ) -> c_double;
-    fn dgecon_(
+    pub(super) fn dgecon_(
         norm: *const c_char,
         n: *const c_int,
         a: *const c_double,

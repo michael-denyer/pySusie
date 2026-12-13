@@ -17,7 +17,7 @@ use super::{Error, checked_square};
 unsafe extern "C" {
     /// `DPOTRF` as gfortran exports it: every argument by reference, and the length of the
     /// character argument appended by value.
-    fn dpotrf_(
+    pub(super) fn dpotrf_(
         uplo: *const c_char,
         n: *const c_int,
         a: *mut c_double,
