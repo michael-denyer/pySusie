@@ -16,8 +16,6 @@ fn fires_on(rel: &str, content: &str) -> Vec<usize> {
     lines(&check(&tree.repo()))
 }
 
-const NONE: Vec<usize> = Vec::new();
-
 #[test]
 fn fires_on_a_workflow_that_names_a_deleted_test() {
     let tree = workspace().file(
@@ -42,21 +40,13 @@ fn reports_every_missing_name_on_a_line() {
 
 #[test]
 fn accepts_test_files_and_test_directories() {
-    assert_eq!(
-        fires_on(
-            "tools/t.sh",
-            "cargo test -p parity --test detects --test fixture\n"
-        ),
-        NONE
-    );
+    let both = "cargo test -p parity --test detects --test fixture\n";
+    assert!(fires_on("tools/t.sh", both).is_empty());
 }
 
 #[test]
 fn reads_the_equals_and_quoted_spellings() {
-    assert_eq!(
-        fires_on("tools/t.sh", "cargo test --test=detects --test 'fixture'\n"),
-        NONE
-    );
+    assert!(fires_on("tools/t.sh", "cargo test --test=detects --test 'fixture'\n").is_empty());
     assert_eq!(
         fires_on("tools/t.sh", "cargo test --test=kriging\n"),
         vec![1]
@@ -81,7 +71,7 @@ fn skips_names_a_shell_or_workflow_fills_in() {
         "cargo test --test ${{ matrix.target }}\n",
         "cargo test --tests\n",
     ] {
-        assert_eq!(fires_on("tools/t.sh", line), NONE, "{line}");
+        assert!(fires_on("tools/t.sh", line).is_empty(), "{line}");
     }
 }
 
@@ -99,41 +89,22 @@ fn a_root_crate_has_targets_too() {
         .file("Cargo.toml", "[package]\nname = \"root\"\n")
         .file("tests/smoke.rs", "")
         .file("tools/t.sh", "cargo test --test smoke\n");
-    assert_eq!(lines(&check(&tree.repo())), NONE);
+    assert!(check(&tree.repo()).is_empty());
 }
 
 #[test]
 fn ignores_comments_and_takes_an_allow_marker() {
-    assert_eq!(
-        fires_on("tools/t.sh", "# cargo test --test kriging\n"),
-        NONE
-    );
-    assert_eq!(
-        fires_on(
-            "tools/t.sh",
-            "other --test kriging # lint-allow(cargo-test-targets): not cargo\n"
-        ),
-        NONE
-    );
-    assert_eq!(
-        fires_on(
-            "tools/t.sh",
-            "# lint-allow(cargo-test-targets): not cargo\nother --test kriging\n"
-        ),
-        NONE
-    );
+    assert!(fires_on("tools/t.sh", "# cargo test --test kriging\n").is_empty());
+    let trailing = "other --test kriging # lint-allow(cargo-test-targets): not cargo\n";
+    assert!(fires_on("tools/t.sh", trailing).is_empty());
+    let above = "# lint-allow(cargo-test-targets): not cargo\nother --test kriging\n";
+    assert!(fires_on("tools/t.sh", above).is_empty());
 }
 
 #[test]
 fn scans_command_files_only() {
-    assert_eq!(
-        fires_on("docs/notes.md", "cargo test --test kriging\n"),
-        NONE
-    );
-    assert_eq!(
-        fires_on("oracle/vendor/x/run.sh", "cargo test --test kriging\n"),
-        NONE
-    );
+    assert!(fires_on("docs/notes.md", "cargo test --test kriging\n").is_empty());
+    assert!(fires_on("oracle/vendor/x/run.sh", "cargo test --test kriging\n").is_empty());
 }
 
 #[test]

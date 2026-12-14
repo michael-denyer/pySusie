@@ -57,23 +57,20 @@ pub fn check(repo: &Repo) -> Vec<Violation> {
 /// The integration tests cargo finds on its own: `tests/<name>.rs` and `tests/<name>/main.rs` in a
 /// directory that holds a `Cargo.toml`.
 fn test_targets(repo: &Repo) -> BTreeSet<&str> {
-    let files: BTreeSet<&str> = repo.files().iter().map(String::as_str).collect();
     repo.files()
         .iter()
         .filter_map(|path| {
-            let (krate, rest) = match path.strip_prefix("tests/") {
-                Some(rest) => ("", rest),
-                None => path.rsplit_once("/tests/")?,
+            let (manifest, rest) = match path.strip_prefix("tests/") {
+                Some(rest) => ("Cargo.toml".to_owned(), rest),
+                None => {
+                    let (krate, rest) = path.rsplit_once("/tests/")?;
+                    (format!("{krate}/Cargo.toml"), rest)
+                }
             };
             let name = rest
                 .strip_suffix("/main.rs")
                 .or_else(|| rest.strip_suffix(".rs"))?;
-            let manifest = if krate.is_empty() {
-                "Cargo.toml".to_owned()
-            } else {
-                format!("{krate}/Cargo.toml")
-            };
-            (!name.contains('/') && files.contains(manifest.as_str())).then_some(name)
+            (!name.contains('/') && repo.files().contains(&manifest)).then_some(name)
         })
         .collect()
 }
