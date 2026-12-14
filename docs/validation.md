@@ -348,7 +348,7 @@ takes roughly 50 minutes in `run-kani.sh` on a single core and peaks around 9 GB
 11 GB. Public GitHub-hosted `ubuntu-24.04` runners provide 16 GB RAM, so `kani.yml` defaults to
 `ubuntu-24.04` and uses the runner label in `vars.KANI_LARGE_RUNNER` when set.
 
-`formal.yml` checks out `michael-denyer/agent-formal-verify` at `v0.4.26`, whose Lean checker
+`formal.yml` checks out `michael-denyer/agent-formal-verify` at `v0.4.33`, whose Lean checker
 matches the committed statement fingerprints. It downloads the everystate release that
 `EVERYSTATE_VERSION` names and checks the archive against `EVERYSTATE_SHA256`. It installs elan with `leanprover/lean-action` and the Lean
 toolchain that `formal/lean/lean-toolchain` names, and runs `formal/check.sh`. The script runs everystate over each `formal/tla/<Name>.matrix` and
@@ -435,12 +435,6 @@ agent-formal-verify 0.4.23's mutation runner: 12 in `parity/node.rs`, 25 in `mra
   names that come from a shell variable, such as the target lists in `oracle/test-generated.sh`
   and the arguments to `oracle/rust-lane.sh` and `oracle/macos/lanes.sh`. It reads each line on its
   own, except that a line ending in `--test \` carries over to the next. It does not read `[[test]]` tables or `autotests = false`, which no crate uses.
-- The action check on `RefinePool` ends in a NOTE under everystate, where TLC passes it. In the
-  runs that start no worker (the `seq` runs, `ser none` and `ser one`) `Workers` is empty, and
-  everystate lists the empty quantifier `\E w \in Workers` in `Next` as a step of its own, which the
-  helpers cannot tell from a step that never fires. The worker steps it stands for, `Claim`,
-  `FitDone` and `FitPanics`, fire in the threaded runs; a step that never fired would fail the
-  check. `TLC_ENGINE=tlc bash formal/check.sh --tla` decides it with TLC.
 - Under everystate, the action check explores a run again only when it holds at most 500,000
   distinct states. Two runs of `ArmaRngLock` and two of `LdEigen` hold 509,808 to 647,244, and
   every action already fires in a smaller run, so both checks pass. An action that fired only in a
