@@ -1,18 +1,20 @@
 #!/bin/bash
 # Runs formal checks under formal/ with the helpers of the agent-formal-verify skill:
-#   - TLA+: TLC over each tla/<Name>.matrix, the mutation runner over each tla/<Name>.mutations,
-#     and the replay of vectors/ibss_control.json through IBSSLoop (with ibss_replay.mutations);
+#   - TLA+: everystate over each tla/<Name>.matrix, the mutation runner over each
+#     tla/<Name>.mutations, and the replay of vectors/ibss_control.json through IBSSLoop (with
+#     ibss_replay.mutations);
 #   - Lean: the Lean build of lean/ with its axiom audit and frozen statements, the mutation runner
 #     over each lean/Model/<Name>.mutations, and the replay of vectors/cs.json through Lean.
 #
 # Usage: FORMAL_VERIFY_DIR=<agent-formal-verify checkout>/skills/formal-verify bash formal/check.sh [--tla | --lean]
 #
-# Needs Java, Python 3, the pinned TLC jar that `setup.sh tla` verifies, and the Lean toolchain that
-# `setup.sh lean formal/lean` installs. The first run fetches Mathlib's prebuilt files with
-# `lake exe cache get`. The committed vectors are read as they are: formal/vectors/regen.sh
-# regenerates them in the oracle image and is not part of this check. Exits 0 when every check
-# passed, 1 when a check failed, 3 when a tool is missing so a check could not run, and 2 on a
-# usage error.
+# Needs Python 3, everystate 0.4.6 or later on PATH (or named by EVERYSTATE), and the Lean toolchain
+# that `setup.sh lean formal/lean` installs. TLC_ENGINE defaults to everystate; TLC_ENGINE=tlc runs
+# TLC instead, which needs Java and the TLC jar that `setup.sh tla` verifies. The first run fetches
+# Mathlib's prebuilt files with `lake exe cache get`. The committed vectors are read as they are:
+# formal/vectors/regen.sh regenerates them in the oracle image and is not part of this check. Exits
+# 0 when every check passed, 1 when a check failed, 3 when a tool is missing so a check could not
+# run, and 2 on a usage error.
 set -uo pipefail
 
 mode=all
@@ -36,6 +38,7 @@ if [[ -z $skill || ! -f $skill/scripts/setup.sh ]]; then
   exit 2
 fi
 here=$(cd "$(dirname "$0")" && pwd)
+export TLC_ENGINE=${TLC_ENGINE:-everystate}
 
 command -v python3 > /dev/null || { echo "UNAVAILABLE python3 is not on PATH"; exit 3; }
 
@@ -81,7 +84,7 @@ if [[ $mode == all || $mode == tla ]]; then
       echo "check.sh: missing ${matrix%.matrix}.mutations for $matrix" >&2
       note 1
     fi
-    echo "== TLC ${matrix#"$here"/}"
+    echo "== $TLC_ENGINE ${matrix#"$here"/}"
     bash "$skill/scripts/tlc-matrix.sh" "$matrix"
     note $?
   done

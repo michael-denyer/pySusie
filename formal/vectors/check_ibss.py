@@ -12,13 +12,14 @@ alpha/PIP state diff against every history entry, lag 1 first), and R's control-
    IBSSReplay module whose AgreesWithR invariant requires the loop's iteration count,
    convergence flag and reason, final alpha, messages, and per-step trace (sigma2 seen by
    each fit, alpha history after each check) to equal R's;
-3. runs every case through IBSSLoop in one TLC run with the skill's tlc-matrix.sh, together
-   with the exploration invariants and the Termination property;
+3. runs every case through IBSSLoop in one model-checker run with the skill's tlc-matrix.sh,
+   together with the exploration invariants and the Termination property. The checker is the one
+   TLC_ENGINE names, everystate when it is unset;
 4. with --mutants, applies each plausible port bug in that file to a copy of IBSSLoop.tla and
    requires the replay to reject it, which shows the vectors can tell those bugs apart.
 
 It never feeds R's control-flow outcomes into the model's inputs. Exit 0 on agreement, 1 on any
-disagreement, 3 when TLC is unavailable.
+disagreement, 3 when the model checker is unavailable.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from __future__ import annotations
 import itertools
 import json
 import math
+import os
 import re
 import shutil
 import struct
@@ -440,6 +442,7 @@ def main(argv: list[str]) -> int:
         )
         return 2
     skill = Path(argv[1])
+    os.environ["TLC_ENGINE"] = os.environ.get("TLC_ENGINE") or "everystate"
     keep = Path(argv[argv.index("--keep") + 1]) if "--keep" in argv else None
     mutants = Path(argv[argv.index("--mutants") + 1]) if "--mutants" in argv else None
     data = json.loads(VECTORS.read_text())

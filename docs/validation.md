@@ -349,9 +349,9 @@ takes roughly 50 minutes in `run-kani.sh` on a single core and peaks around 9 GB
 `ubuntu-24.04` and uses the runner label in `vars.KANI_LARGE_RUNNER` when set.
 
 `formal.yml` checks out `michael-denyer/agent-formal-verify` at `v0.4.26`, whose Lean checker
-matches the committed statement fingerprints. It downloads the TLC JAR, which `setup.sh tla`
-checks against the tool's pinned SHA-256. It installs elan with `leanprover/lean-action` and the Lean
-toolchain that `formal/lean/lean-toolchain` names, and runs `formal/check.sh`. The script runs TLC over each `formal/tla/<Name>.matrix` and
+matches the committed statement fingerprints. It downloads the everystate release that
+`EVERYSTATE_VERSION` names and checks the archive against `EVERYSTATE_SHA256`. It installs elan with `leanprover/lean-action` and the Lean
+toolchain that `formal/lean/lean-toolchain` names, and runs `formal/check.sh`. The script runs everystate over each `formal/tla/<Name>.matrix` and
 the mutation runner over each `<Name>.mutations`. It replays the R vectors in `formal/vectors`
 through `IBSSLoop` and through the Lean definitions. It runs the Lean checker over `formal/lean`,
 which fails on a `sorry`, an axiom beyond Lean's standard three, or a changed frozen statement, and
@@ -368,11 +368,12 @@ reruns `formal/check.sh`.
 
 ## Formal models
 
-TLC explores every ordering of a TLA+ model's steps at the small sizes its matrix lists, and fails
+[everystate](https://github.com/mattzcarey/everystate), a TLA+ model checker with TLC's command
+line, explores every ordering of a TLA+ model's steps at the small sizes its matrix lists, and fails
 when one breaks a property. A pass says nothing about larger sizes. Lean proves a theorem for every
 input that meets its hypotheses. Each model's header names the lines of code it follows and its
 assumptions. Its `.mutations` file plants bugs in copies of the model, and the check fails unless
-TLC or Lean catches each one, which shows that the properties can fail.
+everystate or Lean catches each one, which shows that the properties can fail.
 
 | Model | What it checks | Boundary configuration |
 |---|---|---|
@@ -390,9 +391,10 @@ accumulation selects a different set than exact arithmetic would.
 [formal/README.md](../formal/README.md) gives the vector format, the cases the vectors pin down,
 and each model's limits.
 
-Run one model with the helpers directly:
+Run one model with the helpers directly. They run TLC unless `TLC_ENGINE` names everystate:
 
 ```bash
+export TLC_ENGINE=everystate
 bash <skill-dir>/scripts/tlc-matrix.sh formal/tla/RefinePool.matrix
 python3 <skill-dir>/scripts/mutate.py formal/tla/RefinePool.mutations
 ```
@@ -433,6 +435,12 @@ agent-formal-verify 0.4.23's mutation runner: 12 in `parity/node.rs`, 25 in `mra
   names that come from a shell variable, such as the target lists in `oracle/test-generated.sh`
   and the arguments to `oracle/rust-lane.sh` and `oracle/macos/lanes.sh`. It reads each line on its
   own, except that a line ending in `--test \` carries over to the next. It does not read `[[test]]` tables or `autotests = false`, which no crate uses.
+- The action check on `RefinePool` ends in a NOTE under everystate, where TLC passes it. In the
+  runs that start no worker (the `seq` runs, `ser none` and `ser one`) `Workers` is empty, and
+  everystate lists the empty quantifier `\E w \in Workers` in `Next` as a step of its own, which the
+  helpers cannot tell from a step that never fires. The worker steps it stands for, `Claim`,
+  `FitDone` and `FitPanics`, fire in the threaded runs; a step that never fired would fail the
+  check. `TLC_ENGINE=tlc bash formal/check.sh --tla` decides it with TLC.
 - `workflow-permissions` caps a workflow at 100,000 nodes, not bytes, so a long scalar that many
   aliases repeat can take hundreds of megabytes before the lint decides.
 - Other crates, integration tests under `crates/*/tests`, benches and the Python wrapper are not
@@ -492,5 +500,7 @@ Update a version in one place and everywhere it appears together: the hook `rev`
 workflow, `tool:` in `taiki-e/install-action`, `KANI_VERSION`, `CARGO_FUZZ_VERSION` or the nightly
 date in `fuzz.yml`. Dependabot keeps the `uses:` SHAs, lockfiles and oracle base image current with
 a 7-day cooldown. The `agent-formal-verify` `ref:` in
-`formal.yml` names the release whose helpers checked the models, and the TLC version in its download
-URL must match the version its `tlc-tools.sh` pins.
+`formal.yml` names the release whose helpers checked the models. `EVERYSTATE_VERSION` and
+`EVERYSTATE_SHA256` there name the everystate release that checked them and the SHA-256 of its
+`everystate-linux-x64.tar.gz`, which the release page lists. Dependabot does not update them, and
+those helpers need everystate 0.4.6 or later.

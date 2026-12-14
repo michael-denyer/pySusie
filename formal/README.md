@@ -17,7 +17,7 @@ with scripted sweep and variance inputs. The corpus lanes cover the numerical st
 
 | Artifact | Follows (susieR 2.0.0, commit `4134b03`) | Describes (Rust, `crates/susie-core/src/`) | Checked by |
 |---|---|---|---|
-| [`tla/IBSSLoop.tla`](tla/IBSSLoop.tla), with [`tla/IBSSInputs.tla`](tla/IBSSInputs.tla) | `R/susie_workhorse.R:64-117`: the fixed-L loop, its step order, `max_iter`, and the non-convergence message and warning. `R/model_methods.R:196-300` (`check_convergence.default`): the skipped iteration 1, the rule `diff >= 0 && diff < tol`, the ELBO-decrease and NA/Inf messages, the PIP fallback, and the `lambda_bias_diff` guard. `R/susie_utils.R:298-363`: PIP convergence with cycle detection up to lag 5 and cycle averaging | `fit/ibss.rs` (`fit::ibss`) and `fit/converge.rs` (`fit::converge`) | TLC over [`tla/IBSSLoop.matrix`](tla/IBSSLoop.matrix); [`tla/IBSSLoop.mutations`](tla/IBSSLoop.mutations) |
+| [`tla/IBSSLoop.tla`](tla/IBSSLoop.tla), with [`tla/IBSSInputs.tla`](tla/IBSSInputs.tla) | `R/susie_workhorse.R:64-117`: the fixed-L loop, its step order, `max_iter`, and the non-convergence message and warning. `R/model_methods.R:196-300` (`check_convergence.default`): the skipped iteration 1, the rule `diff >= 0 && diff < tol`, the ELBO-decrease and NA/Inf messages, the PIP fallback, and the `lambda_bias_diff` guard. `R/susie_utils.R:298-363`: PIP convergence with cycle detection up to lag 5 and cycle averaging | `fit/ibss.rs` (`fit::ibss`) and `fit/converge.rs` (`fit::converge`) | everystate over [`tla/IBSSLoop.matrix`](tla/IBSSLoop.matrix); [`tla/IBSSLoop.mutations`](tla/IBSSLoop.mutations) |
 | [`vectors/ibss_control.json`](vectors/ibss_control.json), from [`vectors/gen_ibss_control.R`](vectors/gen_ibss_control.R) | The same lines. Each case runs susieR's real loop and convergence code on a scripted fit | `fit::ibss` and `fit::converge` | [`vectors/check_ibss.py`](vectors/check_ibss.py) replays every case through `IBSSLoop.tla`, [`vectors/ibss_replay.mutations`](vectors/ibss_replay.mutations) lists port bugs the vectors must reject, and [`converge.rs`](../crates/susie-core/src/fit/converge.rs) (`ibss_control_vectors_match_r`) replays the 38 `CYCLE_WINDOW = 5` cases through `drive_ibss_loop` |
 | [`lean/Model/CredibleSet.lean`](lean/Model/CredibleSet.lean) | `R/susie_utils.R:2568-2581` (`n_in_CS_x`, `in_CS_x`) and `R/susie_get_functions.R:335` (`which`) | `post/cs.rs` (`in_cs_x`) | `lake build`, the Lean checker's axiom audit, [`lean/Model/CredibleSet.mutations`](lean/Model/CredibleSet.mutations) |
 | [`lean/Model/CsDedup.lean`](lean/Model/CsDedup.lean) | `R/susie_get_functions.R:326-445` (`susie_get_cs`): the `V`, null-column and `duplicated` filters, the purity filter, and ordering by purity | `post/cs.rs` (`susie_get_cs`) | the same, with [`lean/Model/CsDedup.mutations`](lean/Model/CsDedup.mutations) |
@@ -26,24 +26,27 @@ with scripted sweep and variance inputs. The corpus lanes cover the numerical st
 
 ## Run the checks
 
-[`check.sh`](check.sh) runs TLC and the mutation runner over every TLA+ model, both vector
+[`check.sh`](check.sh) runs everystate and the mutation runner over every TLA+ model, both vector
 checkers, the Lean checker and the Lean mutations. It exits 0 when everything passes, 1 on any
 failure, 3 when a tool is missing and nothing failed, and 2 on a usage error. The script needs
 the `skills/formal-verify` directory of `michael-denyer/agent-formal-verify` at the release that
 `.github/workflows/formal.yml` pins, which holds `tlc-matrix.sh`, `lean-check.sh` and `mutate.py`.
-It also needs Java 11 or later, the TLC 1.7.4 JAR, Python 3, and elan with the toolchain named in
-[`lean/lean-toolchain`](lean/lean-toolchain). Prepare the tools once with that skill's
-`setup.sh`, which verifies the TLC JAR but does not download it:
+It also needs Python 3, elan with the toolchain named in [`lean/lean-toolchain`](lean/lean-toolchain),
+and everystate 0.4.6, which is the release that `formal.yml` pins. Install everystate and prepare the
+other tools once with that skill's `setup.sh`:
 
 ```bash
+cargo install --locked --version 0.4.6 everystate
 FORMAL_VERIFY_DIR=<agent-formal-verify>/skills/formal-verify
-mkdir -p "$HOME/.cache/tla"
-curl --fail --location --show-error --retry 3 --output "$HOME/.cache/tla/tla2tools-v1.7.4.jar" \
-  https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
-bash "$FORMAL_VERIFY_DIR/scripts/setup.sh" tla
+TLC_ENGINE=everystate bash "$FORMAL_VERIFY_DIR/scripts/setup.sh" tla
 bash "$FORMAL_VERIFY_DIR/scripts/setup.sh" lean "$PWD/formal/lean"
 FORMAL_VERIFY_DIR="$FORMAL_VERIFY_DIR" bash formal/check.sh
 ```
+
+`check.sh` sets `TLC_ENGINE=everystate` when `TLC_ENGINE` is unset. `TLC_ENGINE=tlc` runs the same
+checks with TLC instead, which needs Java 11 or later and the
+[tla2tools 1.7.4 JAR](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4) saved as
+`~/.cache/tla/tla2tools-v1.7.4.jar`.
 
 The Lean project depends on Mathlib `v4.34.1`. The first run fetches Mathlib's prebuilt files
 with `lake exe cache get`, which needs network access and about 6 GB of disk.
@@ -193,7 +196,7 @@ The committed `IBSSInputs.tla` explores small abstract domains:
 `check_ibss.py` swaps in an `IBSSInputs` built from the R vectors. It then requires the loop to
 reproduce each case's outcome and trace, with no R outcome ever used as an input.
 
-Under every exploration input, TLC checks that:
+Under every exploration input, everystate checks that:
 
 | Property | Guarantee |
 |---|---|
@@ -213,13 +216,14 @@ Under every exploration input, TLC checks that:
 
 Here, an invariant is a property that holds in every reachable state. `Termination` is a
 liveness property: something good eventually happens. It assumes weak fairness: a step that
-stays possible is eventually taken. TLC explored 368,538 distinct states over 10 runs, and 11
-reach checks confirm that the runs visit the states the properties are about. Examples are a
+stays possible is eventually taken. everystate explores 368,538 distinct states over 10 runs, the
+same count as TLC, and 11 reach checks confirm that the runs visit the states the properties are
+about. Examples are a
 lag-5 cycle, a cycle average kept after the lambda guard un-converges, a stale-history
 comparison, and a stop on a NaN diff and on a NaN `lambda_bias_diff`. Each of the 24 mutations in
 `IBSSLoop.mutations` breaks the property it names.
 
-The replay holds all 39 R cases in one TLC run. Every R outcome agrees with the model,
+The replay holds all 39 R cases in one run. Every R outcome agrees with the model,
 including every check's alpha history and every fit's `sigma2`. Each of the 14 port bugs in
 `ibss_replay.mutations` makes the replay disagree with R. Examples are appending the history on
 every iteration, choosing the longest lag, refreshing sigma2 on the converged iteration,

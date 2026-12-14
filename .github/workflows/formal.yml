@@ -1,10 +1,10 @@
 name: formal
 
-# Runs formal/check.sh in two parallel jobs (`tla` and `lean`): TLC and the mutation runner over
-# each TLA+ model, the replay of the R vectors through IBSSLoop and the Lean definitions, and the
-# Lean build with its axiom audit and mutations. The script reads FORMAL_VERIFY_DIR and exits 0
+# Runs formal/check.sh in two parallel jobs (`tla` and `lean`): everystate and the mutation runner
+# over each TLA+ model, the replay of the R vectors through IBSSLoop and the Lean definitions, and
+# the Lean build with its axiom audit and mutations. The script reads FORMAL_VERIFY_DIR and exits 0
 # (passed), 1 (a check failed) or 3 (a tool is missing, so a check could not run). Every non-zero
-# exit fails the job. The agent-formal-verify pin is the release whose helpers the models were
+# exit fails the job. The agent-formal-verify and everystate pins are the releases the models were
 # checked with.
 on:
   push:
@@ -41,6 +41,8 @@ jobs:
     timeout-minutes: 60
     env:
       FORMAL_VERIFY_DIR: ${{ github.workspace }}/.agent-formal-verify/skills/formal-verify
+      EVERYSTATE_VERSION: v0.4.6
+      EVERYSTATE_SHA256: aa98e9503c5f44e75746a0cbe6521a17f1f31537fef62820beb4550db4d12c9f
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -52,17 +54,20 @@ jobs:
           ref: 710973b6e314d9fa03073c6bd0008519b60b4ce3  # v0.4.26
           path: .agent-formal-verify
           persist-credentials: false
-      # setup.sh checks the downloaded JAR against the formal-verification tool's pinned SHA-256.
-      - name: Download TLC
+      - name: Install everystate
         run: |
-          mkdir -p "$HOME/.cache/tla"
+          dir="$RUNNER_TEMP/everystate"
+          archive="$dir/everystate-linux-x64.tar.gz"
+          mkdir -p "$dir"
           curl --fail --location --show-error --retry 3 \
-            --output "$HOME/.cache/tla/tla2tools-v1.7.4.jar" \
-            https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
-          bash "$FORMAL_VERIFY_DIR/scripts/setup.sh" tla
+            --output "$archive" \
+            "https://github.com/mattzcarey/everystate/releases/download/$EVERYSTATE_VERSION/everystate-linux-x64.tar.gz"
+          echo "$EVERYSTATE_SHA256  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$dir"
+          echo "$dir" >> "$GITHUB_PATH"
       - name: formal/check.sh --tla
         run: |
-          java -version
+          everystate --version
           bash formal/check.sh --tla
 
   lean:
