@@ -32,8 +32,10 @@ failure, 3 when a tool is missing and nothing failed, and 2 on a usage error. Th
 the `skills/formal-verify` directory of `michael-denyer/agent-formal-verify` at the release that
 `.github/workflows/formal.yml` pins, which holds `tlc-matrix.sh`, `lean-check.sh` and `mutate.py`.
 It also needs Python 3, elan with the toolchain named in [`lean/lean-toolchain`](lean/lean-toolchain),
-and everystate 0.4.6, which is the release that `formal.yml` pins. Install everystate and prepare the
-other tools once with that skill's `setup.sh`:
+and everystate at the version that `EVERYSTATE_VERSION` in `formal.yml` pins, 0.4.6 at present. The
+`cargo install` line below installs everystate on `PATH`; set `EVERYSTATE` to its path if it is
+elsewhere. `setup.sh tla` then checks that everystate runs, and `setup.sh lean` installs the Lean
+toolchain:
 
 ```bash
 cargo install --locked --version 0.4.6 everystate
@@ -43,7 +45,7 @@ bash "$FORMAL_VERIFY_DIR/scripts/setup.sh" lean "$PWD/formal/lean"
 FORMAL_VERIFY_DIR="$FORMAL_VERIFY_DIR" bash formal/check.sh
 ```
 
-`check.sh` sets `TLC_ENGINE=everystate` when `TLC_ENGINE` is unset. `TLC_ENGINE=tlc` runs the same
+`check.sh` sets `TLC_ENGINE=everystate` when `TLC_ENGINE` is unset or blank. `TLC_ENGINE=tlc` runs the same
 checks with TLC instead, which needs Java 11 or later and the
 [tla2tools 1.7.4 JAR](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4) saved as
 `~/.cache/tla/tla2tools-v1.7.4.jar`.

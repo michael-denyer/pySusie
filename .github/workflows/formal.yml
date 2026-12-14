@@ -56,15 +56,14 @@ jobs:
           persist-credentials: false
       - name: Install everystate
         run: |
-          dir="$RUNNER_TEMP/everystate"
-          archive="$dir/everystate-linux-x64.tar.gz"
-          mkdir -p "$dir"
-          curl --fail --location --show-error --retry 3 \
-            --output "$archive" \
+          archive="$RUNNER_TEMP/everystate-linux-x64.tar.gz"
+          curl --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --no-progress-meter --show-error --location \
+            --retry 3 --output "$archive" \
             "https://github.com/mattzcarey/everystate/releases/download/$EVERYSTATE_VERSION/everystate-linux-x64.tar.gz"
-          echo "$EVERYSTATE_SHA256  $archive" | sha256sum --check
-          tar -xzf "$archive" -C "$dir"
-          echo "$dir" >> "$GITHUB_PATH"
+          printf '%s  %s\n' "$EVERYSTATE_SHA256" "$archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/everystate"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/everystate" everystate
+          echo "$RUNNER_TEMP/everystate" >> "$GITHUB_PATH"
       - name: formal/check.sh --tla
         run: |
           everystate --version

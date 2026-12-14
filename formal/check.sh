@@ -8,13 +8,13 @@
 #
 # Usage: FORMAL_VERIFY_DIR=<agent-formal-verify checkout>/skills/formal-verify bash formal/check.sh [--tla | --lean]
 #
-# Needs Python 3, everystate 0.4.6 or later on PATH (or named by EVERYSTATE), and the Lean toolchain
-# that `setup.sh lean formal/lean` installs. TLC_ENGINE defaults to everystate; TLC_ENGINE=tlc runs
-# TLC instead, which needs Java and the TLC jar that `setup.sh tla` verifies. The first run fetches
-# Mathlib's prebuilt files with `lake exe cache get`. The committed vectors are read as they are:
-# formal/vectors/regen.sh regenerates them in the oracle image and is not part of this check. Exits
-# 0 when every check passed, 1 when a check failed, 3 when a tool is missing so a check could not
-# run, and 2 on a usage error.
+# Needs Python 3, everystate on PATH (or named by EVERYSTATE) at the version formal.yml pins, and the
+# Lean toolchain that `setup.sh lean formal/lean` installs. An unset or blank TLC_ENGINE means
+# everystate; TLC_ENGINE=tlc runs TLC instead, which needs Java and the TLC jar that `setup.sh tla`
+# verifies. The first run fetches Mathlib's prebuilt files with `lake exe cache get`. The committed
+# vectors are read as they are: formal/vectors/regen.sh regenerates them in the oracle image and is
+# not part of this check. Exits 0 when every check passed, 1 when a check failed, 3 when a tool is
+# missing so a check could not run, and 2 on a usage error.
 set -uo pipefail
 
 mode=all
@@ -38,7 +38,9 @@ if [[ -z $skill || ! -f $skill/scripts/setup.sh ]]; then
   exit 2
 fi
 here=$(cd "$(dirname "$0")" && pwd)
-export TLC_ENGINE=${TLC_ENGINE:-everystate}
+engine=${TLC_ENGINE:-}
+engine=${engine//[[:space:]]/}
+export TLC_ENGINE=${engine:-everystate}
 
 command -v python3 > /dev/null || { echo "UNAVAILABLE python3 is not on PATH"; exit 3; }
 
@@ -84,7 +86,7 @@ if [[ $mode == all || $mode == tla ]]; then
       echo "check.sh: missing ${matrix%.matrix}.mutations for $matrix" >&2
       note 1
     fi
-    echo "== $TLC_ENGINE ${matrix#"$here"/}"
+    echo "== model check ${matrix#"$here"/}"
     bash "$skill/scripts/tlc-matrix.sh" "$matrix"
     note $?
   done

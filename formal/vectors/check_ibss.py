@@ -14,7 +14,7 @@ alpha/PIP state diff against every history entry, lag 1 first), and R's control-
    each fit, alpha history after each check) to equal R's;
 3. runs every case through IBSSLoop in one model-checker run with the skill's tlc-matrix.sh,
    together with the exploration invariants and the Termination property. The checker is the one
-   TLC_ENGINE names, everystate when it is unset;
+   TLC_ENGINE names, everystate when it is unset or blank;
 4. with --mutants, applies each plausible port bug in that file to a copy of IBSSLoop.tla and
    requires the replay to reject it, which shows the vectors can tell those bugs apart.
 
@@ -442,7 +442,7 @@ def main(argv: list[str]) -> int:
         )
         return 2
     skill = Path(argv[1])
-    os.environ["TLC_ENGINE"] = os.environ.get("TLC_ENGINE") or "everystate"
+    os.environ["TLC_ENGINE"] = os.environ.get("TLC_ENGINE", "").strip() or "everystate"
     keep = Path(argv[argv.index("--keep") + 1]) if "--keep" in argv else None
     mutants = Path(argv[argv.index("--mutants") + 1]) if "--mutants" in argv else None
     data = json.loads(VECTORS.read_text())

@@ -441,6 +441,10 @@ agent-formal-verify 0.4.23's mutation runner: 12 in `parity/node.rs`, 25 in `mra
   helpers cannot tell from a step that never fires. The worker steps it stands for, `Claim`,
   `FitDone` and `FitPanics`, fire in the threaded runs; a step that never fired would fail the
   check. `TLC_ENGINE=tlc bash formal/check.sh --tla` decides it with TLC.
+- Under everystate, the action check explores a run again only when it holds at most 500,000
+  distinct states. Two runs of `ArmaRngLock` and two of `LdEigen` hold 509,808 to 647,244, and
+  every action already fires in a smaller run, so both checks pass. An action that fired only in a
+  larger run would turn the check into a NOTE that names `TLC_ENGINE=tlc`.
 - `workflow-permissions` caps a workflow at 100,000 nodes, not bytes, so a long scalar that many
   aliases repeat can take hundreds of megabytes before the lint decides.
 - Other crates, integration tests under `crates/*/tests`, benches and the Python wrapper are not
@@ -502,5 +506,7 @@ date in `fuzz.yml`. Dependabot keeps the `uses:` SHAs, lockfiles and oracle base
 a 7-day cooldown. The `agent-formal-verify` `ref:` in
 `formal.yml` names the release whose helpers checked the models. `EVERYSTATE_VERSION` and
 `EVERYSTATE_SHA256` there name the everystate release that checked them and the SHA-256 of its
-`everystate-linux-x64.tar.gz`, which the release page lists. Dependabot does not update them, and
-those helpers need everystate 0.4.6 or later.
+`everystate-linux-x64.tar.gz`, which the release page lists. Dependabot does not update them. A
+bump changes both, and the version in the `cargo install` line and text of
+[formal/README.md](../formal/README.md#run-the-checks) with them. Those helpers need everystate
+0.4.6 or later.
