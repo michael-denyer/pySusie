@@ -148,3 +148,15 @@ fn reports_a_file_it_cannot_read() {
 fn silent_on_a_negated_variable_in_python() {
     assert!(fires_on("tools/stats.py", "def f(q):\n    return norm_cdf(-q)\n").is_empty());
 }
+
+#[test]
+fn a_contraction_does_not_hide_a_trailing_comment() {
+    let workflow = "jobs:\n  a:\n    steps:\n      - name: Don't cache  # pip -q was slow\n";
+    assert!(fires_on(".github/workflows/ci.yml", workflow).is_empty());
+}
+
+#[test]
+fn a_python_string_prefix_still_opens_a_string() {
+    assert_eq!(fires_on("tools/run.py", "cmd = r'pytest # -q'\n"), vec![1]);
+    assert_eq!(fires_on("tools/run.py", "cmd = rb'pytest # -q'\n"), vec![1]);
+}
