@@ -51,7 +51,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: michael-denyer/agent-formal-verify
-          ref: 710973b6e314d9fa03073c6bd0008519b60b4ce3  # v0.4.26
+          ref: 1b1c9cd157c5466ba78f10d78a6008e9b4c54ca9  # v0.4.33
           path: .agent-formal-verify
           persist-credentials: false
       - name: Install everystate
@@ -83,7 +83,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: michael-denyer/agent-formal-verify
-          ref: 710973b6e314d9fa03073c6bd0008519b60b4ce3  # v0.4.26
+          ref: 1b1c9cd157c5466ba78f10d78a6008e9b4c54ca9  # v0.4.33
           path: .agent-formal-verify
           persist-credentials: false
       - name: Restore Mathlib and the Lean build
