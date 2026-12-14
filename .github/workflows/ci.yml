@@ -90,7 +90,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960  # v2.90.13
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6  # v2.90.16
         with:
           tool: cargo-deny@0.20.2,osv-scanner@2.7.1,zizmor@1.33.1
       - name: cargo-deny, port workspace
@@ -129,7 +129,7 @@ jobs:
         with:
           persist-credentials: false
       # actionlint runs the shellcheck on PATH over every `run:` block, so its version is pinned too.
-      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960  # v2.90.13
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6  # v2.90.16
         with:
           tool: prek@0.6.0,shellcheck@0.11.0
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
