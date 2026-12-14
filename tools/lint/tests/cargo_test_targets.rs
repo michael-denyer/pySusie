@@ -62,17 +62,70 @@ fn reads_the_equals_and_quoted_spellings() {
 }
 
 #[test]
+fn reads_a_name_in_the_next_list_item() {
+    assert_eq!(
+        fires_on("prek.toml", "args = [\"--test\", \"kriging\"]\n"),
+        vec![1]
+    );
+    assert_eq!(
+        fires_on(
+            "tools/run.py",
+            "subprocess.run([\"cargo\", \"test\", \"--test\", 'kriging'])\n"
+        ),
+        vec![1]
+    );
+    assert!(fires_on("prek.toml", "args = [\"--test\", \"detects\"]\n").is_empty());
+    assert!(
+        fires_on(
+            "tools/run.py",
+            "cmd = [\"cargo\", \"test\", \"--test\", name]\n"
+        )
+        .is_empty()
+    );
+}
+
+#[test]
+fn reads_a_name_on_the_next_line_after_a_continuation() {
+    assert_eq!(
+        fires_on(
+            "tools/t.sh",
+            "cargo test --lib --test \\\n    kriging -- --ignored\n"
+        ),
+        vec![2]
+    );
+    assert!(fires_on("tools/t.sh", "cargo test --test \\\n    detects\n").is_empty());
+}
+
+#[test]
 fn skips_names_a_shell_or_workflow_fills_in() {
     for line in [
         "cargo test --test \"$1\" -- --ignored\n",
         "cargo test --test \"$test_target\"\n",
         "cargo test --test \"${target}_gate\"\n",
         "cargo test --test gate_$n\n",
+        "cargo test --test gate_\"$n\"\n",
+        "cargo test --test \"gate_\"$n\n",
         "cargo test --test ${{ matrix.target }}\n",
         "cargo test --tests\n",
     ] {
         assert!(fires_on("tools/t.sh", line).is_empty(), "{line}");
     }
+}
+
+#[test]
+fn skips_upper_case_usage_placeholders() {
+    let usage = "echo \"usage: run.sh [--test NAME] [--test TEST_2]\"\n";
+    assert!(fires_on("tools/t.sh", usage).is_empty());
+    assert_eq!(
+        fires_on("tools/t.sh", "cargo test --test Kriging\n"),
+        vec![1]
+    );
+}
+
+#[test]
+fn a_contraction_does_not_hide_a_trailing_comment() {
+    let workflow = "jobs:\n  a:\n    steps:\n      - name: Don't cache  # was --test kriging\n";
+    assert!(fires_on(".github/workflows/ci.yml", workflow).is_empty());
 }
 
 #[test]

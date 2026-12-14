@@ -35,7 +35,9 @@ pub fn strip_comment(line: &str, style: Comment) -> &str {
         match b {
             b'\\' if !single => escaped = true,
             // A Rust `'` is a lifetime or a char literal, so it never opens a string.
-            b'\'' if !double && style != Comment::Slash => single = !single,
+            b'\'' if !double && style != Comment::Slash && (single || !is_apostrophe(bytes, i)) => {
+                single = !single;
+            }
             b'"' if !single => double = !double,
             b'#' if style != Comment::Slash
                 && !quoted
@@ -73,6 +75,19 @@ pub fn strip_comment(line: &str, style: Comment) -> &str {
         i += 1;
     }
     &line[..trailing.unwrap_or(line.len())]
+}
+
+/// True for the `'` in `don't`: between two letters, so a YAML name or an English phrase does not
+/// open a quote that hides the comment after it. A Python string prefix of one or two letters, as
+/// in `r'...'` or `rb'...'`, still opens one.
+fn is_apostrophe(bytes: &[u8], i: usize) -> bool {
+    let word = bytes[..i]
+        .iter()
+        .rev()
+        .take_while(|b| b.is_ascii_alphabetic())
+        .count();
+    let prefix = word <= 2 && bytes[i - word..i].iter().all(|b| b"rRbBfFuU".contains(b));
+    word > 0 && !prefix && bytes.get(i + 1).is_some_and(u8::is_ascii_alphabetic)
 }
 
 fn marker_re() -> &'static Regex {

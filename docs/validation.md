@@ -202,9 +202,16 @@ silently leaves only an exit code. Filter noisy output instead. A flag that test
 Every `--test <name>` in the files `quiet-flags` scans names an integration test that exists:
 `tests/<name>.rs` or `tests/<name>/main.rs` in a directory that also holds a `Cargo.toml`. Cargo
 stops with "no test target named" before it runs any test, and `sanitizers` runs only weekly, so a
-deleted test file can break a scheduled job days after its PR merged. A `--test` that is not
-cargo's takes `# lint-allow(cargo-test-targets): <reason>` on the same line, or on a comment-only
-line above.
+deleted test file can break a scheduled job days after its PR merged. The lint reads
+`--test name`, `--test=name`, `"--test", "name"` in a list, and a name on the line after
+`--test \`. It skips a name a shell or workflow fills in, such as `"$1"` or `gate_"$n"`, and an
+upper-case placeholder such as `NAME` in usage text. A `--test` that is not cargo's, such as
+`rustc --test`, takes `# lint-allow(cargo-test-targets): <reason>` on the same line, or on a
+comment-only line above.
+
+A `'` between two letters, as in `Don't`, does not open a quote when this lint and `quiet-flags`
+strip a trailing comment, so a contraction in a workflow step's `name` does not hide the comment
+after it. A one- or two-letter Python string prefix, as in `r'...'`, still opens one.
 
 ### `derived-from`
 
@@ -424,8 +431,8 @@ agent-formal-verify 0.4.23's mutation runner: 12 in `parity/node.rs`, 25 in `mra
 - `cargo-test-targets` accepts a name that is a test in any crate, not only in the one `-p`
   selects, because most commands name the package on another line or through a wrapper. It skips
   names that come from a shell variable, such as the target lists in `oracle/test-generated.sh`
-  and the arguments to `oracle/rust-lane.sh` and `oracle/macos/lanes.sh`. It does not read
-  `[[test]]` tables or `autotests = false`, which no crate uses.
+  and the arguments to `oracle/rust-lane.sh` and `oracle/macos/lanes.sh`. It reads each line on its
+  own, except that a line ending in `--test \` carries over to the next. It does not read `[[test]]` tables or `autotests = false`, which no crate uses.
 - `workflow-permissions` caps a workflow at 100,000 nodes, not bytes, so a long scalar that many
   aliases repeat can take hundreds of megabytes before the lint decides.
 - Other crates, integration tests under `crates/*/tests`, benches and the Python wrapper are not
