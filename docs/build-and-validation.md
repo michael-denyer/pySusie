@@ -31,11 +31,11 @@ The script installs offline from uv's cache. When the cache lacks numpy, the ins
 after the wheel is built, and `uv pip install dist/pysusie_v2-*-macosx_11_0_arm64.whl` into any
 environment installs it instead.
 
-On hosts with Xcode 27's linker (`ld-27106`), `ld` writes an extension that macOS refuses to load
-with `mis-aligned LINKEDIT string pool`, so `uv run`, `uv build`, or `pip install .` outside
-`wheel.sh` fail on `import pysusie`. `wheel.sh` sources `oracle/macos/build-env.sh`, which detects
-`ld-27106` and links with `rust-lld` against an older SDK (default `MacOSX26.5.sdk`, override via
-`SUSIE_MACOS_LINK_SDK`) instead.
+On hosts with Xcode 27's linker (`ld-27106` or later, `ld-27200` included), `ld` writes an
+extension that macOS refuses to load with `mis-aligned LINKEDIT string pool`, so `uv run`,
+`uv build`, or `pip install .` outside `wheel.sh` fail on `import pysusie`. `wheel.sh` sources
+`oracle/macos/build-env.sh`, which detects `ld-27106` or a later linker and links with `rust-lld`
+against an older SDK (default `MacOSX26.5.sdk`, override via `SUSIE_MACOS_LINK_SDK`) instead.
 
 ## Run the parity harness
 

@@ -5,7 +5,7 @@
 #   oracle/macos/wheel.sh <dist-dir> <venv-dir> [--parity]
 #
 # oracle/macos/build-env.sh sets the LAPACK compiler, the oracle's GNU Fortran 14.2.0, and the
-# linker workaround for Xcode 27's ld-27106.
+# linker workaround for Xcode 27's ld-27106 and later linkers.
 set -u
 set -o pipefail
 
