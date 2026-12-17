@@ -45,7 +45,7 @@ and runs the tests in the development container.
 
 ## Known issues
 
-- On macOS hosts with Xcode 27's linker (`ld-27106`), `uv run` and `uv build` outside
+- On macOS hosts with Xcode 27's linker (`ld-27106` or later), `uv run` and `uv build` outside
   `oracle/macos/wheel.sh` build an extension that dyld refuses to load (`mis-aligned LINKEDIT string
   pool`). Build with `oracle/macos/wheel.sh`.
 - On macOS most fit tests skip, because their fixtures come from the Linux oracle. Verdicts come
