@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="pySusie mark">
+  <title>pySusie mark</title>
+  <path d="M64 60 V44 A21 21 0 0 1 85 23 H171 A21 21 0 0 1 192 44 V60 A6.5 6.5 0 0 1 179 60 V44 A8 8 0 0 0 171 36 H85 A8 8 0 0 0 77 44 V60 A6.5 6.5 0 0 1 64 60 Z" fill="#f4b46a"/>
+  <rect x="26" y="154" width="36" height="78" rx="18" fill="#46a99d"/>
+  <rect x="82" y="98" width="36" height="134" rx="18" fill="#46a99d"/>
+  <rect x="138" y="62" width="36" height="170" rx="18" fill="#68d8c2"/>
+  <rect x="194" y="124" width="36" height="108" rx="18" fill="#46a99d"/>
+</svg>
