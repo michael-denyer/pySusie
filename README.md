@@ -54,6 +54,23 @@ set. With labelled inputs, use [`check_variant_order=True`](https://github.com/m
 to catch a mismatch between the z-scores and LD matrix before fitting.
 With individual-level genotypes `X` and a trait vector `y`, use `pysusie.susie(X, y)`.
 
+## Performance
+
+For a synthetic SuSiE-RSS locus with 5,000 variants and 600 samples, measured on an Apple M5 Pro,
+pySusie 0.3.0 was faster and used less peak process memory than susieR 2.0.0:
+
+| pySusie threads | susieR time | pySusie time | Speedup | susieR peak memory | pySusie peak memory |
+|---|---:|---:|---:|---:|---:|
+| 1 | 1.350 s | 0.216 s | 6.2× | 1,439 MiB | 420 MiB |
+| Default | 1.307 s | 0.171 s | 7.6× | 1,401 MiB | 421 MiB |
+
+Times and peak resident memory are medians of seven paired runs. The time is for one fit after
+a warm-up fit; peak memory covers the whole process, including loading the inputs and both fits.
+susieR used R's single-threaded reference BLAS; pySusie's default permits all available cores.
+These numbers describe this workload and machine, not every fit. See the
+[benchmark details](https://github.com/michael-denyer/pySusie/blob/main/docs/benchmark-macos-2026-12.md)
+for the setup and measurements.
+
 ## Documentation
 
 pySusie is a Rust port of [susieR](https://github.com/stephenslab/susieR) 2.0.0 with a Python API.
