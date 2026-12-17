@@ -1,0 +1,5 @@
+config:
+  # Prose wraps near 100 columns, but tables, links and command lines run longer and cannot wrap.
+  MD013: false
+  # Tables use compact pipes. Aligning every column rewrites whole tables on each edit.
+  MD060: false
