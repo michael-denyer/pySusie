@@ -80,7 +80,7 @@ jobs:
           key: cargo-coverage-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
           restore-keys: cargo-coverage-${{ runner.os }}-
       - name: Coverage
-        run: cargo llvm-cov --workspace --locked --summary-only
+        run: cargo llvm-cov --workspace --locked --summary-only --fail-under-lines 91
 
   repo-lints:
     runs-on: ubuntu-24.04
