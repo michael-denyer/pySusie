@@ -26,7 +26,7 @@ PYSUSIE_MEMORY=5g oracle/python/lanes.sh "$SUSIE_REPRODUCE_OUT/corpus/corpus" \
 | `cargo fmt` | One code style, no formatting noise in diffs | `cargo fmt --all --check` | `prek`, `ci` job `rust` |
 | `cargo clippy -D warnings` | Lint-clean code, including the `unexpected_cfgs` check for `kani` and `fuzzing` | `cargo clippy --workspace --all-targets --locked -- -D warnings` | `prek`, `rust` |
 | `cargo test` | Tests using committed fixtures; ignored corpus and probe tests require generated inputs | `cargo test --workspace --locked --lib --tests` (hook) or `cargo test --workspace --locked` (CI) | `prek`, `rust`; generated corpus tests in `native-probe` |
-| Coverage | Rust line coverage of the default test set stays at or above its floor in `ci.yml` | `cargo llvm-cov --workspace --locked --summary-only` | `coverage` |
+| Coverage | Rust line coverage of the default test set stays at or above its floor in `ci.yml` | `cargo llvm-cov --workspace --locked --summary-only` (needs `cargo install cargo-llvm-cov` and `rustup component add llvm-tools-preview`) | `coverage` |
 | Benches | Every bench builds, and `matvec` runs on a small matrix. The others need oracle dumps | `cargo bench --workspace --locked --no-run` and `cargo bench --workspace --locked --bench matvec -- 200 1 1` | `rust` |
 | Validation runners | Failed producers cannot reuse old reports; the `native-probe` corpus lanes and `oracle/test-generated.sh` must run the expected number of tests; `oracle/macos/rref.sh` starts R with colour off, even from a terminal | `python3 -m unittest discover -s tools/tests -v` | `repo-lints` |
 | `susie-lint` | The numeric, licence and workflow rules in the next section | `cargo run --manifest-path tools/lint/Cargo.toml --locked -- all` | `prek`, `repo-lints` |
