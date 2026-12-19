@@ -47,6 +47,40 @@ jobs:
       - name: Test (release)
         run: cargo test --workspace --locked --release --lib --tests
       # native-probe prepares the inputs for the ignored oracle comparisons.
+      # ctor, ibss, refine and sumstats read R oracle dumps that only native-probe makes, so they
+      # build here and only matvec runs, on a small matrix, as a smoke test with no timing threshold.
+      - name: Build the benches
+        run: cargo bench --workspace --locked --no-run
+      - name: Run the matvec bench
+        run: cargo bench --workspace --locked --bench matvec -- 200 1 1
+
+  # Line coverage of the default test set. The floor is the measured line coverage of this job,
+  # rounded down to a whole percent. Raise it when coverage rises.
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the toolchain from rust-toolchain.toml
+        run: |
+          rustup show active-toolchain || rustup toolchain install --profile minimal
+          rustup component add llvm-tools-preview
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6  # v2.90.16
+        with:
+          tool: cargo-llvm-cov@0.9.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: cargo-coverage-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: cargo-coverage-${{ runner.os }}-
+      - name: Coverage
+        run: cargo llvm-cov --workspace --locked --summary-only --fail-under-lines 91
 
   repo-lints:
     runs-on: ubuntu-24.04
@@ -115,7 +149,7 @@ jobs:
         with:
           fail-on-severity: low
 
-  # typos, shellcheck, actionlint, ruff, large files and merge markers, from prek.toml.
+  # typos, shellcheck, actionlint, ruff, markdownlint, large files and merge markers, from prek.toml.
   # The cargo hooks and susie-lint run in the jobs above, ty in python-types, and gitleaks over
   # commit ranges in gitleaks.yml (the prek hook checks staged changes locally), so they are skipped
   # here. A hook added to the config runs here by default.
