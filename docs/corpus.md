@@ -22,8 +22,7 @@ The script runs these steps in order and exits non-zero at the first failure:
 3. Rerun the x87 and reference-BLAS kernel probe.
 4. Regenerate the committed fixture `tests/fixtures/golden/example-rss` and compare it byte for byte.
 5. Generate all four corpus slice groups (`m1`, `m2a`, `m2b`, `m3`) and compare `oracle/corpus.lock`
-   and every per-slice lock under `oracle/corpus-lock/`. `SUSIE_CORPUS_JOBS` (default 1) sets how
-   many slices generate at once, as `--jobs` does below.
+   and every per-slice lock under `oracle/corpus-lock/`.
 
 It leaves the corpus in a temporary directory and prints the path. It needs Docker. On Apple
 Silicon the oracle runs under Rosetta, which is useful for development but never a verdict.
@@ -51,14 +50,6 @@ diff oracle/corpus-lock/ind-priors.lock out/corpus-lock/ind-priors.lock
 ```
 
 `gen_corpus.R` refuses to generate anything when the oracle differs from `oracle/oracle.lock`.
-
-`--jobs N`, before the slice names, runs up to N slices at once in forked R processes and writes the
-same files and locks. The forks share the container's memory cap, so raise `SUSIE_ORACLE_MEMORY`
-with N:
-
-```bash
-SUSIE_ORACLE_MEMORY=6g oracle/run.sh oracle/gen_corpus.R --jobs 4 m1 m2a m2b m3
-```
 
 Every container that `oracle/run.sh` and the probe step of `tools/reproduce.sh` start is capped at
 `--memory "${SUSIE_ORACLE_MEMORY:-1500m}"`. Both scripts exit with the container's status, so an
