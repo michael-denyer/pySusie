@@ -1,11 +1,12 @@
-//! Discovery for the nightly workflows: which fuzz targets and which Kani packages exist.
+//! Discovery for the fuzz and Kani workflows: which fuzz targets and which Kani harnesses exist.
 //!
 //! The workflows turn the answer into a job matrix. Names are checked against a strict character set
 //! because a matrix value reaches a shell; the workflows also pass it through `env:`, never inline.
 
 use crate::Repo;
-use crate::rust_tokens::{Kind, Tok, is_ident, is_open, is_punct, tokenize};
+use crate::rust_tokens::{Kind, Tok, is_punct, tokenize};
 use crate::text::{file_name, under};
+use std::cmp::Reverse;
 use toml::Value;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -85,43 +86,138 @@ fn is_fuzz_manifest(path: &str) -> bool {
     parts.len() == 4 && parts[0] == "crates" && parts[2] == "fuzz" && parts[3] == "Cargo.toml"
 }
 
-/// Packages under `crates/` with a Kani harness (`#[kani::proof]` or `#[cfg(kani)]`), by package name.
-pub fn kani_packages(repo: &Repo) -> Result<Vec<String>, Vec<String>> {
-    let mut found = Vec::new();
+/// Lists every Kani harness, as `<package> <harness> <covers> <seconds>`. run-kani.sh checks the
+/// covers.
+const KANI_EXPECTED: &str = "tools/lint/kani-expected.txt";
+
+/// The most harness time one job takes, unless a single harness takes longer.
+const SHARD_SECONDS: u32 = 900;
+
+/// One Kani job: some of a package's harnesses, by the paths `cargo kani --exact` takes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KaniShard {
+    pub package: String,
+    pub harnesses: Vec<String>,
+}
+
+struct Harness {
+    package: String,
+    path: String,
+    seconds: u32,
+}
+
+/// The harnesses that [`KANI_EXPECTED`] lists, split into jobs. A harness under `crates/` that it
+/// does not list is an error, because no job would run it, and so is a line with no harness.
+pub fn kani_shards(repo: &Repo) -> Result<Vec<KaniShard>, Vec<String>> {
     let mut errors = Vec::new();
-    for manifest in repo.files().iter().filter(|p| is_crate_manifest(p)) {
-        let crate_dir = manifest.trim_end_matches("/Cargo.toml");
-        let has_harness = repo
-            .files()
+    let mut listed = listed_harnesses(repo, &mut errors);
+    let mut unlisted = source_harnesses(repo, &mut errors);
+    for Harness { package, path, .. } in &listed {
+        let name = path.rsplit("::").next().unwrap_or(path);
+        if let Some(i) = unlisted
             .iter()
-            .filter(|p| {
-                p.ends_with(".rs") && under(p, crate_dir) && !under(p, &format!("{crate_dir}/fuzz"))
-            })
-            .filter_map(|p| repo.read(p))
-            .filter_map(|src| tokenize(&src).ok())
-            .any(|toks| has_kani_harness(&toks));
-        if !has_harness {
+            .position(|(p, n, _)| p == package && n == name)
+        {
+            unlisted.swap_remove(i);
+        } else {
+            errors.push(format!(
+                "{KANI_EXPECTED}: `{path}` is not a harness in `{package}`, or is listed twice"
+            ));
+        }
+    }
+    errors.extend(unlisted.iter().map(|(package, name, file)| {
+        format!("{file}: harness `{name}` has no `{package}` line in {KANI_EXPECTED}, so no job would run it")
+    }));
+    if !errors.is_empty() {
+        return Err(errors);
+    }
+
+    listed.sort_by(|a, b| a.package.cmp(&b.package));
+    Ok(listed
+        .chunk_by_mut(|a, b| a.package == b.package)
+        .flat_map(pack)
+        .collect())
+}
+
+fn listed_harnesses(repo: &Repo, errors: &mut Vec<String>) -> Vec<Harness> {
+    let text = repo.read(KANI_EXPECTED).unwrap_or_default();
+    let mut listed = Vec::new();
+    for (idx, line) in text.lines().enumerate() {
+        if line.is_empty() || line.starts_with('#') {
             continue;
         }
-        let name = repo
-            .read(manifest)
-            .and_then(|t| t.parse::<toml::Table>().ok())
-            .and_then(|d| d.get("package")?.get("name")?.as_str().map(str::to_owned));
-        match name {
-            Some(n) if safe_name(&n) => found.push(n),
-            Some(n) => errors.push(format!(
-                "{manifest}: package name `{n}` has characters outside [A-Za-z0-9_-]"
-            )),
-            None => errors.push(format!(
-                "{manifest}: has Kani harnesses but no `[package] name`"
-            )),
+        let fields: Vec<&str> = line.split_whitespace().collect();
+        if let [package, path, covers, seconds] = fields[..]
+            && let (Ok(_), Ok(seconds)) = (covers.parse::<u32>(), seconds.parse())
+            && safe_name(package)
+            && path.split("::").all(safe_name)
+        {
+            listed.push(Harness {
+                package: package.to_owned(),
+                path: path.to_owned(),
+                seconds,
+            });
+        } else {
+            errors.push(format!(
+                "{KANI_EXPECTED}:{}: not `<package> <harness> <covers> <seconds>`",
+                idx + 1
+            ));
         }
     }
-    if errors.is_empty() {
-        Ok(found)
-    } else {
-        Err(errors)
+    listed
+}
+
+/// The package, name and file of every harness under `crates/`.
+fn source_harnesses(repo: &Repo, errors: &mut Vec<String>) -> Vec<(String, String, String)> {
+    let mut found = Vec::new();
+    for manifest in repo.files().iter().filter(|p| is_crate_manifest(p)) {
+        let package = repo
+            .read(manifest)
+            .and_then(|t| t.parse::<toml::Table>().ok())
+            .and_then(|d| d.get("package")?.get("name")?.as_str().map(str::to_owned))
+            .unwrap_or_default();
+        let crate_dir = manifest.trim_end_matches("/Cargo.toml");
+        for file in repo.files().iter().filter(|p| {
+            p.ends_with(".rs") && under(p, crate_dir) && !under(p, &format!("{crate_dir}/fuzz"))
+        }) {
+            let Some(Ok(toks)) = repo.read(file).map(|text| tokenize(&text)) else {
+                errors.push(format!("{file}: cannot read or tokenize"));
+                continue;
+            };
+            for name in kani_harnesses(&toks) {
+                found.push((package.clone(), name, file.clone()));
+            }
+        }
     }
+    found
+}
+
+/// One package's harnesses in the fewest shards that each take at most [`SHARD_SECONDS`], or as long
+/// as the slowest harness if that is longer. Each harness, slowest first, goes to the shard with the
+/// least work so far.
+fn pack(harnesses: &mut [Harness]) -> Vec<KaniShard> {
+    harnesses.sort_by_key(|h| Reverse(h.seconds));
+    let limit = harnesses[0].seconds.max(SHARD_SECONDS);
+    let mut shards = Vec::new();
+    for count in 1..=harnesses.len() {
+        shards = vec![(0, Vec::new()); count];
+        for h in harnesses.iter() {
+            if let Some((seconds, paths)) = shards.iter_mut().min_by_key(|(seconds, _)| *seconds) {
+                *seconds += h.seconds;
+                paths.push(h.path.clone());
+            }
+        }
+        if shards.iter().all(|(seconds, _)| *seconds <= limit) {
+            break;
+        }
+    }
+    shards
+        .into_iter()
+        .map(|(_, paths)| KaniShard {
+            package: harnesses[0].package.clone(),
+            harnesses: paths,
+        })
+        .collect()
 }
 
 fn is_crate_manifest(path: &str) -> bool {
@@ -129,33 +225,42 @@ fn is_crate_manifest(path: &str) -> bool {
     parts.len() == 3 && parts[0] == "crates" && parts[2] == "Cargo.toml"
 }
 
-pub fn has_kani_harness(toks: &[Tok]) -> bool {
-    for (i, tok) in toks.iter().enumerate() {
-        if is_ident(Some(tok), "cfg") && is_open(toks.get(i + 1), '(') {
-            let mut depth = 0usize;
-            for t in &toks[i + 1..] {
-                match &t.kind {
-                    Kind::Open(_) => depth += 1,
-                    Kind::Close(_) => {
-                        depth -= 1;
-                        if depth == 0 {
-                            break;
-                        }
-                    }
-                    Kind::Ident(s) if s == "kani" => return true,
-                    _ => {}
-                }
+/// The functions with a `#[kani::proof]`, except those with a `#[cfg(kani_heavy)]`, which no job
+/// builds. A name that a macro fills in comes back as `$`.
+fn kani_harnesses(toks: &[Tok]) -> Vec<String> {
+    let mut found = Vec::new();
+    let (mut proof, mut heavy) = (false, false);
+    let mut attribute_depth = 0;
+    let mut previous = None;
+    for (at, tok) in toks.iter().enumerate() {
+        match &tok.kind {
+            Kind::Open(_) if attribute_depth > 0 || is_punct(previous, '#') => attribute_depth += 1,
+            Kind::Close(_) if attribute_depth > 0 => attribute_depth -= 1,
+            Kind::Ident(s) if attribute_depth > 0 => {
+                heavy |= s == "cfg" && ident(toks.get(at + 2)) == "kani_heavy";
+                proof |= s == "kani" && ident(toks.get(at + 3)).starts_with("proof");
             }
+            Kind::Ident(s) if s == "fn" => {
+                if proof && !heavy {
+                    found.push(ident(toks.get(at + 1)).to_owned());
+                }
+                (proof, heavy) = (false, false);
+            }
+            Kind::Open('{') | Kind::Close('}') | Kind::Punct(';') => {
+                (proof, heavy) = (false, false);
+            }
+            _ => {}
         }
-        if is_ident(Some(tok), "kani")
-            && is_punct(toks.get(i + 1), ':')
-            && is_punct(toks.get(i + 2), ':')
-            && matches!(toks.get(i + 3), Some(Tok { kind: Kind::Ident(s), .. }) if s.starts_with("proof"))
-        {
-            return true;
-        }
+        previous = Some(tok);
     }
-    false
+    found
+}
+
+fn ident(tok: Option<&Tok>) -> &str {
+    match tok.map(|t| &t.kind) {
+        Some(Kind::Ident(s)) => s,
+        _ => "$",
+    }
 }
 
 /// `{"include":[{"crate":"crates/x","target":"t"}]}`. Names are validated, so no escaping is needed.
@@ -167,10 +272,22 @@ pub fn fuzz_matrix(targets: &[FuzzTarget]) -> String {
     format!(r#"{{"include":[{}]}}"#, items.join(","))
 }
 
-pub fn kani_matrix(packages: &[String]) -> String {
-    let items: Vec<String> = packages
-        .iter()
-        .map(|p| format!(r#"{{"package":"{p}"}}"#))
+/// `{"include":[{"package":"p","shard":"1/2","harnesses":"m::a m::b"}]}`, with the shards of each
+/// package numbered from 1.
+pub fn kani_matrix(shards: &[KaniShard]) -> String {
+    let items: Vec<String> = shards
+        .chunk_by(|a, b| a.package == b.package)
+        .flat_map(|jobs| {
+            jobs.iter().enumerate().map(|(i, job)| {
+                format!(
+                    r#"{{"package":"{}","shard":"{}/{}","harnesses":"{}"}}"#,
+                    job.package,
+                    i + 1,
+                    jobs.len(),
+                    job.harnesses.join(" ")
+                )
+            })
+        })
         .collect();
     format!(r#"{{"include":[{}]}}"#, items.join(","))
 }

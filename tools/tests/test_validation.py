@@ -408,20 +408,32 @@ class RustTestCountTests(unittest.TestCase):
 
 
 class RunKaniTests(unittest.TestCase):
-    DONE = "Complete - 1 successfully verified harnesses, 0 failures, 1 total.\n"
+    COVERED = " ** 2 of 2 cover properties satisfied\n"
 
-    def run_kani(self, log, pin="demo 1 2"):
-        """Run run-kani.sh on package `demo`, whose `cargo kani` prints `log`, against `pin`."""
+    def run_kani(self, covers, pins="demo m::a 2 9", harnesses=()):
+        """Run run-kani.sh on package `demo`, whose one harness `m::a` verifies.
+
+        Args:
+            covers: What `cargo kani` prints about the covers of `m::a`.
+            pins: The text of kani-expected.txt, or None for no such file.
+            harnesses: The harness paths to name to the script.
+        """
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
         cargo = root / "bin/cargo"
         cargo.parent.mkdir()
-        cargo.write_text('#!/bin/sh\n[ "$1" = kani ] && cat "$KANI_LOG"\nexit 0\n')
+        cargo.write_text(
+            '#!/bin/sh\n[ "$1" = kani ] || exit 0\necho "cargo got: $*"\ncat "$KANI_LOG"\n'
+        )
         cargo.chmod(0o755)
-        (root / "kani.log").write_text(log)
-        if pin is not None:
-            (root / "kani-expected.txt").write_text(pin + "\n")
+        (root / "kani.log").write_text(
+            f"Checking harness m::a...\n{covers}VERIFICATION:- SUCCESSFUL\n"
+            "Verification Time: 8.2s\n\n"
+            "Complete - 1 successfully verified harnesses, 0 failures, 1 total.\n"
+        )
+        if pins is not None:
+            (root / "kani-expected.txt").write_text(pins + "\n")
         env = dict(
             os.environ,
             PATH=f"{cargo.parent}{os.pathsep}{os.environ['PATH']}",
@@ -430,7 +442,7 @@ class RunKaniTests(unittest.TestCase):
             KANI_EXPECTED=str(root / "kani-expected.txt"),
         )
         return subprocess.run(
-            ["bash", str(ROOT / "tools/lint/scripts/run-kani.sh"), "demo"],
+            ["bash", str(ROOT / "tools/lint/scripts/run-kani.sh"), "demo", *harnesses],
             capture_output=True,
             text=True,
             env=env,
@@ -438,8 +450,9 @@ class RunKaniTests(unittest.TestCase):
         )
 
     def test_every_cover_satisfied_passes(self):
-        result = self.run_kani(" ** 2 of 2 cover properties satisfied\n" + self.DONE)
+        result = self.run_kani(self.COVERED)
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("cargo got: kani --package demo\n", result.stdout)
 
     def test_an_unsatisfied_cover_fails_a_verified_harness(self):
         for line in (
@@ -447,38 +460,47 @@ class RunKaniTests(unittest.TestCase):
             " ** 1 of 2 cover properties satisfied (1 unreachable)",
         ):
             with self.subTest(line=line):
-                result = self.run_kani(line + "\n" + self.DONE)
+                result = self.run_kani(line + "\n")
                 self.assertNotEqual(result.returncode, 0, result.stderr)
                 self.assertIn(line.strip(), result.stderr)
 
     def test_a_cover_count_other_than_the_pin_fails(self):
-        for log in (" ** 1 of 1 cover properties satisfied\n", ""):
-            with self.subTest(log=log):
-                result = self.run_kani(log + self.DONE)
+        for covers in (" ** 1 of 1 cover properties satisfied\n", ""):
+            with self.subTest(covers=covers):
+                result = self.run_kani(covers)
                 self.assertNotEqual(result.returncode, 0, result.stderr)
-                self.assertIn("expects 1 harnesses with 2 covers", result.stderr)
-
-    def test_a_pin_without_a_cover_count_fails(self):
-        result = self.run_kani(" ** 2 of 2 cover properties satisfied\n" + self.DONE, pin="demo 1")
-        self.assertNotEqual(result.returncode, 0, result.stderr)
+                self.assertIn("< demo m::a 2\n", result.stderr)
 
     def test_missing_or_malformed_pins_fail_even_with_no_covers(self):
-        for pin in (None, "demo 1 zero", "demo", "demo 1 0\ndemo 1 0"):
-            with self.subTest(pin=pin):
-                result = self.run_kani(self.DONE, pin=pin)
+        for pins in (None, "demo", "demo m::a", "demo m::a zero 9", "demo m::a 0 9\ndemo m::a 0 9"):
+            with self.subTest(pins=pins):
+                result = self.run_kani("", pins=pins)
                 self.assertNotEqual(result.returncode, 0, result.stderr)
 
-    def test_a_new_package_without_a_pin_is_reported(self):
-        result = self.run_kani(self.DONE, pin="other 1 0")
+    def test_a_harness_without_a_pin_fails_and_prints_the_line_to_add(self):
+        for harnesses in ((), ("m::a",)):
+            with self.subTest(harnesses=harnesses):
+                result = self.run_kani(self.COVERED, pins="other m::a 2 9", harnesses=harnesses)
+                self.assertNotEqual(result.returncode, 0, result.stderr)
+                self.assertIn("demo m::a 2 9\n", result.stdout)
+
+    def test_a_pinned_harness_that_did_not_run_fails(self):
+        pins = "demo m::a 2 9\ndemo m::b 0 1"
+        for harnesses in ((), ("m::a", "m::b")):
+            with self.subTest(harnesses=harnesses):
+                result = self.run_kani(self.COVERED, pins=pins, harnesses=harnesses)
+                self.assertNotEqual(result.returncode, 0, result.stderr)
+                self.assertIn("< demo m::b 0\n", result.stderr)
+
+    def test_only_the_named_harnesses_run_and_need_their_pins(self):
+        pins = "demo m::a 2 9\ndemo m::a2 0 1\ndemo m::b 0 1"
+        result = self.run_kani(self.COVERED, pins=pins, harnesses=["m::a"])
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("::notice::", result.stdout)
+        self.assertIn("cargo got: kani --package demo --exact --harness=m::a\n", result.stdout)
 
     def test_a_cover_message_that_quotes_the_summary_is_not_a_summary(self):
-        log = (
-            '\t - Description: "1 of 9 cover properties satisfied"\n'
-            " ** 2 of 2 cover properties satisfied\n"
-        )
-        result = self.run_kani(log + self.DONE)
+        quoted = '\t - Description: "1 of 9 cover properties satisfied"\n'
+        result = self.run_kani(quoted + self.COVERED)
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
