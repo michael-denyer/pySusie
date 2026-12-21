@@ -9,7 +9,7 @@
 //! src/library/stats/R/quantile.R (`quantile.default`, type 7).
 //!
 //! These are functions of plain slices. `fit::mismatch` holds the state they update during a
-//! fit. The multi-panel mixture is not ported.
+//! fit.
 
 use crate::data::messages::{Error, na_condition, stop};
 use crate::data::params::{MismatchEstimator, RMismatch};
