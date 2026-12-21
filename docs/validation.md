@@ -285,7 +285,7 @@ to GitHub code scanning with job-scoped write permissions. Scorecard's SAST chec
 runs on merged pull requests.
 
 `native-probe.yml` first regenerates and checks the pinned Linux oracle corpus with
-`tools/reproduce.sh`, then runs the `ibss`, `sumstats`, `univariate`, `m2a`, `m2b` and `m3`
+`tools/reproduce.sh`, four slices at a time, then runs the `ibss`, `sumstats`, `univariate`, `m2a`, `m2b` and `m3`
 lanes against that same fresh corpus. `tools/require-tests.py` requires one passing corpus test
 per lane and propagates command failures, so a renamed filter cannot silently run zero tests.
 `oracle/macos/lanes.sh` runs each macOS corpus test through it the same way. The `m3` test fails

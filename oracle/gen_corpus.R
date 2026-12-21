@@ -19,6 +19,7 @@
 #                                                      panels-stage1, panels-errors,
 #                                                      panels-gaps
 #   oracle/run.sh oracle/gen_corpus.R <slice> [...]    the named slices only
+#   oracle/run.sh oracle/gen_corpus.R --jobs 4 m3      the same files, four slices at a time
 #
 # Writes out/corpus/<slice>/<case-id>/ in golden format v1 (docs/golden-format.md), the SHA-256 of
 # every generated file to out/corpus-lock/<slice>.lock, out/corpus.lock with the oracle hash and
@@ -61,7 +62,13 @@ m3_slices <- c("gamma-kernels", "nig", "rng-kernels", "getters2", "mixture", "sl
 groups <- list(m1 = m1_slices, m2a = m2a_slices, m2b = m2b_slices, m3 = m3_slices)
 
 args <- commandArgs(trailingOnly = TRUE)
-if (!length(args)) stop("usage: oracle/gen_corpus.R m1 | m2a | m2b | m3 | <slice> [<slice> ...]")
+jobs <- 1L
+if (length(args) >= 2L && args[[1]] == "--jobs") {
+  jobs <- strtoi(args[[2]], base = 10L)
+  if (is.na(jobs) || jobs < 1L) stop("--jobs needs a positive integer, got ", args[[2]])
+  args <- args[-(1:2)]
+}
+if (!length(args)) stop("usage: oracle/gen_corpus.R [--jobs N] m1 | m2a | m2b | m3 | <slice> [<slice> ...]")
 slices <- unique(unlist(lapply(args, function(a) if (a %in% names(groups)) groups[[a]] else a)))
 
 oracle_hash <- oracle_check_lock()
@@ -90,10 +97,7 @@ slice_cases <- function(slice) {
   cases
 }
 
-timing <- data.frame(slice = character(), cases = integer(), errors = integer(), seconds = numeric())
-slice_lines <- character()
-dir.create("out/corpus-lock", showWarnings = FALSE)
-for (slice in slices) {
+run_slice <- function(slice) {
   cases <- slice_cases(slice)
   started <- proc.time()[["elapsed"]]
   outcomes <- tryCatch(
@@ -103,13 +107,33 @@ for (slice in slices) {
   seconds <- proc.time()[["elapsed"]] - started
   errors <- sum(outcomes == "error")
   message(sprintf("%-16s %4d cases %3d errors %8.1f s", slice, length(cases), errors, seconds))
-  timing[nrow(timing) + 1L, ] <- list(slice, length(cases), errors, round(seconds, 1))
   slice_lock <- file.path("out/corpus-lock", paste0(slice, ".lock"))
   hashes <- hash_tree(file.path(corpus_dir, slice), prefix = paste0(slice, "/"))
   writeLines(hashes, slice_lock)
-  slice_lines <- c(slice_lines, sprintf("slice %s cases %d files %d sha256 %s", slice, length(cases),
-                                        length(hashes), unname(tools::sha256sum(slice_lock))))
+  list(cases = length(cases), errors = errors, seconds = round(seconds, 1), files = length(hashes),
+       sha256 = unname(tools::sha256sum(slice_lock)))
 }
+
+# With --jobs N, up to N slices run at once, each in a forked R process. A slice's files do not
+# depend on the slices before it: every case seeds R's generator, and cases that need a fresh
+# Armadillo generator start a fresh R process (oracle/R/mrash.R). The parallel namespace loads
+# after oracle_check_lock(), so its shared library never reaches the oracle lock's checked lines.
+dir.create("out/corpus-lock", showWarnings = FALSE)
+runs <- parallel::mclapply(slices, run_slice, mc.cores = jobs, mc.preschedule = FALSE,
+                           mc.set.seed = FALSE)
+failed <- !vapply(runs, is.list, NA)
+if (any(failed)) {
+  for (i in which(failed)) {
+    message("slice ", slices[[i]], ": ",
+            if (is.null(runs[[i]])) "its forked R process died" else trimws(runs[[i]]))
+  }
+  stop(sum(failed), " of ", length(slices), " slices failed")
+}
+field <- function(name, type) vapply(runs, `[[`, type, name)
+timing <- data.frame(slice = slices, cases = field("cases", 0L), errors = field("errors", 0L),
+                     seconds = field("seconds", 0))
+slice_lines <- sprintf("slice %s cases %d files %d sha256 %s", slices, field("cases", 0L),
+                       field("files", 0L), field("sha256", ""))
 
 lock <- c(
   "# pySusie corpus lock. Regenerate with: oracle/run.sh oracle/gen_corpus.R m1 m2a m2b m3, then copy",

@@ -7,6 +7,8 @@
 # SUSIE_REPRODUCE_OUT names the scratch directory when callers need the fresh corpus for lanes;
 # by default a temporary directory is created. The corpus is in <scratch>/corpus/corpus. A named
 # directory must be empty or absent, so no case from an earlier run reaches the lanes.
+# SUSIE_CORPUS_JOBS (default 1) is how many corpus slices generate at once. They share one
+# container, so raise SUSIE_ORACLE_MEMORY with it.
 #
 # On x86_64 Linux the probe runs natively. Elsewhere it is cross-built for x86_64-unknown-linux-musl
 # and runs inside the oracle container, which on Apple Silicon means Rosetta: useful for
@@ -60,7 +62,8 @@ if ! diff -r "$root/tests/fixtures/golden/example-rss" "$work/fixture/golden/exa
 fi
 
 echo "== corpus (m1, m2a, m2b, m3)" >&2
-SUSIE_ORACLE_OUT="$work/corpus" "$root/oracle/run.sh" oracle/gen_corpus.R m1 m2a m2b m3 || exit
+SUSIE_ORACLE_OUT="$work/corpus" "$root/oracle/run.sh" oracle/gen_corpus.R \
+  --jobs "${SUSIE_CORPUS_JOBS:-1}" m1 m2a m2b m3 || exit
 # Comment lines carry the image ID and CPU features, which vary by host, so they are not compared.
 # The per-slice locks name the files that differ.
 corpus_ok=1

@@ -37,8 +37,16 @@ jobs:
           enable-cache: true
       - name: Set the scratch path
         run: echo "SUSIE_REPRODUCE_OUT=$RUNNER_TEMP/reproduce" >> "$GITHUB_ENV"
+      # One corpus slice per core. The slices share the oracle container, so its memory cap is four
+      # times the 1500m that one slice runs under.
       - name: Reproduce oracle, probe and fixture
-        run: tools/reproduce.sh
+        env:
+          SUSIE_CORPUS_JOBS: "4"
+          SUSIE_ORACLE_MEMORY: 6g
+        run: |
+          nproc
+          free -g
+          tools/reproduce.sh
       - name: Test the freshly generated corpus
         run: |
           for lane in ibss sumstats univariate m2a m2b m3; do
