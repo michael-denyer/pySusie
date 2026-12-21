@@ -324,6 +324,9 @@ committed cases. A crash uploads `fuzz/artifacts/<target>`. A fuzz crate needs t
 - A `fuzz_targets/<name>.rs` for each `[[bin]]`. A target file with no `[[bin]]` entry fails
   discovery, and `ci` runs discovery on every pull request.
 - Target names of letters, digits, `_` and `-` only.
+- `workspace = "../.."` under `[package]` in `crates/<crate>/Cargo.toml` when that crate has no path
+  dependency on a sibling crate. Dependabot's job for the fuzz crate otherwise can't find the root
+  workspace, and fails on the fields the crate inherits from it.
 
 `oracle-fuzz.yml` runs nightly at 03:17 UTC and on demand with `seed` and `count` inputs. It draws
 random problems through the pinned oracle with `oracle/fuzz/gen_fuzz.R`, and then diffs the wheel's
@@ -500,8 +503,8 @@ Update a version in one place and everywhere it appears together: the hook `rev`
 `prek.toml` (the SHA and the `frozen:` comment), a `uses:` SHA and its comment in a
 workflow, `tool:` in `taiki-e/install-action`, `KANI_VERSION`, `CARGO_FUZZ_VERSION` or the nightly
 date in `fuzz.yml`. Dependabot keeps the `uses:` SHAs and lockfiles current with a 7-day cooldown.
-It skips `hypothesis`, whose releases after 6.168.5 need Python 3.11, and the oracle base image,
-which `oracle/oracle.lock` pins. The `agent-formal-verify` `ref:` in
+It skips `hypothesis`, `numpy` and `pytest-randomly`, which `uv.lock` resolves to different versions
+per Python version, and the oracle base image, which `oracle/oracle.lock` pins. The `agent-formal-verify` `ref:` in
 `formal.yml` names the release whose helpers checked the models. `EVERYSTATE_VERSION` and
 `EVERYSTATE_SHA256` there name the everystate release that checked them and the SHA-256 of its
 `everystate-linux-x64.tar.gz`, which the release page lists. Dependabot does not update them. A
