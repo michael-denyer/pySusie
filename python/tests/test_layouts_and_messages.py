@@ -294,6 +294,11 @@ LATER = [
     (pysusie.susie, {"prior_variance_grid": [1.0, float("inf")]}, "not finite"),
     (
         pysusie.susie,
+        {"prior_variance_grid": [1.0, float("inf")], "unmappable_effects": "inf"},
+        "not finite",
+    ),
+    (
+        pysusie.susie,
         {"L": 2, "slot_prior": pysusie.slot_prior_betabinom(c_hat_init=[2.0, -1.0])},
         "c_hat_init",
     ),
