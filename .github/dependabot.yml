@@ -43,4 +43,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # hypothesis 6.168.5 is the last release for Python 3.10, which requires-python still includes,
+    # so every hypothesis bump fails to resolve. Remove this once requires-python is >=3.11.
+    ignore:
+      - dependency-name: hypothesis
 # oracle/Dockerfile is intentionally excluded: it pins the R 4.5.2 parity oracle locked by oracle/oracle.lock.
