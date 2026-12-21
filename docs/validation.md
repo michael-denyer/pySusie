@@ -499,8 +499,9 @@ Silicon Mac a run of both profiles takes about four and a half minutes after the
 Update a version in one place and everywhere it appears together: the hook `rev` in
 `prek.toml` (the SHA and the `frozen:` comment), a `uses:` SHA and its comment in a
 workflow, `tool:` in `taiki-e/install-action`, `KANI_VERSION`, `CARGO_FUZZ_VERSION` or the nightly
-date in `fuzz.yml`. Dependabot keeps the `uses:` SHAs, lockfiles and oracle base image current with
-a 7-day cooldown. The `agent-formal-verify` `ref:` in
+date in `fuzz.yml`. Dependabot keeps the `uses:` SHAs and lockfiles current with a 7-day cooldown.
+It skips `hypothesis`, whose releases after 6.168.5 need Python 3.11, and the oracle base image,
+which `oracle/oracle.lock` pins. The `agent-formal-verify` `ref:` in
 `formal.yml` names the release whose helpers checked the models. `EVERYSTATE_VERSION` and
 `EVERYSTATE_SHA256` there name the everystate release that checked them and the SHA-256 of its
 `everystate-linux-x64.tar.gz`, which the release page lists. Dependabot does not update them. A

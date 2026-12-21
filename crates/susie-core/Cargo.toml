@@ -1,6 +1,9 @@
 [package]
 name = "susie-core"
 description = "Rust port of susieR 2.0.0, bit-identical to a pinned R oracle"
+# Explicit because Dependabot's job for fuzz/ searches only one directory up for the workspace
+# root, and fails to resolve the inherited fields below without it.
+workspace = "../.."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
