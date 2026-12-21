@@ -6,6 +6,13 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # CodeQL refuses to run when its init and analyze steps differ in version, so their bumps
+    # arrive as one pull request.
+    groups:
+      codeql-action:
+        patterns:
+          - github/codeql-action
+          - github/codeql-action/*
   - package-ecosystem: cargo
     directory: /
     schedule:
