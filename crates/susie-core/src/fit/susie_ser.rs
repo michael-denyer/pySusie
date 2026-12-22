@@ -402,7 +402,7 @@ pub fn susie_ser<P: OracleProfile>(
         slot: None,
         convergence_reason: None,
         elbo,
-        niter: 1,
+        niter: Some(1),
         x_column_scale_factors: Some(scale_factors),
         intercept: NA_REAL,
         fitted: None,
@@ -476,7 +476,7 @@ mod tests {
         };
         let (res, log) = run(input, &SerOptions::default());
         let fit = res.unwrap();
-        assert_eq!(fit.niter, 1);
+        assert_eq!(fit.niter, Some(1));
         assert!(fit.converged);
         assert!(fit.intercept.is_nan());
         assert_eq!(fit.null_index, RNum::Int(0));

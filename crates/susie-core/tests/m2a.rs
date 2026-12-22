@@ -1,6 +1,6 @@
 //! Refinement, greedy L, `model_init`, `susie_auto` and `susie_trendfilter` against the x86_64
 //! Linux oracle: the committed fixtures under `tests/fixtures/m2a` and, with `--include-ignored`,
-//! the three generated slices of the locked milestone 2a corpus (`oracle/m2a/lanes.sh`).
+//! the generated slices of the locked milestone 2a corpus (`oracle/m2a/lanes.sh`).
 #![cfg(all(oracle_profile, not(kani)))]
 
 use std::path::PathBuf;
@@ -8,10 +8,13 @@ use std::path::PathBuf;
 use parity::{Case, CompareOptions, Node, Value, compare_cases, load_case};
 use susie_core::rmath::blas;
 use susie_core::rmath::profile::Host as P;
+use susie_test_harness::corpus_slices::Corpus;
 use susie_test_harness::fit_golden::{actual_case, check_slice, output_f64};
 use susie_test_harness::support::ctor_golden::{f64n, repo_root};
 
-const SLICES: [&str; 3] = ["refine", "wrappers", "trendfilter"];
+fn slices() -> Vec<String> {
+    Corpus::repo().lane("m2a")
+}
 
 fn fixtures() -> PathBuf {
     repo_root().join("tests/fixtures/m2a")
@@ -29,8 +32,8 @@ fn fixture(case: &str) -> Case {
 )]
 fn m2a_fixtures_match_the_oracle() {
     let mut failures = Vec::new();
-    for slice in SLICES {
-        let result = check_slice::<P>(&fixtures(), slice);
+    for slice in slices() {
+        let result = check_slice::<P>(&fixtures(), &slice);
         assert!(result.refused.is_empty(), "{slice}: {:?}", result.refused);
         failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
     }
@@ -41,11 +44,13 @@ fn m2a_fixtures_match_the_oracle() {
 #[ignore = "needs the generated m2a slices; run oracle/m2a/lanes.sh"]
 fn m2a_corpus_matches_the_oracle() {
     let base: PathBuf = std::env::var_os("SUSIE_M2A_CORPUS")
-        .expect("SUSIE_M2A_CORPUS names the directory holding refine, wrappers and trendfilter")
+        .expect("SUSIE_M2A_CORPUS names the directory holding the m2a slices")
         .into();
+    let slices = slices();
+    Corpus::repo().check_generated(&base, &slices);
     let mut failures = Vec::new();
-    for slice in SLICES {
-        let result = check_slice::<P>(&base, slice);
+    for slice in slices {
+        let result = check_slice::<P>(&base, &slice);
         failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
         failures.extend(
             result

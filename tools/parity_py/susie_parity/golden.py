@@ -174,6 +174,7 @@ def fit_of(node: Mapping[str, Any], case_dir: Path) -> SusieFit | dict:
 
     alpha = leaf("alpha")
     null_index = scalar("null_index", 0)
+    niter = scalar("niter", 0)
     names = None
     for field in ("lbf_variable", "alpha"):
         if fields.get(field) is not None:
@@ -195,7 +196,7 @@ def fit_of(node: Mapping[str, Any], case_dir: Path) -> SusieFit | dict:
         converged=bool(scalar("converged", True)),
         convergence_reason=None,
         elbo=leaf("elbo") if leaf("elbo") is not None else empty,
-        niter=int(scalar("niter", 0)),
+        niter=None if niter == _NA_INTEGER else int(niter),
         X_column_scale_factors=leaf("X_column_scale_factors"),
         intercept=scalar("intercept"),
         fitted=leaf("fitted"),

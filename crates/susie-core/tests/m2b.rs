@@ -1,6 +1,6 @@
 //! The eigen gate, RSS-lambda, the summary-data diagnostics and the reference-mismatch options
 //! against the x86_64 Linux oracle: the committed fixtures under `tests/fixtures/m2b` and, with
-//! `--include-ignored`, the four generated slices of the locked milestone 2b corpus
+//! `--include-ignored`, the generated slices of the locked milestone 2b corpus
 //! (`oracle/m2b/lanes.sh`).
 #![cfg(all(oracle_profile, not(kani)))]
 
@@ -8,10 +8,13 @@ use std::path::PathBuf;
 
 use parity::{Case, CompareOptions, Node, Value, compare_cases, load_case};
 use susie_core::rmath::profile::Host as P;
+use susie_test_harness::corpus_slices::{Corpus, select};
 use susie_test_harness::fit_golden::{actual_case, check_slice};
 use susie_test_harness::support::ctor_golden::repo_root;
 
-const SLICES: [&str; 4] = ["eigen-gate", "rss-lambda", "diagnostics", "mismatch"];
+fn slices() -> Vec<String> {
+    Corpus::repo().lane("m2b")
+}
 
 fn fixtures() -> PathBuf {
     repo_root().join("tests/fixtures/m2b")
@@ -22,9 +25,9 @@ fn fixture(case: &str) -> Case {
     load_case(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
 }
 
-/// The slices with a fixture directory. The corpus test below requires all four.
-fn fixture_slices() -> Vec<&'static str> {
-    SLICES
+/// The slices with a fixture directory. The corpus test below requires all of them.
+fn fixture_slices() -> Vec<String> {
+    slices()
         .into_iter()
         .filter(|s| fixtures().join(s).is_dir())
         .collect()
@@ -40,7 +43,7 @@ fn m2b_fixtures_match_the_oracle() {
     assert!(!slices.is_empty(), "no fixtures under {:?}", fixtures());
     let mut failures = Vec::new();
     for slice in slices {
-        let result = check_slice::<P>(&fixtures(), slice);
+        let result = check_slice::<P>(&fixtures(), &slice);
         assert!(result.refused.is_empty(), "{slice}: {:?}", result.refused);
         failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
     }
@@ -51,18 +54,17 @@ fn m2b_fixtures_match_the_oracle() {
 #[ignore = "needs the generated m2b slices; run oracle/m2b/lanes.sh"]
 fn m2b_corpus_matches_the_oracle() {
     let base: PathBuf = std::env::var_os("SUSIE_M2B_CORPUS")
-        .expect("SUSIE_M2B_CORPUS names the directory holding the four m2b slices")
+        .expect("SUSIE_M2B_CORPUS names the directory holding the m2b slices")
         .into();
-    let only = std::env::var("SUSIE_M2B_SLICES").ok();
+    let slices = select(
+        slices(),
+        std::env::var("SUSIE_M2B_SLICES").ok().as_deref(),
+        "m2b",
+    );
+    Corpus::repo().check_generated(&base, &slices);
     let mut failures = Vec::new();
-    for slice in SLICES {
-        if only
-            .as_deref()
-            .is_some_and(|o| !o.split(',').any(|s| s == slice))
-        {
-            continue;
-        }
-        let result = check_slice::<P>(&base, slice);
+    for slice in slices {
+        let result = check_slice::<P>(&base, &slice);
         failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
         failures.extend(
             result

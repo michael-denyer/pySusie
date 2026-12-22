@@ -183,7 +183,8 @@ pub struct FitView<'a> {
     pub lbf: &'a [f64],
     pub null_index: Option<usize>,
     pub elbo: &'a [f64],
-    pub niter: i32,
+    /// `fit$niter`: `None` where R has `NA_integer_`.
+    pub niter: Option<i32>,
     pub sigma2: f64,
     /// `fit$intercept`: `None` when NULL. NA is a NaN.
     pub intercept: Option<f64>,
@@ -222,7 +223,7 @@ impl<'a> FitView<'a> {
             lbf: &[],
             null_index: None,
             elbo: &[],
-            niter: 0,
+            niter: None,
             sigma2: f64::NAN,
             intercept: None,
             x_column_scale_factors: None,

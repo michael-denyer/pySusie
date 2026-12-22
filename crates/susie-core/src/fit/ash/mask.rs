@@ -287,7 +287,7 @@ impl Ash<'_> {
             // Row j of `LD_adj %*% pip`: reference dgemv adds the products in increasing k, and
             // a product with a 0 entry adds +0 to a sum that is not negative.
             let mut neighbourhood = 0.0;
-            for &k in &self.neighbours[j] {
+            for &k in &self.cache.neighbours[j] {
                 neighbourhood += pip[k];
             }
             let want = neighbourhood > NEIGHBORHOOD_PIP_THRESHOLD
@@ -366,7 +366,7 @@ impl Ash<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::super::Source;
+    use super::super::{AshCache, Source};
     use super::*;
     use crate::rmath::profile::Binary64 as Profile;
 
@@ -375,7 +375,7 @@ mod tests {
         let xcorr = Mat::from_vec(3, 3, vec![1.0, 0.97, 0.0, 0.97, 1.0, 0.0, 0.0, 0.0, 1.0])
             .expect("3 by 3");
         Ash::new(
-            xcorr,
+            std::borrow::Cow::Owned(AshCache::new(xcorr, None)),
             Source::Ss {
                 xtx: MatRef::new(0, 0, &[]).expect("empty"),
                 xty: &[],

@@ -320,7 +320,9 @@ pub(crate) fn not_converged(max_iter: f64, log: &mut Vec<Message>) {
 pub(crate) struct Fitted {
     /// The objective after each iteration.
     pub elbo: Vec<f64>,
-    pub niter: usize,
+    /// The iterations run: `None` when `ibss_finalize` is called without `iter`, as R's
+    /// `NA_integer_` default.
+    pub niter: Option<usize>,
     /// The model before each iteration, with `track_fit`.
     pub snapshots: Vec<Snapshot>,
     /// `model$lambda_bias` when the loop ended, for the last snapshot.
@@ -511,7 +513,7 @@ impl<M: Mode> IbssStepper for ModeStepper<'_, M> {
         if self.params.track_fit {
             let lambda_bias = self.mismatch.as_ref().and_then(Mismatch::lambda_bias);
             self.snapshots
-                .push(track::snapshot::<P>(model, iter - 1, lambda_bias));
+                .push(track::snapshot::<P>(model, Some(iter - 1), lambda_bias));
         }
         for l in 0..model.alpha.nrow() {
             if let Some(slot) = &model.slot
@@ -689,7 +691,7 @@ pub(crate) fn ibss_loop<P: OracleProfile, M: Mode>(
     }
     Ok(Fitted {
         elbo,
-        niter,
+        niter: Some(niter),
         snapshots,
         lambda_bias: mismatch.as_ref().and_then(Mismatch::lambda_bias),
         mismatch: mismatch.map(Mismatch::take),

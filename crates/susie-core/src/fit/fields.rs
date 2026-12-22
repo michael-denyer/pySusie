@@ -20,6 +20,9 @@ use crate::data::{RNum, Vector};
 use crate::post::CredibleSets;
 use crate::rmath::mat::Mat;
 
+/// R's `NA_integer_`, the smallest `i32`.
+const NA_INTEGER: i32 = i32::MIN;
+
 /// One field of R's `susie` object.
 #[derive(Clone, Copy)]
 pub struct RField<'a> {
@@ -256,10 +259,15 @@ impl SusieFit {
         }
         fields.push(field("converged", Logical(self.converged)));
         self.push_post_converged_fields(&mut fields, rv_at_update);
-        fields.extend([
-            field("elbo", Doubles(&self.elbo)),
-            field("niter", RValue::Integer(self.niter)),
-        ]);
+        // Only `susie_workhorse` sets `model$elbo`, with one value per iteration, so a fit from
+        // `ibss_finalize` after `ibss_initialize`, whose objective history is empty, has none.
+        if !self.elbo.is_empty() {
+            fields.push(field("elbo", Doubles(&self.elbo)));
+        }
+        fields.push(field(
+            "niter",
+            RValue::Integer(self.niter.unwrap_or(NA_INTEGER)),
+        ));
         if let Some(scale) = &self.x_column_scale_factors {
             fields.push(field("X_column_scale_factors", named(scale)));
         }
@@ -316,7 +324,7 @@ impl SusieFit {
                 },
             ),
             field("elbo", Doubles(&self.elbo)),
-            field("niter", RValue::Integer(self.niter)),
+            field("niter", RValue::Integer(self.niter.unwrap_or(NA_INTEGER))),
             field("converged", Logical(self.converged)),
         ];
         if let Some(scale) = &self.x_column_scale_factors {
@@ -440,7 +448,8 @@ impl SusieFit {
         let ash_pi = self
             .unmappable
             .ash()
-            .map(|ash| field("ash_pi", Doubles(&ash.pi)));
+            .and_then(|ash| ash.pi.as_deref())
+            .map(|pi| field("ash_pi", Doubles(pi)));
         let ash_pi_before_reason = self
             .unmappable
             .ash()
