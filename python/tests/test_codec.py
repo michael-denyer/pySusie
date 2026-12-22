@@ -7,9 +7,10 @@ import tracemalloc
 
 import numpy as np
 import pytest
+from conftest import needs_armadillo, needs_fits
 
 import pysusie
-from pysusie import _codec
+from pysusie import _codec, _marshal
 
 
 @pytest.mark.parametrize(("index", "number"), [(None, 0), (0, 1), (11, 12)])
@@ -224,3 +225,60 @@ def test_only_predict_without_new_data_reads_fitted(null_column_fit):
     )
     with pytest.raises(ValueError, match="fitted must be a 1-D array"):
         pysusie.predict(odd)
+
+
+def _locus():
+    rng = np.random.default_rng(11)
+    x = rng.normal(size=(120, 8))
+    y = x @ np.r_[1.2, 0, 0, -0.8, np.zeros(4)] + rng.normal(size=120)
+    names = [f"v{j}" for j in range(8)]
+    r = np.corrcoef(x, rowvar=False)
+    z = np.array([np.corrcoef(x[:, j], y)[0, 1] for j in range(8)]) * np.sqrt(120)
+    return pysusie.Named(x, colnames=names), y, r, z
+
+
+_X, _Y, _R, _Z = _locus()
+_SEAM_FITS = {
+    "plain": lambda: pysusie.susie(_X, _Y, L=3, track_fit=True, null_weight=0.1),
+    "slot prior": lambda: pysusie.susie(_X, _Y, L=3, slot_prior=pysusie.slot_prior_poisson(2.0)),
+    "SuSiE-inf": lambda: pysusie.susie(_X, _Y, L=3, unmappable_effects="inf"),
+    "mixture prior": lambda: pysusie.susie(_X, _Y, L=3, prior_variance_grid=[0.1, 0.5]),
+    "R_mismatch": lambda: pysusie.susie_rss(
+        _Z, _R, n=120, L=3, R_finite=500, R_mismatch="eb", track_fit=True
+    ),
+    "two panels": lambda: pysusie.susie_rss(_Z, [_R, 0.5 * _R + 0.5 * np.eye(8)], n=120, L=3),
+    "one panel": lambda: pysusie.susie_rss(_Z, [_R], n=120, L=3),
+    "SER": lambda: pysusie.susie_ser(_Z, n=120),
+}
+
+
+@needs_fits
+@pytest.mark.parametrize(
+    "fit",
+    [
+        *_SEAM_FITS.values(),
+        pytest.param(
+            lambda: pysusie.susie(_X, _Y, L=3, unmappable_effects="ash"), marks=needs_armadillo
+        ),
+    ],
+    ids=[*_SEAM_FITS, "SuSiE-ash"],
+)
+@pytest.mark.parametrize("capture", [False, True], ids=["plain", "parity capture"])
+def test_a_fit_crosses_the_seam_under_the_field_names_of_susie_fit(monkeypatch, fit, capture):
+    fields = {f.name for f in dataclasses.fields(pysusie.SusieFit)}
+    decode = _codec.decode_fit
+    crossed = []
+
+    def spy(raw):
+        crossed.append(set(raw))
+        return decode(raw)
+
+    monkeypatch.setattr(_codec, "decode_fit", spy)
+    if capture:
+        with _marshal._raw():
+            fit()
+    else:
+        fit()
+    assert crossed
+    for keys in crossed:
+        assert keys == fields | ({"r_fields"} if capture else set())

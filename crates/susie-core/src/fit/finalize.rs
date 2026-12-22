@@ -409,7 +409,7 @@ pub(crate) fn finish<P: OracleProfile>(
         }),
         unmappable: match model.unmappable {
             super::ibss::UnmappableState::None => UnmappableFit::None,
-            super::ibss::UnmappableState::Inf(s) => UnmappableFit::Inf(s.into_fit(true)),
+            super::ibss::UnmappableState::Inf(s) => UnmappableFit::Inf(s.into_fit()),
             super::ibss::UnmappableState::Ash(s) => UnmappableFit::Ash(s.into_fit()),
         },
         mixture,
@@ -590,5 +590,11 @@ pub(crate) fn ibss_finalize_ss<P: OracleProfile>(
         colnames: data.predictor.matrix().colnames().cloned(),
         fitted_field: FittedField::XtXr,
     };
-    finish::<P>(params, model, fitted, parts, ctx)
+    let mut fit = finish::<P>(params, model, fitted, parts, ctx)?;
+    // SuSiE-inf's `cleanup_model.ss`.
+    if let Some(inf) = fit.unmappable.inf_mut() {
+        inf.omega_var = None;
+        inf.xt_omega_y = None;
+    }
+    Ok(fit)
 }

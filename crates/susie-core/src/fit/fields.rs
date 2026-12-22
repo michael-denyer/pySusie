@@ -2,18 +2,18 @@
 //! in R's order. A parity comparison checks the names of R's lists in order, and R adds each
 //! field where the fit first assigns it, so which fields a fit has, and their order, depend on
 //! which parts it has. The Rust golden writer is a loop over these fields, and the fit
-//! dictionary carries their names and kinds to the Python parity writer.
+//! dictionary carries their names and kinds to the Python parity writer. The fields `R_mismatch`
+//! leaves on the fit and those of `R_finite_diagnostics` have walks of their own, which the
+//! golden writer and the fit dictionary both follow.
 //!
 //! Original work: the assignment points recorded against susieR 4134b03 by the corpus, from
 //! `initialize_susie_model`, `initialize_ser_model`, `ibss_initialize`, the first effect and
 //! weight updates, `ibss_finalize`, `susie_ser` and `susie_rss`'s list-of-panels path.
 
-use std::slice;
-
 use super::ash::AshFit;
 use super::finalize::{FittedField, MixtureFit, NigFit, PanelFit, SerFit, SusieFit, UnmappableFit};
 use super::inf::InfFit;
-use super::mismatch::{LambdaEstimate, MismatchFit, MismatchInit, Region};
+use super::mismatch::{LambdaEstimate, MismatchFit, MismatchInit, Region, SerModel};
 use super::slot::{SlotFit, SlotPosterior};
 use super::track::Track;
 use crate::data::{RNum, Vector};
@@ -30,16 +30,18 @@ pub struct RField<'a> {
 /// A field's value, as R stores it.
 #[derive(Clone, Copy)]
 pub enum RValue<'a> {
-    /// A double vector. R stores a scalar as a vector of one.
+    /// A double vector.
     Doubles(&'a [f64]),
+    /// A double that R stores as a vector of one.
+    Double(f64),
     /// A double matrix without dimnames.
     Matrix(&'a Mat),
     /// A double matrix whose dimnames are `list(NULL, variable names)` when the fit has them.
     VariableMatrix(&'a Mat),
     /// A double vector R stores as a p by 1 matrix.
     Column(&'a [f64]),
-    /// A double vector with its names.
-    Named(&'a Vector<'static>),
+    /// A double vector with its names, if it has any.
+    Named(&'a [f64], Option<&'a [String]>),
     /// A number R stores as an integer or as a double.
     Number(RNum),
     Integer(i32),
@@ -64,6 +66,10 @@ pub enum Part<'a> {
     MismatchInit(&'a MismatchFit),
     /// `R_mismatch_trace`.
     MismatchTrace(&'a MismatchFit),
+    /// The `ser_model` of `R_finite_diagnostics`.
+    SerModel(&'a SerModel),
+    /// The `bf_attenuation` of `R_finite_diagnostics`.
+    BfAttenuation(&'a MismatchFit),
     /// `single_panel_fits`, with `None` for a panel whose fit stopped.
     SinglePanelFits(&'a [Option<SusieFit>]),
 }
@@ -86,12 +92,14 @@ pub enum Kind {
     Diagnostics,
     MismatchInit,
     MismatchTrace,
+    SerModel,
+    BfAttenuation,
     SinglePanelFits,
 }
 
 impl Kind {
     /// Every kind, in the order declared. The Python writer has an encoder for each.
-    pub const ALL: [Kind; 16] = [
+    pub const ALL: [Kind; 18] = [
         Kind::Double,
         Kind::Matrix,
         Kind::VariableMatrix,
@@ -107,6 +115,8 @@ impl Kind {
         Kind::Diagnostics,
         Kind::MismatchInit,
         Kind::MismatchTrace,
+        Kind::SerModel,
+        Kind::BfAttenuation,
         Kind::SinglePanelFits,
     ];
 
@@ -128,6 +138,8 @@ impl Kind {
             Kind::Diagnostics => "R_finite_diagnostics",
             Kind::MismatchInit => "R_mismatch_init",
             Kind::MismatchTrace => "R_mismatch_trace",
+            Kind::SerModel => "ser_model",
+            Kind::BfAttenuation => "bf_attenuation",
             Kind::SinglePanelFits => "single_panel_fits",
         }
     }
@@ -136,11 +148,11 @@ impl Kind {
 impl RValue<'_> {
     pub fn kind(&self) -> Kind {
         match self {
-            RValue::Doubles(_) | RValue::Number(RNum::Dbl(_)) => Kind::Double,
+            RValue::Doubles(_) | RValue::Double(_) | RValue::Number(RNum::Dbl(_)) => Kind::Double,
             RValue::Matrix(_) => Kind::Matrix,
             RValue::VariableMatrix(_) => Kind::VariableMatrix,
             RValue::Column(_) => Kind::Column,
-            RValue::Named(_) => Kind::Named,
+            RValue::Named(..) => Kind::Named,
             RValue::Number(RNum::Int(_)) | RValue::Integer(_) => Kind::Integer,
             RValue::Logical(_) => Kind::Logical,
             RValue::String(_) => Kind::String,
@@ -152,6 +164,8 @@ impl RValue<'_> {
                 Part::Diagnostics(_) => Kind::Diagnostics,
                 Part::MismatchInit(_) => Kind::MismatchInit,
                 Part::MismatchTrace(_) => Kind::MismatchTrace,
+                Part::SerModel(_) => Kind::SerModel,
+                Part::BfAttenuation(_) => Kind::BfAttenuation,
                 Part::SinglePanelFits(_) => Kind::SinglePanelFits,
             },
         }
@@ -163,13 +177,17 @@ fn field<'a>(name: &'static str, value: RValue<'a>) -> RField<'a> {
 }
 
 fn double(x: &f64) -> RValue<'_> {
-    RValue::Doubles(slice::from_ref(x))
+    RValue::Double(*x)
+}
+
+fn named<'a>(v: &'a Vector<'static>) -> RValue<'a> {
+    RValue::Named(&v.data, v.names.as_deref())
 }
 
 impl SusieFit {
     /// The fields of R's `susie` object for this fit, in R's order.
     pub fn r_fields(&self) -> Vec<RField<'_>> {
-        use RValue::{Column, Doubles, Logical, Named, Number, VariableMatrix};
+        use RValue::{Column, Doubles, Logical, Number, VariableMatrix};
         // Every field by name, here and in each part whose fields the walk lays out, so a field
         // the core adds to one of them fails to compile until the walk lays it out or names it
         // `_`. `z_is_column` and `variable_names` say how R stores other fields.
@@ -219,7 +237,7 @@ impl SusieFit {
             field("lbf", Doubles(&self.lbf)),
             field("lbf_variable", VariableMatrix(&self.lbf_variable)),
             field("sigma2", double(&self.sigma2)),
-            field("pi", Named(&self.pi)),
+            field("pi", named(&self.pi)),
         ];
         // initialize_susie_model.ss starts no `rv` on the ash path, so the first NIG update adds
         // it after `yy_residual`.
@@ -243,16 +261,16 @@ impl SusieFit {
             field("niter", RValue::Integer(self.niter)),
         ]);
         if let Some(scale) = &self.x_column_scale_factors {
-            fields.push(field("X_column_scale_factors", Named(scale)));
+            fields.push(field("X_column_scale_factors", named(scale)));
         }
         fields.push(field("intercept", double(&self.intercept)));
         if let Some(fitted) = &self.fitted {
-            fields.push(field("fitted", Named(fitted)));
+            fields.push(field("fitted", named(fitted)));
         }
         if let Some(sets) = &self.sets {
             fields.push(field("sets", RValue::Part(Part::Sets(sets))));
         }
-        fields.push(field("pip", Named(&self.pip)));
+        fields.push(field("pip", named(&self.pip)));
         if let Some(z) = &self.z {
             let z = if self.z_is_column {
                 Column(&z.data)
@@ -275,7 +293,7 @@ impl SusieFit {
     }
 
     fn ser_fields<'a>(&'a self, ser: &'a SerFit) -> Vec<RField<'a>> {
-        use RValue::{Doubles, Logical, Named, Number, VariableMatrix};
+        use RValue::{Doubles, Logical, Number, VariableMatrix};
         let SerFit {
             null_weight,
             pve_adjustment,
@@ -289,7 +307,7 @@ impl SusieFit {
             field("lbf", Doubles(&self.lbf)),
             field("lbf_variable", VariableMatrix(&self.lbf_variable)),
             field("sigma2", double(&self.sigma2)),
-            field("pi", Named(&self.pi)),
+            field("pi", named(&self.pi)),
             field(
                 "null_weight",
                 match null_weight {
@@ -302,17 +320,17 @@ impl SusieFit {
             field("converged", Logical(self.converged)),
         ];
         if let Some(scale) = &self.x_column_scale_factors {
-            fields.push(field("X_column_scale_factors", Named(scale)));
+            fields.push(field("X_column_scale_factors", named(scale)));
         }
         fields.push(field("intercept", double(&self.intercept)));
         if let Some(z) = &self.z {
-            fields.push(field("z", Named(z)));
+            fields.push(field("z", named(z)));
         }
         if let Some(pve) = pve_adjustment {
-            fields.push(field("pve_adjustment", Named(pve)));
+            fields.push(field("pve_adjustment", named(pve)));
         }
         fields.push(field("null_index", Number(self.null_index)));
-        fields.push(field("pip", Named(&self.pip)));
+        fields.push(field("pip", named(&self.pip)));
         if let Some(sets) = &self.sets {
             fields.push(field("sets", RValue::Part(Part::Sets(sets))));
         }
@@ -582,6 +600,97 @@ fn push_mismatch_state_fields<'a>(fields: &mut Vec<RField<'a>>, m: &'a MismatchF
 
 fn mismatch_init_field(m: &MismatchFit) -> RField<'_> {
     field("R_mismatch_init", RValue::Part(Part::MismatchInit(m)))
+}
+
+impl MismatchFit {
+    /// The fields `R_mismatch` leaves on susieR's fit itself, in R's order, with the
+    /// `R_finite_B` the fit started with.
+    pub fn fit_fields(&self) -> Vec<RField<'_>> {
+        let mut fields = Vec::new();
+        push_mismatch_start_fields(&mut fields, self, &mut None);
+        push_mismatch_state_fields(&mut fields, self);
+        fields
+    }
+
+    /// `fit$R_finite_diagnostics`, in the order `ibss_finalize` and `susie_rss` build it.
+    pub fn diagnostics_fields(&self) -> Vec<RField<'_>> {
+        use RValue::{Logical, Part as P, String};
+        let MismatchFit {
+            mode,
+            b,
+            lambda,
+            region,
+            init,
+            trace,
+            base,
+            base_names,
+            per_variable_penalty,
+            ser_model,
+            bf_attenuation,
+            set_names: _,
+            r_reliability_flag,
+            ser_fallback,
+        } = self;
+        let mut fields = vec![
+            field("B", RValue::Number(*b)),
+            field("p", RValue::Integer(base.p as i32)),
+            field("R_frob_sq_debiased", double(&base.r_frob_sq_debiased)),
+            field("effective_rank", double(&base.effective_rank)),
+            field("r_over_B", double(&base.r_over_b)),
+            field(
+                "Rhat_diag_deviation",
+                RValue::Named(&base.rhat_diag_deviation, base_names.as_deref()),
+            ),
+        ];
+        if let Some(LambdaEstimate {
+            lambda_bias,
+            b_corrected,
+        }) = lambda
+        {
+            fields.extend([
+                field("lambda_bias", double(lambda_bias)),
+                field("B_corrected", double(b_corrected)),
+            ]);
+        }
+        fields.push(field("R_mismatch", String(mode.r_str())));
+        if let Some(penalty) = per_variable_penalty {
+            fields.push(field("per_variable_penalty", RValue::Doubles(penalty)));
+        }
+        if let Some(r) = region {
+            fields.extend([
+                field("Q_art", double(&r.q_art)),
+                field("artifact_flag", Logical(r.artifact_flag)),
+                field("artifact_evaluable", Logical(r.artifact_evaluable)),
+                field("low_eigen_count", RValue::Integer(r.low_eigen_count as i32)),
+                field("low_eigen_fraction", double(&r.low_eigen_fraction)),
+                field("eig_delta", double(&r.eig_delta)),
+                field("mode_label", String(r.mode_label())),
+                field("R_mismatch_method", String(r.method.r_str())),
+            ]);
+        }
+        if trace.is_some() {
+            fields.push(field("R_mismatch_trace", P(Part::MismatchTrace(self))));
+        }
+        if init.is_some() {
+            fields.push(mismatch_init_field(self));
+        }
+        if let Some(ser) = ser_model {
+            fields.push(field("ser_model", P(Part::SerModel(ser))));
+        }
+        if let Some(bf) = bf_attenuation {
+            fields.extend([
+                field("bf_attenuation", P(Part::BfAttenuation(self))),
+                field("R_sensitivity_flag", Logical(bf.flag)),
+            ]);
+        }
+        fields.push(field("R_reliability_flag", Logical(*r_reliability_flag)));
+        // susie_rss adds SER_fallback after susie_workhorse; a single-panel fit of a list of
+        // panels has none.
+        if *ser_fallback {
+            fields.push(field("SER_fallback", Logical(*r_reliability_flag)));
+        }
+        fields
+    }
 }
 
 #[cfg(test)]
