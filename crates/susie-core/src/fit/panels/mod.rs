@@ -606,7 +606,6 @@ mod tests {
             model: &model,
             l: 0,
             fitted_without_l: &model.fitted,
-            mixture: None,
         };
         let log_prior = vec![-(NV as f64).ln(); NV];
         let input = |residual_variance| SerInput {

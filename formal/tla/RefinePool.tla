@@ -13,30 +13,30 @@
    - crates/susie-core/src/fit/refine.rs, lines 73-87: `looped`, which runs
      every fit of `candidates` with no random stream (line 80).
    - crates/susie-core/src/fit/mismatch/types.rs (lines 110-116) and
-     crates/susie-core/src/fit/mismatch/mod.rs (lines 527-561):
-     `starts_with_ser`, `init_update`, and `after_init_update`, which panics
-     at lines 554-556 when it runs with no stream.
+     crates/susie-core/src/fit/mismatch/mod.rs: `starts_with_ser`,
+     `init_update`, and `after_init_update`, which panics when it runs with
+     no stream.
    - crates/susie-core/src/rmath/blas.rs, lines 63-89: `max_threads` and
      `with_thread_budget`, the thread-local budget each worker runs under.
 
    Gate. SerStart says that the mode of `model.mismatch` starts with a SER at
    its B (refine.rs:239-243, mismatch/types.rs:110-116). Then every candidate's
    first fit, which starts cold (refine.rs:97-102), updates effect 1 and takes
-   its credible set before its first iteration (ibss.rs:622-637,
-   mismatch/mod.rs:537-561). That asks for the caller's stream and may draw from
+   its credible set before its first iteration (`initialize_mismatch` in ibss.rs,
+   `after_init_update`). That asks for the caller's stream and may draw from
    it, for purity on a factor matrix (post/corr.rs:103-121, 176-188). So the caller fits the
    candidates itself, in index order, on its own stream, each followed by its
    finalizations (refine.rs:244-263). The model takes that serial loop as it
    takes the sequential path of `candidates`: one step per candidate, which
    pushes it or leaves by a panic or an Err, either of which drops the Vec.
    Inside `candidates`, on either path, no fit has a stream, so a fit there
-   that starts with a SER panics at mismatch/mod.rs:554-556. It reaches that line
+   that starts with a SER panics in `after_init_update`. It gets that far
    whenever a correlation cutoff is set (finalize.rs:549-559), and refinement
    runs only on a fit with credible sets (workhorse.rs:214-216), which need one.
    The fits decide on the same mode and B as the gate, so one constant stands
    for both. The gate reads data.r_mismatch and the B of
    R_finite_diagnostics (mismatch/finalize.rs:118-125); the fits read
-   params.rss.r_mismatch and the reference's B (mismatch/mod.rs:527-534). Both
+   params.rss.r_mismatch and the reference's B (`init_update`). Both
    modes are opts.r_mismatch of one constructor (data/rss.rs;
    fit/panels/constructor.rs:311, 348), which refinement only struct-updates
    (refine.rs:97-123, 307-314). Both Bs are the constructor's r_finite_b
@@ -338,7 +338,7 @@ NoLeak == cpc \in Ends => /\ \A w \in Workers : mine[w] = <<>>
 \* A fit that may draw from the caller's stream never runs without it: while
 \* there is a candidate and its fits start with a SER, the caller stays out of
 \* `candidates`, where each fit runs with no stream (refine.rs:80) and would
-\* panic in `Mismatch::after_init_update` (mismatch/mod.rs:554-556).
+\* panic in `Mismatch::after_init_update`.
 StreamGate == SerStart /\ Weights > 0 => cpc \notin InCandidates
 
 \* Liveness under weak fairness.

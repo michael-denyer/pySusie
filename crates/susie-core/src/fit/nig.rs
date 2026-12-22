@@ -57,7 +57,7 @@ impl Nig {
             beta0: prior.beta0,
             n,
             one_effect: params.l == 1.0,
-            em: params.prior.method() == PriorMethod::Em,
+            em: params.prior.method() == Some(PriorMethod::Em),
         })
     }
 }

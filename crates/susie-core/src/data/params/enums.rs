@@ -23,15 +23,14 @@ pub enum PriorMethodChoice {
     Simple,
 }
 
-/// `estimate_prior_method` after the overrides: `"fixed_mixture"` when the call gives a
-/// `prior_variance_grid`, else `"none"` when `estimate_prior_variance = FALSE`.
+/// `estimate_prior_method` of a scalar prior after the overrides, which make it `"none"` when
+/// `estimate_prior_variance = FALSE`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PriorMethod {
     Optim,
     Em,
     Simple,
     None,
-    FixedMixture,
 }
 
 /// `unmappable_effects`.
@@ -119,7 +118,6 @@ impl PriorMethod {
             PriorMethod::Em => "EM",
             PriorMethod::Simple => "simple",
             PriorMethod::None => "none",
-            PriorMethod::FixedMixture => "fixed_mixture",
         }
     }
 }

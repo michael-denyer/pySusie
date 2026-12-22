@@ -13,7 +13,6 @@ use super::ser::{
     PosteriorWeights, SerOutput, SerStats, Stabilized, compute_posterior_weights,
     lbf_stabilization, r_max,
 };
-use crate::data::params::{Params, PriorSpec};
 use crate::rmath::mat::Mat;
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce;
@@ -32,14 +31,6 @@ pub struct Mixture<'a> {
 }
 
 impl<'a> Mixture<'a> {
-    /// The mixture prior of `params`, or `None` for a scalar prior.
-    pub(crate) fn of<P: OracleProfile>(params: &'a Params) -> Option<Mixture<'a>> {
-        match &params.prior {
-            PriorSpec::Scalar { .. } => None,
-            PriorSpec::FixedMixture { grid, weights } => Some(Mixture::new::<P>(grid, weights)),
-        }
-    }
-
     /// Whether every prior variance of the grid is finite.
     pub(crate) fn is_finite(&self) -> bool {
         self.grid.iter().all(|v| v.is_finite())
@@ -189,7 +180,7 @@ pub fn single_effect_regression<P: OracleProfile>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::fit::prior::PriorMethod as SerMethod;
+    use crate::data::params::PriorMethod;
     use crate::fit::ser::{SerInput, SerStats, log_prior_weights};
     use crate::rmath::profile::Binary64 as Profile;
 
@@ -216,7 +207,7 @@ mod tests {
         let fixed = crate::fit::ser::single_effect_regression::<Profile>(
             &input,
             0.37,
-            SerMethod::None,
+            PriorMethod::None,
             0.0,
         )
         .expect("a fixed prior has no update to fail");
