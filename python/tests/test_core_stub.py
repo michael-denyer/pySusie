@@ -10,7 +10,7 @@ from __future__ import annotations
 import ast
 import dataclasses
 import inspect
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -38,11 +38,7 @@ PARITY_ONLY = frozenset(
 
 
 def _is_typed_dict(node: ast.ClassDef, typed_dicts: set[str]) -> bool:
-    return any(
-        (isinstance(b, ast.Name) and b.id in typed_dicts | {"TypedDict"})
-        or (isinstance(b, ast.Subscript) and ast.unparse(b.value) == "Generic")
-        for b in node.bases
-    )
+    return any(isinstance(b, ast.Name) and b.id in {"TypedDict", *typed_dicts} for b in node.bases)
 
 
 def _stub_tables() -> tuple[dict[str, ast.ClassDef], dict[str, ast.expr], dict[str, ast.AST]]:
@@ -68,6 +64,12 @@ def _stub_tables() -> tuple[dict[str, ast.ClassDef], dict[str, ast.expr], dict[s
 
 
 TYPED_DICTS, ALIASES, RUNTIME = _stub_tables()
+FUNCTIONS = {
+    name: node
+    for name, node in RUNTIME.items()
+    if isinstance(node, ast.FunctionDef) and hasattr(_core, name)
+}
+CLASSES = {name: node for name, node in RUNTIME.items() if isinstance(node, ast.ClassDef)}
 
 
 # --- names and signatures -------------------------------------------------------------------
@@ -111,28 +113,15 @@ def test_the_stub_declares_what_the_module_registers():
     assert sorted(expected - module) == [], "declared in _core.pyi but not registered in _core"
 
 
-def _functions() -> Iterator[tuple[str, ast.FunctionDef]]:
-    for name, node in RUNTIME.items():
-        if isinstance(node, ast.FunctionDef) and hasattr(_core, name):
-            yield name, node
-
-
-@pytest.mark.parametrize("name", [name for name, _ in _functions()])
+@pytest.mark.parametrize("name", list(FUNCTIONS))
 def test_a_function_has_the_parameters_the_stub_declares(name):
-    node = RUNTIME[name]
-    assert isinstance(node, ast.FunctionDef)
     actual = _module_parameters(inspect.signature(getattr(_core, name)), method=False)
-    assert actual == _stub_parameters(node, method=False)
+    assert actual == _stub_parameters(FUNCTIONS[name], method=False)
 
 
-def _classes() -> list[str]:
-    return [name for name, node in RUNTIME.items() if isinstance(node, ast.ClassDef)]
-
-
-@pytest.mark.parametrize("name", _classes())
+@pytest.mark.parametrize("name", list(CLASSES))
 def test_a_class_has_the_members_the_stub_declares(name):
-    node = RUNTIME[name]
-    assert isinstance(node, ast.ClassDef)
+    node = CLASSES[name]
     cls = getattr(_core, name)
     members = {f.name: f for f in node.body if isinstance(f, ast.FunctionDef)}
     # A pyo3 class registers its constructor as __new__; the stub declares it as __init__.
@@ -165,14 +154,12 @@ def _fields(name: str) -> dict[str, tuple[ast.expr, bool]]:
             fields.update(_fields(base.id))
     for item in node.body:
         if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
-            annotation = item.annotation
-            required = not (
+            annotation, required = item.annotation, True
+            if (
                 isinstance(annotation, ast.Subscript)
                 and ast.unparse(annotation.value) == "NotRequired"
-            )
-            if not required:
-                assert isinstance(annotation, ast.Subscript)
-                annotation = annotation.slice
+            ):
+                annotation, required = annotation.slice, False
             fields[item.target.id] = (annotation, required)
     return fields
 
@@ -182,7 +169,7 @@ def _problems(value: Any, annotation: ast.expr, bound: dict[str, ast.expr], at: 
     if isinstance(annotation, ast.BinOp) and isinstance(annotation.op, ast.BitOr):
         left = _problems(value, annotation.left, bound, at)
         right = _problems(value, annotation.right, bound, at)
-        return [] if not left or not right else left + right
+        return left + right if left and right else []
     if isinstance(annotation, ast.Constant) and annotation.value is None:
         return [] if value is None else [f"{at}: expected None"]
     if isinstance(annotation, ast.Name):
@@ -212,12 +199,10 @@ def _typed_dict_problems(value: Any, name: str, bound: dict[str, ast.expr], at: 
     if not isinstance(value, dict):
         return [f"{at}: expected the dictionary {name}, got {type(value).__name__}"]
     fields = _fields(name)
-    failed = "status" in fields and value.get("status") != "ok"
-    required = {
-        key
-        for key, (_, needed) in fields.items()
-        if needed and (not failed or key in _fields("Outcome"))
-    }
+    required = {key for key, (_, needed) in fields.items() if needed}
+    if "status" in fields and value.get("status") != "ok":
+        # A failed call returns only the keys every Outcome has.
+        required &= set(_fields("Outcome"))
     problems = [f"{at}: {name} has no key {key!r}" for key in sorted(required - set(value))]
     problems += [
         f"{at}: {name} does not declare {key!r}" for key in sorted(set(value) - set(fields))
@@ -227,10 +212,15 @@ def _typed_dict_problems(value: Any, name: str, bound: dict[str, ast.expr], at: 
     return problems
 
 
-def _returns_an_outcome(function: ast.FunctionDef) -> bool:
-    assert function.returns is not None
-    names = {n.id for n in ast.walk(function.returns) if isinstance(n, ast.Name)}
-    return any(n in TYPED_DICTS or n in ALIASES for n in names)
+def _outcome_functions() -> set[str]:
+    """The ``_core`` functions whose return type names a TypedDict or a type alias."""
+    outcomes = set()
+    for name, function in FUNCTIONS.items():
+        assert function.returns is not None
+        names = {n.id for n in ast.walk(function.returns) if isinstance(n, ast.Name)}
+        if names & (TYPED_DICTS.keys() | ALIASES.keys()):
+            outcomes.add(name)
+    return outcomes
 
 
 def test_the_fit_payload_holds_the_fields_of_susie_fit():
@@ -249,9 +239,8 @@ class _Recorder:
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         self.calls: dict[str, list[Any]] = {}
-        for name, node in _functions():
-            if _returns_an_outcome(node):
-                monkeypatch.setattr(_core, name, self._wrap(name, getattr(_core, name)))
+        for name in _outcome_functions():
+            monkeypatch.setattr(_core, name, self._wrap(name, getattr(_core, name)))
 
     def _wrap(self, name: str, function: Callable[..., Any]) -> Callable[..., Any]:
         def recorded(*args: Any, **kwargs: Any) -> Any:
@@ -341,13 +330,12 @@ def test_every_outcome_has_the_keys_its_type_declares(monkeypatch):
     _every_outcome_call()
     problems = []
     for name, outcomes in sorted(recorder.calls.items()):
-        node = RUNTIME[name]
-        assert isinstance(node, ast.FunctionDef) and node.returns is not None
+        returns = FUNCTIONS[name].returns
+        assert returns is not None
         for i, outcome in enumerate(outcomes):
-            problems += _problems(outcome, node.returns, {}, f"{name} call {i}")
+            problems += _problems(outcome, returns, {}, f"{name} call {i}")
     assert problems == []
-    unreached = {name for name, node in _functions() if _returns_an_outcome(node)}
-    unreached -= set(recorder.calls)
+    unreached = _outcome_functions() - set(recorder.calls)
     if _core.ARMADILLO_REFUSAL is not None:
         unreached -= ARMADILLO
     assert sorted(unreached) == [], "add a call to _every_outcome_call"
@@ -358,9 +346,7 @@ def test_an_outcome_handle_returns_the_keys_its_type_declares():
     locus = make_locus(3, n=60, p=20)
     fits = [sr.susie(locus.X, locus.y, L=3), sr.susie(locus.X, locus.y + locus.X[:, 5], L=3)]
     handle = sr.susie_post_outcome_configuration(fits)._handle
-    stub = RUNTIME["OutcomeHandle"]
-    assert isinstance(stub, ast.ClassDef)
-    members = {f.name: f for f in stub.body if isinstance(f, ast.FunctionDef)}
+    members = {f.name: f for f in CLASSES["OutcomeHandle"].body if isinstance(f, ast.FunctionDef)}
     for name, outcome in [
         ("configuration", handle.configuration()),
         ("summary", handle.summary({})),
