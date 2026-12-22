@@ -174,7 +174,7 @@ pub(crate) struct SerPrior<'a> {
     pub(crate) kind: SerPriorKind<'a>,
 }
 
-/// The prior of an effect's size, as [`PriorSpec`] gives it.
+/// The prior of an effect's size: a variance that `method` updates, or a fixed mixture.
 pub(crate) enum SerPriorKind<'a> {
     Scalar {
         method: PriorMethod,

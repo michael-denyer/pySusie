@@ -53,7 +53,7 @@
 //! individual data it needs `X` times the posterior mean and the raw residuals, so it is in
 //! `elbo`.
 //!
-//! Under a fixed mixture prior (`prior_variance_grid`) every data type hands its
+//! Under a fixed mixture prior (`prior_variance_grid`) the mode hands the data type's
 //! `compute_ser_statistics` to [`mixture::single_effect_regression`] instead, which updates no
 //! prior variance.
 //!
