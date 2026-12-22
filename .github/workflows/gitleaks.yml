@@ -47,11 +47,31 @@ jobs:
       # disabled. Uses --diff-merges=first-parent so secrets introduced during
       # merge conflict resolution are scanned; falls back to full history when
       # the base commit is absent (first push of a branch, force push).
+      # gitleaks can report no leaks and exit 0 without reading every commit:
+      # - when its git log fails or writes a stderr line that it does not
+      #   tolerate, so run the same git log first and fail on either. The
+      #   tolerated lines are those of listenForStdErr in gitleaks 8.30.1
+      #   sources/git.go; check them when the version changes.
+      # - when a file holds a NUL byte, because git log then shows no content;
+      #   --text makes it show every file.
+      # - when a file's name, or the name it was renamed from, ends in a
+      #   backslash, so fail on those names.
+      # git and gitleaks print text from the commits, which the runner could read
+      # as workflow commands. stop-commands turns those off until the step prints
+      # its token. stderr joins stdout because the runner reads them separately.
       - name: Scan new commits
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           POLICY_REF: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
+          exec 2>&1
+          resume_token="$(openssl rand -hex 16)"
+          echo "::stop-commands::$resume_token"
+          fail() {
+            printf '\n::%s::\n::error::%s\n' "$resume_token" "$1"
+            exit 1
+          }
+
           bare_repo="$RUNNER_TEMP/scan.git"
           policy_dir="$RUNNER_TEMP/gitleaks-policy"
           rm -rf "$bare_repo" "$policy_dir"
@@ -74,10 +94,32 @@ jobs:
             git --git-dir="$bare_repo" show "$POLICY_REF:.gitleaksignore" > "$policy_dir/.gitleaksignore"
           fi
 
+          log_args=(--text --diff-merges=first-parent)
           if [ -n "$BASE_SHA" ] && git --git-dir="$bare_repo" cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            log_opts="--diff-merges=first-parent $BASE_SHA..HEAD"
+            log_args+=("$BASE_SHA..HEAD")
           else
-            log_opts="--full-history --all --diff-merges=first-parent"
+            log_args+=(--full-history --all)
           fi
 
-          (cd "$policy_dir" && gitleaks "${gitleaks_args[@]}" --log-opts="$log_opts" "$bare_repo")
+          git_stderr="$RUNNER_TEMP/git-log.stderr"
+          status=0
+          git -C "$bare_repo" log -p -U0 "${log_args[@]}" > /dev/null 2> "$git_stderr" || status=$?
+          cat "$git_stderr"
+          if [ "$status" -ne 0 ] || grep -v -F \
+              -e 'exhaustive rename detection was skipped' \
+              -e 'inexact rename detection was skipped' \
+              -e 'you may want to set your diff.renameLimit' \
+              -e 'See "git help gc" for manual housekeeping' \
+              -e 'Auto packing the repository in background for optimum performance' \
+              "$git_stderr" > /dev/null; then
+            fail "git log exited $status or wrote a message that stops gitleaks scanning"
+          fi
+
+          names="$RUNNER_TEMP/git-log.names"
+          git -C "$bare_repo" log --format= --name-status -z --diff-filter=d "${log_args[@]}" > "$names" ||
+            fail "git log could not list the changed files"
+          if LC_ALL=C tr '\n\0' ' \n' < "$names" | LC_ALL=C grep '\\$'; then
+            fail "gitleaks cannot scan a file whose name, or the name it was renamed from, ends in a backslash"
+          fi
+
+          (cd "$policy_dir" && gitleaks "${gitleaks_args[@]}" --log-opts="${log_args[*]}" "$bare_repo")
