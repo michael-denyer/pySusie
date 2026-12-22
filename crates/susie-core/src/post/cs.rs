@@ -5,8 +5,6 @@
 //! (`symmetrize_warned`), `:184` (`standardize_X`) and `:202` (`is_symmetric_matrix`), and
 //! `R/sufficient_stats_methods.R:570` (`[.scaled_XtX`).
 
-use std::cmp::Ordering;
-
 use super::corr::PreparedCorr;
 use super::purity::inverse_or_zero;
 use super::{Messages, PostError, hint, warn};
@@ -16,6 +14,7 @@ use crate::data::params::NPurity;
 use crate::rmath::mat::MatRef;
 use crate::rmath::matprod::{Operand, crossprod};
 use crate::rmath::ops::standardize_x;
+use crate::rmath::order::order_decreasing;
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce;
 use crate::rmath::rng::MersenneTwister;
@@ -74,17 +73,6 @@ pub enum CsCorr<'a> {
     /// as `data$X`. `safe_cor` gives such columns zero correlation with each other, so the
     /// matrix is never formed.
     ZeroX { nrow: usize },
-}
-
-/// R's `order(x, decreasing = TRUE)` for doubles: radix order, stable, so ties keep ascending
-/// index; `-0` ties with `0`; NA and NaN go last in index order.
-pub fn order_decreasing(x: &[f64]) -> Vec<usize> {
-    let mut o: Vec<usize> = (0..x.len()).collect();
-    o.sort_by(|&a, &b| match (x[a].is_nan(), x[b].is_nan()) {
-        (false, false) => x[b].partial_cmp(&x[a]).unwrap_or(Ordering::Equal),
-        (na, nb) => na.cmp(&nb),
-    });
-    o
 }
 
 /// `in_CS_x(x, coverage)` as the ascending indices of its ones: the fewest top entries of `x`
@@ -438,21 +426,4 @@ fn extend_cs_by_correlation<P: OracleProfile>(
         members.dedup();
     }
     Ok(sets)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::order_decreasing;
-
-    #[test]
-    fn order_decreasing_keeps_ties_and_puts_nan_last() {
-        assert_eq!(
-            order_decreasing(&[1.0, 3.0, f64::NAN, 3.0, 2.0]),
-            [1, 3, 4, 0, 2]
-        );
-        assert_eq!(
-            order_decreasing(&[1.0, 3.0, 3.0, f64::NAN, 2.0]),
-            [1, 2, 4, 0, 3]
-        );
-    }
 }

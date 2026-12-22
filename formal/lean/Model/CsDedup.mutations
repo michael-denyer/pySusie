@@ -71,7 +71,7 @@ mutation dedup compares only with the immediately preceding effect (R's duplicat
 +   (List.range l).any (fun i => i + 1 == l && (get es i).set == (get es l).set)
 
 # Review of 2026-12-03, findings 1-4 and 8: properties added for each.
-mutation V >= 1e-9 keeps an effect at the tolerance (R 329 and cs.rs:238 compare with >)
+mutation V >= 1e-9 keeps an effect at the tolerance (R 329 and cs.rs:226 compare with >)
 -     | some v => decide (tol < v.getD l 0)
 +     | some v => decide (tol ≤ v.getD l 0)
 
@@ -96,7 +96,7 @@ mutation extension applied before dedup, so dedup compares extended sets (R 348-
 -   let inc := candidates es nullIdx dedup
 +   let inc := candidates (es.map fun e => { e with set := ext e.set }) nullIdx dedup
 
-mutation purity scored on the sets before extension (cs.rs:298-308 reads cs[l] after 280-297 replaced it)
+mutation purity scored on the sets before extension (cs.rs:286-296 reads cs[l] after 280-297 replaced it)
 -   let pur := purities gp sets s₀
 +   let pur := purities gp (inc.map fun l => (get es l).set) s₀
 
@@ -108,7 +108,7 @@ mutation the ordering keys taken over every candidate instead of the kept ones (
 -   let ky := isPure.map fun i => key minThr medThr (pur.getD i (0, 0, 0))
 +   let ky := (List.range inc.length).map fun i => key minThr medThr (pur.getD i (0, 0, 0))
 
-mutation the ordering position used as the candidate position (cs.rs:342's pure[k] dropped)
+mutation the ordering position used as the candidate position (cs.rs:330's pure[k] dropped)
 -     let i := isPure.getD k 0
 +     let i := k
 

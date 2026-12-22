@@ -14,12 +14,12 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use susie_core::data::{Error, Message};
-use susie_core::mrash::rng::ArmaRng;
 use susie_core::mrash::rss::RssOutput;
 use susie_core::mrash::{
     self, FullPosterior, MrAshFit, MrAshOptions, MrAshRssOptions, OrderUsed, PosteriorParts,
     UpdateOrder, check_arguments,
 };
+use susie_core::rmath::arma::rng::ArmaRng;
 
 use crate::bridge::outcome;
 use crate::input::{MatArg, newx_operand};

@@ -1,5 +1,8 @@
 //! The Armadillo operations susieR's `caisa_cpp` and `mr_ash_rss_cpp` reach, in Armadillo's
-//! operation order.
+//! operation order, and its random generator in [`rng`]. `Rfast::colmeans` and mixsqp call
+//! Armadillo 15.2.3, as RcppArmadillo ships it, and reach [`accumulate`] and
+//! [`direct_max_iter`] here: 15.2.3's `arrayops::accumulate` and `op_max::direct_max` are the
+//! same code as 14.2.2's.
 //!
 //! Derived from: Armadillo 14.2.2 `op_dot_meat.hpp`, `fn_accu.hpp`, `arrayops_meat.hpp`,
 //! `op_max_meat.hpp`, `op_norm_meat.hpp`, `mul_gemv.hpp` and `glue_times_meat.hpp`, as
@@ -9,6 +12,8 @@
 //! fused multiply-add, so every Armadillo loop here is a product rounded, then a sum rounded.
 //! The library imports three BLAS routines, `ddot`, `dnrm2` and `dgemv`, which go to the
 //! replicas of the reference BLAS in `rmath`.
+
+pub mod rng;
 
 use crate::rmath::blas;
 use crate::rmath::mat::MatRef;
@@ -60,12 +65,12 @@ pub fn dot<P: OracleProfile>(a: &[f64], b: &[f64]) -> f64 {
 
 /// `op_max::direct_max`, which is `max()` of a vector held in memory: the largest element,
 /// starting from the most negative double, so a NaN is never picked.
-pub(super) fn direct_max(x: &[f64]) -> f64 {
+pub fn direct_max(x: &[f64]) -> f64 {
     direct_max_iter(x.iter().copied())
 }
 
 /// `op_max::direct_max` over an arbitrary iterator of doubles (NaN-ignoring).
-pub(super) fn direct_max_iter(values: impl Iterator<Item = f64>) -> f64 {
+pub fn direct_max_iter(values: impl Iterator<Item = f64>) -> f64 {
     let mut max_val = f64::NEG_INFINITY;
     for v in values {
         if v > max_val {
@@ -76,7 +81,7 @@ pub(super) fn direct_max_iter(values: impl Iterator<Item = f64>) -> f64 {
 }
 
 /// Armadillo's in-place softmax: subtract `direct_max`, exponentiate, divide by `accumulate`.
-pub(super) fn softmax_in_place(x: &mut [f64]) {
+pub fn softmax_in_place(x: &mut [f64]) {
     let top = direct_max(x);
     for v in x.iter_mut() {
         *v = (*v - top).exp();
@@ -89,7 +94,7 @@ pub(super) fn softmax_in_place(x: &mut [f64]) {
 
 /// Relative L2 convergence check shared by `caisa_cpp` and `mr_ash_sufficient`:
 /// `norm(old - new, 2) < tol * max(1, norm(new, 2))`.
-pub(super) fn converged<P: OracleProfile>(old: &[f64], new: &[f64], tol: f64) -> bool {
+pub fn converged<P: OracleProfile>(old: &[f64], new: &[f64], tol: f64) -> bool {
     let beta_norm = norm2::<P>(new);
     let scale = if 1.0 < beta_norm { beta_norm } else { 1.0 };
     norm2_diff(old, new) < tol * scale

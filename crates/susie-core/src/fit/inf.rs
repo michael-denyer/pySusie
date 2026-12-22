@@ -40,7 +40,6 @@ use super::workhorse::UnmappableSetup;
 use crate::data::messages::{Error, Message, na_condition, stop, unsupported};
 use crate::data::params::Params;
 use crate::data::{IndividualData, Predictor, SsData};
-use crate::post::cs::order_decreasing;
 use crate::rmath::blas;
 use crate::rmath::brent::optim_brent;
 use crate::rmath::lapack::eigen_symmetric;
@@ -51,6 +50,7 @@ use crate::rmath::logsumexp::log_sum_exp;
 use crate::rmath::mat::{Mat, MatRef};
 use crate::rmath::matprod::{self, Operand};
 use crate::rmath::ops::pmax0;
+use crate::rmath::order::order_decreasing;
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce;
 

@@ -5,6 +5,7 @@
 //! Derived from: R 4.5.2 `src/main/arithmetic.c` (`NA_real_`, `R_pow_di`) and
 //! `src/nmath/mlutils.c` (`R_pow_di` in standalone Rmath).
 
+pub mod arma;
 pub mod blas;
 pub mod brent;
 pub mod cfmt;
@@ -19,6 +20,7 @@ pub mod logsumexp;
 pub mod mat;
 pub mod matprod;
 pub mod ops;
+pub mod order;
 pub mod pnorm;
 pub mod profile;
 pub mod profile_aarch64_darwin;

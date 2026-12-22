@@ -1,4 +1,4 @@
-//! Original work: recorded libstdc++ and Armadillo reference vectors for mrash/rng Kani proofs.
+//! Original work: recorded libstdc++ and Armadillo reference vectors for rmath/arma/rng Kani proofs.
 
 use super::super::NN;
 

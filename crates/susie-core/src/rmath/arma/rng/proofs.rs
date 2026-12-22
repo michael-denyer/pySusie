@@ -1,4 +1,4 @@
-//! Original work: Kani verification harnesses for mrash/rng.rs.
+//! Original work: Kani verification harnesses for rmath/arma/rng.rs.
 
 // The harnesses in `proofs` check the `std::mt19937_64` port (`from_seed`, `refill` and
 // `next_u64`, lines 43-92), `randi` (lines 96-99), `randperm` and `random_order` (lines 104-124)

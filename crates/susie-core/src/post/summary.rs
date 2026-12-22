@@ -3,9 +3,9 @@
 //! Derived from: susieR 2.0.0 `R/summary.susie.R` (`summary.susie`). `print.summary.susie` is
 //! not ported; callers format the values themselves.
 
-use super::cs::order_decreasing;
 use super::{FitView, PostError};
 use crate::rmath::NA_REAL;
+use crate::rmath::order::order_decreasing;
 
 /// One row of `summary(fit)$vars`.
 #[derive(Clone, Debug, PartialEq)]

@@ -6,10 +6,10 @@
 
 use super::Ash;
 use crate::data::messages::{Error, na_condition, stop};
-use crate::post::cs::order_decreasing;
 use crate::post::pip::pip_from_alpha;
 use crate::rmath::mat::{Mat, MatRef};
 use crate::rmath::ops::{r_max, r_min, which_max};
+use crate::rmath::order::order_decreasing;
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce;
 use crate::rmath::rfast::upper_tri;
