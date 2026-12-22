@@ -461,3 +461,41 @@ def test_ash_phases_of_a_preparation_match_the_full_fit(kind, unmappable):
     np.testing.assert_array_equal(fit.alpha, model.alpha)
     workhorse = sr.susie_workhorse(prepared.data, prepared.params)
     assert_same_fit(workhorse, constructor(*args, **options))
+
+
+@pytest.mark.parametrize("track_fit", [False, True])
+@pytest.mark.parametrize("iter", [None, 0, 3])
+@pytest.mark.parametrize("kind", ["individual", "ss", "rss"])
+def test_ibss_finalize_reports_the_iteration_count_it_is_given(kind, iter, track_fit):
+    """Straight after ibss_initialize, ibss_finalize keeps the iteration count it is given, 0
+    included. Without one, niter and the iteration of the snapshot it adds are None, as the
+    macOS oracle (susieR 4134b03) gives NA_integer_, and the fit has no elbo."""
+    n, p = 20, 5
+    x = np.array([[(i + 1) * (j + 2) % 7 + 0.3 * i * j for j in range(p)] for i in range(n)])
+    x -= x.mean(axis=0)
+    y = np.array([(i * 5 + 3) % 9 * 0.4 - 1.1 for i in range(n)])
+    y -= y.mean()
+    xtx = np.asfortranarray(x.T @ x)
+    xty = x.T @ y
+    yty = float(y @ y)
+    z = xty / np.sqrt(np.diag(xtx) * yty / (n - 1))
+    constructors = {
+        "individual": (sr.susie, (x, y)),
+        "ss": (sr.susie_ss, (xtx, xty, yty, n)),
+        "rss": (sr.susie_rss, (z, np.corrcoef(x, rowvar=False), n)),
+    }
+    constructor, args = constructors[kind]
+    prepared = constructor(*args, L=2, track_fit=track_fit, init_only=True)
+    model = sr.ibss_initialize(prepared.data, prepared.params)
+    fit = sr.ibss_finalize(prepared.data, prepared.params, model, iter=iter)
+    assert fit.niter == iter
+    assert sr.susie_get_niter(fit) == iter
+    assert fit.elbo is None
+    if not track_fit:
+        assert fit.trace is None
+        return
+    assert fit.trace["meta"]["niter"] == iter
+    for section in ("alpha", "effect", "iteration"):
+        iterations = fit.trace[section]["iteration"]
+        assert iterations == [iter] * len(iterations), section
+    assert len(fit.trace["iteration"]["iteration"]) == 1

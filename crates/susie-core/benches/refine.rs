@@ -76,7 +76,12 @@ fn main() {
         None => timed_fit(),
     };
     println!("rust_seconds {seconds:.4}");
-    println!("rust_niter {}", timed.niter);
+    println!(
+        "rust_niter {}",
+        timed
+            .niter
+            .expect("a full fit always has an iteration count")
+    );
     println!("rust_elbo {:?}", timed.elbo.last().expect("one iteration"));
     println!("rust_threads {}", threads.unwrap_or_else(blas::max_threads));
     let status = std::fs::read_to_string("/proc/self/status").expect("/proc/self/status");

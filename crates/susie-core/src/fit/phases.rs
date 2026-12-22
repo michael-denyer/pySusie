@@ -280,7 +280,7 @@ impl PreparedFit {
     pub fn finalize<P: OracleProfile>(
         &self,
         mut state: IbssState,
-        niter: usize,
+        niter: Option<usize>,
         ctx: &mut FitContext<'_>,
     ) -> Result<SusieFit, Error> {
         if state.model.lbf_grid.iter().all(Option::is_none) {
@@ -535,7 +535,7 @@ mod tests {
                 format!("{:?}", objective.to_bits()),
             ));
         }
-        let fit = prepared.finalize::<Q>(state, 0, &mut ctx).unwrap();
+        let fit = prepared.finalize::<Q>(state, None, &mut ctx).unwrap();
         calls.push((std::mem::take(ctx.log), format!("{fit:?}")));
         let fit = prepared.workhorse::<Q>(&mut ctx).unwrap();
         calls.push((std::mem::take(ctx.log), format!("{fit:?}")));
@@ -641,7 +641,7 @@ mod tests {
             };
             let state = prepared.initialize::<P>(&mut ctx).unwrap();
             for fit in [
-                prepared.finalize::<P>(state, 0, &mut ctx).unwrap(),
+                prepared.finalize::<P>(state, None, &mut ctx).unwrap(),
                 prepared.workhorse::<P>(&mut ctx).unwrap(),
             ] {
                 let inf = fit.unmappable.inf().expect("an inf fit");
@@ -883,6 +883,57 @@ mod tests {
     /// a probe on the macOS oracle (susieR 4134b03) the fit has these fields, with no `ash_pi`,
     /// `tau2` 0 and `theta` all zeros, for `"ash"` and, without the slot prior's fields,
     /// `"ash_filter_archived"`, and no `elbo`.
+    /// `ibss_finalize` keeps the count it is given. Without one it has R's `NA_integer_`, the
+    /// default of its `iter`, in `niter`, in `trace$meta$niter` and in the iteration columns of
+    /// the snapshot it adds. `Some(0)` stays 0.
+    #[test]
+    fn finalize_keeps_the_iteration_count_it_is_given() {
+        use crate::fit::fields::RValue;
+        let d = inputs(20, 5);
+        for kind in KINDS {
+            for track in [false, true] {
+                for niter in [None, Some(0), Some(3)] {
+                    let case = format!("{kind} track_fit {track} iter {niter:?}");
+                    let mut prepared =
+                        prepare::<Binary64>(kind, &d, Unmappable::None, &mut Vec::new());
+                    match &mut prepared.data {
+                        PreparedData::Individual(x) => x.params.track_fit = track,
+                        PreparedData::Sufficient(x) => x.params.track_fit = track,
+                        PreparedData::Rss(x) => x.params.track_fit = track,
+                        _ => unreachable!("prepare makes these three"),
+                    }
+                    let mut rng = MersenneTwister::set_seed(1);
+                    let mut log = Vec::new();
+                    let mut ctx = fit_context(&mut rng, &mut log);
+                    let state = prepared.initialize::<Binary64>(&mut ctx).unwrap();
+                    let fit = prepared
+                        .finalize::<Binary64>(state, niter, &mut ctx)
+                        .unwrap();
+                    let count = niter.map(|n| n as i32);
+                    assert_eq!(fit.niter, count, "{case}");
+                    let fields = fit.r_fields();
+                    let field = fields.iter().find(|f| f.name == "niter").expect("niter");
+                    let RValue::Integer(written) = field.value else {
+                        panic!("{case}: niter is not an integer");
+                    };
+                    assert_eq!(written, count.unwrap_or(i32::MIN), "{case}");
+                    let Some(trace) = &fit.trace else {
+                        assert!(!track, "{case}: no trace");
+                        continue;
+                    };
+                    assert!(track, "{case}: a trace without track_fit");
+                    assert_eq!(trace.meta.niter, count, "{case}");
+                    assert_eq!(trace.iteration.len(), 1, "{case}");
+                    assert_eq!(trace.effect.len(), 2, "{case}");
+                    let iterations = (trace.alpha.iter().map(|r| r.iteration))
+                        .chain(trace.effect.iter().map(|r| r.iteration))
+                        .chain(trace.iteration.iter().map(|r| r.iteration));
+                    assert!(iterations.into_iter().all(|i| i == count), "{case}");
+                }
+            }
+        }
+    }
+
     #[test]
     fn ash_finalize_before_any_update_has_the_fields_of_susier() {
         let head = "alpha mu mu2 V KL lbf lbf_variable sigma2 pi tau2 theta null_index";
@@ -894,7 +945,9 @@ mod tests {
                 let mut log = Vec::new();
                 let mut ctx = fit_context(&mut rng, &mut log);
                 let state = prepared.initialize::<Binary64>(&mut ctx).unwrap();
-                let fit = prepared.finalize::<Binary64>(state, 0, &mut ctx).unwrap();
+                let fit = prepared
+                    .finalize::<Binary64>(state, None, &mut ctx)
+                    .unwrap();
                 let names: Vec<&str> = fit.r_fields().iter().map(|f| f.name).collect();
                 let fitted = if kind == "individual" { "Xr" } else { "XtXr" };
                 let slot = unmappable == Unmappable::Ash;

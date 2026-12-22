@@ -143,7 +143,7 @@ fn sumstats_products_with_r_are_halved() {
         .unwrap_or_else(|e| panic!("{case}: {e}"));
         assert!(matches!(fit.fitted_field, FittedField::XtXr(_)));
         let per_iteration = fit.alpha.nrow() + 1;
-        let iterations = fit.niter as usize;
+        let iterations = fit.niter.expect("a full fit always has an iteration count") as usize;
         assert_eq!(passes.computed, 1 + iterations * per_iteration, "{case}");
         assert_eq!(passes.reused, iterations * per_iteration, "{case}");
     }

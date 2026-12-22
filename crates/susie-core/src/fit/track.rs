@@ -20,7 +20,8 @@ use crate::rmath::reduce;
 /// least `2 / p`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TrackAlpha {
-    pub iteration: i32,
+    /// `None` where R has `NA_integer_`: the last snapshot of `ibss_finalize` without `iter`.
+    pub iteration: Option<i32>,
     /// The effect, from 1.
     pub effect: i32,
     /// The variable, from 1.
@@ -33,7 +34,8 @@ pub struct TrackAlpha {
 /// One row of `trace$effect`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TrackEffect {
-    pub iteration: i32,
+    /// `None` where R has `NA_integer_`, as in [`TrackAlpha`].
+    pub iteration: Option<i32>,
     pub effect: i32,
     pub v: f64,
     pub sigma2: f64,
@@ -59,7 +61,8 @@ pub struct TrackEffect {
 /// One row of `trace$iteration`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TrackIteration {
-    pub iteration: i32,
+    /// `None` where R has `NA_integer_`, as in [`TrackAlpha`].
+    pub iteration: Option<i32>,
     pub sigma2: f64,
     /// `model$lambda_bias`, NA outside `R_mismatch`.
     pub lambda_bias: f64,
@@ -77,7 +80,8 @@ pub struct TrackMeta {
     /// `length(fit$pip)`, which leaves the null column out.
     pub p: i32,
     pub l: i32,
-    pub niter: i32,
+    /// `fit$niter`: `None` where R has `NA_integer_`.
+    pub niter: Option<i32>,
     pub min_max_alpha: f64,
     pub min_alpha: f64,
     pub variable_names: Option<Vec<String>>,
@@ -191,13 +195,13 @@ fn max_or_na(x: &[f64]) -> f64 {
 /// named by their index. `lambda_bias` is `model$lambda_bias`, which only `R_mismatch` sets.
 pub(crate) fn snapshot<P: OracleProfile>(
     model: &Model,
-    iteration: usize,
+    iteration: Option<usize>,
     lambda_bias: Option<f64>,
 ) -> Snapshot {
     let lambda_bias = lambda_bias.unwrap_or(NA_REAL);
     let alpha = &model.alpha;
     let (l, p) = (alpha.nrow(), alpha.ncol());
-    let iteration = iteration as i32;
+    let iteration = iteration.map(|i| i as i32);
     let (min_max_alpha, min_alpha) = (2.0 / p as f64, 1.0 / p as f64);
     let rows: Vec<Vec<f64>> = (0..l).map(|k| row(alpha, k)).collect();
     let row_max: Vec<f64> = rows.iter().map(|r| r_max(r)).collect();
@@ -284,7 +288,7 @@ pub(crate) fn history(
     pip_names: Option<&[String]>,
     pip_len: usize,
     effects: usize,
-    niter: i32,
+    niter: Option<i32>,
 ) -> Track {
     let name = |variable: i32, old: Option<String>| match pip_names {
         Some(names) => names.get(variable as usize - 1).cloned(),

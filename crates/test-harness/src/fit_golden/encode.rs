@@ -1,6 +1,6 @@
 //! Encodes `SusieFit`, `Track`, `SerTrace`, and `ModelInit` values into [`parity::Node`] trees.
 
-use parity::{Node, TraceRecord};
+use parity::{Node, R_NA_INT, TraceRecord};
 use susie_core::data::params::ModelInit;
 use susie_core::fit::track::{CsSensitivity, Track, TrackDiagnosis};
 use susie_core::fit::{Part, RValue, SerTrace, SusieFit};
@@ -36,6 +36,11 @@ pub(super) fn unnamed_list(items: Vec<Node>) -> Node {
 
 pub(super) fn i32s(data: Vec<i32>) -> Node {
     Node::i32_vec(data)
+}
+
+/// An integer vector with `NA` for each `None`.
+fn opt_i32s(data: Vec<Option<i32>>) -> Node {
+    i32s(data.into_iter().map(|x| x.unwrap_or(R_NA_INT)).collect())
 }
 
 pub(super) fn opt_strs(values: Vec<Option<String>>) -> Node {
@@ -152,7 +157,7 @@ fn track_node(t: &Track) -> Node {
     let (a, e, it) = (&t.alpha, &t.effect, &t.iteration);
     let alpha = data_frame(
         vec![
-            ("iteration", i32s(column(a, |r| r.iteration))),
+            ("iteration", opt_i32s(column(a, |r| r.iteration))),
             ("effect", i32s(column(a, |r| r.effect))),
             ("variable", i32s(column(a, |r| r.variable))),
             (
@@ -165,7 +170,7 @@ fn track_node(t: &Track) -> Node {
     );
     let effect = data_frame(
         vec![
-            ("iteration", i32s(column(e, |r| r.iteration))),
+            ("iteration", opt_i32s(column(e, |r| r.iteration))),
             ("effect", i32s(column(e, |r| r.effect))),
             ("V", f64s(&column(e, |r| r.v))),
             ("sigma2", f64s(&column(e, |r| r.sigma2))),
@@ -210,7 +215,7 @@ fn track_node(t: &Track) -> Node {
     );
     let iteration = data_frame(
         vec![
-            ("iteration", i32s(column(it, |r| r.iteration))),
+            ("iteration", opt_i32s(column(it, |r| r.iteration))),
             ("sigma2", f64s(&column(it, |r| r.sigma2))),
             ("lambda_bias", f64s(&column(it, |r| r.lambda_bias))),
             ("max_alpha", f64s(&column(it, |r| r.max_alpha))),
@@ -228,7 +233,7 @@ fn track_node(t: &Track) -> Node {
     let meta = list(vec![
         ("p", i32n(t.meta.p)),
         ("L", i32n(t.meta.l)),
-        ("niter", i32n(t.meta.niter)),
+        ("niter", i32n(t.meta.niter.unwrap_or(R_NA_INT))),
         ("min_max_alpha", f64n(t.meta.min_max_alpha)),
         ("min_alpha", f64n(t.meta.min_alpha)),
         (

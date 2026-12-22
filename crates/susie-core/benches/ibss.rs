@@ -52,7 +52,12 @@ fn main() {
     let start = Instant::now();
     let timed = fit();
     println!("rust_seconds {:.4}", start.elapsed().as_secs_f64());
-    println!("rust_niter {}", timed.niter);
+    println!(
+        "rust_niter {}",
+        timed
+            .niter
+            .expect("a full fit always has an iteration count")
+    );
     println!("rust_elbo {:?}", timed.elbo.last().expect("one iteration"));
     let status = std::fs::read_to_string("/proc/self/status").expect("/proc/self/status");
     let peak: String = status

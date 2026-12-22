@@ -112,6 +112,8 @@ def _trace_column(w: _Writer, kind: str, values: Sequence[Any] | None) -> dict:
         return w.i32([_NA_INTEGER if value is None else value + 1 for value in values])
     if kind == "lgl":
         return w.lgl([_NA_INTEGER if value is None else int(value) for value in values])
+    if kind == "i32":
+        values = [_NA_INTEGER if value is None else value for value in values]
     return {"f64": w.f64, "i32": w.i32}[kind](values)
 
 
@@ -158,7 +160,7 @@ def _trace_node(w: _Writer, trace: Mapping[str, Any]) -> dict:
         {
             "p": w.i32(meta["p"]),
             "L": w.i32(meta["L"]),
-            "niter": w.i32(meta["niter"]),
+            "niter": w.i32(_NA_INTEGER if meta["niter"] is None else meta["niter"]),
             "min_max_alpha": w.f64(meta["min_max_alpha"]),
             "min_alpha": w.f64(meta["min_alpha"]),
             "variable_names": w.null() if names is None else w.strs(names),
@@ -178,6 +180,8 @@ _FIT_ATTRIBUTES = frozenset(f.name for f in dataclasses.fields(SusieFit))
 def _r_value(fit: SusieFit, name: str) -> Any:
     if name == "null_index":
         return _codec.to_r(fit.null_index)
+    if name == "niter" and fit.niter is None:
+        return _NA_INTEGER
     if name in _FIT_ATTRIBUTES:
         return getattr(fit, name)
     return None if fit.mismatch is None else fit.mismatch.get(name)
