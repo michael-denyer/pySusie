@@ -25,7 +25,7 @@ use solve::{chol_succeeds, solve};
 
 use super::tsvd::LowRank;
 use crate::data::messages::{Error, stop};
-use crate::mrash::arma;
+use crate::rmath::arma;
 use crate::rmath::blas;
 use crate::rmath::mat::{Mat, MatRef};
 use crate::rmath::matprod::{Operand, tcrossprod};
@@ -80,17 +80,6 @@ fn smallest(x: impl IntoIterator<Item = f64>) -> f64 {
     let mut best = f64::INFINITY;
     for v in x {
         if v < best {
-            best = v;
-        }
-    }
-    best
-}
-
-/// Armadillo's `max()` of a vector, from `-Inf`.
-fn largest(x: impl IntoIterator<Item = f64>) -> f64 {
-    let mut best = f64::NEG_INFINITY;
-    for v in x {
-        if v > best {
             best = v;
         }
     }
@@ -368,7 +357,7 @@ fn activeset_qp<P: OracleProfile>(
         for (&k, &v) in inside.iter().zip(&ps) {
             p[k] = v;
         }
-        if largest(p.iter().map(|v| v.abs())) <= ZERO_THRESHOLD_SEARCHDIR {
+        if arma::direct_max_iter(p.iter().map(|v| v.abs())) <= ZERO_THRESHOLD_SEARCHDIR {
             // The multipliers of the held coordinates decide whether this is the solution.
             let mut hy = vec![0.0; m];
             arma::gemv::<P>(h.as_ref(), y, &mut hy, false);
@@ -445,7 +434,7 @@ fn line_search<P: OracleProfile>(
 
 /// The largest absolute change between two weight vectors.
 fn max_diff(new: &[f64], old: &[f64]) -> f64 {
-    largest(new.iter().zip(old).map(|(a, b)| (a - b).abs()))
+    arma::direct_max_iter(new.iter().zip(old).map(|(a, b)| (a - b).abs()))
 }
 
 /// R's `NA` for the SQP columns mixsqp leaves at -1.
@@ -554,7 +543,7 @@ enum Prepared {
 fn prepare<P: OracleProfile>(loglik: &[f64], n: usize, m: usize) -> Result<Prepared, Error> {
     assert_eq!(loglik.len(), n * m);
     let rowmax: Vec<f64> = (0..n)
-        .map(|i| largest((0..m).map(|j| loglik[i + j * n])))
+        .map(|i| arma::direct_max_iter((0..m).map(|j| loglik[i + j * n])))
         .collect();
     let full = Mat::from_vec(
         n,
@@ -574,7 +563,7 @@ fn prepare<P: OracleProfile>(loglik: &[f64], n: usize, m: usize) -> Result<Prepa
         ));
     }
     let nonzero: Vec<usize> = (0..m)
-        .filter(|&j| largest(full.col(j).iter().copied()) > 0.0)
+        .filter(|&j| arma::direct_max_iter(full.col(j).iter().copied()) > 0.0)
         .collect();
     if m == 1 || nonzero.len() <= 1 {
         let mut x = vec![0.0; m];

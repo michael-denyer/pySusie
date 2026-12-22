@@ -50,7 +50,7 @@ def _build_slot_prior(
     outcome = _core.slot_prior(spec)
     if outcome["status"] != "ok":
         raise _error(outcome)
-    resolved = {
+    resolved: dict[str, Any] = {
         name: value
         for name, value in outcome.items()
         if name not in ("status", "error", "messages")

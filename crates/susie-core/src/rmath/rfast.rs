@@ -9,6 +9,7 @@
 //! are reproduced from their outputs on the oracle, recorded by `oracle/post/probe.R`: Rfast's
 //! reductions add in binary64, not in R's 80-bit `long double`.
 
+use super::arma;
 use super::mat::{Mat, MatRef};
 use super::matprod::{self, Operand, Product};
 use super::profile::OracleProfile;
@@ -21,17 +22,7 @@ pub fn colmeans(x: MatRef<'_>) -> Vec<f64> {
 }
 
 fn armadillo_mean(v: &[f64]) -> f64 {
-    let n = v.len();
-    let (mut acc1, mut acc2) = (0.0, 0.0);
-    let mut pairs = v.chunks_exact(2);
-    for p in &mut pairs {
-        acc1 += p[0];
-        acc2 += p[1];
-    }
-    if let [last] = pairs.remainder() {
-        acc1 += last;
-    }
-    let mean = (acc1 + acc2) / n as f64;
+    let mean = arma::accumulate(v) / v.len() as f64;
     if mean.is_finite() || v.iter().any(|x| !x.is_finite()) {
         return mean;
     }

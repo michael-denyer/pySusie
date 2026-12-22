@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, TextIO
+from typing import TYPE_CHECKING, Any, TextIO
 
 import numpy as np
 
@@ -27,8 +27,13 @@ from ._marshal import (
 from ._mrash import MrAshFit
 from ._types import CredibleSets, PosteriorSamples, SusieFit
 
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
-def _value(outcome: Any) -> np.ndarray:
+    from ._core import ValueOutcome
+
+
+def _value(outcome: ValueOutcome[NDArray[np.float64]]) -> np.ndarray:
     return _frozen(_diagnostic(outcome, stacklevel=4)["value"])
 
 

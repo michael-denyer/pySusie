@@ -55,10 +55,13 @@ from ._warnings import emit
 if TYPE_CHECKING:
     from typing_extensions import Unpack
 
+    from ._core import FitOutcome, PreparedOutcome
     from ._fit_options import IndividualOptions, RssLambdaOptions, RssOptions, SuffStatOptions
 
 _FitArgs = ParamSpec("_FitArgs")
-_LOCI_FITS: dict[Callable[..., SusieFit | PreparedSusie], Callable[..., Mapping[str, Any]]] = {}
+_LOCI_FITS: dict[
+    Callable[..., SusieFit | PreparedSusie], Callable[..., FitOutcome | PreparedOutcome]
+] = {}
 
 # Pickles written before the type split resolve these names through this module.
 CredibleSets = _types.CredibleSets
@@ -158,7 +161,7 @@ def _options(args: Mapping[str, Any], entry: str) -> dict[str, Any]:
     return options
 
 
-def _finish(outcome: Mapping[str, Any], *, stacklevel: int = 3) -> SusieFit:
+def _finish(outcome: FitOutcome, *, stacklevel: int = 3) -> SusieFit:
     """Emit a call's messages, then return its fit or raise its error."""
     emit(outcome["messages"], stacklevel=stacklevel)
     _local.handled = dict(outcome.get("handled", {}))
@@ -177,7 +180,7 @@ def _finish(outcome: Mapping[str, Any], *, stacklevel: int = 3) -> SusieFit:
 
 
 def _fit_entry(
-    raw: Callable[_FitArgs, Mapping[str, Any]],
+    raw: Callable[_FitArgs, FitOutcome | PreparedOutcome],
 ) -> Callable[_FitArgs, SusieFit | PreparedSusie]:
     """Give a fit its public result and let the batch runner call the same body directly."""
 
@@ -185,7 +188,7 @@ def _fit_entry(
     def fit(*args: _FitArgs.args, **kwargs: _FitArgs.kwargs) -> SusieFit | PreparedSusie:
         outcome = raw(*args, **kwargs)
         if "prepared" in outcome:
-            return _prepared(_diagnostic(outcome)["prepared"])
+            return _prepared(_diagnostic(cast("PreparedOutcome", outcome))["prepared"])
         return _finish(outcome)
 
     signature = inspect.signature(raw)
@@ -196,7 +199,7 @@ def _fit_entry(
     return fit
 
 
-def _fit_only(raw: Callable[_FitArgs, Mapping[str, Any]]) -> Callable[_FitArgs, SusieFit]:
+def _fit_only(raw: Callable[_FitArgs, FitOutcome]) -> Callable[_FitArgs, SusieFit]:
     """Entry points without an init_only mode always return a completed fit."""
     return cast(Callable[_FitArgs, SusieFit], _fit_entry(raw))
 
@@ -270,7 +273,7 @@ def susie(
     slot_prior: Any = None,
     seed: int | None = None,
     n_threads: int | None = None,
-) -> Mapping[str, Any]:
+) -> FitOutcome | PreparedOutcome:
     """Fit SuSiE to individual-level data, as susieR's ``susie(X, y, ...)``.
 
     The options have susieR 2.0.0's names, defaults and meaning, with ``na_rm`` for R's
@@ -378,7 +381,7 @@ def susie_ss(
     slot_prior: Any = None,
     seed: int | None = None,
     n_threads: int | None = None,
-) -> Mapping[str, Any]:
+) -> FitOutcome | PreparedOutcome:
     """Fit SuSiE to sufficient statistics, as susieR's ``susie_ss(XtX, Xty, yty, n, ...)``.
 
     The options have susieR 2.0.0's names, defaults and meaning. ``X_colmeans=None`` and
@@ -490,7 +493,7 @@ def susie_rss(
     slot_prior: Any = None,
     seed: int | None = None,
     n_threads: int | None = None,
-) -> Mapping[str, Any]:
+) -> FitOutcome | PreparedOutcome:
     """Fit SuSiE to summary statistics, as susieR's ``susie_rss(z, R, n, ...)``.
 
     The options have susieR 2.0.0's names, defaults and meaning. Give ``z``, or ``bhat`` and
@@ -635,7 +638,7 @@ def susie_rss_lambda(
     slot_prior: Any = None,
     seed: int | None = None,
     n_threads: int | None = None,
-) -> Mapping[str, Any]:
+) -> FitOutcome | PreparedOutcome:
     """Fit SuSiE under the regularized RSS likelihood, as susieR's ``susie_rss_lambda``.
 
     The likelihood is ``z ~ N(R b, sigma2 R + lambda I)`` (Zou et al. 2022), fitted in the
@@ -716,7 +719,7 @@ def susie_auto(
     seed: int | None = None,
     n_threads: int | None = None,
     **susie_args: Any,
-) -> Mapping[str, Any]:
+) -> FitOutcome:
     """Fit SuSiE with an automatic choice of ``L``, as susieR's ``susie_auto(X, y, ...)``."""
     args = _passed_on("susie_auto", susie_args, _AUTO_SETS)
     if args["init_only"]:
@@ -774,7 +777,7 @@ def susie_trendfilter(
     seed: int | None = None,
     n_threads: int | None = None,
     **susie_args: Any,
-) -> Mapping[str, Any]:
+) -> FitOutcome | PreparedOutcome:
     """Fit SuSiE to a trend-filtering problem, as susieR's ``susie_trendfilter(y, ...)``."""
     # R skips the MAD start when model_init is passed at all, None included, because it tests
     # `"model_init" %in% names(list(...))`. With the start, R's first susie() call sets the
@@ -832,7 +835,7 @@ def susie_ser(
     ethres: float | None = None,
     seed: int | None = None,
     n_threads: int | None = None,
-) -> Mapping[str, Any]:
+) -> FitOutcome:
     """Fit a single-effect regression (SER) from marginal summary statistics, as susieR's
     ``susie_ser(z, bhat, shat, n, var_y, ...)``."""
     options = _options(locals(), "susie_ser")
@@ -895,7 +898,7 @@ def fit_loci(
     workers = min(len(loci), budget)
     share = budget // workers
 
-    def one(locus: Mapping[str, Any]) -> Mapping[str, Any]:
+    def one(locus: Mapping[str, Any]) -> FitOutcome | PreparedOutcome:
         if "n_threads" in locus:
             raise TypeError("n_threads is set for all loci together, not per locus")
         if locus.get("init_only"):
@@ -907,7 +910,8 @@ def fit_loci(
     # All workers have finished. Retrieve errors and emit messages in input order.
     fits = []
     for outcome in outcomes:
-        fits.append(_finish(outcome))
+        # one() refuses init_only, so every outcome is a fit's.
+        fits.append(_finish(cast("FitOutcome", outcome)))
     return fits
 
 

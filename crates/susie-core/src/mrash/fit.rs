@@ -4,12 +4,12 @@
 //! `R/univariate_regression.R` (`remove_covariate`), and R 4.5.2 `src/library/base/R/solve.R`
 //! (`solve.default`, which reaches LAPACK `dgesv`).
 
-use super::arma::direct_max_iter;
 use super::caisa::{self, CaisaError, CaisaInput, CaisaOutput, Order, SigmaUpdate};
-use super::rng::ArmaRng;
 use super::{cpp11_int, non_conformable, refuse_unstable_armadillo, threads};
 use crate::data::messages::{Class, Error, Message, stop, unsupported};
 use crate::data::params::match_arg;
+use crate::rmath::arma::direct_max_iter;
+use crate::rmath::arma::rng::ArmaRng;
 use crate::rmath::cfmt::format_exp;
 use crate::rmath::cor::median;
 use crate::rmath::mat::{Mat, MatRef};

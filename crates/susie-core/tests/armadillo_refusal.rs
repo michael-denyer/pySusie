@@ -5,8 +5,8 @@
 use susie_core::data::params::{IndividualOptions, RssOptions, SsOptions, Unmappable};
 use susie_core::data::{Error, Matrix, RNum, RssInput, Vector};
 use susie_core::fit::{FitContext, susie, susie_rss, susie_ss};
-use susie_core::mrash::rng::ArmaRng;
 use susie_core::mrash::{MrAshOptions, MrAshRssOptions, UpdateOrder, mr_ash, mr_ash_rss};
+use susie_core::rmath::arma::rng::ArmaRng;
 use susie_core::rmath::mat::MatRef;
 use susie_core::rmath::profile::{Aarch64Darwin, Binary64, OracleProfile};
 use susie_core::rmath::rng::MersenneTwister;

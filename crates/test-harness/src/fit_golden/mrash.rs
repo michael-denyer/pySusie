@@ -8,7 +8,6 @@ use susie_core::data::RNum;
 use susie_core::data::messages::{Error, Message};
 use susie_core::fit::finalize::post_error;
 use susie_core::mrash::caisa::{CaisaInput, Order, SigmaUpdate, caisa};
-use susie_core::mrash::rng::ArmaRng;
 use susie_core::mrash::rss::{RssInput, RssOutput, mr_ash_rss_cpp};
 use susie_core::mrash::{
     self, MrAshFit, MrAshOptions, MrAshRssOptions, UpdateOrder, absolute_order, check_arguments,
@@ -16,6 +15,7 @@ use susie_core::mrash::{
 };
 use susie_core::post::outcome::RArg;
 use susie_core::post::predict::PredictType;
+use susie_core::rmath::arma::rng::ArmaRng;
 use susie_core::rmath::mat::MatRef;
 use susie_core::rmath::matprod::Operand;
 use susie_core::rmath::profile::OracleProfile;

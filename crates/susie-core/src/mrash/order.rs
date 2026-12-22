@@ -5,9 +5,9 @@
 
 use super::{non_conformable, threads};
 use crate::data::messages::{Error, unsupported};
-use crate::post::cs::order_decreasing;
 use crate::rmath::mat::MatRef;
 use crate::rmath::matprod::{Operand, matprod};
+use crate::rmath::order::order_decreasing;
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce;
 

@@ -40,7 +40,7 @@ def from_r(number: float | None) -> int | None:
     return None if number is None or number == 0 else int(number) - 1
 
 
-def decode_fit(raw: dict[str, Any]) -> SusieFit:
+def decode_fit(raw: Mapping[str, Any]) -> SusieFit:
     """The ``SusieFit`` of the dictionary ``crates/susie-py/src/output.rs`` returns for a fit.
 
     The dictionary holds every field of ``SusieFit`` under its name, the single-panel fits as
