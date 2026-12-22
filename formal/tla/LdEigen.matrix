@@ -38,7 +38,7 @@ run free-threaded n=2 calls=2 fail=every | N=2 Calls=2 Kinds={"eigen","computed"
 run free-threaded n=3 calls=2 fail=first | N=3 Calls=2 Kinds={"eigen","computed"} FailAt={1} UseGil=FALSE Supplied=FALSE
 run free-threaded n=2 calls=2 copy fail=first | N=2 Calls=2 Kinds={"eigen","computed","copy"} FailAt={1} UseGil=FALSE Supplied=FALSE
 run free-threaded n=3 calls=2 copy fail=none | N=3 Calls=2 Kinds={"eigen","computed","copy"} FailAt={} UseGil=FALSE Supplied=FALSE
-# An LD made with a supplied decomposition, as tools/parity_py/susie_parity/golden.py:307 makes one, on a
+# An LD made with a supplied decomposition, as tools/parity_py/susie_parity/golden.py makes one, on a
 # matrix where every attempt would fail, so a recomputation shows.
 run gil supplied n=2 calls=2 fail=every | N=2 Calls=2 Kinds={"eigen","computed"} FailAt={1,2,3,4} UseGil=TRUE Supplied=TRUE
 run gil supplied n=2 calls=2 copy fail=every | N=2 Calls=2 Kinds={"eigen","computed","copy"} FailAt={1,2,3,4} UseGil=TRUE Supplied=TRUE

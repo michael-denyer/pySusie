@@ -6,56 +6,53 @@
    Source read at d09c5181ccbd64a2a9de9a43ba46057f9796841c.
 
    The model follows:
-   - python/pysusie/_ld.py:30-126, class `LD`:
-     - `__init__` (54-68) sets `_supplied` and `_eigen`, which holds the
+   - python/pysusie/_ld.py, class `LD`:
+     - `__init__` sets `_supplied` and `_eigen`, which holds the
        decomposition the caller supplied, as `tools/parity_py/susie_parity/golden.py` does with
        `LD(matrix, eigen=eigen)`, or None, and creates `_eigen_lock =
        threading.Lock()`. Supplied = TRUE starts the original with a
        supplied decomposition, whose id Given no attempt has.
-     - `__getstate__` (70-80) copies `__dict__` without the lock, and
-       `__setstate__` (82-89) restores it and creates a fresh lock.
+     - `__getstate__` copies `__dict__` without the lock, and
+       `__setstate__` restores it and creates a fresh lock.
        `copy.copy`, `copy.deepcopy` and a pickle round trip all go through
        them (python/tests/test_api_boundaries.py).
-     - `computed` (96-101): one unlocked read of `_eigen`. It takes no lock.
-     - `eigen` (103-116): the unlocked `if self._eigen is None` (106), `with
-       self._eigen_lock` (107), the second check under the lock (108),
-       `np.asfortranarray` (110-111), `_core.eigen_symmetric` (112), `raise
-       _error(outcome)` when its status is not "ok" (113-114), the store
-       `self._eigen = Eigen(...)` (115), and the unlocked `return
-       self._eigen` (116).
-   - The callers of `LD.eigen`, each through `_decomposition`
-     (_ld.py:118-126), which turns a ValueError into "no decomposition" and
-     lets every other exception through: `core_inputs`
-     (python/pysusie/_reference.py:54-70), from `susie_rss` (_fit.py:542) and
-     `susie_rss_lambda` (_fit.py:673); `_ld` (_ld.py:129-133), from
-     `estimate_s_rss` (_ld.py:160) and `kriging_rss` (_ld.py:202); and
-     `tools/parity_py/susie_parity/`, on an LD of its own. `fit_loci`
-     (_fit.py:862-913) runs the bodies of those fits for its loci on a
+     - `computed`: one unlocked read of `_eigen`. It takes no lock.
+     - `eigen`: the unlocked `if self._eigen is None`, `with
+       self._eigen_lock`, the second check under the lock,
+       `np.asfortranarray`, `_core.eigen_symmetric`, `raise
+       _error(outcome)` when its status is not "ok", the store
+       `self._eigen = Eigen(...)`, and the unlocked `return self._eigen`.
+   - The callers of `LD.eigen`, each through `LD._decomposition`, which turns
+     a ValueError into "no decomposition" and lets every other exception
+     through: `core_inputs` (python/pysusie/_reference.py), from `susie_rss`
+     and `susie_rss_lambda` (_fit.py); `_ld` (_ld.py), from `estimate_s_rss`
+     and `kriging_rss`; and `tools/parity_py/susie_parity/`, on an LD of its
+     own. `fit_loci` (_fit.py) runs the bodies of those fits for its loci on a
      ThreadPoolExecutor, so loci that share one LD read it from several
      threads at once. No caller in python/pysusie reads `computed`; it is
      public API.
-     `core_inputs` makes no call when the fit reads no decomposition (59),
+     `core_inputs` makes no call when the fit reads no decomposition,
      and `_decomposition` returns before reading `eigen` when the
-     decomposition was supplied and the caller never reads one (119-120,
-     `susie_rss_lambda`). `_supplied` is set once, in `__init__` (56), and
+     decomposition was supplied and the caller never reads one
+     (`susie_rss_lambda`). `_supplied` is set once, in `__init__`, and
      `__getstate__` copies it with `_eigen`, so that branch reads a constant
      and decides only whether a call is made. A thread that makes no call
      covers it, and `_supplied` is not a variable.
-   - crates/susie-py/src/diag.rs:49-68, `eigen_symmetric`, registered in
-     crates/susie-py/src/lib.rs:570. pyo3 extracts the argument with the GIL
-     (`MatArg::extract`, crates/susie-py/src/input.rs:141). Then `outcome`
-     (crates/susie-py/src/bridge.rs:175-192) runs the job inside `py.detach`
-     (185), which releases the GIL, and inside `catch_unwind` (187), so a
-     panic comes back as the status "panic". The result dict is built after
-     `detach` has taken the GIL back (`finish_outcome`, bridge.rs:212). The
-     job is susie_core::rmath::lapack::eigen_symmetric
-     (crates/susie-core/src/rmath/lapack.rs:212-232), which calls the
-     vendored LAPACK `dsyevr` through susie_lapack::dsyevr_all
-     (crates/susie-lapack/src/eigen.rs:56).
+   - crates/susie-py/src/diag.rs, `eigen_symmetric`, registered in `_core`
+     (crates/susie-py/src/lib.rs). pyo3 extracts the argument with the GIL
+     (`MatArg::extract`, crates/susie-py/src/input.rs). Then `outcome`
+     (crates/susie-py/src/bridge.rs) runs the job inside `py.detach`, which
+     releases the GIL, and inside `catch_unwind`, so a panic comes back as the
+     status "panic". The result dict is built after `detach` has taken the GIL
+     back (`finish_outcome`, bridge.rs). The job is
+     susie_core::rmath::lapack::eigen_symmetric
+     (crates/susie-core/src/rmath/lapack.rs), which calls the vendored LAPACK
+     `dsyevr` through susie_lapack::dsyevr_all
+     (crates/susie-lapack/src/eigen.rs).
 
    Other locks on this path. The job takes none. lapack.rs and susie-lapack
-   reach neither ARMA_RNG (crates/susie-py/src/mrash.rs:29, which only
-   `with_arma_rng` (35) locks) nor the thread budget of
+   reach neither ARMA_RNG (crates/susie-py/src/mrash.rs, which only
+   `with_arma_rng` locks) nor the thread budget of
    crates/susie-core/src/rmath/blas.rs. Whether two concurrent `dsyevr`
    calls share static Fortran storage is not modelled. The one
    other lock is numpy 0.30.0's borrow table (`BorrowFlags`, a std Mutex,
@@ -66,13 +63,12 @@
 
    Exceptions under `_eigen_lock`. Each of these leaves the with-block, and
    `with` releases the lock on the way out: a MemoryError from
-   `np.asfortranarray` (_ld.py:111); a TypeError or ValueError from
-   `MatArg::extract` (input.rs:141); the status "stop" (lapack.rs,
-   such as a NaN entry), "invalid" or "panic", which `_error`
-   (_marshal.py:381-388) turns into the exception raised at 114; a PyErr
-   from `result_status` (output.rs:680) or `fill` while `finish_outcome`
+   `np.asfortranarray`; a TypeError or ValueError from `MatArg::extract`; the
+   status "stop" (lapack.rs, such as a NaN entry), "invalid" or "panic",
+   which `_error` (_marshal.py) turns into the exception that `eigen` raises;
+   a PyErr from `result_status` (output.rs) or `fill` while `finish_outcome`
    builds the dict, or a Rust panic there, which pyo3 raises as
-   PanicException; and a MemoryError while `Eigen(...)` is built (115). The
+   PanicException; and a MemoryError while `Eigen(...)` is built. The
    model folds them all into the outcome of the job: an object's k-th
    attempt fails when k is in FailAt. A Rust allocation failure aborts the
    process and is not modelled.
@@ -81,16 +77,15 @@
    "unsupported" into NotImplementedError, "panic" into SusieInternalError
    and every other status into ValueError. This job never gives
    "unsupported". It gives "invalid" only from `MatView::matrix`
-   (input.rs:287-304) for a non-numeric array, or from `Matrix::new`
-   (crates/susie-core/src/data/robj.rs:560-589) for a length or names
+   (input.rs) for a non-numeric array, or from `Matrix::new`
+   (crates/susie-core/src/data/robj.rs) for a length or names
    mismatch, and the float64 array without names that `eigen` passes
-   produces neither. Every type leaves through the same `raise` at
-   `_ld.py:114`, so the release of the lock and the fresh attempt by the
-   next call do not depend on it. After the lock is released,
-   `_decomposition` (_ld.py:121-125) turns a ValueError into "no
-   decomposition" and lets every other exception through. `fit_loci` leaves
-   its `with` block only once every locus has finished (_fit.py:907-908),
-   then takes the outcomes in locus order (910-912): a worker's exception,
+   produces neither. Every type leaves through the same `raise` in `eigen`,
+   so the release of the lock and the fresh attempt by the next call do not
+   depend on it. After the lock is released, `_decomposition` turns a
+   ValueError into "no decomposition" and lets every other exception through.
+   `fit_loci` leaves its `with` block only once every locus has finished,
+   then takes the outcomes in locus order: a worker's exception,
    which `concurrent.futures` keeps whatever its type, PanicException
    (a BaseException, pyo3 0.30.1 src/panic.rs:11-16) included, is raised at
    its locus's turn, and `_finish` raises a failed outcome's error, each
@@ -143,18 +138,17 @@
    - No array a call reads changes while it reads it. The model treats the
      LD's matrix and each Eigen as values that never change, and has no
      writer, so it cannot check this. `__init__` keeps a float64 or float32
-     matrix without copying it, and the docstring (_ld.py:38-39) only asks
+     matrix without copying it, and the docstring of `LD` only asks
      callers not to change it. A computed Eigen's arrays are made read-only
-     as the result dict is built (`freeze`, crates/susie-py/src/output.rs:21-26,
-     through `output::array` and `output::matrix` at diag.rs:64-65) before
-     the store publishes them, so the loci threads that share them (`fit_loci`
-     _fit.py:907-908, `core_inputs` _reference.py:60, read by `read_eigen`,
-     diag.rs:26-47, which borrows them and copies them) cannot write through
-     them unless something resets the flag. A supplied Eigen's arrays are not
-     frozen (_ld.py:64-66 never call `_frozen`), and `_vector` and `_matrix`
+     as the result dict is built (`freeze`, crates/susie-py/src/output.rs,
+     through `output::array` and `output::matrix`) before the store
+     publishes them, so the loci threads that share them (`fit_loci`,
+     `core_inputs`, read by `read_eigen` in diag.rs, which borrows them and
+     copies them) cannot write through them unless something resets the flag.
+     A supplied Eigen's arrays are not frozen (`__init__` never calls
+     `_frozen`), and `_vector` and `_matrix` (python/pysusie/_marshal.py)
      keep a caller's numpy array without copying it when its dtype, layout
-     and alignment already suit them (python/pysusie/_marshal.py:198-203,
-     263-269, with `_aligned` at 131-133). For them, as for the matrix, the
+     and alignment already suit them. For them, as for the matrix, the
      guarantee rests with the caller.
    - Ghost variables, read only by the properties: `nid` numbers the
      attempts, `ran` holds each object's attempts, `failed` the attempts
@@ -193,7 +187,7 @@ Supply == IF Supplied THEN {Given} ELSE {}
 Eigens == {NoEigen} \cup Ids \cup Supply
 Pcs == {"idle", "acquire", "recheck", "call", "detach", "compute", "reattach",
         "fill", "status", "exit", "ret"}
-\* The frames inside `with self._eigen_lock` (_ld.py:107-115).
+\* The frames inside `with self._eigen_lock` of `LD.eigen`.
 LockedPcs == {"recheck", "call", "detach", "compute", "reattach", "fill", "status", "exit"}
 \* The frames in C code that holds the GIL across a step.
 GilPcs == {"detach", "fill"}
@@ -246,7 +240,7 @@ Begin(t) == /\ CanBegin(t)
             /\ left' = [left EXCEPT ![t] = @ - 1]
             /\ mine' = [mine EXCEPT ![t] = 0]
 
-\* `ld.eigen` and its unlocked first read of `_eigen` (_ld.py:106).
+\* `ld.eigen` and its unlocked first read of `_eigen`.
 CallEigen(t, o) ==
   /\ Begin(t)
   /\ obj' = [obj EXCEPT ![t] = o]
@@ -254,7 +248,7 @@ CallEigen(t, o) ==
   /\ how' = [how EXCEPT ![t] = "none"]
   /\ UNCHANGED <<res, told, objects, owner, gil, ghost>>
 
-\* `ld.computed` (_ld.py:96-101): one unlocked read of `_eigen`.
+\* `ld.computed`: one unlocked read of `_eigen`.
 CallComputed(t, o) ==
   /\ Begin(t)
   /\ obj' = [obj EXCEPT ![t] = o]
@@ -265,8 +259,8 @@ CallComputed(t, o) ==
   /\ UNCHANGED <<pc, objects, locks, nid, ran, failed, built>>
 
 \* `copy.copy(ld)`, `copy.deepcopy(ld)` or a pickle round trip
-\* (_ld.py:70-89): one read of the original's `__dict__` without its
-\* lock, then a new object with a fresh lock.
+\* (`__getstate__`, `__setstate__`): one read of the original's `__dict__`
+\* without its lock, then a new object with a fresh lock.
 CallCopy(t) ==
   /\ "copy" \in Kinds /\ ~made
   /\ Begin(t)
@@ -276,34 +270,34 @@ CallCopy(t) ==
   /\ how' = [how EXCEPT ![t] = "copied"]
   /\ UNCHANGED <<pc, obj, res, told, locks, ghost>>
 
-\* `with self._eigen_lock` (_ld.py:107) blocks, without the GIL, until the
-\* owner leaves its with-block.
+\* `with self._eigen_lock` blocks, without the GIL, until the owner leaves its
+\* with-block.
 Lock(t) == /\ pc[t] = "acquire"
            /\ owner[LockOf(t)] = NoThread
            /\ owner' = [owner EXCEPT ![LockOf(t)] = t]
            /\ Goto(t, "recheck")
            /\ UNCHANGED <<obj, left, mine, results, objects, gil, ghost>>
 
-\* `if self._eigen is None` under the lock (_ld.py:108).
+\* `if self._eigen is None` under the lock.
 Recheck(t) == /\ pc[t] = "recheck" /\ Py(t)
               /\ Goto(t, IF eig[obj[t]] = NoEigen THEN "call" ELSE "exit")
               /\ UNCHANGED <<obj, left, mine, results, objects, locks, ghost>>
 
-\* `np.asfortranarray` (_ld.py:109-111) and the call
-\* `_core.eigen_symmetric` (112), whose argument pyo3 extracts with the GIL.
+\* `np.asfortranarray` and the call `_core.eigen_symmetric`, whose argument
+\* pyo3 extracts with the GIL.
 Call(t) == /\ pc[t] = "call"
            /\ TakeGil(t)
            /\ Goto(t, "detach")
            /\ UNCHANGED <<obj, left, mine, results, objects, owner, ghost>>
 
-\* `py.detach` (bridge.rs:185) releases the GIL for the job.
+\* `py.detach` in `outcome` releases the GIL for the job.
 Detach(t) == /\ pc[t] = "detach"
              /\ DropGil
              /\ Goto(t, "compute")
              /\ UNCHANGED <<obj, left, mine, results, objects, owner, ghost>>
 
-\* The job (diag.rs:59-62) under `catch_unwind` (bridge.rs:187) makes the
-\* object's next attempt, which fails when its number is in FailAt.
+\* The job under `catch_unwind` makes the object's next attempt, which fails
+\* when its number is in FailAt.
 Compute(t) == /\ pc[t] = "compute"
               /\ nid' = nid + 1
               /\ mine' = [mine EXCEPT ![t] = nid + 1]
@@ -313,13 +307,13 @@ Compute(t) == /\ pc[t] = "compute"
               /\ Goto(t, "reattach")
               /\ UNCHANGED <<obj, left, results, objects, locks, built, heldAtRead>>
 
-\* `detach` returns once it has the GIL back (bridge.rs:185), still under the lock.
+\* `detach` returns once it has the GIL back, still under the lock.
 Reattach(t) == /\ pc[t] = "reattach"
                /\ TakeGil(t)
                /\ Goto(t, "fill")
                /\ UNCHANGED <<obj, left, mine, results, objects, owner, ghost>>
 
-\* The dict is built (`finish_outcome`, bridge.rs:212, with diag.rs:63-66),
+\* The dict is built (`finish_outcome`, with the `fill` of `eigen_symmetric`),
 \* the argument's borrow drops, and the call returns to Python, which may
 \* then lose the GIL.
 Fill(t) == /\ pc[t] = "fill"
@@ -327,9 +321,8 @@ Fill(t) == /\ pc[t] = "fill"
            /\ Goto(t, "status")
            /\ UNCHANGED <<obj, left, mine, results, objects, owner, ghost>>
 
-\* `raise _error(outcome)` (_ld.py:113-114) leaves the with-block, whose
-\* `__exit__` releases the lock. Otherwise `self._eigen = Eigen(...)` (446)
-\* stores the Eigen once it is built.
+\* `raise _error(outcome)` leaves the with-block, whose `__exit__` releases the
+\* lock. Otherwise `self._eigen = Eigen(...)` stores the Eigen once it is built.
 Status(t) == /\ pc[t] = "status" /\ Py(t)
              /\ IF mine[t] \in failed
                 THEN /\ Release(t)
@@ -343,13 +336,13 @@ Status(t) == /\ pc[t] = "status" /\ Py(t)
              /\ UNCHANGED <<obj, left, mine, res, told, lockOf, made, gil, nid, ran, failed,
                             heldAtRead>>
 
-\* The with-block ends, and `__exit__` releases the lock (_ld.py:107).
+\* The with-block ends, and `__exit__` releases the lock.
 Exit(t) == /\ pc[t] = "exit" /\ Py(t)
            /\ Release(t)
            /\ Goto(t, "ret")
            /\ UNCHANGED <<obj, left, mine, results, objects, gil, ghost>>
 
-\* `return self._eigen` (_ld.py:116), an unlocked read.
+\* `return self._eigen`, an unlocked read.
 Ret(t) == /\ pc[t] = "ret" /\ Py(t)
           /\ res' = [res EXCEPT ![t] = eig[obj[t]]]
           /\ how' = [how EXCEPT ![t] = "returned"]
@@ -430,16 +423,16 @@ ComputedMeansFinished == \A t \in Threads : how[t] = "told" /\ told[t] => res[t]
 \* `computed` reports True exactly when its read found an Eigen in `_eigen`.
 ComputedTellsTruth == \A t \in Threads : how[t] = "told" => (told[t] <=> res[t] # NoEigen)
 
-\* `computed` (_ld.py:96-101) takes no lock: while another thread holds an
-\* object's `_eigen_lock`, a thread that can start a call can still read it.
+\* `computed` takes no lock: while another thread holds an object's
+\* `_eigen_lock`, a thread that can start a call can still read it.
 \* On the standard build it may wait for the GIL, never for that lock.
 ComputedNeverWaits == \A t \in Threads, o \in Live :
                         "computed" \in Kinds /\ CanBegin(t) /\ owner[lockOf[o]] # NoThread
                           => ENABLED CallComputed(t, o)
 
-\* A call takes `_eigen_lock` only when its unlocked read found None
-\* (_ld.py:106). Once `_eigen` holds an Eigen, computed or supplied,
-\* `eigen` returns it without the lock.
+\* A call takes `_eigen_lock` only when its unlocked read found None. Once
+\* `_eigen` holds an Eigen, computed or supplied, `eigen` returns it without
+\* the lock.
 FastPathUnlocked == [][\A t \in Threads : pc[t] = "idle" /\ pc'[t] = "acquire"
                                           => eig[obj'[t]] = NoEigen]_vars
 
@@ -449,7 +442,7 @@ SuppliedUsedAsIs == Supplied => /\ \A o \in Live : eig[o] = Given
                                 /\ nid = 0
 
 \* A copy or pickle starts with the original's `_eigen`, the Eigen it held
-\* or None (_ld.py:70-89).
+\* or None.
 CopyKeepsState == [][(~made /\ made') => eig'["copy"] = eig["orig"]]_vars
 
 \* A call raises only for the failure of its own attempt, so a failure is

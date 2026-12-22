@@ -28,10 +28,10 @@ set's members by index. Indices here are 0-based; R's are 1-based.
 * `(order x).take n` is `o[1:n]`. When `n = length(x) + 1`, `o[1:n]` ends in `NA`, which R's
   assignment ignores, and `take` likewise returns the whole list.
 
-The Rust port is `rmath::order::order_decreasing` (`crates/susie-core/src/rmath/order.rs:10-17`)
-and `post::cs::in_cs_x` (`cs.rs:82-94`), which `select_candidate_effects` calls once per effect
-(`cs.rs:120-126`). `formal/vectors/cs.json` holds R's values; `cs_vectors_match_r`
-(`crates/susie-core/tests/formal_cs_vectors.rs:338`) replays those values against the Rust port.
+The Rust port is `rmath::order::order_decreasing` (`crates/susie-core/src/rmath/order.rs`) and
+`post::cs::in_cs_x` (`post/cs.rs`), which `select_candidate_effects` calls once per effect.
+`formal/vectors/cs.json` holds R's values; `cs_vectors_match_r`
+(`crates/susie-core/tests/formal_cs_vectors.rs`) replays those values against the Rust port.
 The statements here concern exact arithmetic in an ordered field (ℚ for the replay, ℝ for the
 statements). R's floating-point `cumsum` rounds, and `formal/vectors/cs.json` contains rows
 where that rounding changes `n`.
@@ -39,34 +39,36 @@ where that rounding changes `n`.
 ## Outside the model
 
 The crafted oracle fixtures named below (`tests/fixtures/post/post-crafted/`) are replayed by
-`cs_crafted_cases_match_oracle_fixtures` (`crates/susie-core/tests/post.rs:631`), which runs on
+`cs_crafted_cases_match_oracle_fixtures` (`crates/susie-core/tests/post.rs`), which runs on
 Linux only.
 
-* Rounding. `in_cs_x` sums the sorted alphas in R's `long double` (`cs.rs:86`) and counts the
-  sums `< coverage` (`cs.rs:90`). `members_shortest` and `selected_prefix_reaches` assume
+* Rounding. `in_cs_x` sums the sorted alphas in R's `long double` and counts the sums
+  `< coverage`. `members_shortest` and `selected_prefix_reaches` assume
   `coverage <= sum(x)` in exact arithmetic, which a float row can break: a user's
   `coverage = 1` with an alpha row whose float sum is `1 - eps` leaves every running sum below
   coverage, so `n = length(x) + 1`. `membersWith_of_length_le` covers that case for any
   cumulative sums: once `n >= length(x)`, every variable is in the set. Fixtures:
   `coverage-boundary` (coverage 0.75 and one ulp either side), `ulp-accumulator`, and
   `never-singleton`'s `cover1` calls.
-* NaN (fix d3769b11). `order_decreasing` puts NaN and NA last, in index order (`order.rs:10-15`).
-  `in_cs_x` leaves them out of the sorted values before `cumsum` (`cs.rs:83-85`), as R's
-  `sort` does, so `o[1:n]` can still reach and select a NaN alpha. A NaN `coverage`, or a NaN
-  running sum (a row holding `Inf` and `-Inf`), returns `PostError::NaArgument`
-  (`cs.rs:86-89`), and `susie_get_cs` stops there (`cs.rs:122`). In R, `sum(cums < NaN)` is
+* NaN (fix d3769b11). `order_decreasing` puts NaN and NA last, in index order. `in_cs_x`
+  leaves them out of the sorted values before `cumsum`, as R's `sort` does, so `o[1:n]` can
+  still reach and select a NaN alpha. A NaN `coverage`, or a NaN running sum (a row holding
+  `Inf` and `-Inf`), returns `PostError::NaArgument`, and `select_candidate_effects` stops
+  `susie_get_cs` there. In R, `sum(cums < NaN)` is
   NA and `o[1:NA]` stops. The `error-paths` fixture's `coverage_nan` call guards the coverage
   case. No fixture has a NaN or infinite alpha.
-* `order_decreasing` is shared by `fit/ash/mask.rs:106`, `fit/inf.rs:238`,
-  `mrash/order.rs:40` and `46`, `post/summary.rs:80` and `cs.rs:83` and `193` (fix ecd8dbd3). Ties keep ascending
+* `order_decreasing` is shared by `Ash::purity` (`fit/ash/mask.rs`), `Eigen::of_ss`
+  (`fit/inf.rs`), `univar_order` and `absolute_order` (`mrash/order.rs`), `summary`
+  (`post/summary.rs`), and `in_cs_x` and `filter_and_order_by_purity` (`post/cs.rs`), since fix
+  ecd8dbd3. Ties keep ascending
   index because `sort_by` is stable; `-0` ties `0` because `partial_cmp` calls them equal
   (R: `order(c(0, -0, NaN, 1), decreasing = TRUE)` is `4 1 2 3`). The unit test
-  `order_decreasing_keeps_ties_and_puts_nan_last` (`order.rs:23-33`) checks ties and NaN, not
+  `order_decreasing_keeps_ties_and_puts_nan_last` (`rmath/order.rs`) checks ties and NaN, not
   `-0`; the `ties` fixture checks ties through `susie_get_cs`. In the model `-0 = 0`, so
   `tie_rule` covers `-0` in exact arithmetic only.
 * An empty set. `membersWith_eq_nil_iff`: the set is empty exactly when `x` is. So the
-  `!cs[l].is_empty()` test (`cs.rs:132-133`, fix bda2bb1b) drops an effect only when alpha has
-  no column, and `p = 0` is the only way to reach it.
+  `!cs[l].is_empty()` test in `select_candidate_effects` (fix bda2bb1b) drops an effect only
+  when alpha has no column, and `p = 0` is the only way to reach it.
 
 Source read at 1f3130bf8a97bd9be3fed85b83f0e087c5624997.
 -/

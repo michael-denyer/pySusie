@@ -3,22 +3,22 @@
    lock (GIL) around it, for N Python threads that each make one call.
 
    The model follows:
-   - crates/susie-py/src/mrash.rs:29-40: `static ARMA_RNG: Mutex<Option<ArmaRng>>`
+   - crates/susie-py/src/mrash.rs, `static ARMA_RNG: Mutex<Option<ArmaRng>>`
      and `with_arma_rng`, the only code that locks it. On a poisoned mutex
      `lock()` returns Err and `into_inner` takes the guard from it.
-   - mrash.rs:100-158, `mr_ash`: the arguments are extracted with the GIL
-     (106-108), then the job runs inside `outcome`. With
-     `update_order = "random"` (Fit) the job takes the lock (152), and
-     holds it for the whole of `mrash::mr_ash`: the draws and the fit after
-     them. With no order or a listed one (FixedFit, 153-154) the job runs
+   - mrash.rs, `mr_ash`: `MatArg::extract` and `update_order` read the
+     arguments with the GIL, then the job runs inside `outcome` and ends in a
+     `match` on the order. With `update_order = "random"` (Fit) the job takes
+     the lock, and holds it for the whole of `mrash::mr_ash`: the draws and the
+     fit after them. With no order or a listed one (FixedFit) the job runs
      without a generator and never calls `with_arma_rng`.
-   - mrash.rs:413-426, `_arma_reset` (Reset) and `_arma_random_order`
-     (Order), available with the parity-harness feature. pyo3 extracts the
+   - mrash.rs, `_arma_reset` (Reset) and `_arma_random_order` (Order),
+     available with the parity-harness feature. pyo3 extracts the
      arguments with the GIL, then `py.detach` releases it around `with_arma_rng`.
      The Order's list is built after `detach` has taken the GIL back.
-   - crates/susie-py/src/bridge.rs:163-180, `outcome`: `py.detach` (173)
-     releases the GIL for the job, `catch_unwind` (175) inside it catches a
-     panic, and the result dict is built after `detach` has taken the GIL back.
+   - crates/susie-py/src/bridge.rs, `outcome`: `py.detach` releases the GIL
+     for the job, `catch_unwind` inside it catches a panic, and the result
+     dict is built after `detach` has taken the GIL back.
    - crates/susie-core/src/rmath/arma/rng.rs: the stream position `drawn`, which
      each `next_u64` moves on by one, and `random_order`.
      crates/susie-core/src/mrash/fit.rs: a random-order fit draws p * max_iter
@@ -27,10 +27,12 @@
      (`draws` is 0 and `random_order` is not called).
 
    Key assumption: no code that runs under the lock can take the GIL. The
-   Fit's critical section is the closure at mrash.rs:152, which calls only
-   `mrash::mr_ash` in susie-core. susie-core has no pyo3 dependency: its
-   only dependency is susie-lapack, which has none (crates/susie-core/Cargo.toml,
-   Cargo.lock). susie-py calls neither `Python::attach` nor `with_gil`. The
+   Fit's critical section is the closure that `mr_ash` hands to
+   `with_arma_rng`, which calls only `mrash::mr_ash` in susie-core. susie-core
+   has no pyo3 dependency: its only dependency is susie-lapack, which has none
+   (crates/susie-core/Cargo.toml, Cargo.lock). susie-py calls `Python::attach`
+   only for the prior hooks of `susie_workhorse` (`PythonHooks::call` in
+   crates/susie-py/src/ibss.rs), which `mr_ash` does not take. The
    critical sections of `_arma_reset` and `_arma_random_order` call no Python
    API either. So no thread re-enters Python, or releases the GIL, while it
    holds the lock.
@@ -38,13 +40,14 @@
    Other assumptions:
    - Each thread makes one call, whose kind is drawn from Kinds. A call that
      never takes the guard cannot reach the shared stream: the static is
-     private to mrash.rs and `with_arma_rng` is its only user
-     (mrash.rs:29-40). FixedFit is the one such call the model keeps,
-     because it shares `mr_ash` with the Fit. The others (`mr_ash_rss`,
-     `predict`, the order helpers) take the same GIL steps and are left out.
-     So is a random-order `mr_ash` whose arguments fail before the job
-     reaches `with_arma_rng`: at mrash.rs:106-107, with the GIL, it returns
-     from extract, and at 130-131 it exits the detached job without the lock.
+     private to mrash.rs and `with_arma_rng` is its only user. FixedFit is the
+     one such call the model keeps, because it shares `mr_ash` with the Fit.
+     The others (`mr_ash_rss`, `predict`, the order helpers) take the same GIL
+     steps and are left out. So is a random-order `mr_ash` whose arguments fail
+     before the job reaches `with_arma_rng`: from `MatArg::extract` or
+     `update_order`, with the GIL, it returns from extract, and from
+     `check_arguments` or `MatView::matrix` it exits the detached job without
+     the lock.
    - A Fit or an Order draws a number of values taken from Draws. It draws
      one value per step, so another thread could step between two draws if
      the lock let it. 0 stands for a Fit that stops before it draws
@@ -60,7 +63,7 @@
      can panic in the fit itself. An Order can panic when
      `Vec::with_capacity(p * numiter)` overflows (rng.rs). The guard
      drops while unwinding, which poisons the mutex and unlocks it. A Fit's
-     panic is caught by `catch_unwind` (bridge.rs:175). An Order's panic is
+     panic is caught by `catch_unwind` in `outcome`. An Order's panic is
      caught by pyo3's trampoline (pyo3 0.30.1 src/impl_/trampoline.rs:315),
      which raises PanicException after `detach` has taken the GIL back
      (pyo3 0.30.1 src/internal/state.rs:301-305). Panics get no fairness. A failed
@@ -68,24 +71,24 @@
      (`*rng = ArmaRng::new()`) cannot panic. A FixedFit's panic is caught
      by `catch_unwind` with no guard alive, and leads where its job does.
    - After a panic under the lock, the next `lock()` returns Err and
-     `with_arma_rng` takes the guard from it (mrash.rs:36-38).
-     `get_or_insert_with` (39) then hands on the generator the panicking
-     call left, so the next holder continues the stream from that call's
-     last draw, part-way through its block if it panicked there. No code
-     calls `clear_poison`, so `poisoned` stays TRUE and every later call
-     takes this path. StreamCountsSinceReset checks the position, and
-     PoisonDoesNotWedge that the guard is handed on.
+     `with_arma_rng` takes the guard from it. `get_or_insert_with` then hands
+     on the generator the panicking call left, so the next holder continues
+     the stream from that call's last draw, part-way through its block if it
+     panicked there. No code calls `clear_poison`, so `poisoned` stays TRUE
+     and every later call takes this path. StreamCountsSinceReset checks the
+     position, and PoisonDoesNotWedge that the guard is handed on.
    - A panic while a thread holds the GIL and no guard is not modelled: at
-     extract (pyo3's argument extraction, and mrash.rs:106-107), at build
-     (bridge.rs:177-179 and `fill_fit`, mrash.rs:161) or at ret (the
-     Order's `Vec<usize>` turned into a list, mrash.rs:421-426). The guard
-     drops inside `detach`, so none is alive there. pyo3's trampoline
-     catches the panic with the thread still attached (pyo3 0.30.1
+     extract (pyo3's argument extraction, `MatArg::extract` and
+     `update_order`), at build (`finish_outcome` in bridge.rs and `fill_fit` in
+     mrash.rs) or at ret (the `Vec<usize>` of `_arma_random_order` turned into
+     a list). The guard drops inside `detach`, so none is alive there. pyo3's
+     trampoline catches the panic with the thread still attached (pyo3 0.30.1
      src/impl_/trampoline.rs:310-315), and the call returns to Python with
      the GIL, as Return does. Such a panic changes no lock and no stream
      position; it only ends a call early, at extract before it reaches the
      lock. An Order whose `p * numiter` is past `usize` raises ValueError
-     there too, before the lock and any draw (mrash.rs:421-423).
+     there too, before the lock and any draw (`checked_mul` in
+     `_arma_random_order`).
    - `gil` is the GIL's owner. A thread takes the GIL on entry and when
      `detach` returns, and keeps it while it runs Rust code outside
      `detach`. CPython's switch interval cannot take the GIL from a thread
@@ -96,7 +99,7 @@
      stop-the-world pauses of that build are not modelled.
    - `sinceReset` is a history variable that no step reads: the number of
      values drawn since the last Reset, or since the process started with
-     a fresh generator (`get_or_insert_with(ArmaRng::new)`, mrash.rs:39).
+     a fresh generator (`get_or_insert_with(ArmaRng::new)` in `with_arma_rng`).
      StreamCountsSinceReset compares the stream position with it.
    - `mutex` is the mutex's actual owner. The frames that hold its guard are
      the pc values in GuardPcs. The two disagree only if an unwind leaves the
@@ -173,36 +176,35 @@ Init == /\ kind \in [Threads -> Kinds]
         /\ sinceReset = 0
 
 \* Python calls the extension, which takes the GIL. pyo3 extracts the
-\* arguments with it, and a Fit also parses them (mrash.rs:106-107).
+\* arguments with it, and a Fit also parses them in `mr_ash`.
 Enter(t) == /\ pc[t] = "idle"
             /\ TakeGil(t)
             /\ Goto(t, "extract")
             /\ UNCHANGED <<calls, mine, base, mutex, poisoned, stream>>
 
-\* `py.detach` releases the GIL: a Fit's and a FixedFit's in `outcome`
-\* (bridge.rs:173), a Reset's and an Order's around `with_arma_rng`
-\* (mrash.rs:414, 425).
+\* `py.detach` releases the GIL: a Fit's and a FixedFit's in `outcome`, a
+\* Reset's and an Order's around `with_arma_rng`.
 Detach(t) == /\ pc[t] = "extract"
              /\ DropGil
              /\ Goto(t, AfterDetach(t))
              /\ UNCHANGED <<calls, mine, base, mutex, poisoned, stream>>
 
-\* A FixedFit runs with UpdateOrder::Sequential or UpdateOrder::Listed
-\* (mrash.rs:153-154). It touches only the thread's own data.
+\* A FixedFit runs with UpdateOrder::Sequential or UpdateOrder::Listed. It
+\* touches only the thread's own data.
 OwnJob(t) == /\ pc[t] = "job"
              /\ Goto(t, "reattach")
              /\ UNCHANGED <<calls, mine, base, locks, stream>>
 
 \* `ARMA_RNG.lock()` blocks while another thread holds the mutex. On a
 \* poisoned mutex it returns Err, and `with_arma_rng` takes the guard from
-\* the error (mrash.rs:36-39).
+\* the error.
 Lock(t) == /\ pc[t] = "lock"
            /\ mutex = NoThread
            /\ mutex' = t
            /\ Goto(t, IF kind[t] = "Reset" THEN "reset" ELSE "draw")
            /\ UNCHANGED <<calls, mine, base, gil, poisoned, stream>>
 
-\* One `next_u64` (rng.rs:80-92) moves the stream on by one value.
+\* One `ArmaRng::next_u64` moves the stream on by one value.
 Draw(t) == /\ pc[t] = "draw"
            /\ mine[t] < want[t]
            /\ drawn' = drawn + 1
@@ -243,7 +245,7 @@ Reattach(t) == /\ pc[t] = "reattach"
                /\ UNCHANGED <<calls, mine, base, mutex, poisoned, stream>>
 
 \* The call returns to Python, which releases the GIL. A fit returns after it
-\* builds its dict (diag.rs:132-142), an Order after pyo3 builds its list.
+\* builds its dict (`fill_fit`), an Order after pyo3 builds its list.
 Return(t) == /\ pc[t] \in {"build", "ret"}
              /\ DropGil
              /\ Goto(t, "done")
@@ -289,10 +291,10 @@ Contiguous == \A t \in Threads : BlockOpen(t) => drawn = base[t] + mine[t]
 NoGilWhileWaiting == \A t \in Threads : pc[t] = "lock" => gil # t
 
 \* The stream position is the number of values drawn since the last Reset. So
-\* the call after a Reset starts at position 0 (`_arma_reset`, mrash.rs:413-415),
-\* and nothing but a draw moves the stream: not taking the lock, not recovering
-\* it from a panic, which keeps the panicking call's draws (mrash.rs:36-39),
-\* and not a FixedFit.
+\* the call after a Reset starts at position 0 (`_arma_reset`), and nothing but
+\* a draw moves the stream: not taking the lock, not recovering it from a
+\* panic, which keeps the panicking call's draws (`with_arma_rng`), and not a
+\* FixedFit.
 StreamCountsSinceReset == drawn = sinceReset
 
 \* A FixedFit never waits for or holds ARMA_RNG: it neither queues behind a
