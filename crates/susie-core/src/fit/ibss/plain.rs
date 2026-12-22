@@ -147,8 +147,8 @@ impl<'a, 'b, D: DataMethods> PlainMode<'a, 'b, D> {
         self.methods.multiply::<P>(&effect_mean(model, l))
     }
 
-    /// `compute_residuals(data, params, model, l)`, from the product that effect `l`'s last
-    /// update kept, if it kept one.
+    /// `compute_residuals(data, params, model, l)`, from the kept product of effect `l`, if there
+    /// is one.
     fn compute_residuals<P: OracleProfile>(
         &mut self,
         model: &Model,
@@ -211,7 +211,8 @@ impl<'a, 'b, D: DataMethods> PlainMode<'a, 'b, D> {
     }
 
     /// `update_fitted_values(data, params, model, l)`. R multiplies `alpha[l, ] * mu[l, ]` by the
-    /// predictor again there. `product` is that product, which effect `l`'s next update reuses.
+    /// predictor again there. `product` is that product, which effect `l`'s next update reuses
+    /// when the data type keeps products.
     fn update_fitted_values<P: OracleProfile>(
         &mut self,
         model: &mut Model,
