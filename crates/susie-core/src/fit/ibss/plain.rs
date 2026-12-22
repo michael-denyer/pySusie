@@ -241,10 +241,9 @@ impl<'a, 'b, D: DataMethods> PlainMode<'a, 'b, D> {
         passes: &mut Passes,
         log: &mut Vec<Message>,
     ) -> Result<(), Error> {
-        let sigma2 = model.sigma2;
         let stats = self
             .methods
-            .ser_statistics::<P>(&self.ser_input(&partial.residuals, sigma2));
+            .ser_statistics::<P>(&self.ser_input(&partial.residuals, model.sigma2));
         let v_init = model.v[l];
         let (v, before) = self.apply_hook::<P>(HookPhase::Pre, model, &stats, l, v_init, log)?;
         let out = ser::ser_at_v::<P>(
@@ -257,7 +256,7 @@ impl<'a, 'b, D: DataMethods> PlainMode<'a, 'b, D> {
         model.store_ser(l, &out);
 
         let mut product = self.multiply_effect::<P>(model, l, passes);
-        let input = self.ser_input(&partial.residuals, sigma2);
+        let input = self.ser_input(&partial.residuals, model.sigma2);
         model.kl[l] = self.compute_kl::<P>(&input, &out, &partial.raw, &product, log);
         let (v, after) = self.apply_hook::<P>(HookPhase::Post, model, &stats, l, out.v, log)?;
         model.v[l] = v;
