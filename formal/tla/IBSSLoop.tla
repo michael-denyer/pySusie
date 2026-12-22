@@ -8,10 +8,10 @@
 (*   R/model_methods.R:196-300      check_convergence.default              *)
 (*   R/susie_utils.R:298-363        check_alpha_pip_cycle_convergence      *)
 (*   R/susie_utils.R:52-61          warning_message (one message each)     *)
-(* It describes drive_ibss_loop (ibss.rs:766-803), ModeStepper's sweep    *)
-(* (ibss.rs:817-898), PlainMode's kept products (ibss.rs:248-549), and   *)
-(* check_convergence (converge.rs:59-116). The Rust test replays the       *)
-(* ibss_control.json vectors through that same outer driver.     *)
+(* It describes drive_ibss_loop and ModeStepper's sweep (fit/ibss.rs),     *)
+(* PlainMode's kept products (fit/ibss/plain.rs) and check_convergence     *)
+(* (fit/converge.rs). The Rust test replays the ibss_control.json vectors  *)
+(* through that same outer driver.                                         *)
 (*                                                                         *)
 (* One iteration is four steps, as in the source:                          *)
 (*   Fit        ibss_fit                   susie_workhorse.R:84            *)
@@ -45,27 +45,30 @@
 (* wrong-average, so neither occurs there. A NaN stops the loop with R's   *)
 (* "missing value where TRUE/FALSE needed" (pc = "stopped"):               *)
 (*   - a NaN state diff at a lag the scan reaches, in R's `if (lag_diff <  *)
-(*     tol)` (susie_utils.R:334, 340) and the port's r_lt                  *)
-(*     (converge.rs:49-55, 179-188);                                      *)
+(*     tol)` (susie_utils.R:334, 340) and the r_lt that the port's         *)
+(*     alpha_pip_cycle calls;                                              *)
 (*   - a NaN lambda_bias_diff on a check that would converge, in R's       *)
 (*     `isTRUE(model$converged) && lambda_diff > params$tol`               *)
-(*     (model_methods.R:250, 286) and converge.rs:96-116. On a check that     *)
-(*     does not converge, FALSE && NA is FALSE and the loop goes on.       *)
+(*     (model_methods.R:250, 286) and the port's apply_lambda_guard. On a  *)
+(*     check that does not converge, FALSE && NA is FALSE and the loop     *)
+(*     goes on.                                                            *)
 (* Any message the check emitted before comes first. A NaN alpha stops at  *)
 (* lag 1, since a check that completes never stores one in the history.    *)
 (*                                                                         *)
 (* What the variance update reads. R's update_model_variance reads         *)
 (* get_ER2 of model$alpha, averaged or not, with the fitted values         *)
 (* model$Xr that ibss_fit left, which no average touches. PlainMode keeps  *)
-(* each effect's product of its last update (ibss.rs:253-254, 482-485)     *)
-(* and passes the objective's er2 to variance as ObjState (ibss.rs:508,          *)
-(* 529, 796). Both belong to the alpha before an average. settle_average   *)
-(* (ibss.rs:288-301, 541) drops products and recomputes er2 after averaging.   *)
-(* ghosts fitted, kept and er2 record which alpha each read follows. They  *)
-(* keep one product for all effects; the port keeps one per effect, and    *)
-(* none for data that keeps no products (panels/methods.rs:254-256) or     *)
-(* under SuSiE-inf (inf.rs:681-688, which ignores the flag). SuSiE-ash     *)
-(* runs inside PlainMode, so it calls settle_average via the same path.    *)
+(* each effect's product of its last update (`kept`), and its objective    *)
+(* returns er2 as ObjState, which drive_ibss_loop passes to the variance   *)
+(* update. Both belong to the alpha before an average. settle_average,     *)
+(* which PlainMode::update_variance calls, drops products and recomputes   *)
+(* er2 after averaging. The ghosts fitted, kept and er2 record which alpha *)
+(* each read follows. They keep one product for all effects; the port      *)
+(* keeps one per effect, and none for data that keeps no products          *)
+(* (KEEPS_PRODUCTS is false for MixtureSs, fit/panels/methods.rs) or under *)
+(* SuSiE-inf (fit/inf.rs), where InfMode::update_variance ignores the      *)
+(* flag. SuSiE-ash runs inside PlainMode, so it calls settle_average via   *)
+(* the same path.                                                          *)
 (*                                                                         *)
 (* Assumptions: params$L_greedy is NULL (the greedy outer loop, lines      *)
 (* 21-62, is out of scope), no SuSiE-ash pass, refine = FALSE, verbose =   *)
@@ -73,50 +76,51 @@
 (* (LamChoices); it is FALSE on every path but R_finite and R_mismatch.    *)
 (*                                                                         *)
 (* Inputs only R takes. The port fixes the cycle window at 5               *)
-(* (CYCLE_WINDOW, converge.rs:19) and susie() never sets pip_stall_window  *)
+(* (CYCLE_WINDOW, fit/converge.rs) and susie() never sets pip_stall_window *)
 (* (susie_utils.R:300-304), so a Window other than 5 describes R alone. A  *)
 (* fractional max_iter runs its truncated count of iterations (seq_len,    *)
-(* susie_workhorse.R:79; `max_iter as usize`, ibss.rs:781), but both       *)
+(* susie_workhorse.R:79; `max_iter as usize` in drive_ibss_loop), but both *)
 (* sides print it as given in the non-convergence message and warning      *)
-(* (susie_workhorse.R:114; ibss.rs:622-629 via 800). MaxIter is the        *)
+(* (susie_workhorse.R:114; not_converged in fit/ibss.rs). MaxIter is the   *)
 (* truncated count, and Msg carries it in place of the printed value.      *)
 (*                                                                         *)
 (* An infinite objective: get_objective.default stops on one               *)
-(* (model_methods.R:364-366), as the port's elbo::finite does              *)
-(* (elbo.rs:114-120, called at ibss.rs:862-869). The model leaves that     *)
-(* stop out. DiffClass "fail" still occurs in the shipped loop, from a NaN *)
-(* objective, which both sides pass on, or from the difference of two      *)
-(* finite ones that overflows. The vectors elbo-inf-iter2 and              *)
-(* elbo-minus-inf-iter1 script +-Inf through get_objective.scripted        *)
-(* (gen_ibss_control.R:50-54), past that stop, so the replay needs         *)
-(* +-Inf to give "fail"; the replay's inputs cannot tell it from NaN.      *)
+(* (model_methods.R:364-366), as the port's elbo::finite does, called by   *)
+(* objective_with_slots. The model leaves that stop out. DiffClass "fail"  *)
+(* still occurs in the shipped loop, from a NaN objective, which both      *)
+(* sides pass on, or from the difference of two finite ones that           *)
+(* overflows. The vectors elbo-inf-iter2 and elbo-minus-inf-iter1 script   *)
+(* +-Inf through get_objective.scripted (gen_ibss_control.R), past that    *)
+(* stop, so the replay needs +-Inf to give "fail"; the replay's inputs     *)
+(* cannot tell it from NaN.                                                *)
 (*                                                                         *)
 (* Other errors are left out, because the loop adds no control flow to     *)
 (* them: each ends the call at once, R's by stop() and the port's by `?`.  *)
 (* Fit stands for all of ibss_fit                                          *)
 (* (iterative_bayesian_stepwise_selection.R:203-269): the effect updates,  *)
 (* the slot activity updates, fit_R_mismatch and validate_prior, which the *)
-(* port runs as update_effect, slot.end_of_sweep, mismatch.end_of_sweep    *)
-(* and validate_prior (ibss.rs:828-860). The same holds for the errors     *)
-(* of update_variance (ibss.rs:881-888) and after_sweeps (ibss.rs:896-897).        *)
+(* port runs in ModeStepper::sweep as slot.skips, update_effect,           *)
+(* adjust_fitted_for_c_hat, slot.end_of_sweep, mismatch.end_of_sweep and   *)
+(* validate_prior. The same holds for the errors of update_variance        *)
+(* (ModeStepper::after_non_converged) and after_sweeps                     *)
+(* (ModeStepper::after_loop).                                              *)
 (*                                                                         *)
 (* The lambda_infl_changed reason. R sets it on the whole PIP branch       *)
 (* (model_methods.R:236-255), so also on an ELBO-method check whose ELBO   *)
 (* diff is NA or infinite; the port sets it only under convergence_method  *)
-(* pip (converge.rs:109-112). The model follows R. No shipped caller       *)
+(* pip (apply_lambda_guard). The model follows R. No shipped caller        *)
 (* reaches the difference: lambda_bias_diff exists only with R_finite or   *)
 (* R_mismatch, and with either the constructors force pip                  *)
-(* (susie_constructors.R:955-961, data/rss.rs, single_panel; a list of panels    *)
-(* forces pip too, panels/constructor.rs:297-301). The vector              *)
-(* elbo-stale-reason, method elbo with a lambda diff, is a state no        *)
-(* constructor produces.                                                   *)
+(* (susie_constructors.R:955-961; single_panel in data/rss.rs and, for a   *)
+(* list of panels, assemble_mixture_data in fit/panels/constructor.rs).    *)
+(* The vector elbo-stale-reason, method elbo with a lambda diff, is a      *)
+(* state no constructor produces.                                          *)
 (*                                                                         *)
 (* Alpha and the PIP are never empty. With no effects or no variables,     *)
-(* state_diff (converge.rs:119-141) also raises R's warning "no            *)
-(* non-missing arguments to max; returning -Inf", which MessageRule does   *)
-(* not cover. The R_mismatch cold-start update (ibss.rs:935-950) and the   *)
-(* max_iter < 1 stop after it (ibss.rs:773-777) come before iteration 1    *)
-(* and are not modelled.                                                   *)
+(* state_diff also raises R's warning "no non-missing arguments to max;    *)
+(* returning -Inf", which MessageRule does not cover. The R_mismatch       *)
+(* cold-start update (initialize_mismatch) and the max_iter < 1 stop after *)
+(* it (drive_ibss_loop) come before iteration 1 and are not modelled.      *)
 (*                                                                         *)
 (* Source read at a02711d2ef519e1253ede3f12d94f54e192de110.                *)
 (***************************************************************************)
@@ -210,7 +214,7 @@ Init ==
   /\ trace = <<>>
 
 \* The sweep reads each effect's kept product, or multiplies model$alpha's, then keeps the new
-\* products (ibss.rs:393-485, 828-851); the fitted values are those of the new alpha.
+\* products (PlainMode::update_effect); the fitted values are those of the new alpha.
 Fit ==
   /\ pc = "fit"
   /\ \E a \in AlphaChoices(c, iter + 1), l \in LamChoices(c, iter + 1) :
@@ -225,7 +229,7 @@ Fit ==
   /\ pc' = "objective"
   /\ UNCHANGED <<c, elbo, prevElbo, prevAlpha, hist, converged, reason, updates, msgs, er2>>
 
-\* PlainMode::objective computes get_ER2 from the kept products (ibss.rs:502-529).
+\* PlainMode::objective computes get_ER2 from the kept products.
 Objective ==
   /\ pc = "objective"
   /\ elbo' \in ElboChoices(c, iter)
@@ -279,9 +283,9 @@ Check ==
                 /\ UNCHANGED <<alpha, hist, converged, reason, prevElbo, prevAlpha>>
   /\ UNCHANGED <<c, iter, lam, lamNaN, elbo, updates, reads>>
 
-\* update_model_variance. PlainMode::update_variance (ibss.rs:532-549) receives the objective's er2
-\* through ObjState (ibss.rs:783-796, 874-888). If the check averaged a cycle,
-\* settle_average drops the kept products and recomputes er2 from model$alpha.
+\* update_model_variance. PlainMode::update_variance receives the objective's er2 through
+\* ObjState. If the check averaged a cycle, settle_average drops the kept products and recomputes
+\* er2 from model$alpha.
 Variance ==
   /\ pc = "variance"
   /\ updates' = updates + 1
@@ -357,7 +361,7 @@ NoConvergenceAtIter1 == \A e \in Checks : e.iter = 1 => ~e.conv /\ ~e.pip
 \* The ELBO rule converges only on 0 <= diff < tol with no pending lambda change.
 ElboRule == \A e \in Checks : (e.conv /\ ~e.pip) => e.d = "conv" /\ ~e.lam
 
-\* And it converges on every such diff after iteration 1 (converge.rs:91,
+\* And it converges on every such diff after iteration 1 (check_convergence,
 \* model_methods.R:280-287).
 ElboConverse == \A e \in Checks : (e.iter > 1 /\ ~e.pip /\ e.d = "conv" /\ ~e.lam) => e.conv
 
@@ -365,7 +369,7 @@ ElboConverse == \A e \in Checks : (e.iter > 1 /\ ~e.pip /\ e.d = "conv" /\ ~e.la
 \* lambda change (model_methods.R:243-255), ...
 PipRule == \A e \in Checks : (e.pip /\ e.conv) => e.lag >= 1 /\ ~e.lam
 
-\* ... and on every one (converge.rs:177-217, ibss.rs:785-792).
+\* ... and on every one (alpha_pip_cycle, apply_lambda_guard).
 PipConverse == \A e \in Checks : (e.pip /\ e.lag >= 1 /\ ~e.lam) => e.conv
 
 \* Each diff is taken against the previous iteration's ELBO, a non-finite one

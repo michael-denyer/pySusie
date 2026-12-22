@@ -9,9 +9,9 @@ import Mathlib.Tactic.Linarith
 # PIP: `susie_get_pip`
 
 Follows susieR 2.0.0 (commit 4134b03), `susie_get_pip` (`R/susie_get_functions.R:634-682`), and
-its Rust port `post::pip::susie_get_pip` (`crates/susie-core/src/post/pip.rs:44-70`, with
-`pip_rows` at 12-31). For each variable it returns `1 - prod_l (1 - alpha[l, j])` over the
-effects it keeps:
+its Rust port `post::pip::susie_get_pip`, with its helper `pip_rows`
+(`crates/susie-core/src/post/pip.rs`). For each variable it returns `1 - prod_l (1 - alpha[l, j])`
+over the effects it keeps:
 
 ```r
 return(as.vector(1 - apply(1 - res, 2, prod)))      # line 681
@@ -20,27 +20,26 @@ return(as.vector(1 - apply(1 - res, 2, prod)))      # line 681
 * `pip a` is that expression for one variable, where `a` lists the kept effects' alphas.
 * `pipMatrix` applies it column by column to the rows `keep` marks (R 664-665), after dropping
   the null column (R 637-638). R drops it only when `null_index` lies inside alpha, since a
-  negative index past the last column drops nothing (`pip.rs:20` and `66`, fix bda2bb1b).
+  negative index past the last column drops nothing (`pip_rows` and `susie_get_pip`, fix bda2bb1b).
   `pipMatrix_eq` and `pipMatrix_length` say which columns come out, `pipMatrix_mem_unit` that
   each is in `[0, 1]`, and `pipMatrix_keep_mono` that keeping fewer rows never raises a PIP.
-* `pipMatrixW` adds `res$slot_weights` (R 661, 667, 677-680; `pip.rs:23-26`). R subsets the
+* `pipMatrixW` adds `res$slot_weights` (R 661, 667, 677-680; `pip_rows`). R subsets the
   weights with the rows, `slot_wt[include_idx]` (line 667), and Rust reads `sw[l]` by the
-  original row `l` (`pip.rs:24`); `pipMatrixW_eq_rows` says each kept row is scaled by its own
-  weight.
+  original row `l`; `pipMatrixW_eq_rows` says each kept row is scaled by its own weight.
 * `includeIdx` builds `include_idx` from `V`, `prior_tol`, `prune_by_cs` and `cs_index`
-  (R 642-657, `pip.rs:53-60`); `mem_includeIdx` states it.
+  (R 642-657, `susie_get_pip`); `mem_includeIdx` states it.
 * `pipStops` is R's stop at line 665, "subscript out of bounds", when `include_idx` names a row
-  past alpha's last, which `V` longer than alpha can do. Rust stops there too
-  (`pip.rs:61-64`, `PostError::SubscriptOutOfBounds`).
+  past alpha's last, which `V` longer than alpha can do. The Rust `susie_get_pip` stops there too
+  (`PostError::SubscriptOutOfBounds`).
 * `susieGetPip` puts them together for the inputs where `pipStops` is false. With no effect kept, R scores one zero row with
-  `slot_wt <- NULL` (R 669-671) and Rust returns zeros (`pip.rs:65-68`); `susieGetPip_no_row`
+  `slot_wt <- NULL` (R 669-671) and Rust returns zeros (`susie_get_pip`); `susieGetPip_no_row`
   states the length and that every entry is 0.
 
 These are properties of exact arithmetic in an ordered field (ℚ for the replay, ℝ for the
 statements). They say nothing about floating point: `prod` runs in R's `long double`
-(`pip.rs:28`). `formal/vectors/cs.json`'s pip cases are dyadic, so R computes them exactly and
-its PIP equals `pipMatrix` bit for bit there. `crates/susie-core/tests/formal_cs_vectors.rs`
-replays that file against the Rust port.
+(`reduce::prod` in `pip_rows`). `formal/vectors/cs.json`'s pip cases are dyadic, so R computes
+them exactly and its PIP equals `pipMatrix` bit for bit there.
+`crates/susie-core/tests/formal_cs_vectors.rs` replays that file against the Rust port.
 
 ## Slot weights
 
@@ -48,43 +47,49 @@ replays that file against the Rust port.
 `[0, 1]`: susieR 2.0.0 gives `1.5` for alpha `(0.75, 0.25)` with weight 2 (a guard below).
 
 * In a fit, each effect's weight is `sigmoid` of log odds clamped to `[-20, 20]`
-  (`fit/slot.rs:199`) after every update. The skip threshold starts at 0 (`slot.rs:158`) and
-  `c_hat_init` may not be negative (`slot.rs:101-109`), so the first sweep updates every effect
-  (`fit/ibss.rs:1247-1252`, `1029`). After any sweep the weights lie in `(0, 1)`, which is what
-  `alpha_pip_cycle` (`fit/converge.rs:130-146`) and `ibss_finalize` (`fit/finalize.rs:294-303`)
-  pass after at least one iteration.
+  (`SlotState::update_c_hat` in `fit/slot.rs`) after every update. The skip threshold starts at
+  0 and `c_hat_init` may not be negative (`SlotState::initialize`), so the first sweep updates
+  every effect (`ModeStepper::sweep` in `fit/ibss.rs` skips one only when `SlotState::skips`
+  says so). After any sweep the weights lie in `(0, 1)`, which is what `alpha_pip_cycle`
+  (`fit/converge.rs`) and `ibss_finalize` (`finish` in `fit/finalize.rs`) pass after at least
+  one iteration.
 * Before any sweep a weight is `min(prior mean, 1 - 1e-10)` with a positive mean
-  (`slot.rs:111`, `data/slot_prior.rs:72-78`), in `(0, 1)`, or the user's `c_hat_init`, which
-  may exceed 1. `max_iter = 0` is accepted (`fit/ibss.rs:1071-1082`), runs no sweep
-  (`ibss.rs:1241`) and finalizes with those weights, so a `c_hat_init` above 1 reaches
-  `susie_get_pip` there. R does the same; the bound does not cover it.
-* The Python getters (`crates/susie-py/src/getters.rs:69-78`) pass the fit's
-  `slot_weights` as given; `getters.rs:278-285` checks only their length.
+  (`SlotState::initialize`; `positive` in `data/slot_prior.rs`), in `(0, 1)`, or the user's
+  `c_hat_init`, which may exceed 1. A fit with `max_iter` below 1 runs no sweep and never
+  finalizes: `max_iter_of` (`fit/ibss.rs`) refuses a negative count, and `drive_ibss_loop` stops
+  on one in `[0, 1)`, as R does (case `max-iter-0.5` in
+  `oracle/ibss/cases/ibss-invalid.json`). The exported `ibss_finalize` runs no sweep either:
+  on a model straight from `ibss_initialize` it passes those weights, so a `c_hat_init` above 1
+  reaches `susie_get_pip` there. The bound does not cover it.
+* The Python getters (`FitArgs::extract` in `crates/susie-py/src/getters.rs`) pass the fit's
+  `slot_weights` as given; `FitView::validate` (`post/mod.rs`), which `with_fit` calls, checks
+  only their length.
 
-The post fixtures pass no weights (`crates/susie-core/tests/post.rs:82`).
-`crates/test-harness/src/fit_golden/m3.rs:638-647` passes a fit's weights to `susie_get_pip`; I
-did not check which golden cases reach that call.
+The post fixtures pass no weights (`Fit::view` in `crates/susie-core/tests/post.rs`).
+`run_getter` (`crates/test-harness/src/fit_golden/m3.rs`) passes a fit's weights to
+`susie_get_pip`; I did not check which golden cases reach that call.
 
 ## Outside the model
 
 * NA and NaN. A `V` entry `none` stands for NA or NaN: R's `NaN > prior_tol` is NA, which
-  `which` drops, and Rust's `x > prior_tol` is false (`pip.rs:54`). A NaN `prior_tol` drops
+  `which` drops, and Rust's `v[l] > prior_tol` is false (`susie_get_pip`). A NaN `prior_tol` drops
   every effect in both. Fixture `v-nan` (V = `(NaN, 1)`). A NaN or infinite weight is outside
   the field; R's `slot_wt <- NULL` (line 671) keeps it away from the zero row, whose PIP is
   then 0 as Rust's early return gives, and exact arithmetic cannot tell the two apart
   (`0 * w = 0`).
 * A `V` longer than alpha. R's `which(res$V > prior_tol)` ranges over `V`, so an index past
   alpha's last row stops R at line 665 ("subscript out of bounds"; checked with susieR 2.0.0:
-  alpha `(0.5, 0.5)` with `V = (1, 1)`, while `V = (1, 0)` gives `0.5 0.5`). `pip.rs:54` ranges
-  over `V` too and `pip.rs:61-64` stops; `pipStops` states when. Where it holds, `susieGetPip`'s
-  mask would ignore the rows past the last, so its value there describes neither.
-* Weights shorter than alpha's rows. R's `slot_wt[include_idx]` gives NA there; `pip.rs:24`
-  would index past the end. The getters reject that length (`getters.rs:278-285`), and a fit's
-  weights have one entry per effect. The weight theorems assume equal lengths where it matters.
+  alpha `(0.5, 0.5)` with `V = (1, 1)`, while `V = (1, 0)` gives `0.5 0.5`). The Rust
+  `susie_get_pip` ranges over `V` too and stops; `pipStops` states when. Where it holds,
+  `susieGetPip`'s mask would ignore the rows past the last, so its value there describes neither.
+* Weights shorter than alpha's rows. R's `slot_wt[include_idx]` gives NA there; `sw[l]` in
+  `pip_rows` would index past the end. The getters reject that length (`FitView::validate`),
+  and a fit's weights have one entry per effect. The weight theorems assume equal lengths where
+  it matters.
 * Fixtures for the rest: `null-in-cs` (null column inside a set; `prune_by_cs` with no
   `cs_index`), `empty` (`V = (1e-9, 0, 1e-12)`, so no effect clears `prior_tol = 1e-9`),
   `v-null-hints` (`V = NULL`) and the `sets-*` cases' `pip_prune`. All are replayed by
-  `cs_crafted_cases_match_oracle_fixtures` (`crates/susie-core/tests/post.rs:633`, Linux only).
+  `cs_crafted_cases_match_oracle_fixtures` (`crates/susie-core/tests/post.rs`, Linux only).
 
 Source read at 1f3130bf8a97bd9be3fed85b83f0e087c5624997.
 -/
@@ -180,14 +185,14 @@ def subsetBy {β : Type*} (xs : List β) (keep : List Bool) : List β :=
   (xs.zip keep).filterMap (fun xk => if xk.2 then some xk.1 else none)
 
 /-- The 0-based columns `susie_get_pip` returns: all `p` but the null column `nullIdx - 1`, which
-is dropped only when it exists (R 637-638; `pip.rs:20` and `66`). -/
+is dropped only when it exists (R 637-638; `pip_rows` and `susie_get_pip`). -/
 def pipCols (nullIdx p : ℕ) : List ℕ :=
   if nullIdx = 0 then List.range p else (List.range p).erase (nullIdx - 1)
 
 /-- `susie_get_pip` with `res$slot_weights` `w` (R 661-681): `none` is `NULL`, the unweighted
 line 681. Otherwise R subsets the weights with the rows (`slot_wt[include_idx]`, line 667) and
 scales each kept row by its weight (`sweep(res, 1, slot_wt, "*")`, line 678), then takes
-`1 - prod(1 - .)` per column. `pip.rs:24` computes `1 - alpha[l, j] * sw[l]` with `l` the
+`1 - prod(1 - .)` per column. `pip_rows` computes `1 - alpha[l, j] * sw[l]` with `l` the
 original row. -/
 def pipMatrixW (rows : List (List α)) (keep : List Bool) (w : Option (List α)) (nullIdx p : ℕ) :
     List α :=
@@ -198,7 +203,7 @@ def pipMatrixW (rows : List (List α)) (keep : List Bool) (w : Option (List α))
     let res := (subsetBy rows keep).zipWith (fun r c => r.map (· * c)) kw
     pipMatrix res (res.map fun _ => true) nullIdx p
 
-/-- R's `include_idx`, 0-based (R 642-657, `pip.rs:53-60`). `V = none` is a `V` that is not
+/-- R's `include_idx`, 0-based (R 642-657, `susie_get_pip`). `V = none` is a `V` that is not
 numeric (R 645; Rust's `v: None`): every row. Otherwise `which(res$V > prior_tol)`, over `V`'s
 own length; an entry `none` is NA or NaN, which `which` drops and Rust's `>` makes false. With
 `prune_by_cs`, the effects in `cs_index`, in `include_idx`'s order (`intersect`, R 652-654), or
@@ -215,7 +220,7 @@ def includeIdx (nRows : ℕ) (V : Option (List (Option α))) (tol : α) (pruneBy
   else byV
 
 /-- R's `res$alpha[include_idx, , drop = FALSE]` (line 665) stops with "subscript out of bounds"
-when `include_idx` names a row past alpha's last `nRows`; `pip.rs:61-64` returns
+when `include_idx` names a row past alpha's last `nRows`; the Rust `susie_get_pip` returns
 `PostError::SubscriptOutOfBounds` there. An empty `include_idx` never stops: R takes the zero
 row first (line 664). -/
 def pipStops (nRows : ℕ) (idx : List ℕ) : Bool := idx.any (nRows ≤ ·)
@@ -352,7 +357,7 @@ theorem pipMatrix_keep_mono {rows : List (List α)} {keep₁ keep₂ : List Bool
 
 /-- With slot weights, each kept row's alphas are scaled by that row's own weight: the rows and
 weights are paired before the effects are pruned, as `slot_wt[include_idx]` (R 667) and
-`sw[l]` (`pip.rs:24`) pair them. -/
+`sw[l]` (`pip_rows`) pair them. -/
 theorem pipMatrixW_eq_rows {rows : List (List α)} {ws : List α} (hw : ws.length = rows.length)
     (keep : List Bool) (nullIdx p : ℕ) :
     pipMatrixW rows keep (some ws) nullIdx p =
@@ -550,7 +555,7 @@ without `cs_index` keeps none, and with it keeps `include_idx`'s order. -/
 #guard includeIdx 3 (none : Option (List (Option ℚ))) (1/10^9) false none == [0, 1, 2]
 #guard includeIdx 3 (none : Option (List (Option ℚ))) (1/10^9) true none == []
 #guard includeIdx 3 (none : Option (List (Option ℚ))) (1/10^9) true (some [2, 0]) == [0, 2]
-/- A `V` longer than alpha: R's `which` names row 2 of a one-row alpha, and R and `pip.rs:61-64`
+/- A `V` longer than alpha: R's `which` names row 2 of a one-row alpha, and R and the Rust port
 stop. A zero past the last row, or `prune_by_cs` with a `cs_index` inside alpha, leaves nothing
 past it, and neither stops. -/
 #guard includeIdx 1 (some [some (1 : ℚ), some 1]) (1/10^9) false none == [0, 1]
