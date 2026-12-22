@@ -65,6 +65,37 @@ impl std::fmt::Display for CscError {
     }
 }
 
+/// Why slots do not form a compressed sparse row matrix.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CsrError {
+    /// The CSR slots fail as the CSC slots of the transpose, where a column is a row.
+    Rows(CscError),
+    /// The CSC slots built from valid CSR slots fail.
+    Csc(CscError),
+}
+
+impl std::fmt::Display for CsrError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Reported in the CSR's own terms: a "column" of the transpose is a row.
+        match self {
+            CsrError::Rows(CscError::Duplicate { col, row }) => {
+                write!(f, "row {} holds column index {row} twice", col + 1)
+            }
+            CsrError::Rows(CscError::RowIndex { col, row }) => {
+                write!(
+                    f,
+                    "row {} has column index {row}, outside the columns",
+                    col + 1
+                )
+            }
+            CsrError::Rows(CscError::Pointers(why)) => {
+                write!(f, "the row pointers {}", why.replace("columns", "rows"))
+            }
+            CsrError::Rows(other) | CsrError::Csc(other) => other.fmt(f),
+        }
+    }
+}
+
 fn validate_pointers(
     nrow: usize,
     ncol: usize,
@@ -170,6 +201,47 @@ impl<'a> Csc<'a> {
         };
         x.validate_rows()?;
         Ok(x)
+    }
+
+    /// The CSC form of an `nrow` by `ncol` CSR matrix: a counting sort of the entries by column,
+    /// so each column's rows come out in increasing order. Two entries of one position still
+    /// fail.
+    pub fn from_csr(
+        nrow: usize,
+        ncol: usize,
+        indptr: &[usize],
+        indices: &[i32],
+        data: &[f64],
+    ) -> Result<Csc<'static>, CsrError> {
+        // The row pointers have the shape of CSC column pointers of the transpose.
+        let rows = Csc::new(ncol, nrow, indptr, indices, data).or_else(|e| match e {
+            CscError::Unsorted { .. } => {
+                Csc::sorted(ncol, nrow, indptr.to_vec(), indices.to_vec(), data.to_vec())
+            }
+            other => Err(other),
+        });
+        let rows = rows.map_err(CsrError::Rows)?;
+        let nnz = rows.nnz();
+        let mut colptr = vec![0usize; ncol + 1];
+        for &c in rows.rowind() {
+            colptr[c as usize + 1] += 1;
+        }
+        for j in 0..ncol {
+            colptr[j + 1] += colptr[j];
+        }
+        let mut next = colptr.clone();
+        let mut rowind = vec![0i32; nnz];
+        let mut values = vec![0.0; nnz];
+        for i in 0..nrow {
+            let (cs, vs) = rows.col(i);
+            for (&c, &v) in cs.iter().zip(vs) {
+                let k = next[c as usize];
+                rowind[k] = i as i32;
+                values[k] = v;
+                next[c as usize] += 1;
+            }
+        }
+        Csc::new(nrow, ncol, colptr, rowind, values).map_err(CsrError::Csc)
     }
 
     fn validate_rows(&self) -> Result<(), CscError> {
@@ -544,6 +616,63 @@ mod tests {
             Csc::sorted(3, 2, vec![0, 2, 2], vec![1, 1], vec![5.0, 7.0]),
             Err(CscError::Duplicate { .. })
         ));
+    }
+
+    #[test]
+    fn csr_slots_become_the_csc_matrix_they_describe() {
+        // example() by rows, with the first row's columns out of order.
+        let x = Csc::from_csr(
+            3,
+            3,
+            &[0, 2, 3, 5],
+            &[2, 0, 2, 0, 1],
+            &[4.0, 1.0, 5.0, 2.0, 3.0],
+        )
+        .unwrap();
+        assert_eq!(x, example());
+        assert!(!x.is_borrowed());
+        let empty = Csc::from_csr(2, 0, &[0, 0, 0], &[], &[]).unwrap();
+        assert_eq!((empty.nrow(), empty.ncol(), empty.nnz()), (2, 0, 0));
+    }
+
+    #[test]
+    fn csr_errors_name_rows_and_columns() {
+        let bad = |nrow: usize, ncol: usize, p: &[usize], i: &[i32]| {
+            let x = vec![1.0; i.len()];
+            Csc::from_csr(nrow, ncol, p, i, &x).unwrap_err().to_string()
+        };
+        assert_eq!(
+            bad(2, 3, &[0, 2, 2], &[1, 1]),
+            "row 1 holds column index 1 twice"
+        );
+        assert_eq!(
+            bad(2, 3, &[0, 1, 2], &[0, 3]),
+            "row 2 has column index 3, outside the columns"
+        );
+        assert_eq!(bad(2, 3, &[0, 2, 1], &[0]), "the row pointers decrease");
+        assert_eq!(
+            bad(3, 3, &[0, 1, 2], &[0, 1]),
+            "the row pointers have length 3 for 3 rows"
+        );
+        assert_eq!(
+            bad(2, 3, &[1, 1, 2], &[0, 1]),
+            "the row pointers do not start at 0"
+        );
+        assert_eq!(
+            bad(2, 3, &[0, 1, 1], &[0, 1]),
+            "the row pointers end at 1, but there are 2 row indices and 2 values"
+        );
+        // The transpose's row count is the CSR's column count.
+        let wide = i32::MAX as usize + 1;
+        assert_eq!(
+            bad(1, wide, &[0, 0], &[]),
+            format!("the row pointers describe {wide} rows, more than an R integer holds")
+        );
+        // A failure of the CSC slots keeps the CSC terms.
+        assert_eq!(
+            CsrError::Csc(CscError::Pointers("decrease".into())).to_string(),
+            "the column pointers decrease"
+        );
     }
 
     #[test]
