@@ -453,7 +453,7 @@ fn fit_dict<'py>(
         }
     }
     d.set_item("convergence_reason", convergence_reason)?;
-    // Only `susie_workhorse` sets an objective history; `ibss_finalize` alone leaves none.
+    // An empty history means `ibss_finalize` made the fit, and R's object then has no `elbo`.
     d.set_item(
         "elbo",
         (!elbo.is_empty()).then(|| array(py, elbo)).transpose()?,

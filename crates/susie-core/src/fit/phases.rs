@@ -879,10 +879,6 @@ mod tests {
         assert_eq!(full_log, log);
     }
 
-    /// `ibss_finalize` straight after `ibss_initialize`, before any update has fitted `theta`. In
-    /// a probe on the macOS oracle (susieR 4134b03) the fit has these fields, with no `ash_pi`,
-    /// `tau2` 0 and `theta` all zeros, for `"ash"` and, without the slot prior's fields,
-    /// `"ash_filter_archived"`, and no `elbo`.
     /// `ibss_finalize` keeps the count it is given. Without one it has R's `NA_integer_`, the
     /// default of its `iter`, in `niter`, in `trace$meta$niter` and in the iteration columns of
     /// the snapshot it adds. `Some(0)` stays 0.
@@ -905,7 +901,18 @@ mod tests {
                     let mut rng = MersenneTwister::set_seed(1);
                     let mut log = Vec::new();
                     let mut ctx = fit_context(&mut rng, &mut log);
-                    let state = prepared.initialize::<Binary64>(&mut ctx).unwrap();
+                    let mut state = prepared.initialize::<Binary64>(&mut ctx).unwrap();
+                    // A first effect on variable 1, so the snapshot keeps alpha rows.
+                    for (j, a) in state
+                        .model
+                        .alpha
+                        .data_mut()
+                        .iter_mut()
+                        .step_by(2)
+                        .enumerate()
+                    {
+                        *a = if j == 0 { 0.9 } else { 0.025 };
+                    }
                     let fit = prepared
                         .finalize::<Binary64>(state, niter, &mut ctx)
                         .unwrap();
@@ -925,6 +932,7 @@ mod tests {
                     assert_eq!(trace.meta.niter, count, "{case}");
                     assert_eq!(trace.iteration.len(), 1, "{case}");
                     assert_eq!(trace.effect.len(), 2, "{case}");
+                    assert!(!trace.alpha.is_empty(), "{case}");
                     let iterations = (trace.alpha.iter().map(|r| r.iteration))
                         .chain(trace.effect.iter().map(|r| r.iteration))
                         .chain(trace.iteration.iter().map(|r| r.iteration));
@@ -934,6 +942,10 @@ mod tests {
         }
     }
 
+    /// `ibss_finalize` straight after `ibss_initialize`, before any update has fitted `theta`. In
+    /// a probe on the macOS oracle (susieR 4134b03) the fit has these fields, with no `ash_pi`,
+    /// `tau2` 0 and `theta` all zeros, for `"ash"` and, without the slot prior's fields,
+    /// `"ash_filter_archived"`, and no `elbo`.
     #[test]
     fn ash_finalize_before_any_update_has_the_fields_of_susier() {
         let head = "alpha mu mu2 V KL lbf lbf_variable sigma2 pi tau2 theta null_index";
