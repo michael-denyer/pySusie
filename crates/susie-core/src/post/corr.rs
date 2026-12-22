@@ -61,7 +61,19 @@ impl<'a> PreparedCorr<'a> {
         }
     }
 
-    /// Correlation submatrix among the variables in `pos` (for `get_cs_correlation`).
+    /// The rows that `get_purity` caps a set against with `n_purity`, for the sources that hold
+    /// an `X`. The others are never subsampled.
+    fn sample_rows(&self) -> Option<usize> {
+        match self.source {
+            CsCorr::X(x) => Some(x.nrow()),
+            CsCorr::SparseX(x) => Some(x.nrow()),
+            CsCorr::ZeroX { nrow } => Some(nrow),
+            CsCorr::Xcorr(_) | CsCorr::ScaledXtX(_) | CsCorr::Cov2cor(_) => None,
+        }
+    }
+
+    /// Correlation submatrix among the variables in `pos` (for `get_cs_correlation` and
+    /// [`Self::purity`]).
     pub(crate) fn submatrix_cor<P: OracleProfile>(
         &self,
         pos: &[usize],
@@ -74,6 +86,7 @@ impl<'a> PreparedCorr<'a> {
             CsCorr::ScaledXtX(m) => {
                 Ok(safe_cov2cor(block(m, &pos_checked(m, pos)?).as_ref(), msgs))
             }
+            // `prepare()` already emitted the whole-matrix `sqrt` warning on `Cov2cor`.
             CsCorr::Cov2cor(m) => Ok(safe_cov2cor(
                 block(m, &pos_checked(m, pos)?).as_ref(),
                 &mut Messages::new(),
@@ -95,31 +108,19 @@ impl<'a> PreparedCorr<'a> {
         if pos.len() == 1 {
             return Ok([1.0, 1.0, 1.0]);
         }
-        let mut value = match self.as_corr() {
-            CsCorr::X(x) => {
-                let pos = sample_positions(pos, x.nrow(), n_purity, rng)?;
-                let sub = columns(x, &pos)?;
-                rfast::upper_tri(safe_cor::<P>(sub.as_ref(), msgs)?.as_ref())
+        let sampled;
+        let pos = match self.sample_rows() {
+            Some(nrow) => {
+                sampled = sample_positions(pos, nrow, n_purity, rng)?;
+                &sampled[..]
             }
-            CsCorr::SparseX(x) => {
-                let pos = sample_positions(pos, x.nrow(), n_purity, rng)?;
-                let sub = sparse_columns(x, &pos)?;
-                rfast::upper_tri(safe_cor::<P>(sub.as_ref(), msgs)?.as_ref())
-            }
-            CsCorr::ZeroX { nrow } => {
-                let kept = sample_positions(pos, nrow, n_purity, rng)?.len();
-                vec![0.0; kept * kept.saturating_sub(1) / 2]
-            }
-            CsCorr::Xcorr(m) => rfast::upper_tri(block(m, &pos_checked(m, pos)?).as_ref()),
-            CsCorr::ScaledXtX(m) => {
-                let b = block(m, &pos_checked(m, pos)?);
-                rfast::upper_tri(safe_cov2cor(b.as_ref(), msgs).as_ref())
-            }
-            // `prepare()` already emitted the whole-matrix `sqrt` warning on `Cov2cor`.
-            CsCorr::Cov2cor(m) => {
-                let b = block(m, &pos_checked(m, pos)?);
-                rfast::upper_tri(safe_cov2cor(b.as_ref(), &mut Messages::new()).as_ref())
-            }
+            None => pos,
+        };
+        // A zero `X`'s block is all zeros, so only its upper triangle is formed.
+        let mut value = if let CsCorr::ZeroX { .. } = self.source {
+            vec![0.0; pos.len() * pos.len().saturating_sub(1) / 2]
+        } else {
+            rfast::upper_tri(self.submatrix_cor::<P>(pos, msgs)?.as_ref())
         };
         for v in &mut value {
             *v = v.abs();
