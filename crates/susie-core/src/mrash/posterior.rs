@@ -3,10 +3,10 @@
 //! Derived from: susieR 2.0.0 `R/mr.ash.R` (`coef.mr.ash`, `predict.mr.ash`,
 //! `get.full.posterior`).
 
-use super::arma::direct_max_iter;
 use super::fit::MrAshFit;
 use super::{non_conformable, threads};
 use crate::data::messages::{Error, Message};
+use crate::rmath::arma::direct_max_iter;
 use crate::rmath::mat::{Mat, MatRef};
 use crate::rmath::matprod::{Operand, matprod};
 use crate::rmath::profile::OracleProfile;

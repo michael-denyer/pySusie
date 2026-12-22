@@ -13,12 +13,12 @@
 //! threads and adds the parts, so the ELBO then depends on how many threads the R process has.
 //! [`mr_ash_rss`] refuses that case when the ELBO is computed.
 
-use super::arma::{
+use super::{cpp11_int, refuse_unstable_armadillo};
+use crate::data::messages::{Error, unsupported};
+use crate::rmath::arma::{
     OPENMP_THRESHOLD, accumulate, converged, direct_max, dot, gemv, pairwise, quad_form,
     softmax_in_place,
 };
-use super::{cpp11_int, refuse_unstable_armadillo};
-use crate::data::messages::{Error, unsupported};
 use crate::rmath::mat::{Mat, MatRef};
 use crate::rmath::profile::OracleProfile;
 

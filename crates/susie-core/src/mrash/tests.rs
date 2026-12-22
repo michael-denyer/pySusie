@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::data::messages::{Class, Error};
-use crate::mrash::rng::ArmaRng;
+use crate::rmath::arma::rng::ArmaRng;
 use crate::rmath::cfmt::format_exp;
 use crate::rmath::mat::{Mat, MatRef};
 use crate::rmath::profile::Binary64 as Profile;

@@ -6,7 +6,8 @@ pinned oracle. That code is `caisa_cpp` and `mr_ash_rss_cpp` in `src/caisa.cpp`,
 it, plus `random_order`, which `update.order = "random"` calls. The port reproduces all three,
 with one exception. With 320 or more mixture components, `mr_ash_rss_cpp` computes its ELBO with
 a sum whose value depends on the OpenMP thread count, so that option is refused. Everything else
-is tier A, in [`crates/susie-core/src/mrash/`](../../crates/susie-core/src/mrash).
+is tier A, in [`crates/susie-core/src/mrash/`](../../crates/susie-core/src/mrash) and
+[`crates/susie-core/src/rmath/arma.rs`](../../crates/susie-core/src/rmath/arma.rs).
 
 Every number below comes from a linux/amd64 container under Rosetta on Apple Silicon, so it is
 a development result and not a verdict. Regenerate all of it with:

@@ -8,19 +8,17 @@
 //! `path.order`); R 4.5.2 `src/library/base/R/solve.R` (`solve.default`, which reaches LAPACK
 //! `dgesv`).
 //!
-//! The compiled loops are in [`caisa`] and [`rss`], Armadillo's arithmetic in [`arma`] and its
-//! random generator in [`rng`].
+//! The compiled loops are in [`caisa`] and [`rss`]. Armadillo's arithmetic and its random
+//! generator are in [`crate::rmath::arma`].
 //!
 //! Indices are 0-based here: the update order, and the orderings the three `*.order` functions
 //! return. Names are not carried: susieR copies the column names of `X` onto `w`, the scaling
 //! attributes and, with `standardize`, `beta`.
 
-pub mod arma;
 pub mod caisa;
 mod fit;
 mod order;
 mod posterior;
-pub mod rng;
 pub mod rss;
 
 #[cfg(test)]

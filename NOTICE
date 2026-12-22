@@ -79,7 +79,7 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FO
 DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
 OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-crates/susie-core/src/mrash/arma.rs, crates/susie-core/src/mrash/rng.rs,
+crates/susie-core/src/rmath/arma.rs, crates/susie-core/src/rmath/arma/rng.rs,
 crates/susie-core/src/rmath/rfast.rs, crates/susie-core/src/diag/mixsqp.rs,
 crates/susie-core/src/diag/mixsqp/solve.rs and crates/susie-lapack/src/armadillo.rs follow parts of Armadillo 14.2.2 and 15.2.3
 (https://arma.sourceforge.net), which is distributed under the Apache License, Version 2.0, in
@@ -89,7 +89,7 @@ this notice:
 Copyright 2008-2016 Conrad Sanderson (http://conradsanderson.id.au)
 Copyright 2008-2016 National ICT Australia (NICTA)
 
-crates/susie-core/src/mrash/rng.rs also follows the Mersenne Twister engine and std::sort of
+crates/susie-core/src/rmath/arma/rng.rs also follows the Mersenne Twister engine and std::sort of
 libstdc++, the C++ library of GCC 13 (https://gcc.gnu.org): bits/random.tcc, bits/stl_algo.h and
 bits/stl_heap.h. libstdc++ is distributed under the GNU General Public License, version 3 or (at
 your option) any later version, in licenses/GPL-3.0.txt, with the GCC Runtime Library Exception,

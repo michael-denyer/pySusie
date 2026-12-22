@@ -9,7 +9,7 @@
 //! and the order of every sum are the C++ code's, so the bits are too. The two residual
 //! updates of a coordinate run as one pass, each element still taking both updates in order.
 
-use super::arma::{converged, dot, pairwise, softmax_in_place};
+use crate::rmath::arma::{converged, dot, pairwise, softmax_in_place};
 use crate::rmath::mat::MatRef;
 use crate::rmath::profile::OracleProfile;
 

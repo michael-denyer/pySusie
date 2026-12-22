@@ -19,7 +19,7 @@
    - crates/susie-py/src/bridge.rs:163-180, `outcome`: `py.detach` (173)
      releases the GIL for the job, `catch_unwind` (175) inside it catches a
      panic, and the result dict is built after `detach` has taken the GIL back.
-   - crates/susie-core/src/mrash/rng.rs: the stream position `drawn`, which
+   - crates/susie-core/src/rmath/arma/rng.rs: the stream position `drawn`, which
      each `next_u64` moves on by one, and `random_order`.
      crates/susie-core/src/mrash/fit.rs: a random-order fit draws p * max_iter
      values, by `random_order` or, when `prepare` fails, by `discard`. A fit
@@ -54,7 +54,7 @@
      draws p * max_iter values by `random_order` (mrash/fit.rs), the
      same count by `discard` when `prepare` fails, and none on the
      earlier returns; an Order draws p * numiter (rng.rs).
-     Rust unit tests in mrash/tests.rs, mrash/rng.rs, and
+     Rust unit tests in mrash/tests.rs, rmath/arma/rng.rs, and
      crates/susie-core/tests/armadillo_refusal.rs check it.
    - A Fit or an Order may panic at any point while it holds the lock. A Fit
      can panic in the fit itself. An Order can panic when

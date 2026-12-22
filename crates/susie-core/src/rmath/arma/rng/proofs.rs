@@ -1,4 +1,4 @@
-//! Original work: Kani verification harnesses for mrash/rng.rs.
+//! Original work: Kani verification harnesses for rmath/arma/rng.rs.
 
 // The harnesses in `proofs` check the `std::mt19937_64` port (`from_seed`, `refill` and
 // `next_u64`, lines 43-92), `randi` (lines 96-99), `randperm` and `random_order` (lines 104-124)
@@ -96,8 +96,8 @@
 // Packets are built as `randperm` builds them (lines 105-110): an `i32` value and a `usize`
 // index equal to the position. The symbolic lengths 8, 9, 16 and 17 and the value ranges `0..3`
 // and `0..2` are bounds of this model. `random_order` (lines 118-124) sorts `p` packets with
-// values in `[0, i32::MAX]`, and its callers, `mr_ash` (mrash/mod.rs line 614) and
-// `_arma_random_order` (crates/susie-py/src/mrash.rs line 454), pass any `p`. The two older
+// values in `[0, i32::MAX]`, and its callers, `mr_ash` (mrash/fit.rs line 515) and
+// `_arma_random_order` (crates/susie-py/src/mrash.rs line 425), pass any `p`. The two older
 // generator harnesses take any 312 `u64` state words and assume `at < NN`, which skips `refill`;
 // `next_u64_refills_a_spent_buffer_in_bounds` assumes `at <= NN`, which every `ArmaRng` keeps,
 // and so runs `refill`. `drawn` starts at 0. The symbolic harnesses on 16 and 17 packets stub
