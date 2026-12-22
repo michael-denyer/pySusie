@@ -236,6 +236,7 @@ mod tests {
     use super::*;
     use crate::post::FitView;
     use crate::post::purity::get_purity;
+    use crate::rmath::profile::Binary64;
     use crate::rmath::profile::Host as P;
 
     #[test]
@@ -268,6 +269,238 @@ mod tests {
         assert_eq!(direct_msgs.len(), 1);
         assert_eq!(direct_msgs[0].text, "NaNs produced");
     }
+
+    /// One `purity` call as a line: its value bits or error, its messages, and the next draw of
+    /// the generator, so a change in draws, warnings or errors shows as a changed line. It runs
+    /// under `Binary64`, which every host has, so the recorded bits hold on each of them.
+    fn observe(corr: CsCorr<'_>, pos: &[usize], squared: bool, n_purity: NPurity) -> String {
+        let mut msgs = Messages::new();
+        let prepared = PreparedCorr::prepare(corr, false, &mut msgs).expect("prepare");
+        let mut rng = MersenneTwister::set_seed(7);
+        let out = match prepared.purity::<Binary64>(pos, squared, n_purity, &mut rng, &mut msgs) {
+            Ok(v) => format!("{:x?}", v.map(f64::to_bits)),
+            Err(e) => format!("{e:?}"),
+        };
+        let msgs: Vec<_> = msgs
+            .iter()
+            .map(|m| format!("{:?} {}", m.class, m.text))
+            .collect();
+        format!("{out} {msgs:?} next={:x}", rng.unif_rand().to_bits())
+    }
+
+    #[test]
+    fn purity_keeps_values_draws_and_errors_for_every_source() {
+        let (n, p) = (5, 6);
+        let x_data: Vec<f64> = (0..n * p)
+            .map(|i| ((i * 7 + 3) % 11) as f64 - 4.5 + (i % 3) as f64 * 0.25)
+            .collect();
+        let x = Mat::from_vec(n, p, x_data.clone()).unwrap();
+        // Column 3 is constant, so `safe_cor` takes its hand-scaled path.
+        let mut const_data = x_data;
+        const_data[3 * n..4 * n].fill(2.0);
+        let x_const = Mat::from_vec(n, p, const_data.clone()).unwrap();
+        const_data[2 * n + 1] = f64::NAN;
+        let x_na = Mat::from_vec(n, p, const_data).unwrap();
+        let dense_csc = |m: &Mat| {
+            let colptr: Vec<usize> = (0..=p).map(|j| j * n).collect();
+            let rowind: Vec<i32> = (0..p).flat_map(|_| 0..n as i32).collect();
+            Csc::new(n, p, colptr, rowind, m.data().to_vec()).unwrap()
+        };
+        let sx_const = dense_csc(&x_const);
+        let sx_na = dense_csc(&x_na);
+        let xtx = {
+            let mut v = vec![0.0; p * p];
+            for i in 0..p {
+                for j in 0..p {
+                    for r in 0..n {
+                        v[j * p + i] += x.col(i)[r] * x.col(j)[r];
+                    }
+                }
+            }
+            Mat::from_vec(p, p, v).unwrap()
+        };
+        let xcorr = safe_cov2cor(xtx.as_ref(), &mut Messages::new());
+        let mut xcorr_nan = xcorr.clone();
+        xcorr_nan.col_mut(3)[2] = f64::NAN;
+        xcorr_nan.col_mut(2)[3] = f64::NAN;
+        let mut neg = xtx.clone();
+        neg.col_mut(3)[3] *= -1.0;
+
+        let sources: [(&str, CsCorr<'_>, CsCorr<'_>); 6] = [
+            ("X", CsCorr::X(x_const.as_ref()), CsCorr::X(x_na.as_ref())),
+            (
+                "SparseX",
+                CsCorr::SparseX(&sx_const),
+                CsCorr::SparseX(&sx_na),
+            ),
+            (
+                "ZeroX",
+                CsCorr::ZeroX { nrow: n },
+                CsCorr::ZeroX { nrow: n },
+            ),
+            (
+                "Xcorr",
+                CsCorr::Xcorr(xcorr.as_ref()),
+                CsCorr::Xcorr(xcorr_nan.as_ref()),
+            ),
+            (
+                "ScaledXtX",
+                CsCorr::ScaledXtX(xtx.as_ref()),
+                CsCorr::ScaledXtX(neg.as_ref()),
+            ),
+            (
+                "Cov2cor",
+                CsCorr::Cov2cor(xtx.as_ref()),
+                CsCorr::Cov2cor(neg.as_ref()),
+            ),
+        ];
+        let pos = [0, 2, 3, 5];
+        let mut got = Vec::new();
+        for (name, good, bad) in sources {
+            let cases = [
+                ("all", good, &pos[..], false, NPurity::Auto),
+                ("all squared", good, &pos[..], true, NPurity::Value(0.0)),
+                ("subsample", good, &pos[..], false, NPurity::Value(2.5)),
+                (
+                    "subsample squared",
+                    good,
+                    &pos[..],
+                    true,
+                    NPurity::Value(3.0),
+                ),
+                (
+                    "NaN n_purity",
+                    good,
+                    &pos[..],
+                    false,
+                    NPurity::Value(f64::NAN),
+                ),
+                ("out of bounds", good, &[0, 2, 9][..], false, NPurity::Auto),
+                (
+                    "out of bounds subsample",
+                    good,
+                    &[0, 9, 2, 3][..],
+                    false,
+                    NPurity::Value(2.0),
+                ),
+                (
+                    "one variable",
+                    good,
+                    &[9][..],
+                    false,
+                    NPurity::Value(f64::NAN),
+                ),
+                ("bad data", bad, &pos[..], false, NPurity::Auto),
+                (
+                    "bad data subsample",
+                    bad,
+                    &pos[..],
+                    false,
+                    NPurity::Value(3.0),
+                ),
+            ];
+            for (case, corr, pos, squared, n_purity) in cases {
+                got.push(format!(
+                    "{name} {case}: {}",
+                    observe(corr, pos, squared, n_purity)
+                ));
+            }
+        }
+        // One row: R's block is 1 by 1, so its upper triangle is empty.
+        let row = Mat::from_vec(1, p, (0..p).map(|j| j as f64).collect()).unwrap();
+        let sparse_row = Csc::new(
+            1,
+            p,
+            (0..=p).collect::<Vec<_>>(),
+            vec![0; p],
+            row.data().to_vec(),
+        )
+        .unwrap();
+        for (name, corr) in [
+            ("X", CsCorr::X(row.as_ref())),
+            ("SparseX", CsCorr::SparseX(&sparse_row)),
+        ] {
+            for (case, n_purity) in [
+                ("one row", NPurity::Auto),
+                ("one row subsample", NPurity::Value(2.0)),
+            ] {
+                got.push(format!(
+                    "{name} {case}: {}",
+                    observe(corr, &pos, false, n_purity)
+                ));
+            }
+        }
+        let got = got.join("\n");
+        assert_eq!(got, EXPECTED_PURITY.trim());
+    }
+
+    /// Recorded from the per-source `purity` this test was written against.
+    const EXPECTED_PURITY: &str = "
+X all: [0, 3fd7515ef4b926a5, 3fd1ecfef415be73] [] next=3fefa5251ca00000
+X all squared: [0, 3fd228b84285ce61, 3fc4155437ad4a65] [] next=3fefa5251ca00000
+X subsample: [0, 0, 0] [] next=3fbd9e5ea0000000
+X subsample squared: [0, 3fbac71af4e70ddc, 0] [] next=3fb1db0ca6000000
+X NaN n_purity: NPurity [] next=3fefa5251ca00000
+X out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
+X out of bounds subsample: SubscriptOutOfBounds [] next=3fbd9e5ea0000000
+X one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
+X bad data: PurityNan [] next=3fefa5251ca00000
+X bad data subsample: PurityNan [] next=3fb1db0ca6000000
+SparseX all: [0, 3fd7515ef4b926a5, 3fd1ecfef415be73] [] next=3fefa5251ca00000
+SparseX all squared: [0, 3fd228b84285ce61, 3fc4155437ad4a65] [] next=3fefa5251ca00000
+SparseX subsample: [0, 0, 0] [] next=3fbd9e5ea0000000
+SparseX subsample squared: [0, 3fbac71af4e70ddc, 0] [] next=3fb1db0ca6000000
+SparseX NaN n_purity: NPurity [] next=3fefa5251ca00000
+SparseX out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
+SparseX out of bounds subsample: SubscriptOutOfBounds [] next=3fbd9e5ea0000000
+SparseX one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
+SparseX bad data: PurityNan [] next=3fefa5251ca00000
+SparseX bad data subsample: PurityNan [] next=3fb1db0ca6000000
+ZeroX all: [0, 0, 0] [] next=3fefa5251ca00000
+ZeroX all squared: [0, 0, 0] [] next=3fefa5251ca00000
+ZeroX subsample: [0, 0, 0] [] next=3fbd9e5ea0000000
+ZeroX subsample squared: [0, 0, 0] [] next=3fb1db0ca6000000
+ZeroX NaN n_purity: NPurity [] next=3fefa5251ca00000
+ZeroX out of bounds: [0, 0, 0] [] next=3fefa5251ca00000
+ZeroX out of bounds subsample: [0, 0, 0] [] next=3fbd9e5ea0000000
+ZeroX one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
+ZeroX bad data: [0, 0, 0] [] next=3fefa5251ca00000
+ZeroX bad data subsample: [0, 0, 0] [] next=3fb1db0ca6000000
+Xcorr all: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
+Xcorr all squared: [3f59f6e9cad54cf1, 3fcf4b4952425161, 3fc27bd91b5e26fb] [] next=3fefa5251ca00000
+Xcorr subsample: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
+Xcorr subsample squared: [3f59f6e9cad54cf1, 3fcf4b4952425161, 3fc27bd91b5e26fb] [] next=3fefa5251ca00000
+Xcorr NaN n_purity: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
+Xcorr out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
+Xcorr out of bounds subsample: SubscriptOutOfBounds [] next=3fefa5251ca00000
+Xcorr one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
+Xcorr bad data: PurityNan [] next=3fefa5251ca00000
+Xcorr bad data subsample: PurityNan [] next=3fefa5251ca00000
+ScaledXtX all: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
+ScaledXtX all squared: [3f59f6e9cad54cf1, 3fcf4b4952425161, 3fc27bd91b5e26fb] [] next=3fefa5251ca00000
+ScaledXtX subsample: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
+ScaledXtX subsample squared: [3f59f6e9cad54cf1, 3fcf4b4952425161, 3fc27bd91b5e26fb] [] next=3fefa5251ca00000
+ScaledXtX NaN n_purity: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
+ScaledXtX out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
+ScaledXtX out of bounds subsample: SubscriptOutOfBounds [] next=3fefa5251ca00000
+ScaledXtX one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
+ScaledXtX bad data: PurityNan [\"Warning NaNs produced\"] next=3fefa5251ca00000
+ScaledXtX bad data subsample: PurityNan [\"Warning NaNs produced\"] next=3fefa5251ca00000
+Cov2cor all: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
+Cov2cor all squared: [3f59f6e9cad54cf1, 3fcf4b4952425161, 3fc27bd91b5e26fb] [] next=3fefa5251ca00000
+Cov2cor subsample: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
+Cov2cor subsample squared: [3f59f6e9cad54cf1, 3fcf4b4952425161, 3fc27bd91b5e26fb] [] next=3fefa5251ca00000
+Cov2cor NaN n_purity: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
+Cov2cor out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
+Cov2cor out of bounds subsample: SubscriptOutOfBounds [] next=3fefa5251ca00000
+Cov2cor one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
+Cov2cor bad data: PurityNan [\"Warning NaNs produced\"] next=3fefa5251ca00000
+Cov2cor bad data subsample: PurityNan [\"Warning NaNs produced\"] next=3fefa5251ca00000
+X one row: PurityNan [\"Warning no non-missing arguments to min; returning Inf\"] next=3fefa5251ca00000
+X one row subsample: PurityNan [\"Warning no non-missing arguments to min; returning Inf\"] next=3fbd9e5ea0000000
+SparseX one row: PurityNan [\"Warning no non-missing arguments to min; returning Inf\"] next=3fefa5251ca00000
+SparseX one row subsample: PurityNan [\"Warning no non-missing arguments to min; returning Inf\"] next=3fbd9e5ea0000000
+";
 
     #[test]
     fn fit_view_validates_effect_shapes_and_slot_weights() {
