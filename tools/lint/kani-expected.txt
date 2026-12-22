@@ -1,4 +1,64 @@
-# Verified Kani harnesses and satisfied covers per package. run-kani.sh fails when either differs.
-# Format: <package> <harnesses> <covers>
-parity 7 22
-susie-core 51 96
+# Every Kani harness, the covers it satisfies, and the seconds it takes on a CI runner.
+# `susie-lint discover kani` splits each package into CI jobs by the seconds. run-kani.sh fails when
+# the harnesses here are not the ones that Kani finds, or when one satisfies another number of covers.
+# To add a harness, add its line with any numbers, run run-kani.sh with its path, and copy the line it
+# prints.
+# Format: <package> <harness> <covers> <seconds>
+parity node::proofs::classify_matches_r_definitions 5 1
+parity node::proofs::repeated_names_reports_each_repeat_once_at_its_second_appearance 3 169
+parity node::proofs::same_f64_compares_numbers_by_bits_and_nan_by_class 3 1
+parity node::proofs::same_f64_is_an_equivalence_on_classes 2 1
+parity node::proofs::ulp_distance_counts_adjacent_doubles_as_one 5 1
+parity node::proofs::ulp_distance_is_symmetric 2 1
+parity node::proofs::ulp_distance_is_zero_exactly_when_bits_match 2 1
+susie-core mrash::rng::proofs::from_seed_gives_libstdcxx_default_state 1 6
+susie-core mrash::rng::proofs::heap_sort_leaves_ties_where_libstdcxx_partial_sort_does 1 3
+susie-core mrash::rng::proofs::heap_sort_of_8_and_9_tied_values_is_an_ordered_permutation 2 338
+susie-core mrash::rng::proofs::mt19937_64_draws_match_libstdcxx 1 5
+susie-core mrash::rng::proofs::next_u64_refills_a_spent_buffer_in_bounds 2 3
+susie-core mrash::rng::proofs::randi_truncates_a_product_below_two_to_the_31 2 191
+susie-core mrash::rng::proofs::randperm_and_random_order_match_armadillo_and_susier 1 32
+susie-core mrash::rng::proofs::sort_body_of_17_tied_values_is_an_ordered_permutation 2 865
+susie-core mrash::rng::proofs::sort_falls_back_to_heap_sort_where_libstdcxx_does 1 11
+susie-core mrash::rng::proofs::sort_of_16_tied_values_is_a_stable_ordered_permutation 3 457
+susie-core mrash::rng::proofs::sort_of_17_leaves_ties_where_libstdcxx_does 1 13
+susie-core mrash::rng::proofs::sort_of_34_leaves_ties_where_libstdcxx_does 1 9
+susie-core mrash::rng::proofs::sort_of_8_values_is_a_stable_ordered_permutation 2 29
+susie-core mrash::rng::proofs::tempering_is_injective 2 4
+susie-core rmath::blas::proofs::chunks_cover_every_element_once 1 51
+susie-core rmath::blas::proofs::chunks_never_outnumber_threads 2 4
+susie-core rmath::blas::proofs::dgemm_nn_partitions_keep_operand_order 1 12
+susie-core rmath::blas::proofs::dgemm_nt_partitions_keep_operand_order 1 11
+susie-core rmath::blas::proofs::dgemm_tn_partitions_keep_operand_order 1 10
+susie-core rmath::blas::proofs::dgemv_n_overwrites_stale_output_in_reference_order 1 18
+susie-core rmath::blas::proofs::dgemv_n_partitions_keep_operand_order 1 45
+susie-core rmath::blas::proofs::dgemv_n_two_blocks_advance_the_column_offset 1 9
+susie-core rmath::blas::proofs::dgemv_t_blocks_keep_operand_order 1 108
+susie-core rmath::blas::proofs::dsyrk_un_partitions_keep_operand_order 1 15
+susie-core rmath::blas::proofs::dsyrk_ut_partitions_keep_operand_order 1 17
+susie-core rmath::blas::proofs::threads_for_stays_within_the_budget 3 1
+susie-core rmath::blas::proofs::zero_row_products_return_empty_matrices 1 2
+susie-core rmath::linpack::proofs::dqrdc2_matches_r_on_an_intercept_design 1 326
+susie-core rmath::linpack::proofs::dqrdc2_matches_r_when_it_moves_a_zero_column 1 9
+susie-core rmath::linpack::proofs::dqrdc2_ranks_and_pivots_every_shape_to_2_by_2 4 91
+susie-core rmath::linpack::proofs::dqrdc2_ranks_and_pivots_every_shape_with_a_side_of_3 4 746
+susie-core rmath::linpack::proofs::dqrls_hands_each_response_its_own_solve 1 7
+susie-core rmath::linpack::proofs::dqrls_solves_every_rank_of_every_shape_to_2_by_2_with_up_to_2_responses 4 252
+susie-core rmath::linpack::proofs::dqrsl_answers_job_1110_with_empty_qy_and_xb_up_to_2_rows 2 8
+susie-core rmath::linpack::proofs::dqrsl_at_rank_0_returns_y_untransformed 1 4
+susie-core rmath::linpack::proofs::dqrsl_matches_r_on_the_2_by_2_factorization 1 3
+susie-core rmath::linpack::proofs::dqrsl_matches_r_on_the_3_by_2_factorization 1 5
+susie-core rmath::linpack::proofs::dqrsl_stays_in_bounds_for_every_rank_and_job_on_3_rows 3 75
+susie-core rmath::linpack::proofs::dqrsl_stays_in_bounds_for_every_rank_and_job_up_to_2_rows 4 111
+susie-core rmath::linpack::proofs::dqrsl_stops_back_substitution_at_a_zero_diagonal 1 2
+susie-core rmath::linpack::proofs::lm_fit_hands_dqrls_only_conformable_finite_data 6 10
+susie-core rmath::linpack::proofs::lm_fit_hands_dqrls_the_callers_tol 1 1
+susie-core rmath::linpack::proofs::qrjob_reads_each_digit_of_every_job_code 2 440
+susie-core rmath::rng::proofs::chunk16_of_an_open_unit_draw_fits_16_bits 2 1
+susie-core rmath::rng::proofs::genrand_indexes_inside_the_state 4 52
+susie-core rmath::rng::proofs::mask_bits_never_panics_at_any_width 2 1
+susie-core rmath::rng::proofs::partial_shuffle_emits_distinct_values_in_draw_order 2 23
+susie-core rmath::rng::proofs::rbits_keeps_the_low_bits_of_its_chunks 3 22
+susie-core rmath::rng::proofs::unif_index_draws_nothing_for_a_bound_it_rejects 4 1
+susie-core rmath::rng::proofs::unif_index_returns_the_first_draw_below_a_whole_bound 2 126
+susie-core rmath::rng::proofs::unif_rand_draws_inside_the_open_unit_interval 2 1

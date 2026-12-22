@@ -1,4 +1,4 @@
-//! `susie-lint`: run the repository lints, or discover fuzz targets and Kani packages.
+//! `susie-lint`: run the repository lints, or discover fuzz targets and Kani harnesses.
 //!
 //! ```text
 //! susie-lint [--root DIR] all              run every lint
@@ -12,7 +12,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
-use susie_lint::discover::{fuzz_matrix, fuzz_targets, kani_matrix, kani_packages};
+use susie_lint::discover::{fuzz_matrix, fuzz_targets, kani_matrix, kani_shards};
 use susie_lint::{LINTS, Repo};
 
 fn main() -> ExitCode {
@@ -78,8 +78,8 @@ fn discover(root: &Path, what: Option<&str>) -> ExitCode {
             Ok(t) => (fuzz_matrix(&t), t.len()),
             Err(e) => return fail_all(&e),
         },
-        Some("kani") => match kani_packages(&repo) {
-            Ok(p) => (kani_matrix(&p), p.len()),
+        Some("kani") => match kani_shards(&repo) {
+            Ok(s) => (kani_matrix(&s), s.len()),
             Err(e) => return fail_all(&e),
         },
         _ => return usage("discover needs `fuzz` or `kani`"),

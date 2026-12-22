@@ -1,4 +1,5 @@
-//! Discovery for the nightly workflows: which fuzz targets and which Kani packages exist.
+//! Discovery for the fuzz and Kani workflows: which fuzz targets exist, and which Kani harnesses
+//! each job runs.
 //!
 //! The workflows turn the answer into a job matrix. Names are checked against a strict character set
 //! because a matrix value reaches a shell; the workflows also pass it through `env:`, never inline.
@@ -6,6 +7,7 @@
 use crate::Repo;
 use crate::rust_tokens::{Kind, Tok, is_ident, is_open, is_punct, tokenize};
 use crate::text::{file_name, under};
+use std::cmp::Reverse;
 use toml::Value;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -98,8 +100,8 @@ pub fn kani_packages(repo: &Repo) -> Result<Vec<String>, Vec<String>> {
                 p.ends_with(".rs") && under(p, crate_dir) && !under(p, &format!("{crate_dir}/fuzz"))
             })
             .filter_map(|p| repo.read(p))
-            .filter_map(|src| tokenize(&src).ok())
-            .any(|toks| has_kani_harness(&toks));
+            // A file that cannot be tokenized may hide a harness, so it counts as one.
+            .any(|src| tokenize(&src).map_or(true, |toks| has_kani_harness(&toks)));
         if !has_harness {
             continue;
         }
@@ -122,6 +124,105 @@ pub fn kani_packages(repo: &Repo) -> Result<Vec<String>, Vec<String>> {
     } else {
         Err(errors)
     }
+}
+
+/// Lists every Kani harness, as `<package> <harness> <covers> <seconds>`. run-kani.sh compares it
+/// with the harnesses that Kani finds and the covers that they satisfy.
+const KANI_EXPECTED: &str = "tools/lint/kani-expected.txt";
+
+/// The most harness time one job takes, unless a single harness takes longer.
+const SHARD_SECONDS: u32 = 900;
+
+/// One Kani job: some of a package's harnesses, by the paths `cargo kani --exact` takes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KaniShard {
+    pub package: String,
+    pub harnesses: Vec<String>,
+}
+
+struct Harness {
+    package: String,
+    path: String,
+    seconds: u32,
+}
+
+/// The harnesses that [`KANI_EXPECTED`] lists, split into jobs. A package with a harness and no line
+/// is an error, because no job would run it.
+pub fn kani_shards(repo: &Repo) -> Result<Vec<KaniShard>, Vec<String>> {
+    let mut errors = Vec::new();
+    let mut listed = listed_harnesses(repo, &mut errors);
+    for package in kani_packages(repo)? {
+        if !listed.iter().any(|h| h.package == package) {
+            errors.push(format!(
+                "{KANI_EXPECTED}: no line for `{package}`, which has Kani harnesses or a file that cannot be tokenized"
+            ));
+        }
+    }
+    if !errors.is_empty() {
+        return Err(errors);
+    }
+
+    listed.sort_by(|a, b| a.package.cmp(&b.package));
+    Ok(listed
+        .chunk_by_mut(|a, b| a.package == b.package)
+        .flat_map(pack)
+        .collect())
+}
+
+fn listed_harnesses(repo: &Repo, errors: &mut Vec<String>) -> Vec<Harness> {
+    let text = repo.read(KANI_EXPECTED).unwrap_or_default();
+    let mut listed = Vec::new();
+    for (idx, line) in text.lines().enumerate() {
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let fields: Vec<&str> = line.split_whitespace().collect();
+        if let [package, path, covers, seconds] = fields[..]
+            && let (Ok(_), Ok(seconds)) = (covers.parse::<u32>(), seconds.parse())
+            && safe_name(package)
+            && path.split("::").all(safe_name)
+        {
+            listed.push(Harness {
+                package: package.to_owned(),
+                path: path.to_owned(),
+                seconds,
+            });
+        } else {
+            errors.push(format!(
+                "{KANI_EXPECTED}:{}: not `<package> <harness> <covers> <seconds>`",
+                idx + 1
+            ));
+        }
+    }
+    listed
+}
+
+/// One package's harnesses in the fewest shards that each take at most [`SHARD_SECONDS`], or as long
+/// as the slowest harness if that is longer. Each harness, slowest first, goes to the shard with the
+/// least work so far.
+fn pack(harnesses: &mut [Harness]) -> Vec<KaniShard> {
+    harnesses.sort_by_key(|h| Reverse(h.seconds));
+    let limit = harnesses[0].seconds.max(SHARD_SECONDS);
+    let mut shards = Vec::new();
+    for count in 1..=harnesses.len() {
+        shards = vec![(0, Vec::new()); count];
+        for h in harnesses.iter() {
+            if let Some((seconds, paths)) = shards.iter_mut().min_by_key(|(seconds, _)| *seconds) {
+                *seconds += h.seconds;
+                paths.push(h.path.clone());
+            }
+        }
+        if shards.iter().all(|(seconds, _)| *seconds <= limit) {
+            break;
+        }
+    }
+    shards
+        .into_iter()
+        .map(|(_, paths)| KaniShard {
+            package: harnesses[0].package.clone(),
+            harnesses: paths,
+        })
+        .collect()
 }
 
 fn is_crate_manifest(path: &str) -> bool {
@@ -167,10 +268,22 @@ pub fn fuzz_matrix(targets: &[FuzzTarget]) -> String {
     format!(r#"{{"include":[{}]}}"#, items.join(","))
 }
 
-pub fn kani_matrix(packages: &[String]) -> String {
-    let items: Vec<String> = packages
-        .iter()
-        .map(|p| format!(r#"{{"package":"{p}"}}"#))
+/// `{"include":[{"package":"p","shard":"1/2","harnesses":"m::a m::b"}]}`, with the shards of each
+/// package numbered from 1.
+pub fn kani_matrix(shards: &[KaniShard]) -> String {
+    let items: Vec<String> = shards
+        .chunk_by(|a, b| a.package == b.package)
+        .flat_map(|jobs| {
+            jobs.iter().enumerate().map(|(i, job)| {
+                format!(
+                    r#"{{"package":"{}","shard":"{}/{}","harnesses":"{}"}}"#,
+                    job.package,
+                    i + 1,
+                    jobs.len(),
+                    job.harnesses.join(" ")
+                )
+            })
+        })
         .collect();
     format!(r#"{{"include":[{}]}}"#, items.join(","))
 }

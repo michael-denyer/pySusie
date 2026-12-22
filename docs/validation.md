@@ -50,7 +50,7 @@ PYSUSIE_MEMORY=5g oracle/python/lanes.sh "$SUSIE_REPRODUCE_OUT/corpus/corpus" \
 | Large files, merge markers, case conflicts, private keys, YAML, TOML and JSON syntax | A corpus or secret never lands in git | `prek run --all-files` | `prek`, `hygiene` |
 | Fuzzing | Panics and undefined behaviour in the parsers and kernels | `tools/lint/scripts/run-fuzz.sh <crate> <target> <seconds>` | `fuzz`, nightly |
 | Oracle fuzzing | Bit-identical fits on random problems the oracle draws | [`corpus.md`](corpus.md#fuzzing) | `oracle-fuzz`, nightly |
-| Kani | Bounded proofs of kernel properties, and a pinned count of verified harnesses | `tools/lint/scripts/run-kani.sh <package>` | `kani`, on changes under `crates/` and weekly |
+| Kani | Bounded proofs of kernel properties, and a pinned list of the harnesses and their covers | `tools/lint/scripts/run-kani.sh <package>` | `kani`, on changes under `crates/` and weekly |
 | Formal models | TLA+ models of the hand-written thread protocols and of susieR's IBSS loop, and Lean proofs of its credible-set and PIP rules, listed in [Formal models](#formal-models) | `FORMAL_VERIFY_DIR=<agent-formal-verify>/skills/formal-verify bash formal/check.sh` | `formal`, on changes under `formal/`, `crates/susie-core/`, `crates/susie-py/` and `python/pysusie/` |
 
 Run every local hook at once. The first run installs the hook environments.
@@ -330,23 +330,33 @@ random problems through the pinned oracle with `oracle/fuzz/gen_fuzz.R`, and the
 fits against them bit for bit with the `fuzz` step of `oracle/python/lanes.sh`.
 [`corpus.md`](corpus.md#fuzzing) describes the cases and what the step fails on.
 
-`kani.yml` runs `tools/lint/scripts/run-kani.sh <package>` for every crate under `crates/` that has a
-`#[kani::proof]` or a `#[cfg(kani)]` item, on changes under `crates/`, weekly, and on demand. The
-script fails unless every harness verified and at least one ran, because `cargo kani` exits 0 when
-harnesses were deleted. It also fails when a harness leaves a `kani::cover!` unsatisfied or
-unreachable, which Kani reports without failing the harness, so a harness whose inputs stop
+`kani.yml` runs every `#[kani::proof]` under `crates/` that is not behind `cfg(kani_heavy)`, with
+`tools/lint/scripts/run-kani.sh <package> <harness>...`, on changes under `crates/`, weekly, and on
+demand. The script fails unless every harness verified and at least one ran, because `cargo kani`
+exits 0 when harnesses were deleted. It also fails when a harness leaves a `kani::cover!` unsatisfied
+or unreachable, which Kani reports without failing the harness, so a harness whose inputs stop
 reaching a path that one of its covers marks fails.
-[`tools/lint/kani-expected.txt`](../tools/lint/kani-expected.txt) pins the verified harnesses and
-the satisfied covers per package (`<package> <harnesses> <covers>`), so removing a proof or a cover
-is a visible change to that file, and so is Kani no longer printing its cover lines. A package with
-no line only prints a notice. Kani installs from crates.io at an exact version,
+
+[`tools/lint/kani-expected.txt`](../tools/lint/kani-expected.txt) lists every harness with the covers
+it satisfies and the seconds it takes on a CI runner. The `discover` job splits each package's
+harnesses by their seconds into jobs of at most 15 minutes, or as long as the slowest harness if that
+is longer, and fails when a package with Kani code has no line. Before a job verifies its harnesses,
+the script compares the package's lines with the harnesses that `cargo kani list` finds, and fails
+when one is missing on either side. It also fails when a harness satisfies another number of covers.
+So a new proof cannot be left out of CI, removing a proof or a cover is a visible change to that file,
+and so is Kani no longer printing its cover lines. To add a harness, add its line with any numbers,
+run the script with its path, and copy the line it prints. Only the split uses the seconds, so a time
+from another machine will do.
+
+Kani installs from crates.io at an exact version,
 because the Kani action calls other actions by mutable ref, and only its binaries are cached, because
 `cargo kani setup` also installs a toolchain under `~/.rustup`. Add `unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)', 'cfg(fuzzing)'] }` under
 `[workspace.lints.rust]` before the first harness lands, or clippy `-D warnings` rejects the cfg.
 `#[kani::stub]` needs `stubbing = true` in two tables. `cargo kani --package` from the root reads
 `[workspace.metadata.kani.unstable]` in the root `Cargo.toml`, and a run from a crate's manifest
-reads `[package.metadata.kani.unstable]` in that crate's `Cargo.toml`. The `susie-core` suite
-takes roughly 50 minutes in `run-kani.sh` on a single core and peaks around 9 GB of RAM, and in
+reads `[package.metadata.kani.unstable]` in that crate's `Cargo.toml`. `cargo kani list` reads
+neither, so the script passes it `-Z stubbing`. The `susie-core` suite
+takes about 75 minutes one harness at a time on a CI runner and peaks around 9 GB of RAM, and in
 `parity`, CBMC on `repeated_names_reports_each_repeat_once_at_its_second_appearance` peaks around
 11 GB. Public GitHub-hosted `ubuntu-24.04` runners provide 16 GB RAM, so `kani.yml` defaults to
 `ubuntu-24.04` and uses the runner label in `vars.KANI_LARGE_RUNNER` when set.
