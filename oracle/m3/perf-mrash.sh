@@ -13,56 +13,27 @@ set -u
 set -o pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd) || exit 1
-container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
-if [ $# -lt 1 ]; then
-  echo "usage: oracle/m3/perf-mrash.sh <report-dir> [rounds]" >&2
-  exit 2
-fi
-report_dir=$1
-rounds=${2:-7}
-dump=/lanes-py/perf/mrash
-mkdir -p "$report_dir" || exit 1
-
-docker exec -w /src "$container" Rscript --vanilla oracle/m3/perf-mrash.R dump "$dump" >&2 || exit 1
-
 # shellcheck source=oracle/lib/perf-common.sh
 . "$root/oracle/lib/perf-common.sh"
+perf_args "oracle/m3/perf-mrash.sh <report-dir> [rounds]" "${2:-7}" "$@"
+dump=/lanes-py/perf/mrash
 
-entries=()
-verdict=pass
-for which in mr.ash mr.ash.rss; do
-  oracle=() python=() opeak=() ppeak=()
+oracle_r oracle/m3/perf-mrash.R dump "$dump" >&2 || exit 1
+fits=() overall=pass
+for fit in mr.ash mr.ash.rss; do
+  store=${fit//./_}_
   for i in $(seq 1 "$rounds"); do
-    o=$(docker exec -w /src "$container" Rscript --vanilla oracle/m3/perf-mrash.R "$which") || exit 1
-    p=$(docker exec -w /tmp "$container" /lanes-py/venv/bin/python /src/oracle/m3/perf-mrash.py "$which" "$dump") || exit 1
-    os=$(field oracle_seconds <<<"$o") ps=$(field python_seconds <<<"$p")
-    [ -n "$os" ] && [ -n "$ps" ] \
-      || { echo "$which round $i produced no timing (oracle '$os', python '$ps')" >&2; exit 1; }
-    if ! perf_matches objective oracle "$o" python "$p"; then
-      printf '%s round %s: the fits differ\n%s\n%s\n' "$which" "$i" "$o" "$p" >&2
-      exit 1
-    fi
-    echo "$which round $i: oracle ${os}s, python ${ps}s" >&2
-    oracle+=("$os") python+=("$ps")
-    opeak+=("$(field oracle_peak_kb <<<"$o")") ppeak+=("$(field python_peak_kb <<<"$p")")
+    o=$(oracle_r oracle/m3/perf-mrash.R "$fit") || exit 1
+    p=$(wheel_py oracle/m3/perf-mrash.py "$fit" "$dump") || exit 1
+    perf_round "$fit round $i" objective oracle "$o" python "$p"
   done
-  om=$(median "${oracle[@]}") pm=$(median "${python[@]}")
-  opk=$(largest "${opeak[@]}") ppk=$(largest "${ppeak[@]}")
-  result=$(awk -v o="$om" -v p="$pm" -v ok="$opk" -v pk="$ppk" \
-    'BEGIN {print (p <= o && pk <= ok) ? "pass" : "fail"}')
-  [ "$result" = pass ] || verdict=fail
-  entries+=("{\"fit\": \"$which\", \"niter\": $(field oracle_niter <<<"$o"), \"final_objective\": $(field oracle_objective <<<"$o"),
-  \"oracle_seconds\": [$(join "${oracle[@]}")], \"python_seconds\": [$(join "${python[@]}")],
-  \"oracle_median\": $om, \"python_median\": $pm, \"oracle_peak_kb\": $opk, \"python_peak_kb\": $ppk, \"result\": \"$result\"}")
+  summarize oracle python
+  judge_pair
+  [ "$verdict" = pass ] || overall=fail
+  fits+=("{\"fit\": \"$fit\", $(work niter final_objective=objective)$sides\"result\": \"$verdict\"}")
 done
-
-out=$report_dir/perf-mrash.json
-cat > "$out" <<JSON
-{"metric": "mr.ash(X, y) and mr.ash.rss(bhat, shat, cor(X), var(y), n, s0, w0, tol = 1e-4, max_iter = 1000) on N3finemapping: wall seconds of one fit after one untimed fit, and peak resident kB of the process",
- "host": "$(uname -m) host, linux/amd64 container $container",
- "rounds": $rounds,
- "fits": [$(join "${entries[@]}")],
- "rule": "fail when either Python median exceeds its oracle median or either Python peak exceeds its oracle peak", "result": "$verdict"}
-JSON
-cat "$out"
-[ "$verdict" = pass ]
+verdict=$overall
+rule='fail when either Python median exceeds its oracle median or either Python peak exceeds its oracle peak'
+perf_write perf-mrash \
+  "mr.ash(X, y) and mr.ash.rss(bhat, shat, cor(X), var(y), n, s0, w0, tol = 1e-4, max_iter = 1000) on N3finemapping: $one_fit" \
+  "\"fits\": [$(join "${fits[@]}")],"

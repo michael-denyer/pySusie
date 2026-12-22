@@ -17,24 +17,14 @@
 #   gen.log    counts, the traced sources and the test files run.
 # Files are raw little-endian, f64 or i32, column-major, dimensions from the manifest.
 suppressPackageStartupMessages(library(susieR))
+source("oracle/probes/gate.R")
 out <- commandArgs(trailingOnly = TRUE)[1]
 if (is.na(out)) out <- "out/chol-solve-gate"
 mdir <- file.path(out, "m")
 for (k in c("chol", "solve", "lse")) dir.create(file.path(mdir, k), recursive = TRUE, showWarnings = FALSE)
 t_start <- proc.time()[["elapsed"]]
 
-wb <- function(x, path) writeBin(as.double(x), path, size = 8, endian = "little")
 wi <- function(x, path) writeBin(as.integer(x), path, size = 4, endian = "little")
-md5_of <- function(...) {
-  f <- tempfile()
-  con <- file(f, "wb")
-  for (x in list(...)) writeBin(as.double(c(length(x), x)), con, size = 8, endian = "little")
-  close(con)
-  h <- unname(tools::md5sum(f))
-  unlink(f)
-  h
-}
-one_line <- function(s) gsub("[\t\n]", " ", s)
 
 # ---- registries; every input goes to disk as it is registered, with R's answer.
 chol_reg <- new.env(); chol_reg$rows <- list(); chol_reg$md5 <- character()
@@ -264,7 +254,6 @@ tr$k <- 0L
 tr$tag <- function() gsub("[^A-Za-z0-9]+", "_", tr$where)
 assign(".tr", tr, envir = .GlobalEnv)
 
-quiet <- function(expr) suppressWarnings(suppressMessages(tryCatch(expr, error = function(e) conditionMessage(e))))
 y3 <- N3finemapping$Y[, 1]
 ss3 <- compute_suff_stat(X3, y3, standardize = FALSE)
 R3 <- cor(X3)
@@ -283,36 +272,14 @@ for (nm in names(fits)) {
   fit_log <- c(fit_log, sprintf("%s\t%s", nm, if (is.character(r)) paste("error:", r) else paste("niter", r$niter)))
 }
 
-shim <- new.env(parent = asNamespace("susieR"))
-local(envir = shim, {
-  skip <- function(...) stop(structure(class = c("skip", "error", "condition"), list(message = "skip", call = NULL)))
-  skip_if <- function(condition, ...) if (isTRUE(condition)) skip()
-  skip_if_not <- function(condition, ...) if (!isTRUE(condition)) skip()
-  skip_if_not_installed <- function(pkg, ...) if (!requireNamespace(pkg, quietly = TRUE)) skip()
-  skip_on_cran <- skip_on_ci <- skip_on_os <- local_edition <- context <- function(...) invisible()
-  test_path <- function(...) file.path("/opt/susieR-src/tests/testthat", ...)
-  test_that <- function(desc, code) tryCatch(suppressWarnings(suppressMessages(force(code))), error = function(e) NULL)
-  forcing <- function(object, ...) {
-    tryCatch(suppressWarnings(suppressMessages(list(object, ...))), error = function(e) NULL)
-    invisible(TRUE)
-  }
-  for (nm in c("equal", "identical", "equivalent", "true", "false", "error", "warning", "message",
-               "no_error", "no_warning", "no_message", "silent", "length", "type", "s3_class", "s4_class",
-               "named", "lt", "gt", "lte", "gte", "null", "match", "setequal", "output", "vector", "is",
-               "contains", "in", "all_equal", "condition", "no_condition", "snapshot", "mapequal",
-               "true_or_false", "invisible", "visible", "shape", "failure", "success", "reference"))
-    assign(paste0("expect_", nm), forcing)
-})
-tdir <- "/opt/susieR-src/tests/testthat"
-for (h in list.files(tdir, "^helper.*\\.R$", full.names = TRUE)) tryCatch(sys.source(h, envir = shim), error = function(e) NULL)
+load_test_helpers()
 test_files <- c("test_susie_utils.R", "test_individual_data_methods.R", "test_sufficient_stats_methods.R",
                 "test_coef_predict.R", "test_susie.R")
 test_log <- character()
 for (tf in test_files) {
   tr$where <- sub("\\.R$", "", tf); tr$k <- 0L
   before <- c(length(chol_reg$rows), length(solve_reg$rows), length(lse_reg$rows))
-  r <- tryCatch({ sys.source(file.path(tdir, tf), envir = new.env(parent = shim)); "ok" },
-                error = function(e) paste("error:", conditionMessage(e)))
+  r <- run_test_file(tf)$result
   test_log <- c(test_log, sprintf("%s\t%s\tnew chol %d, solve %d, logSumExp %d", tf, r,
                                   length(chol_reg$rows) - before[1], length(solve_reg$rows) - before[2],
                                   length(lse_reg$rows) - before[3]))

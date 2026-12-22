@@ -15,67 +15,38 @@ set -u
 set -o pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd) || exit 1
-container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
-if [ $# -lt 1 ]; then
-  echo "usage: oracle/m3/perf-sparse.sh <report-dir> [rounds] [design] [dense-rounds]" >&2
-  exit 2
-fi
-report_dir=$1
-rounds=${2:-7}
+# shellcheck source=oracle/lib/perf-common.sh
+. "$root/oracle/lib/perf-common.sh"
+perf_args "oracle/m3/perf-sparse.sh <report-dir> [rounds] [design] [dense-rounds]" "${2:-7}" "$@"
 design=${3:-vignette}
 dense_rounds=${4:-0}
 dump=/lanes-py/perf/sparse-$design
-mkdir -p "$report_dir" || exit 1
+# wheel <route>, sparse or dense
+wheel() {
+  docker exec -w /tmp -e PYTHONPATH=/src/tools/parity_py "$container" \
+    /lanes-py/venv/bin/python /src/oracle/m3/perf-sparse.py "$dump" "$1"
+}
 
-docker exec -w /src "$container" Rscript --vanilla oracle/m3/perf-sparse.R "$design" "$dump" >&2 || exit 1
-
-# shellcheck source=oracle/lib/perf-common.sh
-. "$root/oracle/lib/perf-common.sh"
-oracle=() python=() opeak=() ppeak=() dense=() dpeak=()
-for ((i = 1; i <= rounds; i++)); do
-  o=$(docker exec -w /src "$container" Rscript --vanilla oracle/m3/perf-sparse.R "$design") || exit 1
-  p=$(docker exec -w /tmp -e PYTHONPATH=/src/tools/parity_py "$container" \
-        /lanes-py/venv/bin/python /src/oracle/m3/perf-sparse.py "$dump" sparse) || exit 1
-  os=$(field oracle_seconds <<<"$o") ps=$(field python_seconds <<<"$p")
-  [ -n "$os" ] && [ -n "$ps" ] \
-    || { echo "round $i produced no timing (oracle '$os', python '$ps')" >&2; exit 1; }
-  if ! perf_matches elbo oracle "$o" python "$p"; then
-    printf 'round %s: the fits differ\n%s\n%s\n' "$i" "$o" "$p" >&2
-    exit 1
-  fi
-  echo "round $i: oracle ${os}s $(field oracle_peak_kb <<<"$o") kB, python ${ps}s $(field python_peak_kb <<<"$p") kB" >&2
-  oracle+=("$os") python+=("$ps")
-  opeak+=("$(field oracle_peak_kb <<<"$o")") ppeak+=("$(field python_peak_kb <<<"$p")")
+oracle_r oracle/m3/perf-sparse.R "$design" "$dump" >&2 || exit 1
+for i in $(seq 1 "$rounds"); do
+  o=$(oracle_r oracle/m3/perf-sparse.R "$design") || exit 1
+  p=$(wheel sparse) || exit 1
+  perf_round "round $i" elbo oracle "$o" python "$p"
 done
+dense_python_seconds='' dense_python_peak_kb='' dense=null
+# `seq 1 0` counts down on macOS.
 for ((i = 1; i <= dense_rounds; i++)); do
-  d=$(docker exec -w /tmp -e PYTHONPATH=/src/tools/parity_py "$container" \
-        /lanes-py/venv/bin/python /src/oracle/m3/perf-sparse.py "$dump" dense) || exit 1
+  d=$(wheel dense) || exit 1
+  store=dense_ keep python_seconds "$d"
+  store=dense_ keep python_peak_kb "$d"
   echo "dense round $i: python $(field python_seconds <<<"$d")s $(field python_peak_kb <<<"$d") kB" >&2
-  dense+=("$(field python_seconds <<<"$d")") dpeak+=("$(field python_peak_kb <<<"$d")")
 done
-
-om=$(median "${oracle[@]}")
-pm=$(median "${python[@]}")
-opk=$(largest "${opeak[@]}")
-ppk=$(largest "${ppeak[@]}")
-dense_json=null
 if [ "$dense_rounds" -gt 0 ]; then
-  dense_json="{\"seconds\": [$(join "${dense[@]}")], \"median\": $(median "${dense[@]}"), \"peak_kb\": $(largest "${dpeak[@]}")}"
+  # shellcheck disable=SC2086  # the kept values are words.
+  dense="{\"seconds\": [$(join $dense_python_seconds)], \"median\": $(median $dense_python_seconds), \"peak_kb\": $(largest $dense_python_peak_kb)}"
 fi
-verdict=$(awk -v o="$om" -v p="$pm" -v ok="$opk" -v pk="$ppk" \
-  'BEGIN {print (p <= o && pk <= ok) ? "pass" : "fail"}')
-out=$report_dir/perf-sparse-$design.json
-cat > "$out" <<JSON
-{"metric": "susie(X, y) on the $design design of oracle/m3/perf-sparse.R, X a dgCMatrix and a CSC matrix: wall seconds of one fit after one untimed fit, and peak resident kB of the process",
- "host": "$(uname -m) host, linux/amd64 container $container",
- "rounds": $rounds,
- "niter": $(field oracle_niter <<<"$o"), "final_objective": $(field oracle_elbo <<<"$o"),
- "oracle_seconds": [$(join "${oracle[@]}")],
- "python_seconds": [$(join "${python[@]}")],
- "oracle_median": $om, "python_median": $pm,
- "oracle_peak_kb": $opk, "python_peak_kb": $ppk,
- "python_dense_route": $dense_json,
- "rule": "fail when the Python median exceeds the oracle median or the Python peak exceeds the oracle peak", "result": "$verdict"}
-JSON
-cat "$out"
-[ "$verdict" = pass ]
+summarize oracle python
+judge_pair
+perf_write "perf-sparse-$design" \
+  "susie(X, y) on the $design design of oracle/m3/perf-sparse.R, X a dgCMatrix and a CSC matrix: $one_fit" \
+  "$(work niter final_objective=elbo)$sides\"python_dense_route\": $dense,"

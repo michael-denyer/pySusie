@@ -19,6 +19,7 @@
 #   gen.log        counts, the traced sources and the test files run.
 # Files are raw little-endian f64, column-major, dimensions from the manifest.
 suppressPackageStartupMessages(library(susieR))
+source("oracle/probes/gate.R")
 out <- commandArgs(trailingOnly = TRUE)[1]
 if (is.na(out)) out <- "out/potrf-gate"
 mdir <- file.path(out, "m")
@@ -27,17 +28,6 @@ for (k in kinds) dir.create(file.path(mdir, k), recursive = TRUE, showWarnings =
 t_start <- proc.time()[["elapsed"]]
 set.seed(9010)
 
-wb <- function(x, path) writeBin(as.double(x), path, size = 8, endian = "little")
-md5_of <- function(...) {
-  f <- tempfile()
-  con <- file(f, "wb")
-  for (x in list(...)) writeBin(as.double(c(length(x), x)), con, size = 8, endian = "little")
-  close(con)
-  h <- unname(tools::md5sum(f))
-  unlink(f)
-  h
-}
-one_line <- function(s) gsub("[\t\n]", " ", s)
 # The traced kernels call the add_* functions, which call the kernels again; .tr$busy stops the
 # inner calls from being counted.
 .tr <- new.env()
@@ -228,7 +218,6 @@ trace("safe_cov2cor", where = asNamespace("susieR"), print = FALSE, exit = quote
   if (!is.null(id)) .GlobalEnv$add_cov2cor(paste0("safe_", id), V, "safe", paste("traced in", .GlobalEnv$.tr$where))
 }))
 
-quiet <- function(expr) suppressWarnings(suppressMessages(tryCatch(expr, error = function(e) conditionMessage(e))))
 data("rss_mismatch_cases", package = "susieR", envir = environment())
 mp <- rss_mismatch_cases$multi_panel
 X1 <- matrix(rnorm(300 * 120), 300, 120); X2 <- matrix(rnorm(150 * 120), 150, 120)
@@ -248,35 +237,13 @@ for (nm in names(fits)) {
     paste("niter", r$niter, "omega", paste(signif(r$omega_weights, 4), collapse = ","))))
 }
 
-shim <- new.env(parent = asNamespace("susieR"))
-local(envir = shim, {
-  skip <- function(...) stop(structure(class = c("skip", "error", "condition"), list(message = "skip", call = NULL)))
-  skip_if <- function(condition, ...) if (isTRUE(condition)) skip()
-  skip_if_not <- function(condition, ...) if (!isTRUE(condition)) skip()
-  skip_if_not_installed <- function(pkg, ...) if (!requireNamespace(pkg, quietly = TRUE)) skip()
-  skip_on_cran <- skip_on_ci <- skip_on_os <- local_edition <- context <- function(...) invisible()
-  test_path <- function(...) file.path("/opt/susieR-src/tests/testthat", ...)
-  test_that <- function(desc, code) tryCatch(suppressWarnings(suppressMessages(force(code))), error = function(e) NULL)
-  forcing <- function(object, ...) {
-    tryCatch(suppressWarnings(suppressMessages(list(object, ...))), error = function(e) NULL)
-    invisible(NULL)
-  }
-  for (nm in c("equal", "identical", "equivalent", "true", "false", "error", "warning", "message",
-               "no_error", "no_warning", "no_message", "silent", "length", "type", "s3_class", "s4_class",
-               "named", "lt", "gt", "lte", "gte", "null", "match", "setequal", "output", "vector", "is",
-               "contains", "in", "all_equal", "condition", "no_condition", "snapshot", "mapequal",
-               "true_or_false", "invisible", "visible", "shape", "failure", "success", "reference"))
-    assign(paste0("expect_", nm), forcing)
-})
-tdir <- "/opt/susieR-src/tests/testthat"
-for (h in list.files(tdir, "^helper.*\\.R$", full.names = TRUE)) tryCatch(sys.source(h, envir = shim), error = function(e) NULL)
+load_test_helpers()
 test_files <- c("test_susie_rss_multi_panel.R", "test_ss_mixture_methods.R", "test_rss_utils.R")
 test_log <- character()
 for (tf in test_files) {
   tr$where <- sub("\\.R$", "", tf)
   before <- vapply(kinds, function(k) length(reg[[k]]$rows), integer(1))
-  r <- tryCatch({ sys.source(file.path(tdir, tf), envir = new.env(parent = shim)); "ok" },
-                error = function(e) paste("error:", conditionMessage(e)))
+  r <- run_test_file(tf)$result
   after <- vapply(kinds, function(k) length(reg[[k]]$rows), integer(1))
   test_log <- c(test_log, sprintf("%s\t%s\tnew %s", tf, r, paste(kinds, after - before, collapse = ", ")))
 }

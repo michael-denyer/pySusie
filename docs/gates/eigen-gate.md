@@ -12,6 +12,9 @@ a development result and not a verdict. Regenerate all of it with:
 oracle/probes/eigen-gate/run-gate.sh
 ```
 
+`EIGEN_GATE_SKIP_C=1` runs the Rust step alone, and `EIGEN_GATE_SKIP_GEN=1` reuses the dumps
+already in the container.
+
 ## What R calls
 
 `La_library()` in the oracle image names `/usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0`
