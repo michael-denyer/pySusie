@@ -47,14 +47,33 @@ jobs:
       # disabled. Uses --diff-merges=first-parent so secrets introduced during
       # merge conflict resolution are scanned; falls back to full history when
       # the base commit is absent (first push of a branch, force push).
+      # gitleaks can report no leaks and exit 0 without reading every change:
+      # - its git log fails or writes to stderr. The git below keeps the exit
+      #   status and the messages of that git log, and the step fails on either.
+      # - git log shows no content for a file that holds a NUL byte, or for one
+      #   renamed from a name that gitleaks skips, such as an image. --text and
+      #   --no-renames make it show both.
+      # - a file's name ends in a backslash. The step fails on such a name.
+      # git and gitleaks print text from the commits, which the runner could read
+      # as workflow commands. stop-commands turns those off until the step prints
+      # its token. stderr joins stdout because the runner reads them separately.
       - name: Scan new commits
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           POLICY_REF: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
+          exec 2>&1
+          resume_token="$(openssl rand -hex 16)"
+          echo "::stop-commands::$resume_token"
+          fail() {
+            printf '\n::%s::\n::error::%s\n' "$resume_token" "$1"
+            exit 1
+          }
+
           bare_repo="$RUNNER_TEMP/scan.git"
           policy_dir="$RUNNER_TEMP/gitleaks-policy"
-          rm -rf "$bare_repo" "$policy_dir"
+          git_dir="$RUNNER_TEMP/gitleaks-git"
+          rm -rf "$bare_repo" "$policy_dir" "$git_dir"
           git clone --mirror "$PWD/.git" "$bare_repo"
           mkdir -p "$policy_dir"
 
@@ -74,10 +93,41 @@ jobs:
             git --git-dir="$bare_repo" show "$POLICY_REF:.gitleaksignore" > "$policy_dir/.gitleaksignore"
           fi
 
+          log_args=(--text --no-renames --diff-merges=first-parent)
           if [ -n "$BASE_SHA" ] && git --git-dir="$bare_repo" cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            log_opts="--diff-merges=first-parent $BASE_SHA..HEAD"
+            log_args+=("$BASE_SHA..HEAD")
           else
-            log_opts="--full-history --all --diff-merges=first-parent"
+            log_args+=(--full-history --all)
           fi
 
-          (cd "$policy_dir" && gitleaks "${gitleaks_args[@]}" --log-opts="$log_opts" "$bare_repo")
+          names="$RUNNER_TEMP/git-log.names"
+          git -C "$bare_repo" log --format= --name-only -z --diff-filter=d "${log_args[@]}" |
+            LC_ALL=C tr '\n\0' ' \n' > "$names" || fail "git log could not list the changed files"
+          found=0
+          LC_ALL=C grep '\\$' "$names" || found=$?
+          if [ "$found" -ne 1 ]; then
+            fail "gitleaks cannot scan a file whose name ends in a backslash"
+          fi
+
+          mkdir -p "$git_dir"
+          cat > "$git_dir/git" <<'EOF'
+          #!/bin/bash
+          [ "$3" = log ] || exec "$REAL_GIT" "$@"
+          status=0
+          "$REAL_GIT" "$@" 2> "${0%/*}/stderr" || status=$?
+          echo "$status" > "${0%/*}/status"
+          cat "${0%/*}/stderr" >&2
+          exit "$status"
+          EOF
+          chmod +x "$git_dir/git"
+
+          (
+            export REAL_GIT PATH
+            REAL_GIT="$(command -v git)"
+            PATH="$git_dir:$PATH"
+            cd "$policy_dir"
+            gitleaks "${gitleaks_args[@]}" --log-opts="${log_args[*]}" "$bare_repo"
+          )
+          if [ "$(cat "$git_dir/status")" != 0 ] || [ -s "$git_dir/stderr" ]; then
+            fail "git log failed or wrote a message, so gitleaks may not have read every change"
+          fi

@@ -28,7 +28,7 @@ PYSUSIE_MEMORY=5g oracle/python/lanes.sh "$SUSIE_REPRODUCE_OUT/corpus/corpus" \
 | `cargo test` | Tests using committed fixtures; ignored corpus and probe tests require generated inputs | `cargo test --workspace --locked --lib --tests` (hook) or `cargo test --workspace --locked` (CI) | `prek`, `rust`; generated corpus tests in `native-probe` |
 | Coverage | Rust line coverage of the default test set stays at or above its floor in `ci.yml` | `cargo llvm-cov --workspace --locked --summary-only` (needs `cargo install cargo-llvm-cov` and `rustup component add llvm-tools-preview`) | `coverage` |
 | Benches | Every bench builds, and `matvec` runs on a small matrix. The others need oracle dumps | `cargo bench --workspace --locked --no-run` and `cargo bench --workspace --locked --bench matvec -- 200 1 1` | `rust` |
-| Validation runners | Failed producers cannot reuse old reports; the `native-probe` corpus lanes and `oracle/test-generated.sh` must run the expected number of tests; `oracle/macos/rref.sh` starts R with colour off, even from a terminal | `python3 -m unittest discover -s tools/tests -v` | `repo-lints` |
+| Validation runners | Failed producers cannot reuse old reports; the `native-probe` corpus lanes and `oracle/test-generated.sh` must run the expected number of tests; `oracle/macos/rref.sh` starts R with colour off, even from a terminal; the secret scan fails when its `git log` fails or a changed file's name ends in a backslash, and reads binary and renamed files | `python3 -m unittest discover -s tools/tests -v` | `repo-lints` |
 | `susie-lint` | The numeric, licence and workflow rules in the next section | `cargo run --manifest-path tools/lint/Cargo.toml --locked -- all` | `prek`, `repo-lints` |
 | lint crate checks | The lints themselves: fmt, clippy and the fires-and-passes tests | `cargo test --manifest-path tools/lint/Cargo.toml --locked` | `prek`, `repo-lints` |
 | `cargo-deny` | Advisories, yanked crates, licences compatible with GPL-2.0-or-later, the `libm` ban, unknown registries and git sources | `cargo deny --manifest-path Cargo.toml --config deny.toml check`, and the same with `tools/lint/Cargo.toml` | `supply-chain` |
@@ -273,7 +273,10 @@ commands), `supply-chain` (`cargo-deny`, `osv-scanner` across `Cargo.lock`, `too
 requests and pushes to `main` with a checksum-verified Gitleaks 8.30.1 binary (kept in step with
 `prek.toml`). It scans candidate Git objects from an isolated bare mirror with `--ignore-gitleaks-allow`
 and policy files read only from the protected base ref, and gives each push to `main` its own concurrency
-group so consecutive pushes do not cancel an earlier push's range scan.
+group so consecutive pushes do not cancel an earlier push's range scan. Gitleaks can pass without reading
+every change, so the step fails when Gitleaks' own `git log` fails or prints a message, and when a changed
+file's name ends in a backslash. It shows Gitleaks binary files as text and renamed files in full.
+`tools/tests/test_secret_scan_step.py` covers these cases.
 
 `scorecard.yml` runs OpenSSF Scorecard on pushes to `main`, branch protection changes, weekly on
 Mondays, and on demand (manual `workflow_dispatch` runs target `main`; dispatches on other branches skip
