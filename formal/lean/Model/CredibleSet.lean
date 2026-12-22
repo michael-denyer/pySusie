@@ -28,7 +28,7 @@ set's members by index. Indices here are 0-based; R's are 1-based.
 * `(order x).take n` is `o[1:n]`. When `n = length(x) + 1`, `o[1:n]` ends in `NA`, which R's
   assignment ignores, and `take` likewise returns the whole list.
 
-The Rust port is `rmath::order::order_decreasing` (`crates/susie-core/src/rmath/order.rs:11-18`)
+The Rust port is `rmath::order::order_decreasing` (`crates/susie-core/src/rmath/order.rs:10-17`)
 and `post::cs::in_cs_x` (`cs.rs:82-94`), which `select_candidate_effects` calls once per effect
 (`cs.rs:139-145`). `formal/vectors/cs.json` holds R's values; `cs_vectors_match_r`
 (`crates/susie-core/tests/formal_cs_vectors.rs:338`) replays those values against the Rust port.
@@ -50,7 +50,7 @@ Linux only.
   cumulative sums: once `n >= length(x)`, every variable is in the set. Fixtures:
   `coverage-boundary` (coverage 0.75 and one ulp either side), `ulp-accumulator`, and
   `never-singleton`'s `cover1` calls.
-* NaN (fix d3769b11). `order_decreasing` puts NaN and NA last, in index order (`order.rs:11-16`).
+* NaN (fix d3769b11). `order_decreasing` puts NaN and NA last, in index order (`order.rs:10-15`).
   `in_cs_x` leaves them out of the sorted values before `cumsum` (`cs.rs:83-85`), as R's
   `sort` does, so `o[1:n]` can still reach and select a NaN alpha. A NaN `coverage`, or a NaN
   running sum (a row holding `Inf` and `-Inf`), returns `PostError::NaArgument`
@@ -61,7 +61,7 @@ Linux only.
   `mrash/order.rs:40` and `46`, `post/summary.rs:80` and `cs.rs:83` and `193` (fix ecd8dbd3). Ties keep ascending
   index because `sort_by` is stable; `-0` ties `0` because `partial_cmp` calls them equal
   (R: `order(c(0, -0, NaN, 1), decreasing = TRUE)` is `4 1 2 3`). The unit test
-  `order_decreasing_keeps_ties_and_puts_nan_last` (`order.rs:24-34`) checks ties and NaN, not
+  `order_decreasing_keeps_ties_and_puts_nan_last` (`order.rs:23-33`) checks ties and NaN, not
   `-0`; the `ties` fixture checks ties through `susie_get_cs`. In the model `-0 = 0`, so
   `tie_rule` covers `-0` in exact arithmetic only.
 * An empty set. `membersWith_eq_nil_iff`: the set is empty exactly when `x` is. So the

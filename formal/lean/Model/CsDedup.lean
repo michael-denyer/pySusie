@@ -83,7 +83,7 @@ crafted fixtures named below are in `tests/fixtures/post/post-crafted/` and are 
   `which(keep)` drops, and `TRUE | NA` is TRUE, so with both thresholds set the other column can
   still keep the set. With neither set, `keep[] <- TRUE` keeps it, and `order(...,
   decreasing = TRUE)` puts it last. `cs.rs` gets the same verdicts from `>=` being false on NaN
-  (191-201) and the same order from `order_decreasing` putting NaN last (`order.rs:11-16`). Fixture
+  (191-201) and the same order from `order_decreasing` putting NaN last (`order.rs:10-15`). Fixture
   `errors`, call `nan_purity`, covers the default `min_abs_corr = 0.5` drop. No crafted fixture
   has both thresholds `NULL` and a NaN purity, or a NaN purity that the other threshold keeps.
 * Extension inputs. `in_tight_ld` (`cs.rs:350-364`, 407-469) reads `|corr| > threshold` and
