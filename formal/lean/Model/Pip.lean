@@ -29,7 +29,7 @@ return(as.vector(1 - apply(1 - res, 2, prod)))      # line 681
 * `includeIdx` builds `include_idx` from `V`, `prior_tol`, `prune_by_cs` and `cs_index`
   (R 642-657, `susie_get_pip`); `mem_includeIdx` states it.
 * `pipStops` is R's stop at line 665, "subscript out of bounds", when `include_idx` names a row
-  past alpha's last, which `V` longer than alpha can do. Rust stops there too
+  past alpha's last, which `V` longer than alpha can do. The Rust `susie_get_pip` stops there too
   (`PostError::SubscriptOutOfBounds`).
 * `susieGetPip` puts them together for the inputs where `pipStops` is false. With no effect kept, R scores one zero row with
   `slot_wt <- NULL` (R 669-671) and Rust returns zeros (`susie_get_pip`); `susieGetPip_no_row`
@@ -55,9 +55,10 @@ them exactly and its PIP equals `pipMatrix` bit for bit there.
   one iteration.
 * Before any sweep a weight is `min(prior mean, 1 - 1e-10)` with a positive mean
   (`SlotState::initialize`; `positive` in `data/slot_prior.rs`), in `(0, 1)`, or the user's
-  `c_hat_init`, which may exceed 1. A fit with `max_iter` below 1 runs no sweep, and
-  `drive_ibss_loop` (`fit/ibss.rs`) stops it before it finalizes, as R does (case `max-iter-0.5`
-  in `oracle/ibss/cases/ibss-invalid.json`). The exported `ibss_finalize` runs no sweep either:
+  `c_hat_init`, which may exceed 1. A fit with `max_iter` below 1 runs no sweep and never
+  finalizes: `max_iter_of` (`fit/ibss.rs`) refuses a negative count, and `drive_ibss_loop` stops
+  on one in `[0, 1)`, as R does (case `max-iter-0.5` in
+  `oracle/ibss/cases/ibss-invalid.json`). The exported `ibss_finalize` runs no sweep either:
   on a model straight from `ibss_initialize` it passes those weights, so a `c_hat_init` above 1
   reaches `susie_get_pip` there. The bound does not cover it.
 * The Python getters (`FitArgs::extract` in `crates/susie-py/src/getters.rs`) pass the fit's

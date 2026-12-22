@@ -81,7 +81,7 @@ detects StreamCountsSinceReset
 +            /\ drawn' = IF poisoned THEN 0 ELSE drawn
 +            /\ UNCHANGED <<calls, mine, base, gil, poisoned, sinceReset>>
 
-mutation a Sequential or Listed fit runs under with_arma_rng, as a random-order one does (every arm of mr_ash's match on the order calls it)
+mutation a Sequential or Listed fit runs under with_arma_rng, as a random-order one does (as if every arm of mr_ash's match on the order called it)
 detects FixedFitOffLock
 - AfterDetach(t) == IF kind[t] = "FixedFit" THEN "job" ELSE "lock"
 + AfterDetach(t) == "lock"

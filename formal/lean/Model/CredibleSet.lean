@@ -52,11 +52,11 @@ Linux only.
   `never-singleton`'s `cover1` calls.
 * NaN (fix d3769b11). `order_decreasing` puts NaN and NA last, in index order. `in_cs_x`
   leaves them out of the sorted values before `cumsum`, as R's `sort` does, so `o[1:n]` can
-  still reach and select a NaN alpha. A NaN `coverage`, or a NaN running sum (a row holding
-  `Inf` and `-Inf`), returns `PostError::NaArgument`, and `select_candidate_effects` stops
-  `susie_get_cs` there. In R, `sum(cums < NaN)` is
-  NA and `o[1:NA]` stops. The `error-paths` fixture's `coverage_nan` call guards the coverage
-  case. No fixture has a NaN or infinite alpha.
+  still reach and select a NaN alpha. A NaN `coverage` on a row with an entry that is not NaN,
+  or a NaN running sum (a row holding `Inf` and `-Inf`), returns `PostError::NaArgument`, and
+  `select_candidate_effects` stops `susie_get_cs` there. In R, `sum(cums < NaN)` is NA and
+  `o[1:NA]` stops. The `error-paths` fixture's `coverage_nan` call guards the coverage case.
+  No fixture has a NaN or infinite alpha.
 * `order_decreasing` is shared by `Ash::purity` (`fit/ash/mask.rs`), `Eigen::of_ss`
   (`fit/inf.rs`), `univar_order` and `absolute_order` (`mrash/order.rs`), `summary`
   (`post/summary.rs`), and `in_cs_x` and `filter_and_order_by_purity` (`post/cs.rs`), since fix

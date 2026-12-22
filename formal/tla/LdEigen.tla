@@ -22,15 +22,16 @@
        `np.asfortranarray`, `_core.eigen_symmetric`, `raise
        _error(outcome)` when its status is not "ok", the store
        `self._eigen = Eigen(...)`, and the unlocked `return self._eigen`.
-   - The callers of `LD.eigen`, each through `LD._decomposition`, which turns
-     a ValueError into "no decomposition" and lets every other exception
-     through: `core_inputs` (python/pysusie/_reference.py), from `susie_rss`
-     and `susie_rss_lambda` (_fit.py); `_ld` (_ld.py), from `estimate_s_rss`
-     and `kriging_rss`; and `tools/parity_py/susie_parity/`, on an LD of its
-     own. `fit_loci` (_fit.py) runs the bodies of those fits for its loci on a
+   - The callers of `LD.eigen`. Two go through `LD._decomposition`, which
+     turns a ValueError into "no decomposition" and lets every other
+     exception through: `core_inputs` (python/pysusie/_reference.py), from
+     `susie_rss` and `susie_rss_lambda` (_fit.py), and `_ld` (_ld.py), from
+     `estimate_s_rss` and `kriging_rss`. `fit_loci` (_fit.py) runs the bodies
+     of the `susie_rss` and `susie_rss_lambda` fits for its loci on a
      ThreadPoolExecutor, so loci that share one LD read it from several
-     threads at once. No caller in python/pysusie reads `computed`; it is
-     public API.
+     threads at once. The third, tools/parity_py/susie_parity/fit.py, reads
+     `eigen` directly, on an LD of its own. No caller in python/pysusie reads
+     `computed`; it is public API.
      `core_inputs` makes no call when the fit reads no decomposition,
      and `_decomposition` returns before reading `eigen` when the
      decomposition was supplied and the caller never reads one

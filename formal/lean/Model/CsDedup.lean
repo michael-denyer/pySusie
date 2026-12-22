@@ -69,7 +69,8 @@ crafted fixtures named below are in `tests/fixtures/post/post-crafted/` and are 
   "longer object length is not a multiple of shorter object length" and returns a third set,
   `NULL`, with coverage `NA`. `susie_get_cs` returns `PostError::Shape` for any length other
   than `L` (documented in `docs/susier-divergences.md`). `cs_attainable` (`post/attainable.rs`)
-  passes such a `V` on as it is, so it meets the same refusal.
+  passes such a `V` on as it is, so `susie_get_cs` compares its length with the number of
+  attained effects, not with `L`. With no attained effect it returns before that check.
 * Argument errors. A threshold outside `[0, 1]` or not finite stops in R (lines 306-312) and
   returns `PostError::Threshold` from `check_threshold`; fixture `errors`, calls
   `min_high` and `median_negative`. One variable with several effects returns
@@ -103,7 +104,8 @@ crafted fixtures named below are in `tests/fixtures/post/post-crafted/` and are 
   attained effects, and `V` with it when `V` has one entry per effect (R 541-543), so
   `duplicated` runs over the subset, and an effect the attainable filter drops no longer takes a
   later copy of its set down with it. It passes no correlation, so `susie_get_cs` returns before
-  extension and purity, and it maps the effect indices back afterwards.
+  extension and purity, and `cs_attainable` maps the effect indices back afterwards. The Python
+  getter `cs` (`crates/susie-py/src/getters.rs`) passes the caller's fit, correlation and options.
 
 Source read at 1f3130bf8a97bd9be3fed85b83f0e087c5624997.
 -/
