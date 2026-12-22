@@ -128,7 +128,8 @@ def _getter_value(
             susie_get_objective(fit, own.get("last_only", True), own.get("warning_tol", 1e-6))
         )
     if function == "susie_get_niter":
-        return w.i32(susie_get_niter(fit))
+        niter = susie_get_niter(fit)
+        return w.i32(_NA_INTEGER if niter is None else niter)
     if function == "susie_get_prior_variance":
         return w.f64(susie_get_prior_variance(fit))
     if function == "susie_get_residual_variance":

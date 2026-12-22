@@ -132,8 +132,9 @@ class SusieFit:
             ``V`` then holds the weighted mean of the grid for every effect that ``prior_tol``
             does not trim.
         convergence_reason: susieR's reason, when the PIP criterion stopped the fit.
-        elbo: The objective after each iteration.
-        niter: Iterations run.
+        elbo: The objective after each iteration. None from ``ibss_finalize``, which runs no
+            iteration.
+        niter: Iterations run. None from ``ibss_finalize`` without ``iter``.
         X_column_scale_factors: The scale each variable was divided by, or None for the fit of a
             list of one ``R`` panel, where susieR has no such field.
         intercept: The fitted intercept.

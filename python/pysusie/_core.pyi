@@ -78,7 +78,7 @@ def ibss_initialize(prepared: PreparedHandle, control: Any) -> dict[str, Any]: .
 def ibss_finalize(
     prepared: PreparedHandle,
     model: IbssModel,
-    niter: int,
+    niter: int | None,
     control: Any,
 ) -> dict[str, Any]: ...
 def get_objective(prepared: PreparedHandle, model: IbssModel) -> dict[str, Any]: ...

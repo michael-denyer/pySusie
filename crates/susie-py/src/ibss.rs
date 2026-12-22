@@ -324,7 +324,7 @@ pub fn ibss_finalize<'py>(
     py: Python<'py>,
     prepared: &PreparedHandle,
     model: &IbssModel,
-    niter: usize,
+    niter: Option<usize>,
     control: Control,
 ) -> PyResult<Bound<'py, PyDict>> {
     let prepared = matching(prepared, model)?;

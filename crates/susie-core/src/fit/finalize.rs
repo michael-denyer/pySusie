@@ -122,7 +122,8 @@ pub struct SusieFit {
     pub convergence_reason: Option<String>,
     /// The objective after each iteration.
     pub elbo: Vec<f64>,
-    pub niter: i32,
+    /// `fit$niter`: `None` where R has `NA_integer_`, from `ibss_finalize` without `iter`.
+    pub niter: Option<i32>,
     /// `attr(XtX, "scaled:scale")`, absent for the data of a list of `R` panels, whose `XtX`
     /// has no such attribute.
     pub x_column_scale_factors: Option<Vector<'static>>,
@@ -362,7 +363,7 @@ pub(crate) fn finish<P: OracleProfile>(
             pip_names.as_deref(),
             pip.len(),
             model.alpha.nrow(),
-            niter as i32,
+            niter.map(|n| n as i32),
         )
     });
 
@@ -389,7 +390,7 @@ pub(crate) fn finish<P: OracleProfile>(
         slot: model.slot.map(SlotState::into_fit::<P>),
         convergence_reason: model.convergence_reason,
         elbo,
-        niter: niter as i32,
+        niter: niter.map(|n| n as i32),
         x_column_scale_factors: Some(parts.scale_factors),
         intercept: parts.intercept,
         fitted: parts.fitted,

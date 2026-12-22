@@ -453,7 +453,11 @@ fn fit_dict<'py>(
         }
     }
     d.set_item("convergence_reason", convergence_reason)?;
-    d.set_item("elbo", array(py, elbo)?)?;
+    // An empty history means `ibss_finalize` made the fit, and R's object then has no `elbo`.
+    d.set_item(
+        "elbo",
+        (!elbo.is_empty()).then(|| array(py, elbo)).transpose()?,
+    )?;
     d.set_item("niter", niter)?;
     set_named(&d, &names, "X_column_scale_factors", x_column_scale_factors)?;
     d.set_item("intercept", intercept)?;
