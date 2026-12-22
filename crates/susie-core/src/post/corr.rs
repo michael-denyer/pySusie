@@ -67,7 +67,7 @@ impl<'a> PreparedCorr<'a> {
         match self.source {
             CsCorr::X(x) => Some(x.nrow()),
             CsCorr::SparseX(x) => Some(x.nrow()),
-            CsCorr::ZeroX { nrow } => Some(nrow),
+            CsCorr::ZeroX { nrow, .. } => Some(nrow),
             CsCorr::Xcorr(_) | CsCorr::ScaledXtX(_) | CsCorr::Cov2cor(_) => None,
         }
     }
@@ -91,7 +91,10 @@ impl<'a> PreparedCorr<'a> {
                 block(m, &pos_checked(m, pos)?).as_ref(),
                 &mut Messages::new(),
             )),
-            CsCorr::ZeroX { .. } => Ok(Mat::zeros(pos.len(), pos.len())),
+            CsCorr::ZeroX { ncol, .. } => {
+                cols_checked(ncol, pos)?;
+                Ok(Mat::zeros(pos.len(), pos.len()))
+            }
         }
     }
 
@@ -117,7 +120,8 @@ impl<'a> PreparedCorr<'a> {
             None => pos,
         };
         // A zero `X`'s block is all zeros, so only its upper triangle is formed.
-        let mut value = if let CsCorr::ZeroX { .. } = self.source {
+        let mut value = if let CsCorr::ZeroX { ncol, .. } = self.source {
+            cols_checked(ncol, pos)?;
             vec![0.0; pos.len() * pos.len().saturating_sub(1) / 2]
         } else {
             rfast::upper_tri(self.submatrix_cor::<P>(pos, msgs)?.as_ref())
@@ -190,12 +194,18 @@ fn pos_checked(m: MatRef<'_>, pos: &[usize]) -> Result<Vec<usize>, PostError> {
     Ok(pos.to_vec())
 }
 
+/// The bounds check of `X[, pos]` on an `X` of `ncol` columns.
+fn cols_checked(ncol: usize, pos: &[usize]) -> Result<(), PostError> {
+    if pos.iter().any(|&j| j >= ncol) {
+        return Err(PostError::SubscriptOutOfBounds);
+    }
+    Ok(())
+}
+
 /// `as.matrix(X[, pos])`. With one row, `X[, pos]` drops to a vector, which `as.matrix` turns
 /// into a column.
 fn columns(x: MatRef<'_>, pos: &[usize]) -> Result<Mat, PostError> {
-    if pos.iter().any(|&j| j >= x.ncol()) {
-        return Err(PostError::SubscriptOutOfBounds);
-    }
+    cols_checked(x.ncol(), pos)?;
     let mut data = Vec::with_capacity(x.nrow() * pos.len());
     for &j in pos {
         data.extend_from_slice(x.col(j));
@@ -210,9 +220,7 @@ fn columns(x: MatRef<'_>, pos: &[usize]) -> Result<Mat, PostError> {
 
 /// `as.matrix(X[, pos])` for a sparse `X`, shaped as [`columns`] shapes the dense one.
 fn sparse_columns(x: &Csc<'_>, pos: &[usize]) -> Result<Mat, PostError> {
-    if pos.iter().any(|&j| j >= x.ncol()) {
-        return Err(PostError::SubscriptOutOfBounds);
-    }
+    cols_checked(x.ncol(), pos)?;
     let dense = x.dense_cols(pos);
     if x.nrow() == 1 {
         return Ok(Mat::from_vec(pos.len(), 1, dense.into_vec()).expect("|pos| by 1"));
@@ -343,8 +351,8 @@ mod tests {
             ),
             (
                 "ZeroX",
-                CsCorr::ZeroX { nrow: n },
-                CsCorr::ZeroX { nrow: n },
+                CsCorr::ZeroX { nrow: n, ncol: p },
+                CsCorr::ZeroX { nrow: n, ncol: p },
             ),
             (
                 "Xcorr",
@@ -503,8 +511,8 @@ ZeroX all squared: [0, 0, 0] [] next=3fefa5251ca00000
 ZeroX subsample: [0, 0, 0] [] next=3fbd9e5ea0000000
 ZeroX subsample squared: [0, 0, 0] [] next=3fb1db0ca6000000
 ZeroX NaN n_purity: NPurity [] next=3fefa5251ca00000
-ZeroX out of bounds: [0, 0, 0] [] next=3fefa5251ca00000
-ZeroX out of bounds subsample: [0, 0, 0] [] next=3fbd9e5ea0000000
+ZeroX out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
+ZeroX out of bounds subsample: SubscriptOutOfBounds [] next=3fbd9e5ea0000000
 ZeroX NaN n_purity out of bounds: NPurity [] next=3fefa5251ca00000
 ZeroX one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
 ZeroX bad data: [0, 0, 0] [] next=3fefa5251ca00000
@@ -553,6 +561,33 @@ X one row subsample: PurityNan [\"Warning no non-missing arguments to min; retur
 SparseX one row: PurityNan [\"Warning no non-missing arguments to min; returning Inf\"] next=3fefa5251ca00000
 SparseX one row subsample: PurityNan [\"Warning no non-missing arguments to min; returning Inf\"] next=3fbd9e5ea0000000
 ";
+
+    #[test]
+    fn zero_x_refuses_positions_past_its_columns_as_an_all_zero_x_does() {
+        let (n, p) = (5, 6);
+        let zero = Mat::zeros(n, p);
+        let zero_x = CsCorr::ZeroX { nrow: n, ncol: p };
+        let x = CsCorr::X(zero.as_ref());
+        let cases: [(&[usize], NPurity); 4] = [
+            (&[0, 2, 3, 5], NPurity::Auto),
+            (&[0, 2, 6], NPurity::Auto),
+            (&[0, 9, 2, 3], NPurity::Value(2.0)),
+            (&[9, 0, 2, 3], NPurity::Value(3.0)),
+        ];
+        for (pos, n_purity) in cases {
+            assert_eq!(
+                observe(zero_x, false, pos, false, n_purity),
+                observe(x, false, pos, false, n_purity),
+                "pos {pos:?}, n_purity {n_purity:?}"
+            );
+        }
+        let mut msgs = Messages::new();
+        let prepared = PreparedCorr::prepare(zero_x, false, &mut msgs).unwrap();
+        assert_eq!(
+            prepared.submatrix_cor::<Binary64>(&[0, 6], &mut msgs),
+            Err(PostError::SubscriptOutOfBounds)
+        );
+    }
 
     #[test]
     fn fit_view_validates_effect_shapes_and_slot_weights() {

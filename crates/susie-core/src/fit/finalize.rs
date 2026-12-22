@@ -533,9 +533,10 @@ pub(crate) fn ibss_finalize_trend<P: OracleProfile>(
             data: values.into(),
             names: data.y.names.clone(),
         }),
-        corr: params
-            .min_abs_corr
-            .map(|_| CsCorr::ZeroX { nrow: data.y.len() }),
+        corr: params.min_abs_corr.map(|_| CsCorr::ZeroX {
+            nrow: data.y.len(),
+            ncol: data.x_scale.len(),
+        }),
         check_symmetric: CsOptions::default().check_symmetric,
         colnames: None,
         fitted_field: FittedField::Xr,
