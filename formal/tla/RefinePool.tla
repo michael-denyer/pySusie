@@ -32,7 +32,7 @@
    Inside `candidates`, on either path, no fit has a stream, so a fit there
    that starts with a SER panics at mismatch/mod.rs:554-556. It reaches that line
    whenever a correlation cutoff is set (finalize.rs:547-561), and refinement
-   runs only on a fit with credible sets (workhorse.rs:225-227), which need one.
+   runs only on a fit with credible sets (workhorse.rs:217-219), which need one.
    The fits decide on the same mode and B as the gate, so one constant stands
    for both. The gate reads data.r_mismatch and the B of
    R_finite_diagnostics (mismatch/finalize.rs:118-123); the fits read
@@ -42,7 +42,7 @@
    (refine.rs:91-117, 301-308). Both Bs are the constructor's r_finite_b
    (data/rss.rs; fit/panels/constructor.rs:256-260, 357). A list of panels
    moves its B only in an iteration's omega update (panels/methods.rs:239-243), and
-   each fit builds fresh methods in `FitData::run` (workhorse.rs:91) and
+   each fit builds fresh methods in `FitData::run` (workhorse.rs:68) and
    initializes first.
 
    Budget. max_threads() returns the calling thread's budget, or the machine's

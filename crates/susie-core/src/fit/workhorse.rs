@@ -24,12 +24,12 @@ use crate::data::{Error, IndividualData, RNum, SsData};
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce;
 
-/// Pre-loop configuration for `unmappable_effects`: replaces the `AshData<D>` and `InfData<D>`
-/// pass-through `FitData` wrappers so `workhorse`, `greedy_rounds`, and `run_refine` monomorphize
-/// only over the 6 concrete data types.
+/// What the loop needs for `unmappable_effects`, with one case for each of its modes:
+/// [`PlainMode`], with the ash setup when the fit has one, and [`InfMode`]. `workhorse`,
+/// `greedy_rounds` and `run_refine` take it beside the data, so they monomorphize only over the 6
+/// concrete data types.
 pub(crate) enum UnmappableSetup<'a> {
-    None,
-    Ash(Ash<'a>),
+    Plain(Option<Ash<'a>>),
     Inf(Cow<'a, inf::Eigen>),
 }
 
@@ -68,12 +68,8 @@ pub(crate) trait FitData: Sync {
         let methods = self.methods::<P>();
         let mut model = self.initialize_model::<P>(unmappable, params, &methods, sink.log)?;
         let fitted = match unmappable {
-            UnmappableSetup::None => {
-                let mode = PlainMode::new::<P>(methods, None, params, &model);
-                ibss_loop::<P, _>(mode, params, &mut model, sink)?
-            }
-            UnmappableSetup::Ash(ash) => {
-                let mode = PlainMode::new::<P>(methods, Some(ash), params, &model);
+            UnmappableSetup::Plain(ash) => {
+                let mode = PlainMode::new::<P>(methods, ash.as_ref(), params, &model);
                 ibss_loop::<P, _>(mode, params, &mut model, sink)?
             }
             UnmappableSetup::Inf(eigen) => {
@@ -93,17 +89,20 @@ pub(crate) trait FitData: Sync {
     ) -> Result<Model, Error> {
         let var_y = self.var_y::<P>();
         let mut model = initialize::<P, _>(methods, var_y, self.p(), params, log)?;
-        if let UnmappableSetup::Ash(ash) = unmappable {
-            model.unmappable =
-                UnmappableState::Ash(ash.initial_state(model.alpha.nrow(), model.alpha.ncol()));
-        }
-        if let UnmappableSetup::Inf(eigen) = unmappable {
-            model.unmappable = UnmappableState::Inf(eigen.state::<P>(
-                0.0,
-                var_y,
-                vec![0.0; model.alpha.ncol()],
-                false,
-            ));
+        match unmappable {
+            UnmappableSetup::Plain(None) => {}
+            UnmappableSetup::Plain(Some(ash)) => {
+                model.unmappable =
+                    UnmappableState::Ash(ash.initial_state(model.alpha.nrow(), model.alpha.ncol()));
+            }
+            UnmappableSetup::Inf(eigen) => {
+                model.unmappable = UnmappableState::Inf(eigen.state::<P>(
+                    0.0,
+                    var_y,
+                    vec![0.0; model.alpha.ncol()],
+                    false,
+                ));
+            }
         }
         Ok(model)
     }
@@ -200,7 +199,7 @@ pub(crate) fn workhorse<P: OracleProfile, D: FitData>(
     params: &Params,
     ctx: &mut FitContext<'_>,
 ) -> Result<SusieFit, Error> {
-    workhorse_with::<P, D>(data, &UnmappableSetup::None, params, ctx)
+    workhorse_with::<P, D>(data, &UnmappableSetup::Plain(None), params, ctx)
 }
 
 /// `susie_workhorse(data, params)` with an optional `unmappable_effects` setup.
