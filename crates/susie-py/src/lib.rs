@@ -32,7 +32,7 @@ use susie_core::data::{
     Error, Matrix, ReferenceMatrix, Response, RssControl, RssInput, XMatrix,
     individual_data_constructor, sufficient_stats_constructor, summary_stats_constructor,
 };
-use susie_core::fit::phases::PreparedFit;
+use susie_core::fit::phases::PreparedData;
 use susie_core::fit::{self, SerDataInput, susie_init_coef_numeric};
 #[cfg(feature = "parity-harness")]
 use susie_core::rmath::blas::{max_threads, with_thread_budget};
@@ -149,7 +149,7 @@ fn susie<'py>(
         ibss::preparation(py, control, move |log| {
             let (x, y) = inputs(&mut Vec::new())?;
             with_host!(P => individual_data_constructor::<P>(x.into_owned(), y.into_owned(), &opts, log)
-                .map(PreparedFit::Individual))
+                .map(PreparedData::Individual))
         })
     } else {
         execute(py, &control, move |ctx, handled| {
@@ -186,7 +186,7 @@ fn susie_ss<'py>(
         return ibss::preparation(py, control, move |log| {
             let xtx = xtx.matrix(true)?.0.into_owned();
             with_host!(P => sufficient_stats_constructor::<P>(xtx, xty.into_owned(), yty, n, &opts, log)
-                .map(PreparedFit::Sufficient))
+                .map(PreparedData::Sufficient))
         });
     }
     execute(py, &control, move |ctx, handled| {
@@ -263,7 +263,7 @@ fn susie_rss<'py>(
         ibss::preparation(py, control, move |log| {
             let input = inputs(&mut Vec::new())?;
             with_host!(P => summary_stats_constructor::<P>(input, &opts, log).map(|built| {
-                PreparedFit::Rss(susie_core::data::Constructed {
+                PreparedData::Rss(susie_core::data::Constructed {
                     data: built.data.into_owned(),
                     params: built.params,
                 })
@@ -358,7 +358,7 @@ fn susie_rss_lambda<'py>(
             let (r, x) = panels(&mut Vec::new())?;
             with_host!(P => susie_core::rss_lambda::rss_lambda_constructor::<P>(
                 z, r, r_eigen.as_ref(), x, n, &opts, log
-            ).map(|built| PreparedFit::Lambda(susie_core::data::Constructed {
+            ).map(|built| PreparedData::Lambda(susie_core::data::Constructed {
                 data: built.data.into_owned(),
                 params: built.params,
             })))
@@ -459,7 +459,7 @@ fn susie_trendfilter<'py>(
     if prepare {
         ibss::preparation(py, control, move |log| {
             with_host!(P => fit::trendfilter::prepare::<P>(&y, order, use_mad, &opts, log)
-                .map(PreparedFit::Trend))
+                .map(PreparedData::Trend))
         })
     } else {
         execute(

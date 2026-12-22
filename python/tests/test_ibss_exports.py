@@ -1,6 +1,7 @@
 """Low-level IBSS entry points and user-supplied fit callbacks."""
 
 import platform
+import warnings
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -365,3 +366,60 @@ def test_noop_model_copy_preserves_bits_and_foreign_hook_is_rejected(ibss_case):
     foreign = sr.ibss_initialize(other.data, other.params)
     with pytest.raises(ValueError, match="model from another fit"):
         run(lambda *args: sr.PriorHookResult(1, foreign))
+
+
+def _rank_warnings(caught):
+    return sum("rank-deficient" in str(w.message) for w in caught)
+
+
+@needs_fits
+@pytest.mark.parametrize("shape", [(5, 10), (20, 5)])
+@pytest.mark.parametrize("kind", ["individual", "ss", "rss"])
+def test_inf_phases_use_the_decomposition_of_their_preparation(kind, shape):
+    """With 5 rows and 10 centred columns, XtX is rank-deficient. In a probe on the macOS oracle,
+    susieR 4134b03 warns about it once in the init_only constructor (for susie_ss, an option
+    only Python has, that is sufficient_stats_constructor) and once in a full fit, and never in
+    ibss_initialize, get_objective, ibss_finalize or susie_workhorse on the prepared data.
+    Individual data and a full-rank XtX warn nowhere."""
+    n, p = shape
+    x = np.array([[(i + 1) * (j + 2) % 7 + 0.3 * i * j for j in range(p)] for i in range(n)])
+    x -= x.mean(axis=0)
+    y = np.array([(i * 5 + 3) % 9 * 0.4 - 1.1 for i in range(n)])
+    y -= y.mean()
+    xtx = np.asfortranarray(x.T @ x)
+    xty = x.T @ y
+    yty = float(y @ y)
+    z = xty / np.sqrt(np.diag(xtx) * yty / (n - 1))
+    constructors = {
+        "individual": (sr.susie, (x, y)),
+        "ss": (sr.susie_ss, (xtx, xty, yty, n)),
+        "rss": (sr.susie_rss, (z, np.corrcoef(x, rowvar=False), n)),
+    }
+    constructor, args = constructors[kind]
+    options = {"L": 2, "unmappable_effects": "inf"}
+    warns = int(n + 1 < p and kind != "individual")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        prepared = constructor(*args, init_only=True, **options)
+    assert _rank_warnings(caught) == warns
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        model = sr.ibss_initialize(prepared.data, prepared.params)
+        objective = sr.get_objective(prepared.data, prepared.params, model)
+        again = sr.get_objective(prepared.data, prepared.params, model)
+        fit = sr.ibss_finalize(prepared.data, prepared.params, model)
+        workhorse = sr.susie_workhorse(prepared.data, prepared.params)
+    assert _rank_warnings(caught) == 0
+    assert np.isfinite(objective)
+    assert again == objective
+    np.testing.assert_array_equal(fit.alpha, model.alpha)
+    assert fit.tau2 == 0
+    assert (fit.omega_var is None) == (kind != "individual")
+    assert (fit.XtOmegay is None) == (kind != "individual")
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        expected = constructor(*args, **options)
+    assert _rank_warnings(caught) == warns
+    assert_same_fit(workhorse, expected)

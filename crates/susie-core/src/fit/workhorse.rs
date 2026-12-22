@@ -7,6 +7,8 @@
 //! this level, and the split between the loop and finalization so refinement can parallelize
 //! candidate loops that draw no random numbers.
 
+use std::borrow::Cow;
+
 use super::ash::Ash;
 use super::finalize::{self, SusieFit};
 use super::ibss::{
@@ -28,7 +30,7 @@ use crate::rmath::reduce;
 pub(crate) enum UnmappableSetup<'a> {
     None,
     Ash(Ash<'a>),
-    Inf(inf::Eigen),
+    Inf(Cow<'a, inf::Eigen>),
 }
 
 /// What `susie_workhorse` asks of a data object.

@@ -177,6 +177,11 @@ variable, with the NIG method, and when its moment update leaves the residual va
 susieR. `susie_trendfilter` with SuSiE-inf is refused: susieR decomposes the all-zero
 placeholder of its trend-filtering `X`, not the basis the fit uses.
 
+With `init_only=True`, the constructor decomposes `X` or `XtX` once, as susieR's does, and keeps
+the decomposition with the prepared data. `ibss_initialize`, `get_objective` and `susie_workhorse`
+read it from there. The prepared data therefore hold the eigenvectors for as long as they live. A
+rank-deficient `XtX` gives its warning from the constructor call, and from no later phase.
+
 ## SuSiE-ash
 
 `unmappable_effects="ash"` is SuSiE-ash: the sparse effects plus dense unmappable effects

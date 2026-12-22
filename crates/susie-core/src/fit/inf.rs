@@ -22,6 +22,8 @@
 //! Original work: the `Eigen` setup state, which holds the eigen decomposition that
 //! `configure_data` attaches for the inf path.
 
+use std::borrow::Cow;
+
 use super::SQRT_DBL_EPSILON;
 use super::design::Design;
 use super::elbo;
@@ -729,7 +731,9 @@ fn validate_prior(
 pub(crate) fn individual<P: OracleProfile>(
     data: &IndividualData<'_>,
 ) -> Result<UnmappableSetup<'static>, Error> {
-    Ok(UnmappableSetup::Inf(Eigen::of_individual::<P>(data)?))
+    Ok(UnmappableSetup::Inf(Cow::Owned(Eigen::of_individual::<P>(
+        data,
+    )?)))
 }
 
 /// The `inf` setup of sufficient statistics (shared by `susie_ss` and `susie_rss`):
@@ -738,7 +742,9 @@ pub(crate) fn sufficient_stats<P: OracleProfile>(
     data: &SsData<'_>,
     log: &mut Vec<Message>,
 ) -> Result<UnmappableSetup<'static>, Error> {
-    Ok(UnmappableSetup::Inf(Eigen::of_ss::<P>(data, log)?))
+    Ok(UnmappableSetup::Inf(Cow::Owned(Eigen::of_ss::<P>(
+        data, log,
+    )?)))
 }
 
 #[cfg(test)]

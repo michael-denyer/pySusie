@@ -10,7 +10,7 @@ use pyo3::types::PyDict;
 use susie_core::data::Error;
 use susie_core::fit::FitContext;
 use susie_core::fit::hooks::{HookCall, HookPhase, HookReply, PriorHooks, default_hook};
-use susie_core::fit::phases::{IbssState, PreparedFit};
+use susie_core::fit::phases::{IbssState, PreparedData, PreparedFit};
 use susie_core::fit::ser::SerStats;
 use susie_core::rmath::blas::with_thread_budget;
 use susie_core::rmath::mat::Mat;
@@ -243,13 +243,19 @@ pub(crate) fn preparation<'py, F>(
     prepare: F,
 ) -> PyResult<Bound<'py, PyDict>>
 where
-    F: FnOnce(&mut Vec<susie_core::data::Message>) -> Result<PreparedFit, Error> + Send,
+    F: FnOnce(&mut Vec<susie_core::data::Message>) -> Result<PreparedData, Error> + Send,
 {
     outcome(
         py,
-        move |log| match control.n_threads {
-            Some(n) => with_thread_budget(n, || prepare(log)),
-            None => prepare(log),
+        move |log| {
+            let prepare = || {
+                let data = prepare(log)?;
+                with_host!(P => PreparedFit::new::<P>(data, log))
+            };
+            match control.n_threads {
+                Some(n) => with_thread_budget(n, prepare),
+                None => prepare(),
+            }
         },
         |d, prepared| {
             d.set_item(
