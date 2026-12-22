@@ -361,30 +361,28 @@ impl SusieFit {
         if let Some(slot) = &self.slot {
             fields.push(field("slot_weights", Doubles(&slot.weights)));
         }
-        // The first effect update adds `lbf_grid` or `yy_residual`, after the fields
-        // `R_mismatch` starts the model with, which on a warm start include the carried
-        // `R_mismatch_init`, and before the ones the first sweep ends with.
-        let mut added = self
-            .mismatch
+        // The weight update of a mixture sets `R_finite_B`: in place when `R_mismatch` started
+        // the model with it, and after `omega` otherwise.
+        let mut weight_update_b = self
+            .mixture
             .as_ref()
-            .map_or_else(Vec::new, mismatch_fields);
-        let at = match &self.mismatch {
-            Some(m) if m.lambda.is_some() => {
-                3 + usize::from(m.init.as_ref().is_some_and(|i| i.carried))
-            }
-            _ => 0,
-        };
-        let mut first_update = Vec::new();
+            .and_then(|m| m.r_finite_b)
+            .map(RNum::Dbl);
+        if let Some(m) = &self.mismatch {
+            push_mismatch_start_fields(fields, m, &mut weight_update_b);
+        }
+        // The first effect update adds its fields after the ones `R_mismatch` starts the model
+        // with, and before the ones the first sweep ends with.
         if let Some(NigFit { rv, yy_residual }) = &self.nig {
             if let Some(yy) = yy_residual {
-                first_update.push(field("yy_residual", double(yy)));
+                fields.push(field("yy_residual", double(yy)));
             }
             if rv_at_update {
-                first_update.push(field("rv", Doubles(rv)));
+                fields.push(field("rv", Doubles(rv)));
             }
         }
         if let Some(grids) = &self.lbf_grid {
-            first_update.push(field("lbf_grid", RValue::Part(Part::LbfGrid(grids))));
+            fields.push(field("lbf_grid", RValue::Part(Part::LbfGrid(grids))));
         }
         // update_fitted_values.ss_mixture adds the z-scale summaries in the first effect update,
         // and the first weight update adds the rest, below.
@@ -397,31 +395,26 @@ impl SusieFit {
             omega_converged: _,
         }) = &self.mixture
         {
-            first_update.extend([
+            fields.extend([
                 field("Z", Matrix(z)),
                 field("zbar", Doubles(zbar)),
                 field("diag_postb2", Doubles(diag_postb2)),
             ]);
         }
-        added.splice(at..at, first_update);
+        if let Some(m) = &self.mismatch {
+            push_mismatch_sweep_fields(fields, m);
+        }
         if let Some(m) = &self.mixture {
             if let Some(omega) = &m.omega {
-                added.push(field("omega", Doubles(omega)));
+                fields.push(field("omega", Doubles(omega)));
             }
-            // The weight update sets R_finite_B: in place when R_mismatch started the model with
-            // it, and as a new field otherwise.
-            if let Some(b) = m.r_finite_b {
-                let value = Number(RNum::Dbl(b));
-                match added.iter_mut().find(|f| f.name == "R_finite_B") {
-                    Some(existing) => existing.value = value,
-                    None => added.push(field("R_finite_B", value)),
-                }
+            if let Some(b) = weight_update_b {
+                fields.push(field("R_finite_B", Number(b)));
             }
             if m.omega_converged {
-                added.push(field("omega_converged", Logical(true)));
+                fields.push(field("omega_converged", Logical(true)));
             }
         }
-        fields.extend(added);
         // SuSiE-ash's first update after a sweep adds `ash_pi`. A joint panel fit without
         // `estimate_residual_variance` has no such update, and its final pass adds it after
         // `convergence_reason`.
@@ -495,17 +488,23 @@ impl SusieFit {
     }
 }
 
-/// The fields a fit with `R_mismatch` keeps on the `susie` object itself, after `converged`.
-fn mismatch_fields(m: &MismatchFit) -> Vec<RField<'_>> {
-    use RValue::{Logical, Number};
-    // The writers of the nested lists read the rest, and so does a warm start.
+/// The fields `ibss_initialize` starts a fit with `R_mismatch` with: `lambda_bias`,
+/// `B_corrected` and `R_finite_B`, then on a warm start the carried `R_mismatch_init`. The
+/// start's `R_finite_B` takes the value out of `weight_update_b` when a weight update set one.
+fn push_mismatch_start_fields<'a>(
+    fields: &mut Vec<RField<'a>>,
+    m: &'a MismatchFit,
+    weight_update_b: &mut Option<RNum>,
+) {
+    // The first sweep's fields are laid out by `push_mismatch_sweep_fields`. The writers of the
+    // nested lists read the rest, and so does a warm start.
     let MismatchFit {
         mode: _,
         b,
         lambda,
-        region,
+        region: _,
         init,
-        trace,
+        trace: _,
         base: _,
         base_names: _,
         per_variable_penalty: _,
@@ -515,23 +514,36 @@ fn mismatch_fields(m: &MismatchFit) -> Vec<RField<'_>> {
         r_reliability_flag: _,
         ser_fallback: _,
     } = m;
-    let mut fields = Vec::new();
     if let Some(LambdaEstimate {
         lambda_bias,
         b_corrected,
     }) = lambda
     {
+        let b = weight_update_b.take().unwrap_or(*b);
         fields.extend([
             field("lambda_bias", double(lambda_bias)),
             field("B_corrected", double(b_corrected)),
-            field("R_finite_B", Number(*b)),
+            field("R_finite_B", RValue::Number(b)),
         ]);
     }
-    let init_field = field("R_mismatch_init", RValue::Part(Part::MismatchInit(m)));
-    // A warm start restores the carried record before its first sweep.
     if let Some(MismatchInit { carried: true, .. }) = init {
-        fields.push(init_field);
+        // ibss_initialize restores a carried record where it starts `lambda_bias`, and the port
+        // has both only with `R_mismatch`.
+        debug_assert!(lambda.is_some(), "a carried R_mismatch_init without lambda");
+        fields.push(mismatch_init_field(m));
     }
+}
+
+/// The fields the first sweep of a fit with `R_finite` or `R_mismatch` ends with:
+/// `compute_R_mismatch_state`'s, `R_mismatch_trace`, and the `R_mismatch_init` of a cold start.
+fn push_mismatch_sweep_fields<'a>(fields: &mut Vec<RField<'a>>, m: &'a MismatchFit) {
+    use RValue::Logical;
+    let MismatchFit {
+        region,
+        init,
+        trace,
+        ..
+    } = m;
     // compute_R_mismatch_state's order.
     if let Some(
         r @ Region {
@@ -563,9 +575,12 @@ fn mismatch_fields(m: &MismatchFit) -> Vec<RField<'_>> {
         ));
     }
     if let Some(MismatchInit { carried: false, .. }) = init {
-        fields.push(init_field);
+        fields.push(mismatch_init_field(m));
     }
-    fields
+}
+
+fn mismatch_init_field(m: &MismatchFit) -> RField<'_> {
+    field("R_mismatch_init", RValue::Part(Part::MismatchInit(m)))
 }
 
 #[cfg(test)]
