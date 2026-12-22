@@ -210,6 +210,16 @@ constant column, or the null column of `null_weight`), on a sparse `X`, in `susi
 on a low-rank `X` in `susie_rss`, and returns a fit of NaN in `susie_ss` and `susie_rss` on a
 column without variance or with `n = 2`, which `susie_rss` without `n` uses.
 
+With `init_only=True`, the constructor builds the correlation matrix of `X` or `XtX` and its LD
+neighbourhoods once, as susieR's does, and keeps them with the prepared data; on `susie` it keeps
+the standardized `X` too. `ibss_initialize`, `get_objective` and `susie_workhorse` read them from
+there, and any warning or error from building them comes from the constructor call, as in
+susieR: an infinite entry of `X` stops it with "missing value where TRUE/FALSE needed". susieR's
+constructor accepts a column without variance, a low-rank `X` in `susie_rss` and `n = 2`, so their
+`NotImplementedError` still comes from `ibss_initialize`, `get_objective` and `susie_workhorse`.
+Before any update has fitted `theta`, `ibss_finalize` returns `tau2` 0, `theta` all zeros and
+`ash_pi` None, as susieR's has no `ash_pi`.
+
 ## Sparse inputs
 
 `susie` and `susie_auto` take a sparse `X` and fit it as susieR fits a `dgCMatrix`, without ever

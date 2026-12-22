@@ -407,7 +407,7 @@ fn fit_dict<'py>(
         UnmappableFit::Ash(ash) => {
             d.set_item("tau2", ash.tau2)?;
             d.set_item("theta", array(py, ash.theta)?)?;
-            d.set_item("ash_pi", array(py, ash.pi)?)?;
+            d.set_item("ash_pi", ash.pi.map(|v| array(py, v)).transpose()?)?;
         }
         UnmappableFit::None => {}
     }

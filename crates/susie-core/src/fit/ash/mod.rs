@@ -23,10 +23,12 @@
 //! read, at their defaults. `mr.ash` runs with the sequential update order, so it never draws
 //! from Armadillo's generator.
 //!
-//! Original work: the `Ash` setup state holding the cached correlation matrix and LD
-//! neighbourhoods as index lists.
+//! Original work: the `AshCache` setup holding the cached correlation matrix and LD
+//! neighbourhoods as index lists, which `Ash` borrows or owns.
 
 mod mask;
+
+use std::borrow::Cow;
 
 use mask::{LD_THRESHOLD, MaskStep, Masking};
 
@@ -76,7 +78,9 @@ pub struct AshState {
 pub struct AshFit {
     pub tau2: f64,
     pub theta: Vec<f64>,
-    pub pi: Vec<f64>,
+    /// `ash_pi`, absent when no update or final pass fitted `theta`, as after `ibss_finalize`
+    /// straight after `ibss_initialize`.
+    pub pi: Option<Vec<f64>>,
     /// Whether `ash_pi` precedes `convergence_reason` in R's list.
     pub pi_before_reason: bool,
 }
@@ -86,16 +90,16 @@ impl AshState {
         AshFit {
             tau2: self.tau2,
             theta: self.theta,
-            pi: self.pi.expect("the final pass sets ash_pi"),
+            pi: self.pi,
             pi_before_reason: self.pi_from_loop,
         }
     }
 }
 
-/// What `mr.ash` or `mr.ash.rss` fits from, besides the model.
+/// What `mr.ash` or `mr.ash.rss` fits from, besides the model and the cache.
 pub(super) enum Source<'a> {
-    /// The standardized `X` that `scale_design_matrix` makes and the centred `y`.
-    Individual { x_std: Mat, y: &'a [f64] },
+    /// The centred `y`; the standardized `X` is in the cache.
+    Individual { y: &'a [f64] },
     /// `XtX`, `Xty`, `yty` and `n` of the `ss` data.
     Ss {
         xtx: MatRef<'a>,
@@ -123,13 +127,21 @@ struct AshResult {
     tau2: f64,
 }
 
-/// The data of a SuSiE-ash fit: the correlation matrix `get_xcorr` caches, its LD
-/// neighbourhoods, and what the unmappable effects are fitted from.
-pub(crate) struct Ash<'a> {
-    pub(super) xcorr: Mat,
+/// What `configure_data` builds once for SuSiE-ash: the correlation matrix `get_xcorr` caches,
+/// its LD neighbourhoods, and on individual data the standardized `X` that
+/// `compute_ash_from_individual_data` fits.
+#[derive(Clone)]
+pub(crate) struct AshCache {
+    xcorr: Mat,
     /// For each variable, the variables `j` with `|Xcorr[i, j]| > 0.5` in increasing order, the
     /// rows of `LD_adj`.
     pub(super) neighbours: Vec<Vec<usize>>,
+    x_std: Option<Mat>,
+}
+
+/// The data of a SuSiE-ash fit: its cache, and what the unmappable effects are fitted from.
+pub(crate) struct Ash<'a> {
+    pub(super) cache: Cow<'a, AshCache>,
     source: Source<'a>,
     pub(super) archived: bool,
 }
@@ -242,8 +254,8 @@ fn fit_ss<P: OracleProfile>(
     })
 }
 
-impl<'a> Ash<'a> {
-    pub(super) fn new(xcorr: Mat, source: Source<'a>, archived: bool) -> Ash<'a> {
+impl AshCache {
+    pub(super) fn new(xcorr: Mat, x_std: Option<Mat>) -> AshCache {
         let p = xcorr.ncol();
         let neighbours = (0..p)
             .map(|i| {
@@ -252,9 +264,75 @@ impl<'a> Ash<'a> {
                     .collect()
             })
             .collect();
-        Ash {
+        AshCache {
             xcorr,
             neighbours,
+            x_std,
+        }
+    }
+
+    /// `configure_data.individual`, which caches `safe_cor(X)`, and the standardized `X`.
+    pub(crate) fn individual<P: OracleProfile>(
+        data: &IndividualData<'_>,
+        log: &mut Vec<Message>,
+    ) -> Result<AshCache, Error> {
+        let x_std = data
+            .standardized_dense()
+            .expect("individual_data_constructor refuses a sparse X under unmappable_effects");
+        if data.x_d.data.contains(&0.0) {
+            return Err(zero_variance());
+        }
+        let XMatrix::Dense(x) = &data.x else {
+            unreachable!("standardized_dense succeeded")
+        };
+        let xcorr = safe_cor::<P>(x.view(), log).map_err(|e| match e {
+            PostError::MissingValue => na_condition(),
+            other => stop(other.to_string()),
+        })?;
+        Ok(AshCache::new(xcorr, Some(x_std)))
+    }
+
+    /// `configure_data.ss`, which caches `safe_cov2cor(XtX)`, or `XtX` itself when its diagonal
+    /// is all 0 or 1.
+    pub(crate) fn sufficient_stats(
+        data: &SsData<'_>,
+        log: &mut Vec<Message>,
+    ) -> Result<AshCache, Error> {
+        let Predictor::XtX(xtx) = &data.predictor else {
+            return Err(unsupported(
+                "unmappable_effects = \"ash\" with a low-rank X in susie_rss (susieR stops by \
+                 accident with \"requires numeric/complex matrix/vector arguments\")",
+            ));
+        };
+        // A fractional n reaches mr.ash.rss, which stops with cpp11's message.
+        if data.n.value() == 2.0 {
+            return Err(unsupported(
+                "unmappable_effects = \"ash\" on summary statistics with n = 2, as susie_rss without \
+                 n has it (the shat of mr.ash.rss divides by n - 2, and susieR returns a fit of NaN)",
+            ));
+        }
+        if data.d.data.contains(&0.0) {
+            return Err(zero_variance());
+        }
+        let xtx = xtx.view();
+        let p = xtx.ncol();
+        let unit = (0..p).all(|j| {
+            let d = xtx.get(j, j);
+            d == 0.0 || d == 1.0
+        });
+        let xcorr = if unit {
+            Mat::from_vec(p, p, xtx.data().to_vec()).expect("p by p")
+        } else {
+            safe_cov2cor(xtx, log)
+        };
+        Ok(AshCache::new(xcorr, None))
+    }
+}
+
+impl<'a> Ash<'a> {
+    pub(super) fn new(cache: Cow<'a, AshCache>, source: Source<'a>, archived: bool) -> Ash<'a> {
+        Ash {
+            cache,
             source,
             archived,
         }
@@ -277,7 +355,7 @@ impl<'a> Ash<'a> {
     }
 
     pub(super) fn corr(&self, i: usize, j: usize) -> f64 {
-        self.xcorr.as_ref().get(i, j).abs()
+        self.cache.xcorr.as_ref().get(i, j).abs()
     }
 
     /// Fit `mr.ash` or `mr.ash.rss` on the residual `y - X b` and check for NaN outputs.
@@ -293,12 +371,21 @@ impl<'a> Ash<'a> {
         passes.computed += 1;
         let xb = methods.reference_multiply::<P>(b);
         let result = match &self.source {
-            Source::Individual { x_std, y } => {
+            Source::Individual { y } => {
+                let x_std = self.cache.x_std.as_ref();
+                let x_std = x_std.expect("AshCache::individual keeps the standardized X");
                 fit_individual::<P>(x_std.as_ref(), y, &xb, start, log)?
             }
-            Source::Ss { xtx, xty, yty, n } => {
-                fit_ss::<P>(self.xcorr.as_ref(), *xtx, xty, *yty, *n, b, &xb, start)?
-            }
+            Source::Ss { xtx, xty, yty, n } => fit_ss::<P>(
+                self.cache.xcorr.as_ref(),
+                *xtx,
+                xty,
+                *yty,
+                *n,
+                b,
+                &xb,
+                start,
+            )?,
         };
         // A fit that holds NaN, which susieR returns or stops on later.
         let finite = |v: &[f64]| v.iter().all(|x| !x.is_nan());
@@ -415,79 +502,30 @@ fn zero_variance() -> Error {
     )
 }
 
-/// The ash configuration of individual data: `configure_data.individual`, which caches
-/// `safe_cor(X)`, and the standardized `X` that `compute_ash_from_individual_data` fits.
-pub(crate) fn individual<'a, P: OracleProfile>(
+/// The ash configuration of individual data, from its cache.
+pub(crate) fn individual<'a>(
     data: &'a IndividualData<'a>,
     unmappable: Unmappable,
-    log: &mut Vec<Message>,
-) -> Result<Ash<'a>, Error> {
-    let x_std = data
-        .standardized_dense()
-        .expect("individual_data_constructor refuses a sparse X under unmappable_effects");
-    if data.x_d.data.contains(&0.0) {
-        return Err(zero_variance());
-    }
-    let XMatrix::Dense(x) = &data.x else {
-        unreachable!("standardized_dense succeeded")
-    };
-    let xcorr = safe_cor::<P>(x.view(), log).map_err(|e| match e {
-        PostError::MissingValue => na_condition(),
-        other => stop(other.to_string()),
-    })?;
-    Ok(Ash::new(
-        xcorr,
-        Source::Individual {
-            x_std,
-            y: data.y.values(),
-        },
-        unmappable == Unmappable::AshFilterArchived,
-    ))
+    cache: Cow<'a, AshCache>,
+) -> Ash<'a> {
+    let source = Source::Individual { y: data.y.values() };
+    Ash::new(cache, source, unmappable == Unmappable::AshFilterArchived)
 }
 
-/// The ash configuration of sufficient statistics: `configure_data.ss`, which caches
-/// `safe_cov2cor(XtX)`, or `XtX` itself when its diagonal is all 0 or 1.
+/// The ash configuration of sufficient statistics, from its cache.
 pub(crate) fn sufficient_stats<'a>(
     data: &'a SsData<'a>,
     unmappable: Unmappable,
-    log: &mut Vec<Message>,
-) -> Result<Ash<'a>, Error> {
+    cache: Cow<'a, AshCache>,
+) -> Ash<'a> {
     let Predictor::XtX(xtx) = &data.predictor else {
-        return Err(unsupported(
-            "unmappable_effects = \"ash\" with a low-rank X in susie_rss (susieR stops by \
-             accident with \"requires numeric/complex matrix/vector arguments\")",
-        ));
+        unreachable!("AshCache::sufficient_stats refuses a low-rank X")
     };
-    // A fractional n reaches mr.ash.rss, which stops with cpp11's message.
-    let n = data.n.value();
-    if n == 2.0 {
-        return Err(unsupported(
-            "unmappable_effects = \"ash\" on summary statistics with n = 2, as susie_rss without \
-             n has it (the shat of mr.ash.rss divides by n - 2, and susieR returns a fit of NaN)",
-        ));
-    }
-    if data.d.data.contains(&0.0) {
-        return Err(zero_variance());
-    }
-    let xtx = xtx.view();
-    let p = xtx.ncol();
-    let unit = (0..p).all(|j| {
-        let d = xtx.get(j, j);
-        d == 0.0 || d == 1.0
-    });
-    let xcorr = if unit {
-        Mat::from_vec(p, p, xtx.data().to_vec()).expect("p by p")
-    } else {
-        safe_cov2cor(xtx, log)
+    let source = Source::Ss {
+        xtx: xtx.view(),
+        xty: &data.xty.data,
+        yty: data.yty,
+        n: data.n.value(),
     };
-    Ok(Ash::new(
-        xcorr,
-        Source::Ss {
-            xtx,
-            xty: &data.xty.data,
-            yty: data.yty,
-            n,
-        },
-        unmappable == Unmappable::AshFilterArchived,
-    ))
+    Ash::new(cache, source, unmappable == Unmappable::AshFilterArchived)
 }

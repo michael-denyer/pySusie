@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pytest
-from conftest import REPO, assert_same_fit, needs_fits
+from conftest import REPO, assert_same_fit, needs_armadillo, needs_fits
 
 import pysusie as sr
 
@@ -423,3 +423,41 @@ def test_inf_phases_use_the_decomposition_of_their_preparation(kind, shape):
         expected = constructor(*args, **options)
     assert _rank_warnings(caught) == warns
     assert_same_fit(workhorse, expected)
+
+
+@needs_armadillo
+@pytest.mark.parametrize("unmappable", ["ash", "ash_filter_archived"])
+@pytest.mark.parametrize("kind", ["individual", "ss", "rss"])
+def test_ash_phases_of_a_preparation_match_the_full_fit(kind, unmappable):
+    """The phases of a prepared ash fit, which read the setup that init_only built, give the
+    full fit. Before any update has fitted theta, ibss_finalize returns what the macOS oracle
+    (susieR 4134b03) returns: no ash_pi, tau2 0 and theta all zeros. The Rust tests in
+    fit::phases show that the phases build no setup of their own."""
+    n, p = 20, 5
+    x = np.array([[(i + 1) * (j + 2) % 7 + 0.3 * i * j for j in range(p)] for i in range(n)])
+    x -= x.mean(axis=0)
+    y = np.array([(i * 5 + 3) % 9 * 0.4 - 1.1 for i in range(n)])
+    y -= y.mean()
+    xtx = np.asfortranarray(x.T @ x)
+    xty = x.T @ y
+    yty = float(y @ y)
+    z = xty / np.sqrt(np.diag(xtx) * yty / (n - 1))
+    constructors = {
+        "individual": (sr.susie, (x, y)),
+        "ss": (sr.susie_ss, (xtx, xty, yty, n)),
+        "rss": (sr.susie_rss, (z, np.corrcoef(x, rowvar=False), n)),
+    }
+    constructor, args = constructors[kind]
+    options = {"L": 2, "unmappable_effects": unmappable}
+    prepared = constructor(*args, init_only=True, **options)
+    model = sr.ibss_initialize(prepared.data, prepared.params)
+    objective = sr.get_objective(prepared.data, prepared.params, model)
+    assert np.isfinite(objective)
+    assert sr.get_objective(prepared.data, prepared.params, model) == objective
+    fit = sr.ibss_finalize(prepared.data, prepared.params, model)
+    assert fit.ash_pi is None
+    assert fit.tau2 == 0
+    np.testing.assert_array_equal(fit.theta, np.zeros(p))
+    np.testing.assert_array_equal(fit.alpha, model.alpha)
+    workhorse = sr.susie_workhorse(prepared.data, prepared.params)
+    assert_same_fit(workhorse, constructor(*args, **options))
