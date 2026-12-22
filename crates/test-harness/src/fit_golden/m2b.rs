@@ -8,7 +8,7 @@ use susie_core::data::{Matrix, RNum, Vector};
 use susie_core::diag::Ld;
 use susie_core::diag::estimate_s::estimate_s_rss_from_r;
 use susie_core::diag::kriging::{ConditionalDist, kriging_rss};
-use susie_core::fit::mismatch::{BfAttenuation, MismatchFit, SerModel, TraceRow};
+use susie_core::fit::mismatch::{MismatchFit, SerModel, TraceRow};
 use susie_core::rmath::lapack::{Eigen, eigen_symmetric};
 use susie_core::rmath::mat::{Mat, MatRef};
 use susie_core::rmath::profile::OracleProfile;
@@ -165,30 +165,20 @@ fn lgl_or_na(value: Option<bool>) -> Node {
     })
 }
 
-/// `R_finite_B`, an integer when it came from `nrow(X)`.
-fn reference_size(m: &MismatchFit) -> Node {
-    match m.b {
-        susie_core::data::RNum::Int(n) => i32n(n),
-        susie_core::data::RNum::Dbl(x) => f64n(x),
-    }
-}
-
-pub(super) fn init_node(m: &MismatchFit) -> Option<Node> {
-    m.init.as_ref().map(|i| {
-        let i = &i.record;
-        list(vec![
-            ("method", string("ser")),
-            ("ld_coherence", f64n(i.ld_coherence)),
-            ("lambda_bias", f64n(i.lambda_bias)),
-            ("Q_art", f64n(i.q_art)),
-            ("artifact_flag", lgl_or_na(i.artifact_flag)),
-        ])
-    })
+pub(super) fn init_node(m: &MismatchFit) -> Node {
+    let i = &m.init.as_ref().expect("a fit with R_mismatch_init").record;
+    list(vec![
+        ("method", string("ser")),
+        ("ld_coherence", f64n(i.ld_coherence)),
+        ("lambda_bias", f64n(i.lambda_bias)),
+        ("Q_art", f64n(i.q_art)),
+        ("artifact_flag", lgl_or_na(i.artifact_flag)),
+    ])
 }
 
 /// `R_mismatch_trace`: one unnamed list per row.
-pub(super) fn trace_node(m: &MismatchFit) -> Option<Node> {
-    let rows = m.trace.as_ref()?;
+pub(super) fn trace_node(m: &MismatchFit) -> Node {
+    let rows = m.trace.as_ref().expect("a fit with R_mismatch_trace");
     let region = m.region.as_ref().expect("a traced fit has its region");
     let row = |r: &TraceRow| {
         list(vec![
@@ -201,7 +191,7 @@ pub(super) fn trace_node(m: &MismatchFit) -> Option<Node> {
             ("R_mismatch_method", string(region.method.r_str())),
             ("lambda_bias", f64n(r.lambda_bias)),
             ("B_corrected", f64n(r.b_corrected)),
-            ("B", reference_size(m)),
+            ("B", num(m.b)),
             ("sigma2", f64n(r.sigma2)),
             ("n_effects", i32n(r.n_effects)),
             ("n_nonzero_lbf", i32n(r.n_nonzero_lbf)),
@@ -217,7 +207,7 @@ pub(super) fn trace_node(m: &MismatchFit) -> Option<Node> {
             ("low_eigen_count", i32n(r.low_eigen_count)),
         ])
     };
-    Some(unnamed_list(rows.iter().map(row).collect()))
+    unnamed_list(rows.iter().map(row).collect())
 }
 
 fn row_matrix(values: &[f64], names: Option<&Vec<String>>) -> Node {
@@ -225,7 +215,7 @@ fn row_matrix(values: &[f64], names: Option<&Vec<String>>) -> Node {
     matrix_node(&m, names)
 }
 
-fn ser_model_node(s: &SerModel) -> Node {
+pub(super) fn ser_model_node(s: &SerModel) -> Node {
     let names = s.variable_names.as_ref();
     let pip_node = match names {
         Some(n) => named(f64s(&s.alpha), n),
@@ -264,7 +254,13 @@ fn labels(values: &[Option<&'static str>]) -> Node {
     opt_strs(values.iter().map(|v| v.map(str::to_string)).collect())
 }
 
-fn bf_node(b: &BfAttenuation, set_names: &[String]) -> Node {
+/// `bf_attenuation`, with the names of the credible sets on its per-set entries.
+pub(super) fn bf_node(m: &MismatchFit) -> Node {
+    let b = m
+        .bf_attenuation
+        .as_ref()
+        .expect("a fit with bf_attenuation");
+    let set_names = &m.set_names;
     let by_set = |node: Node| {
         if set_names.is_empty() {
             node
@@ -283,60 +279,4 @@ fn bf_node(b: &BfAttenuation, set_names: &[String]) -> Node {
         ("cs_top_attenuation", by_set(f64s(&b.cs_top_attenuation))),
         ("threshold", f64n(b.threshold)),
     ])
-}
-
-/// `fit$R_finite_diagnostics`, in the order `ibss_finalize` and `susie_rss` build it.
-pub fn diagnostics_node(m: &MismatchFit) -> Node {
-    let deviation = match &m.base_names {
-        Some(names) => named(f64s(&m.base.rhat_diag_deviation), names),
-        None => f64s(&m.base.rhat_diag_deviation),
-    };
-    let mut fields = vec![
-        ("B", reference_size(m)),
-        ("p", i32n(m.base.p as i32)),
-        ("R_frob_sq_debiased", f64n(m.base.r_frob_sq_debiased)),
-        ("effective_rank", f64n(m.base.effective_rank)),
-        ("r_over_B", f64n(m.base.r_over_b)),
-        ("Rhat_diag_deviation", deviation),
-    ];
-    if let Some(l) = m.lambda {
-        fields.push(("lambda_bias", f64n(l.lambda_bias)));
-        fields.push(("B_corrected", f64n(l.b_corrected)));
-    }
-    fields.push(("R_mismatch", string(m.mode.r_str())));
-    if let Some(penalty) = &m.per_variable_penalty {
-        fields.push(("per_variable_penalty", f64s(penalty)));
-    }
-    if let Some(r) = &m.region {
-        fields.extend([
-            ("Q_art", f64n(r.q_art)),
-            ("artifact_flag", lgl(r.artifact_flag)),
-            ("artifact_evaluable", lgl(r.artifact_evaluable)),
-            ("low_eigen_count", i32n(r.low_eigen_count as i32)),
-            ("low_eigen_fraction", f64n(r.low_eigen_fraction)),
-            ("eig_delta", f64n(r.eig_delta)),
-            ("mode_label", string(r.mode_label())),
-            ("R_mismatch_method", string(r.method.r_str())),
-        ]);
-    }
-    if let Some(trace) = trace_node(m) {
-        fields.push(("R_mismatch_trace", trace));
-    }
-    if let Some(init) = init_node(m) {
-        fields.push(("R_mismatch_init", init));
-    }
-    if let Some(ser) = &m.ser_model {
-        fields.push(("ser_model", ser_model_node(ser)));
-    }
-    if let Some(b) = &m.bf_attenuation {
-        fields.push(("bf_attenuation", bf_node(b, &m.set_names)));
-        fields.push(("R_sensitivity_flag", lgl(b.flag)));
-    }
-    fields.push(("R_reliability_flag", lgl(m.r_reliability_flag)));
-    // susie_rss adds SER_fallback after susie_workhorse; a single-panel fit of a list of
-    // panels has none.
-    if m.ser_fallback {
-        fields.push(("SER_fallback", lgl(m.r_reliability_flag)));
-    }
-    list(fields)
 }

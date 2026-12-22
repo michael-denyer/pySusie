@@ -385,6 +385,8 @@ _KIND_NODES: dict[str, Callable[..., dict]] = {
     "R_finite_diagnostics": _of_value(lambda w, v: _diagnostics_node(w, v)),
     "R_mismatch_init": _of_value(lambda w, v: _init_node(w, v)),
     "R_mismatch_trace": _of_value(lambda w, v: _mismatch_trace_node(w, v)),
+    "ser_model": _of_value(lambda w, v: _ser_model_node(w, v)),
+    "bf_attenuation": _of_value(lambda w, v: _attenuation_node(w, v)),
     "single_panel_fits": _single_panel_fits,
 }
 

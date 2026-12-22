@@ -170,11 +170,9 @@ def _finish(outcome: Mapping[str, Any], *, stacklevel: int = 3) -> SusieFit:
         sink["ser_trace"] = outcome["ser_trace"]
         sink["seed_after"] = outcome["seed_after"]
         sink.update(_codec.r_layout(outcome["fit"]))
-        panels = outcome["fit"].get("panels")
-        if panels is not None:
-            sink["single_panel_fits"] = [
-                None if f is None else _codec.r_layout(f) for f in panels["single_panel_fits"]
-            ]
+        single = outcome["fit"]["single_panel_fits"]
+        if single is not None:
+            sink["single_panel_fits"] = [None if f is None else _codec.r_layout(f) for f in single]
     return _codec.decode_fit(outcome["fit"])
 
 

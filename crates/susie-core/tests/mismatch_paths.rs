@@ -326,3 +326,25 @@ fn assert_r_finite_b_is_the_weight_updates(fit: &SusieFit) {
         _ => panic!("R_finite_B is not a double"),
     }
 }
+
+/// The fields `R_mismatch` leaves on the fit, which Python returns as `fit.mismatch`, are the
+/// ones of the fit's own walk, in the same order.
+#[test]
+fn the_mismatch_walk_is_the_fit_walk_of_its_fields() {
+    let (cold, warm) = cold_and_warm(Reference::One, |opts| {
+        opts.r_mismatch = RMismatch::Eb;
+        opts.common.track_fit = true;
+    });
+    for fit in [&cold, &warm] {
+        let m = fit.mismatch.as_ref().expect("a fit with R_mismatch");
+        let own: Vec<_> = m.fit_fields().iter().map(|f| f.name).collect();
+        let in_fit: Vec<_> = fit
+            .r_fields()
+            .iter()
+            .map(|f| f.name)
+            .filter(|n| own.contains(n))
+            .collect();
+        assert_eq!(own, in_fit);
+        assert!(own.contains(&TRACE) && own.contains(&INIT), "{own:?}");
+    }
+}
