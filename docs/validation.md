@@ -338,13 +338,15 @@ or unreachable, which Kani reports without failing the harness, so a harness who
 reaching a path that one of its covers marks fails.
 
 [`tools/lint/kani-expected.txt`](../tools/lint/kani-expected.txt) lists every harness with the covers
-it satisfies and the seconds it takes on a CI runner. The `discover` job fails when a harness in the
-source has no line there or a line has no harness, and the script fails when a harness satisfies
-another number of covers. So removing a proof or a cover is a visible change to that file, and so is
-Kani no longer printing its cover lines. The `discover` job then splits each package's harnesses by
-their seconds into jobs of at most 15 minutes, or as long as the slowest harness if that is longer.
-To add a harness, run the script with its path and copy the line it prints. Only the split uses the
-seconds, so a time from another machine will do.
+it satisfies and the seconds it takes on a CI runner. The `discover` job splits each package's
+harnesses by their seconds into jobs of at most 15 minutes, or as long as the slowest harness if that
+is longer, and fails when a package with Kani code has no line. Before a job verifies its harnesses,
+the script compares the package's lines with the harnesses that `cargo kani list` finds, and fails
+when one is missing on either side. It also fails when a harness satisfies another number of covers.
+So a new proof cannot be left out of CI, removing a proof or a cover is a visible change to that file,
+and so is Kani no longer printing its cover lines. To add a harness, add its line with any numbers,
+run the script with its path, and copy the line it prints. Only the split uses the seconds, so a time
+from another machine will do.
 
 Kani installs from crates.io at an exact version,
 because the Kani action calls other actions by mutable ref, and only its binaries are cached, because
@@ -352,7 +354,8 @@ because the Kani action calls other actions by mutable ref, and only its binarie
 `[workspace.lints.rust]` before the first harness lands, or clippy `-D warnings` rejects the cfg.
 `#[kani::stub]` needs `stubbing = true` in two tables. `cargo kani --package` from the root reads
 `[workspace.metadata.kani.unstable]` in the root `Cargo.toml`, and a run from a crate's manifest
-reads `[package.metadata.kani.unstable]` in that crate's `Cargo.toml`. The `susie-core` suite
+reads `[package.metadata.kani.unstable]` in that crate's `Cargo.toml`. `cargo kani list` reads
+neither, so the script passes it `-Z stubbing`. The `susie-core` suite
 takes about 75 minutes one harness at a time on a CI runner and peaks around 9 GB of RAM, and in
 `parity`, CBMC on `repeated_names_reports_each_repeat_once_at_its_second_appearance` peaks around
 11 GB. Public GitHub-hosted `ubuntu-24.04` runners provide 16 GB RAM, so `kani.yml` defaults to

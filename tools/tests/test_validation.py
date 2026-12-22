@@ -410,13 +410,15 @@ class RustTestCountTests(unittest.TestCase):
 class RunKaniTests(unittest.TestCase):
     COVERED = " ** 2 of 2 cover properties satisfied\n"
 
-    def run_kani(self, covers, pins="demo m::a 2 9", harnesses=()):
-        """Run run-kani.sh on package `demo`, whose one harness `m::a` verifies.
+    def run_kani(self, covers, pins="demo m::a 2 9", harnesses=(), ran="m::a", found="m::a"):
+        """Run run-kani.sh on package `demo`, whose harnesses all verify.
 
         Args:
-            covers: What `cargo kani` prints about the covers of `m::a`.
+            covers: What `cargo kani` prints about the covers of the first harness it runs.
             pins: The text of kani-expected.txt, or None for no such file.
             harnesses: The harness paths to name to the script.
+            ran: The harnesses that `cargo kani` runs, separated by spaces.
+            found: The harnesses that `cargo kani list` prints, or None if the crate does not compile.
         """
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -424,13 +426,25 @@ class RunKaniTests(unittest.TestCase):
         cargo = root / "bin/cargo"
         cargo.parent.mkdir()
         cargo.write_text(
-            '#!/bin/sh\n[ "$1" = kani ] || exit 0\necho "cargo got: $*"\ncat "$KANI_LOG"\n'
+            '#!/bin/sh\n[ "$1" = kani ] || exit 0\necho "cargo got: $*"\n'
+            '[ "$2" = list ] || exec cat "$KANI_LOG"\ncat list || { echo "error[E0425]"; exit 1; }\n'
         )
         cargo.chmod(0o755)
-        (root / "kani.log").write_text(
-            f"Checking harness m::a...\n{covers}VERIFICATION:- SUCCESSFUL\n"
+        (root / "crates/demo").mkdir(parents=True)
+        if found is not None:
+            rows = "".join(f"|       | demo  | {name}    |\n" for name in found.split())
+            (root / "crates/demo/list").write_text(
+                "Standard Harnesses (#[kani::proof]):\n"
+                f"|       | Crate | Harness |\n{rows}| Total |       | 1       |\n"
+            )
+        blocks = [
+            f"Checking harness {name}...\n{covers if at == 0 else ''}VERIFICATION:- SUCCESSFUL\n"
             "Verification Time: 8.2s\n\n"
-            "Complete - 1 successfully verified harnesses, 0 failures, 1 total.\n"
+            for at, name in enumerate(ran.split())
+        ]
+        (root / "kani.log").write_text(
+            f"{''.join(blocks)}Complete - {len(blocks)} successfully verified harnesses, "
+            f"0 failures, {len(blocks)} total.\n"
         )
         if pins is not None:
             (root / "kani-expected.txt").write_text(pins + "\n")
@@ -477,24 +491,48 @@ class RunKaniTests(unittest.TestCase):
                 result = self.run_kani("", pins=pins)
                 self.assertNotEqual(result.returncode, 0, result.stderr)
 
+    def test_a_harness_without_covers_does_not_take_those_of_the_one_before(self):
+        result = self.run_kani(self.COVERED, pins="demo m::a 2 9\ndemo m::b 0 9", ran="m::a m::b")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_a_harness_without_a_pin_fails_and_prints_the_line_to_add(self):
-        for harnesses in ((), ("m::a",)):
-            with self.subTest(harnesses=harnesses):
-                result = self.run_kani(self.COVERED, pins="other m::a 2 9", harnesses=harnesses)
-                self.assertNotEqual(result.returncode, 0, result.stderr)
-                self.assertIn("demo m::a 2 9\n", result.stdout)
+        result = self.run_kani(self.COVERED, pins="other m::a 2 9")
+        self.assertNotEqual(result.returncode, 0, result.stderr)
+        self.assertIn("demo m::a 2 9\n", result.stdout)
 
     def test_a_pinned_harness_that_did_not_run_fails(self):
         pins = "demo m::a 2 9\ndemo m::b 0 1"
         for harnesses in ((), ("m::a", "m::b")):
             with self.subTest(harnesses=harnesses):
-                result = self.run_kani(self.COVERED, pins=pins, harnesses=harnesses)
+                result = self.run_kani(
+                    self.COVERED, pins=pins, harnesses=harnesses, found="m::a m::b"
+                )
                 self.assertNotEqual(result.returncode, 0, result.stderr)
                 self.assertIn("< demo m::b 0\n", result.stderr)
 
+    def test_with_names_the_pins_must_match_the_harnesses_kani_finds_before_any_runs(self):
+        for pins, found, difference in (
+            ("demo m::a 2 9", "m::a m::b", "> m::b\n"),
+            ("demo m::a 2 9\nother m::b 0 1", "m::a m::b", "> m::b\n"),
+            ("demo m::a 2 9\ndemo m::b 0 1", "m::a", "< m::b\n"),
+            ("demo m::a 2 9\ndemo m::a 2 9", "m::a", "< m::a\n"),
+            ("demo m::a 2 9", "", "< m::a\n"),
+        ):
+            with self.subTest(pins=pins, found=found):
+                result = self.run_kani(self.COVERED, pins=pins, harnesses=["m::a"], found=found)
+                self.assertNotEqual(result.returncode, 0, result.stderr)
+                self.assertIn(difference, result.stderr)
+                self.assertNotIn("Checking harness", result.stdout)
+
+    def test_a_crate_that_does_not_compile_for_the_list_fails_and_shows_why(self):
+        result = self.run_kani(self.COVERED, harnesses=["m::a"], found=None)
+        self.assertNotEqual(result.returncode, 0, result.stderr)
+        self.assertIn("error[E0425]", result.stdout)
+        self.assertNotIn("Checking harness", result.stdout)
+
     def test_only_the_named_harnesses_run_and_need_their_pins(self):
         pins = "demo m::a 2 9\ndemo m::a2 0 1\ndemo m::b 0 1"
-        result = self.run_kani(self.COVERED, pins=pins, harnesses=["m::a"])
+        result = self.run_kani(self.COVERED, pins=pins, harnesses=["m::a"], found="m::a m::a2 m::b")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("cargo got: kani --package demo --exact --harness=m::a\n", result.stdout)
 

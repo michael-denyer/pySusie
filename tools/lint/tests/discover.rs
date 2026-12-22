@@ -2,7 +2,7 @@ mod common;
 
 use common::Tree;
 use susie_lint::discover::{
-    FuzzTarget, KaniShard, fuzz_matrix, fuzz_targets, kani_matrix, kani_shards,
+    FuzzTarget, KaniShard, fuzz_matrix, fuzz_targets, kani_matrix, kani_packages, kani_shards,
 };
 
 const FUZZ_MANIFEST: &str = "[package]\nname = \"susie-core-fuzz\"\n\n[workspace]\n\n[[bin]]\nname = \"parse_case\"\npath = \"fuzz_targets/parse_case.rs\"\n";
@@ -88,6 +88,48 @@ fn a_fuzz_crate_the_root_workspace_would_absorb_is_an_error() {
     assert!(errors.iter().any(|e| e.contains("workspace")), "{errors:?}");
 }
 
+#[test]
+fn kani_finds_packages_with_a_cfg_kani_module_or_a_proof_attribute() {
+    let tree = Tree::new()
+        .file(
+            "crates/susie-core/Cargo.toml",
+            "[package]\nname = \"susie-core\"\n",
+        )
+        .file(
+            "crates/susie-core/src/lib.rs",
+            "#[cfg(kani)]\nmod proofs {\n    #[kani::proof]\n    fn p() {}\n}\n",
+        )
+        .file("crates/parity/Cargo.toml", "[package]\nname = \"parity\"\n")
+        .file(
+            "crates/parity/src/lib.rs",
+            "#[cfg(any(test, kani))]\nmod t {}\n",
+        )
+        .file("crates/other/Cargo.toml", "[package]\nname = \"other\"\n")
+        .file("crates/other/src/lib.rs", "#[kani::proof]\nfn p() {}\n");
+    let found = kani_packages(&tree.repo()).expect("valid crates");
+    assert_eq!(found, vec!["other", "parity", "susie-core"]);
+}
+
+#[test]
+fn kani_ignores_comments_strings_and_fuzz_crates_and_finds_none_in_an_empty_repo() {
+    let tree = Tree::new()
+        .file(
+            "crates/susie-core/Cargo.toml",
+            "[package]\nname = \"susie-core\"\n",
+        )
+        .file(
+            "crates/susie-core/src/lib.rs",
+            "// #[kani::proof] lives elsewhere\nfn f() { let _ = \"cfg(kani)\"; }\n",
+        )
+        .file("crates/susie-core/fuzz/Cargo.toml", FUZZ_MANIFEST)
+        .file(
+            "crates/susie-core/fuzz/fuzz_targets/parse_case.rs",
+            "#[cfg(kani)]\nfn f() {}\n",
+        );
+    assert!(kani_packages(&tree.repo()).expect("valid").is_empty());
+    assert_eq!(kani_matrix(&[]), r#"{"include":[]}"#);
+}
+
 const PINS: &str = "tools/lint/kani-expected.txt";
 
 /// A repo with one crate, `demo`, whose `src/lib.rs` is `source`, and with `pins`.
@@ -105,33 +147,21 @@ fn shard(package: &str, harnesses: &[&str]) -> KaniShard {
     }
 }
 
-/// The shards of a `demo` with one harness for each name, pinned at the seconds beside it.
+/// The shards of a `demo` with harnesses of these names, pinned at the seconds beside them.
 fn demo_with_seconds(seconds: &[(&str, u32)]) -> Vec<KaniShard> {
-    let source: String = seconds
-        .iter()
-        .map(|(name, _)| format!("#[kani::proof]\nfn {name}() {{}}\n"))
-        .collect();
     let pins: String = seconds
         .iter()
         .map(|(name, s)| format!("demo {name} 0 {s}\n"))
         .collect();
-    kani_shards(&demo(&source, &pins).repo()).expect("every harness has a line")
+    kani_shards(&demo("", &pins).repo()).expect("valid lines")
 }
 
 #[test]
 fn kani_gives_each_package_its_own_shards() {
-    let tree = demo(
-        "mod proofs {\n    #[kani::proof]\n    fn a() {}\n    #[kani::proof]\n    fn b() {}\n}\n",
-        "# A comment.\ndemo proofs::a 0 1\ndemo proofs::b 2 1\nother c 0 1\n",
-    )
-    .file("crates/other/Cargo.toml", "[package]\nname = \"other\"\n")
-    .file("crates/other/src/lib.rs", "#[kani::proof]\nfn c() {}\n");
+    let pins = "# A comment.\ndemo m::a 0 1\nother c 0 1\ndemo m::b 2 1\n";
     assert_eq!(
-        kani_shards(&tree.repo()).expect("every harness has a line"),
-        [
-            shard("demo", &["proofs::a", "proofs::b"]),
-            shard("other", &["c"])
-        ]
+        kani_shards(&demo("", pins).repo()).expect("valid lines"),
+        [shard("demo", &["m::a", "m::b"]), shard("other", &["c"])]
     );
 }
 
@@ -156,40 +186,15 @@ fn kani_fills_shards_up_to_a_harness_slower_than_900_seconds() {
 }
 
 #[test]
-fn a_kani_harness_without_a_line_is_an_error() {
+fn a_kani_package_without_a_line_is_an_error() {
     for source in [
-        "#[kani::proof]\nfn b() {}\n",
-        "#[kani::proof]\n#[kani::unwind(3)]\npub(crate) fn b() {}\n",
-        "#[kani::proof_for_contract(f)]\nfn b() {}\n",
-        "#[cfg_attr(kani, kani::proof)]\nfn b() {}\n",
-        "#[cfg(kani_heavy)]\nconst N: usize = 3;\n#[kani::proof]\nfn b() {}\n",
-        "#[cfg(not(kani_heavy))]\n#[kani::proof]\nfn b() {}\n",
-        "macro_rules! m { ($b:ident) => { #[kani::proof] fn $b() {} } }\n",
+        "#[kani::proof]\nfn a() {}\n",
+        "#[cfg(kani)]\nmod proofs;\n",
+        "fn cannot_be_tokenized() { \"",
     ] {
-        let source = format!("#[kani::proof]\nfn a() {{}}\n{source}");
-        let errors = kani_shards(&demo(&source, "demo a 0 1\n").repo()).expect_err(&source);
+        let errors = kani_shards(&demo(source, "other a 0 1\n").repo()).expect_err(source);
         assert_eq!(errors.len(), 1, "{source}{errors:?}");
-        assert!(errors[0].contains("crates/demo/src/lib.rs"), "{errors:?}");
-    }
-}
-
-#[test]
-fn a_source_file_that_cannot_be_scanned_for_kani_harnesses_is_an_error() {
-    let errors = kani_shards(&demo("fn a() { \"", "").repo()).expect_err("open string");
-    assert!(errors[0].contains("crates/demo/src/lib.rs"), "{errors:?}");
-}
-
-#[test]
-fn a_kani_line_without_a_harness_is_an_error() {
-    for pins in [
-        "demo a 0 1\ndemo gone 0 1\n",
-        "demo a 0 1\ndemo a 0 1\n",
-        "demo a 0 1\nother a 0 1\n",
-    ] {
-        let tree = demo("#[kani::proof]\nfn a() {}\n", pins);
-        let errors = kani_shards(&tree.repo()).expect_err(pins);
-        assert_eq!(errors.len(), 1, "{pins}{errors:?}");
-        assert!(errors[0].contains(PINS), "{errors:?}");
+        assert!(errors[0].contains("`demo`"), "{errors:?}");
     }
 }
 
@@ -207,26 +212,6 @@ fn a_malformed_kani_line_is_an_error() {
         let errors = kani_shards(&tree.repo()).expect_err(line);
         assert!(errors[0].contains(&format!("{PINS}:3")), "{errors:?}");
     }
-}
-
-#[test]
-fn kani_skips_heavy_harnesses_comments_strings_and_fuzz_crates() {
-    let tree = demo(
-        "// #[kani::proof] fn a() {}\nconst S: &str = \"#[kani::proof] fn b() {}\";\n#[cfg(kani)]\nfn c() {}\n#[cfg(kani_heavy)]\n#[kani::proof]\nfn d() {}\n",
-        "",
-    )
-    .file("crates/demo/fuzz/Cargo.toml", FUZZ_MANIFEST)
-    .file(
-        "crates/demo/fuzz/fuzz_targets/parse_case.rs",
-        "#[kani::proof]\nfn e() {}\n",
-    );
-    assert_eq!(kani_shards(&tree.repo()).expect("no harness"), []);
-}
-
-#[test]
-fn an_empty_repo_has_no_kani_shards_and_an_empty_matrix() {
-    let shards = kani_shards(&Tree::new().repo()).expect("empty is not an error");
-    assert_eq!(kani_matrix(&shards), r#"{"include":[]}"#);
 }
 
 #[test]

@@ -1,7 +1,8 @@
 # Every Kani harness, the covers it satisfies, and the seconds it takes on a CI runner.
-# `susie-lint discover kani` fails when a harness under crates/ has no line here or a line has no
-# harness, and splits each package into jobs by the seconds. run-kani.sh fails when a harness
-# satisfies another number of covers, and prints the line for each harness it ran.
+# `susie-lint discover kani` splits each package into CI jobs by the seconds. run-kani.sh fails when
+# the harnesses here are not the ones that Kani finds, or when one satisfies another number of covers.
+# To add a harness, add its line with any numbers, run run-kani.sh with its path, and copy the line it
+# prints.
 # Format: <package> <harness> <covers> <seconds>
 parity node::proofs::classify_matches_r_definitions 5 1
 parity node::proofs::repeated_names_reports_each_repeat_once_at_its_second_appearance 3 169
