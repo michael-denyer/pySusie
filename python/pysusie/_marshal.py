@@ -382,7 +382,7 @@ def _control_options(control: RssControl) -> dict[str, Any]:
 
 def _fit_of(fit: Any) -> SusieFit:
     if not isinstance(fit, SusieFit):
-        raise TypeError(f"fit must be a SusieFit, got {type(fit).__name__}")
+        raise TypeError(f"fit must be a SusieFit, got {type(fit).__qualname__}")
     return fit
 
 

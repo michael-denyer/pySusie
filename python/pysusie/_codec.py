@@ -104,8 +104,9 @@ def _doubles(values: Any) -> np.ndarray | None:
 
 
 def _columns(values: Any) -> np.ndarray:
-    """The values of a matrix, or of a vector, as contiguous doubles in column order."""
-    return _aligned(np.asarray(values, dtype=np.float64).ravel(order="F"))
+    """The values of a matrix, or of a vector, as contiguous doubles in column order, with NaN
+    for a masked one."""
+    return _aligned(_masked_f64(values).ravel(order="F"))
 
 
 def _sets(sets: CredibleSets | None) -> SetsFields | None:
@@ -252,5 +253,5 @@ def encode_start(name: str, init: Any) -> StartFields | Exception | None:
         return None
     try:
         return _start(name, init)
-    except (NotImplementedError, TypeError, ValueError) as error:
+    except Exception as error:  # noqa: BLE001 - whatever it is, it waits its turn
         return error

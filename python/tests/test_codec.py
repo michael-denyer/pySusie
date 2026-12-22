@@ -89,13 +89,26 @@ def test_x_given_with_xcorr_is_reported_before_a_bad_fit():
         pysusie.susie_get_cs(None, X=x, Xcorr=x)
 
 
-@pytest.mark.parametrize("start", ["a", pysusie.SusieInit(alpha="a", mu="a", mu2="a")])
-def test_an_option_susier_matches_first_is_reported_before_a_bad_start(start):
+class _Unreadable:
+    def __array__(self, dtype=None, copy=None):
+        raise RuntimeError("cannot be read")
+
+
+@pytest.mark.parametrize(
+    ("start", "error", "message"),
+    [
+        ("a", TypeError, "^model_init must be"),
+        (pysusie.SusieInit(alpha="a", mu="a", mu2="a"), TypeError, "^model_init.alpha must"),
+        (pysusie.SusieInit(alpha=_Unreadable(), mu="a", mu2="a"), RuntimeError, "cannot be read"),
+    ],
+    ids=["no start", "text", "unreadable"],
+)
+def test_an_option_susier_matches_first_is_reported_before_a_bad_start(start, error, message):
     x = np.eye(5)
     # susieR runs match.arg() on the option before it reads model_init.
     with pytest.raises(ValueError, match="'arg' should be one of"):
         pysusie.susie(x, x[0], model_init=start, estimate_prior_method="a")
-    with pytest.raises(TypeError, match=r"^model_init[ .]"):
+    with pytest.raises(error, match=message):
         pysusie.susie(x, x[0], model_init=start)
 
 
@@ -108,7 +121,7 @@ def test_an_option_susier_matches_first_is_reported_before_a_bad_start(start):
         lambda a: np.repeat(a, 2, axis=-1)[..., ::2],
         lambda a: np.ma.array(a, mask=False),
     ],
-    ids=["list", "fortran", "big-endian", "strided", "masked"],
+    ids=["list", "fortran", "big-endian", "strided", "unmasked"],
 )
 def test_getters_read_the_same_values_from_any_array(null_column_fit, form):
     names = ["alpha", "mu", "mu2", "V", "pip", "lbf", "X_column_scale_factors"]
@@ -119,8 +132,20 @@ def test_getters_read_the_same_values_from_any_array(null_column_fit, form):
     fit = dataclasses.replace(null_column_fit, **fields)
     for getter in (pysusie.coef, pysusie.susie_get_pip, pysusie.susie_get_posterior_sd):
         np.testing.assert_array_equal(getter(fit), getter(null_column_fit))
-    got, expected = pysusie.summary(fit).cs, pysusie.summary(null_column_fit).cs
-    np.testing.assert_array_equal(got["cs_min_r2"], expected["cs_min_r2"])
+    got, expected = pysusie.summary(fit), pysusie.summary(null_column_fit)
+    np.testing.assert_array_equal(got.vars["variable_prob"], expected.vars["variable_prob"])
+    for column in ("cs_log10bf", "cs_avg_r2", "cs_min_r2"):
+        np.testing.assert_array_equal(got.cs[column], expected.cs[column])
+
+
+def test_getters_read_a_masked_value_as_nan(null_column_fit):
+    pip = np.array(null_column_fit.pip)
+    masked = np.ma.array(pip, mask=np.arange(len(pip)) == 0)
+    fit = dataclasses.replace(null_column_fit, pip=masked)
+    read = pysusie.summary(fit).vars
+    first = read["variable"] == 0
+    assert np.isnan(read["variable_prob"][first]).all()
+    np.testing.assert_array_equal(np.sort(read["variable_prob"][~first]), np.sort(pip[1:]))
 
 
 def test_fit_sets_round_trip_through_public_summary_and_pip(null_column_fit):

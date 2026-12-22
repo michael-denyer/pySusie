@@ -20,7 +20,7 @@ use susie_core::rmath::mat::Mat;
 use crate::input::{MatArg, check_aligned, rarg, storage_of};
 use crate::options::Fail;
 
-/// Reads a 0-based `null_index` attribute (`int | None`), rejecting negative values.
+/// Reads a 0-based `null_index` (`int | None`), rejecting negative values.
 pub fn extract_null_index(obj: &Bound<'_, PyAny>) -> PyResult<Option<usize>> {
     if obj.is_none() {
         return Ok(None);
@@ -34,29 +34,16 @@ pub fn extract_null_index(obj: &Bound<'_, PyAny>) -> PyResult<Option<usize>> {
     Ok(Some(index as usize))
 }
 
-/// Borrows a vector of `pysusie._codec`: contiguous, aligned float64, or `None`.
-pub fn doubles<'py>(
-    name: &str,
-    obj: &Bound<'py, PyAny>,
-) -> PyResult<Option<PyReadonlyArray1<'py, f64>>> {
-    if obj.is_none() {
-        return Ok(None);
-    }
-    let array: PyReadonlyArray1<'py, f64> = obj.extract()?;
-    check_aligned(name, array.is_aligned())?;
-    Ok(Some(array))
-}
-
-/// The values of a vector [`doubles`] borrowed.
-pub fn slice<'a>(array: &'a Option<PyReadonlyArray1<'_, f64>>) -> PyResult<Option<&'a [f64]>> {
-    Ok(array.as_ref().map(|a| a.as_slice()).transpose()?)
-}
-
-/// [`doubles`] for a vector that must be there, copied.
-fn owned_doubles(name: &str, obj: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
+/// Copies a vector of `pysusie._codec`, which is contiguous, aligned float64.
+fn doubles(name: &str, obj: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
     let array: PyReadonlyArray1<'_, f64> = obj.extract()?;
     check_aligned(name, array.is_aligned())?;
     Ok(array.as_slice()?.to_vec())
+}
+
+/// [`doubles`], or `None` for Python's `None`.
+pub fn optional_doubles(name: &str, obj: &Bound<'_, PyAny>) -> PyResult<Option<Vec<f64>>> {
+    (!obj.is_none()).then(|| doubles(name, obj)).transpose()
 }
 
 /// Reads a 1-D vector of `usize` indices from a NumPy integer array or Python sequence.
@@ -104,8 +91,7 @@ pub fn extract_credible_sets(fields: &Bound<'_, PyAny>) -> PyResult<Option<Credi
             "cs_index must have one entry per credible set",
         ));
     }
-    let coverage = doubles("coverage", &fields.get_item("coverage")?)?;
-    let coverage = slice(&coverage)?.unwrap_or_default();
+    let coverage = optional_doubles("coverage", &fields.get_item("coverage")?)?.unwrap_or_default();
     if coverage.len() != count {
         return Err(PyValueError::new_err(
             "coverage must have one entry per credible set",
@@ -192,19 +178,19 @@ fn extract_given(name: &str, obj: &Bound<'_, PyAny>) -> PyResult<Option<Given<Ve
     }
     let (values, storage): (Bound<'_, PyAny>, String) = obj.extract()?;
     Ok(Some(Given {
-        value: owned_doubles(name, &values)?,
+        value: doubles(name, &values)?,
         storage: storage_of(name, Some(&storage))?,
     }))
 }
 
 /// Reads the `SerModelFields` of a fit's `R_finite_diagnostics["ser_model"]`.
 fn extract_carried_ser_model(fields: &Bound<'_, PyAny>) -> PyResult<SerModel> {
-    let row = |name: &str| owned_doubles(name, &fields.get_item(name)?);
+    let row = |name: &str| doubles(name, &fields.get_item(name)?);
     let named = |name: &str| -> PyResult<Vector<'static>> {
         let (values, names): (Bound<'_, PyAny>, Option<Vec<String>>) =
             fields.get_item(name)?.extract()?;
         Ok(Vector {
-            data: Cow::Owned(owned_doubles(name, &values)?),
+            data: Cow::Owned(doubles(name, &values)?),
             names,
         })
     };
@@ -272,7 +258,7 @@ pub fn extract_model_init(name: &str, fields: &Bound<'_, PyAny>) -> Result<Model
         v: given("V")?,
         sigma2: given("sigma2")?,
         pi: (!pi.is_none())
-            .then(|| owned_doubles(&format!("{name}.pi"), &pi))
+            .then(|| doubles(&format!("{name}.pi"), &pi))
             .transpose()?,
         ser_model: (!ser_model.is_none())
             .then(|| extract_carried_ser_model(&ser_model))

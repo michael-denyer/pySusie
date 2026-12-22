@@ -30,31 +30,36 @@ use susie_core::rmath::mat::MatRef;
 use susie_core::rmath::rng::MersenneTwister;
 
 use crate::bridge::{outcome, rng_from};
-use crate::fit_io::{doubles, extract_credible_sets, extract_null_index, slice};
+use crate::fit_io::{extract_credible_sets, extract_null_index, optional_doubles};
 use crate::input::{MatArg, check_aligned, corr_arg, n_purity_arg, newx_operand, rarg};
 use crate::output;
 
-/// The fields of a fit, borrowed from the arrays of its `FitFields`.
+/// The fields of a fit. The getters run off the interpreter lock, so this copies the vectors
+/// and borrows what is large: the matrices, and the fitted values with one entry per sample.
 struct FitArgs<'py> {
     alpha: MatArg<'py>,
     mu: MatArg<'py>,
     mu2: MatArg<'py>,
-    v: Option<PyReadonlyArray1<'py, f64>>,
+    v: Option<Vec<f64>>,
     null_index: Option<usize>,
-    scale: Option<PyReadonlyArray1<'py, f64>>,
+    scale: Option<Vec<f64>>,
     intercept: Option<f64>,
     fitted: Option<PyReadonlyArray1<'py, f64>>,
-    slot_weights: Option<PyReadonlyArray1<'py, f64>>,
-    theta: Option<PyReadonlyArray1<'py, f64>>,
+    slot_weights: Option<Vec<f64>>,
+    theta: Option<Vec<f64>>,
     sets: Option<CredibleSets>,
-    pip: Option<PyReadonlyArray1<'py, f64>>,
-    lbf: Option<PyReadonlyArray1<'py, f64>>,
+    pip: Vec<f64>,
+    lbf: Vec<f64>,
 }
 
 impl<'py> FitArgs<'py> {
     fn extract(fields: &Bound<'py, PyAny>) -> PyResult<Self> {
         let matrix = |name: &str| MatArg::extract(name, &fields.get_item(name)?);
-        let vector = |name: &str| doubles(name, &fields.get_item(name)?);
+        let vector = |name: &str| optional_doubles(name, &fields.get_item(name)?);
+        let fitted: Option<PyReadonlyArray1<'py, f64>> = fields.get_item("fitted")?.extract()?;
+        if let Some(fitted) = &fitted {
+            check_aligned("fitted", fitted.is_aligned())?;
+        }
         Ok(Self {
             intercept: fields.get_item("intercept")?.extract()?,
             alpha: matrix("alpha")?,
@@ -63,12 +68,12 @@ impl<'py> FitArgs<'py> {
             v: vector("V")?,
             null_index: extract_null_index(&fields.get_item("null_index")?)?,
             scale: vector("X_column_scale_factors")?,
-            fitted: vector("fitted")?,
+            fitted,
             slot_weights: vector("slot_weights")?,
             theta: vector("theta")?,
             sets: extract_credible_sets(&fields.get_item("sets")?)?,
-            pip: vector("pip")?,
-            lbf: vector("lbf")?,
+            pip: vector("pip")?.unwrap_or_default(),
+            lbf: vector("lbf")?.unwrap_or_default(),
         })
     }
 }
@@ -111,13 +116,10 @@ fn with_fit<'py, T: Send>(
         newx.as_ref().map(MatArg::view),
     );
     let (null_index, intercept, sets) = (args.null_index, args.intercept, args.sets.as_ref());
-    let v = slice(&args.v)?;
-    let scale = slice(&args.scale)?;
-    let fitted = slice(&args.fitted)?;
-    let slot_weights = slice(&args.slot_weights)?;
-    let theta = slice(&args.theta)?;
-    let pip = slice(&args.pip)?.unwrap_or_default();
-    let lbf = slice(&args.lbf)?.unwrap_or_default();
+    let (v, scale) = (args.v.as_deref(), args.scale.as_deref());
+    let (slot_weights, theta) = (args.slot_weights.as_deref(), args.theta.as_deref());
+    let (pip, lbf) = (&args.pip, &args.lbf);
+    let fitted = args.fitted.as_ref().map(|a| a.as_slice()).transpose()?;
     outcome(
         py,
         move |log: &mut Vec<Message>| {
