@@ -409,7 +409,7 @@ fn fit_dict<'py>(
         UnmappableFit::Ash(ash) => {
             d.set_item("tau2", ash.tau2)?;
             d.set_item("theta", array(py, ash.theta)?)?;
-            d.set_item("ash_pi", array(py, ash.pi)?)?;
+            d.set_item("ash_pi", ash.pi.map(|v| array(py, v)).transpose()?)?;
         }
         UnmappableFit::None => {}
     }
@@ -455,7 +455,11 @@ fn fit_dict<'py>(
         }
     }
     d.set_item("convergence_reason", convergence_reason)?;
-    d.set_item("elbo", array(py, elbo)?)?;
+    // An empty history means `ibss_finalize` made the fit, and R's object then has no `elbo`.
+    d.set_item(
+        "elbo",
+        (!elbo.is_empty()).then(|| array(py, elbo)).transpose()?,
+    )?;
     d.set_item("niter", niter)?;
     set_named(&d, &names, "X_column_scale_factors", x_column_scale_factors)?;
     d.set_item("intercept", intercept)?;

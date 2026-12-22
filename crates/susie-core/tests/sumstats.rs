@@ -12,19 +12,14 @@ use parity::{Case, CompareOptions, Value, bisect, compare_cases, load_case};
 use susie_core::fit::{FitContext, FittedField, Passes, susie_rss};
 use susie_core::rmath::profile::Host as P;
 use susie_core::rmath::rng::MersenneTwister;
+use susie_test_harness::corpus_slices::Corpus;
 use susie_test_harness::fit_golden::{actual_case, check_slice, output_f64};
 use susie_test_harness::support::ctor_golden::{Inputs, repo_root, rss_inputs};
 
-const SLICES: [&str; 8] = [
-    "ss-datasets",
-    "ss-options",
-    "rss-datasets",
-    "rss-inputs",
-    "rss-options",
-    "rss-errors",
-    "rss-lowrank",
-    "ser",
-];
+/// The slices of lane `sumstats` in `oracle/corpus-lanes.txt`.
+fn slices() -> Vec<String> {
+    Corpus::repo().lane("sumstats")
+}
 
 /// The slices with committed fixtures. The `sumstats-*` ones come from `oracle/sumstats/gen.sh`
 /// and cover what no locked case does: `maf`, `track_fit`, traced fits, and a factor matrix `X`
@@ -143,7 +138,7 @@ fn sumstats_products_with_r_are_halved() {
         .unwrap_or_else(|e| panic!("{case}: {e}"));
         assert!(matches!(fit.fitted_field, FittedField::XtXr(_)));
         let per_iteration = fit.alpha.nrow() + 1;
-        let iterations = fit.niter as usize;
+        let iterations = fit.niter.expect("a full fit always has an iteration count") as usize;
         assert_eq!(passes.computed, 1 + iterations * per_iteration, "{case}");
         assert_eq!(passes.reused, iterations * per_iteration, "{case}");
     }
@@ -233,9 +228,11 @@ fn sumstats_corpus_matches_the_oracle() {
     let base: PathBuf = std::env::var_os("SUSIE_SUMSTATS_CORPUS")
         .expect("SUSIE_SUMSTATS_CORPUS names the directory holding the ss-* and rss-* slices")
         .into();
+    let slices = slices();
+    Corpus::repo().check_generated(&base, &slices);
     let mut failures = Vec::new();
-    for slice in SLICES {
-        let result = check_slice::<P>(&base, slice);
+    for slice in slices {
+        let result = check_slice::<P>(&base, &slice);
         failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
         failures.extend(
             result

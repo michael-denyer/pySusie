@@ -65,7 +65,12 @@ fn main() {
     let start = Instant::now();
     let timed = fit();
     println!("rust_seconds {:.4}", start.elapsed().as_secs_f64());
-    println!("rust_niter {}", timed.niter);
+    println!(
+        "rust_niter {}",
+        timed
+            .niter
+            .expect("a full fit always has an iteration count")
+    );
     println!("rust_elbo {:?}", timed.elbo.last().expect("one iteration"));
     println!("rust_products_computed {}", passes.computed);
     println!("rust_products_reused {}", passes.reused);

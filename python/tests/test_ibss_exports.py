@@ -6,11 +6,15 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pytest
-from conftest import REPO, assert_same_fit, needs_fits
+from conftest import REPO, assert_same_fit, needs_armadillo, needs_fits
 
 import pysusie as sr
+import susie_parity as parity
+from pysusie import _fit
 
 PRIOR_HOOKS = REPO / "oracle" / "probes" / "results" / "prior-hooks.txt"
+# R's NA_integer_.
+NA_INTEGER = int(np.iinfo(np.int32).min)
 
 
 def oracle_values(label):
@@ -423,3 +427,128 @@ def test_inf_phases_use_the_decomposition_of_their_preparation(kind, shape):
         expected = constructor(*args, **options)
     assert _rank_warnings(caught) == warns
     assert_same_fit(workhorse, expected)
+
+
+@needs_armadillo
+@pytest.mark.parametrize("unmappable", ["ash", "ash_filter_archived"])
+@pytest.mark.parametrize("kind", ["individual", "ss", "rss"])
+def test_ash_phases_of_a_preparation_match_the_full_fit(kind, unmappable):
+    """The phases of a prepared ash fit, which read the setup that init_only built, give the
+    full fit. Before any update has fitted theta, ibss_finalize returns what the macOS oracle
+    (susieR 4134b03) returns: no ash_pi, tau2 0 and theta all zeros. The Rust tests in
+    fit::phases show that the phases build no setup of their own."""
+    n, p = 20, 5
+    x = np.array([[(i + 1) * (j + 2) % 7 + 0.3 * i * j for j in range(p)] for i in range(n)])
+    x -= x.mean(axis=0)
+    y = np.array([(i * 5 + 3) % 9 * 0.4 - 1.1 for i in range(n)])
+    y -= y.mean()
+    xtx = np.asfortranarray(x.T @ x)
+    xty = x.T @ y
+    yty = float(y @ y)
+    z = xty / np.sqrt(np.diag(xtx) * yty / (n - 1))
+    constructors = {
+        "individual": (sr.susie, (x, y)),
+        "ss": (sr.susie_ss, (xtx, xty, yty, n)),
+        "rss": (sr.susie_rss, (z, np.corrcoef(x, rowvar=False), n)),
+    }
+    constructor, args = constructors[kind]
+    options = {"L": 2, "unmappable_effects": unmappable}
+    prepared = constructor(*args, init_only=True, **options)
+    model = sr.ibss_initialize(prepared.data, prepared.params)
+    objective = sr.get_objective(prepared.data, prepared.params, model)
+    assert np.isfinite(objective)
+    assert sr.get_objective(prepared.data, prepared.params, model) == objective
+    fit = sr.ibss_finalize(prepared.data, prepared.params, model)
+    assert fit.ash_pi is None
+    assert fit.tau2 == 0
+    np.testing.assert_array_equal(fit.theta, np.zeros(p))
+    np.testing.assert_array_equal(fit.alpha, model.alpha)
+    workhorse = sr.susie_workhorse(prepared.data, prepared.params)
+    assert_same_fit(workhorse, constructor(*args, **options))
+
+
+def _finalize_inputs(kind):
+    n, p = 20, 5
+    x = np.array([[(i + 1) * (j + 2) % 7 + 0.3 * i * j for j in range(p)] for i in range(n)])
+    x -= x.mean(axis=0)
+    y = np.array([(i * 5 + 3) % 9 * 0.4 - 1.1 for i in range(n)])
+    y -= y.mean()
+    xtx = np.asfortranarray(x.T @ x)
+    xty = x.T @ y
+    yty = float(y @ y)
+    z = xty / np.sqrt(np.diag(xtx) * yty / (n - 1))
+    constructors = {
+        "individual": (sr.susie, (x, y)),
+        "ss": (sr.susie_ss, (xtx, xty, yty, n)),
+        "rss": (sr.susie_rss, (z, np.corrcoef(x, rowvar=False), n)),
+    }
+    return constructors[kind]
+
+
+def _concentrated_model(prepared):
+    """The initialized model with its first effect on the first variable, so a snapshot of it
+    keeps alpha rows."""
+    model = sr.ibss_initialize(prepared.data, prepared.params)
+    alpha = np.array(model.alpha)
+    alpha[0] = [0.9, 0.025, 0.025, 0.025, 0.025]
+    return model.replace(alpha=alpha)
+
+
+@needs_fits
+@pytest.mark.parametrize("track_fit", [False, True])
+@pytest.mark.parametrize("iter", [None, 0, 3])
+@pytest.mark.parametrize("kind", ["individual", "ss", "rss"])
+def test_ibss_finalize_reports_the_iteration_count_it_is_given(kind, iter, track_fit):
+    """Keep the iteration count ibss_finalize is given, 0 included.
+
+    Without one, niter and the iteration of the snapshot it adds are None, as the macOS oracle
+    (susieR 4134b03) gives NA_integer_, and the fit has no elbo.
+    """
+    constructor, args = _finalize_inputs(kind)
+    prepared = constructor(*args, L=2, track_fit=track_fit, init_only=True)
+    model = _concentrated_model(prepared)
+    fit = sr.ibss_finalize(prepared.data, prepared.params, model, iter=iter)
+    assert fit.niter == iter
+    assert sr.susie_get_niter(fit) == iter
+    assert fit.elbo is None
+    assert sr.susie_get_objective(fit) is None
+    assert sr.susie_get_objective(fit, last_only=False) is None
+    if not track_fit:
+        assert fit.trace is None
+        return
+    assert fit.trace["meta"]["niter"] == iter
+    assert fit.trace["alpha"]["iteration"]
+    for section in ("alpha", "effect", "iteration"):
+        iterations = fit.trace[section]["iteration"]
+        assert iterations == [iter] * len(iterations), section
+    assert len(fit.trace["iteration"]["iteration"]) == 1
+
+    again = sr.ibss_finalize(prepared.data, prepared.params, model, tracking=fit.trace)
+    assert again.niter is None
+    assert again.trace["meta"]["niter"] is None
+    assert again.trace["iteration"]["iteration"] == [iter, None]
+
+
+@needs_fits
+def test_the_parity_writer_lays_out_an_absent_iteration_count(tmp_path):
+    """Write R's NA for the count and the snapshot's iteration of ibss_finalize without iter."""
+    constructor, args = _finalize_inputs("individual")
+    prepared = constructor(*args, L=2, track_fit=True, init_only=True)
+    model = _concentrated_model(prepared)
+    with _fit._raw() as raw:
+        fit = sr.ibss_finalize(prepared.data, prepared.params, model)
+    node = parity._fit_node(parity._Writer(tmp_path), fit, raw)
+
+    def item(parent, name):
+        return parent["items"][parent["names"].index(name)]
+
+    def ints(leaf):
+        return np.fromfile(tmp_path / leaf["file"], dtype=np.int32).tolist()
+
+    trace = item(node, "trace")
+    assert "elbo" not in node["names"]
+    assert ints(item(node, "niter")) == [NA_INTEGER]
+    assert ints(item(item(trace, "meta"), "niter")) == [NA_INTEGER]
+    assert ints(item(item(trace, "alpha"), "iteration")) == [NA_INTEGER]
+    assert ints(item(item(trace, "effect"), "iteration")) == [NA_INTEGER] * 2
+    assert ints(item(item(trace, "iteration"), "iteration")) == [NA_INTEGER]

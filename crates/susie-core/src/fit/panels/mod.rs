@@ -24,6 +24,8 @@ mod methods;
 
 pub(crate) use methods::MixtureSs;
 
+use std::borrow::Cow;
+
 use constructor::ss_mixture_constructor;
 use methods::{MixtureData, standardized};
 
@@ -330,7 +332,10 @@ fn joint_fit<P: OracleProfile>(
     ctx: &mut FitContext<'_>,
 ) -> Result<SusieFit, Error> {
     let unmappable = match params.unmappable_effects {
-        u if u.is_ash() => UnmappableSetup::Ash(ash::sufficient_stats(&data.rss.ss, u, ctx.log)?),
+        u if u.is_ash() => {
+            let cache = ash::AshCache::sufficient_stats(&data.rss.ss, ctx.log)?;
+            UnmappableSetup::Ash(ash::sufficient_stats(&data.rss.ss, u, Cow::Owned(cache)))
+        }
         _ => UnmappableSetup::None,
     };
     workhorse_with::<P, _>(data, &unmappable, params, ctx)

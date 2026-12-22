@@ -125,7 +125,7 @@ def ibss_finalize(
     niter = None if iter is None else _whole("iter", iter, 0)
     if niter is not None and niter > np.iinfo(np.int32).max:
         raise ValueError("iter must fit in a signed 32-bit integer")
-    fit = _finish(_core.ibss_finalize(handle, model, niter or 0, _control(seed, n_threads)))
+    fit = _finish(_core.ibss_finalize(handle, model, niter, _control(seed, n_threads)))
     trace = fit.trace
     if trace is not None:
         if tracking is not None and "meta" in tracking:
@@ -137,8 +137,6 @@ def ibss_finalize(
                 raise ValueError("tracking has incompatible dimensions or null index")
         for section in ("alpha", "effect", "iteration"):
             columns = trace[section]
-            if niter is None:
-                columns["iteration"] = [None] * len(columns["iteration"])
             if tracking is not None:
                 previous = tracking.get(section, {})
                 if not isinstance(previous, Mapping) or (
@@ -147,8 +145,7 @@ def ibss_finalize(
                     raise ValueError(f"tracking has incompatible {section} columns")
                 for column, values in previous.items():
                     columns[column] = [*values, *columns[column]]
-        trace["meta"]["niter"] = niter
-    return replace(fit, niter=niter, elbo=None, trace=trace)
+    return fit
 
 
 def susie_workhorse(

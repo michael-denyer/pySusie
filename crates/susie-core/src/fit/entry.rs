@@ -4,7 +4,9 @@
 //! Derived from: susieR 4134b03 `R/susie.R` (`susie`, `susie_ss`, `susie_rss`) and
 //! `R/susie_workhorse.R` (`susie_workhorse`).
 
-use super::ash;
+use std::borrow::Cow;
+
+use super::ash::{self, AshCache};
 use super::finalize::SusieFit;
 use super::ibss::initialize;
 use super::individual_methods::Individual;
@@ -118,7 +120,11 @@ pub(crate) fn individual_unmappable<'a, P: OracleProfile>(
     Ok(match params.unmappable_effects {
         params::Unmappable::None => UnmappableSetup::None,
         params::Unmappable::Inf => inf::individual::<P>(data)?,
-        u => UnmappableSetup::Ash(ash::individual::<P>(data, u, log)?),
+        u => UnmappableSetup::Ash(ash::individual(
+            data,
+            u,
+            Cow::Owned(AshCache::individual::<P>(data, log)?),
+        )),
     })
 }
 
@@ -161,7 +167,11 @@ pub(crate) fn ss_unmappable<'a, P: OracleProfile>(
             refuse_inf_nig(params)?;
             inf::sufficient_stats::<P>(data, log)
         }
-        u => Ok(UnmappableSetup::Ash(ash::sufficient_stats(data, u, log)?)),
+        u => Ok(UnmappableSetup::Ash(ash::sufficient_stats(
+            data,
+            u,
+            Cow::Owned(AshCache::sufficient_stats(data, log)?),
+        ))),
     }
 }
 

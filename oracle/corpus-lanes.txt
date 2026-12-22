@@ -1,0 +1,26 @@
+# Which locked corpus slices each check compares, read by `lane_slices` in oracle/lib/slices.sh
+# and by `Corpus::lane` in crates/test-harness/src/corpus_slices.rs. A line is
+#
+#   <check> <group> [pick|drop <glob>,<glob>...] ...
+#
+# A check without a filter takes its whole group; pick keeps the slices that match one of its
+# globs, drop those that match none, and a glob that matches no slice is an error. The test
+# crates/test-harness/tests/corpus_slices.rs fails on a slice that no line takes, so a new slice
+# is compared somewhere or fails there.
+
+# The Rust corpus lanes, oracle/<check>/lanes.sh and crates/susie-core/tests/<check>.rs.
+ibss          m1   pick ind-*
+sumstats      m1   pick ss-*,rss-*,ser
+m2a           m2a
+m2b           m2b
+m3            m3   drop *-gaps
+# The *-gaps slices hold what the port refuses. crates/susie-core/tests/m3.rs checks every case
+# of their committed fixtures.
+m3-gaps       m3   pick *-gaps
+# Checked by their own tests and generators: crates/susie-core/tests/univariate.rs and
+# data_ctor.rs, against oracle/univariate/gen.sh and oracle/constructors/gen.sh.
+univariate    m1   pick univariate
+constructors  m1   pick ctor-*
+# No Rust corpus test reads these; the Python lanes (oracle/python/lanes.sh regress and
+# control-m1) compare them.
+python-only   m1   pick cs-*,getters

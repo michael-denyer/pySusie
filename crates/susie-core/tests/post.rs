@@ -3,7 +3,7 @@
 //! error text and message must be bit-identical.
 #![cfg(all(oracle_profile, not(kani)))]
 
-use parity::{Case, Node};
+use parity::{Case, Node, R_NA_INT};
 use susie_core::data::params::NPurity;
 use susie_core::post::cs::{CredibleSets, CsCorr, CsOptions, susie_get_cs};
 use susie_core::post::outcome::RArg;
@@ -70,7 +70,7 @@ impl Fit {
             lbf: &self.lbf,
             null_index: self.null_index,
             elbo: &self.elbo,
-            niter: self.niter,
+            niter: (self.niter != R_NA_INT).then_some(self.niter),
             sigma2: self.sigma2,
             intercept: self.intercept,
             x_column_scale_factors: self.scale.as_deref(),
@@ -251,7 +251,7 @@ fn run_call(
             );
             Outcome::from_result(r, msgs, f64v)
         }
-        "susie_get_niter" => Outcome::ok(i32v(vec![view.niter]), msgs),
+        "susie_get_niter" => Outcome::ok(i32v(vec![view.niter.unwrap_or(R_NA_INT)]), msgs),
         "susie_get_prior_variance" => {
             Outcome::ok(view.v.map_or_else(null, |v| f64v(v.to_vec())), msgs)
         }

@@ -395,3 +395,23 @@ def test_frozen_slice_checks_lock_inventory(tmp_path):
     )
     with pytest.raises(ValueError, match="missing cases.*lost"):
         parity.run_slice(directory)
+
+
+@pytest.mark.parametrize(("stored", "niter"), [(-(2**31), None), (0, 0), (4, 4)])
+def test_a_golden_fit_reads_an_na_iteration_count_as_none(tmp_path, stored, niter):
+    """Read R's NA count of a golden fit as None, and write it back as NA from susie_get_niter.
+
+    No case of the corpus holds one: it comes from ibss_finalize without iter.
+    """
+    from susie_parity import getters as _parity_getters
+    from susie_parity import golden as _parity_golden
+
+    w = parity._Writer(tmp_path)
+    fit_node = w.list(
+        {"alpha": w.f64(np.full((1, 2), 0.5)), "niter": w.i32(stored)},
+        {"class": w.strs(["susie"])},
+    )
+    assert _parity_golden.fit_of(fit_node, tmp_path).niter == niter
+    manifest = {"inputs": w.list({"res": fit_node}), "seed": 1}
+    out = _parity_getters.getter_output_node(w, "susie_get_niter", manifest, tmp_path, {})
+    assert np.fromfile(tmp_path / out["file"], dtype=np.int32).tolist() == [stored]

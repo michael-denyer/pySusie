@@ -313,7 +313,7 @@ def ibss_initialize(prepared: PreparedHandle, control: Control) -> ModelOutcome:
 def ibss_finalize(
     prepared: PreparedHandle,
     model: IbssModel,
-    niter: int,
+    niter: int | None,
     control: Control,
 ) -> FitOutcome: ...
 def get_objective(prepared: PreparedHandle, model: IbssModel) -> ObjectiveOutcome: ...
