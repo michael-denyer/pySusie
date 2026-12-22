@@ -53,14 +53,14 @@
 //! individual data it needs `X` times the posterior mean and the raw residuals, so it is in
 //! `elbo`.
 //!
-//! Under a fixed mixture prior (`prior_variance_grid`) every data type hands its
+//! Under a fixed mixture prior (`prior_variance_grid`) the mode hands the data type's
 //! `compute_ser_statistics` to [`mixture::single_effect_regression`] instead, which updates no
 //! prior variance.
 //!
 //! Not covered here: SuSiE-inf (`unmappable_effects = "inf"`, a linear-scale search on [0, 1]),
-//! which [`inf`] runs, the NIG prior, which [`nig`] runs, and `uniroot`. SuSiE-inf searches V
-//! itself, then calls the same null-check comparison, `ser::lbf_model_at`, and the same tail after
-//! V, `ser::ser_at_v`.
+//! which [`inf`] runs, the NIG prior, which [`nig`] runs, and `uniroot`. SuSiE-inf gives the same
+//! search its own objective and bounds, then calls the same null-check comparison,
+//! `ser::lbf_model_at`, and the same tail after V, `ser::ser_at_v`.
 //!
 //! # Products the loop does not repeat
 //!

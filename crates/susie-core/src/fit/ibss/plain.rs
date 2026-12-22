@@ -4,19 +4,19 @@
 //! `single_effect_regression`) and `R/iterative_bayesian_stepwise_selection.R`.
 
 use super::{
-    DataMethods, Mode, Model, Passes, SerContext, SerPrior, effect_mean, same_bits, start_effect,
-    store_mixture_grid,
+    DataMethods, Mode, Model, Passes, SerContext, SerPrior, SerPriorKind, effect_mean, same_bits,
+    start_effect, store_mixture_grid,
 };
 use crate::data::messages::na_condition;
-use crate::data::params::Params;
+use crate::data::params::{Params, PriorMethod};
 use crate::data::{Error, Message};
 use crate::fit::ash::Ash;
 use crate::fit::elbo;
 use crate::fit::hooks::{HookCall, HookPhase, ModelEdit, PriorHooks, adopt_model, default_hook};
-use crate::fit::mismatch::{Mismatch, Reference};
+use crate::fit::mismatch::Mismatch;
+use crate::fit::mixture;
 use crate::fit::model::combined_effect;
 use crate::fit::nig::{self, Nig};
-use crate::fit::prior::PriorMethod;
 use crate::fit::ser::{self, SerInput, SerOutput};
 use crate::rmath::profile::OracleProfile;
 
@@ -31,6 +31,16 @@ pub(crate) struct PlainMode<'a, 'b, D> {
     /// Effect l's product from its last update, which its next update and `get_ER2` reuse.
     kept: Vec<Option<Vec<f64>>>,
     hooks: Option<&'a mut dyn PriorHooks>,
+}
+
+/// What `compute_residuals(data, params, model, l)` leaves for the rest of effect `l`'s update.
+struct PartialFit<R> {
+    /// The fitted values without the effect.
+    fitted_without_l: Vec<f64>,
+    residuals: Vec<f64>,
+    raw: R,
+    /// The effect's slot weight, which scales it in the fitted values.
+    slot_weight: Option<f64>,
 }
 
 impl<'a, 'b, D: DataMethods> PlainMode<'a, 'b, D> {
@@ -126,28 +136,171 @@ impl<'a, 'b, D: DataMethods> PlainMode<'a, 'b, D> {
         }
     }
 
+    /// The product of effect `l`'s posterior mean with the predictor.
+    fn multiply_effect<P: OracleProfile>(
+        &self,
+        model: &Model,
+        l: usize,
+        passes: &mut Passes,
+    ) -> Vec<f64> {
+        passes.computed += 1;
+        self.methods.multiply::<P>(&effect_mean(model, l))
+    }
+
+    /// `compute_residuals(data, params, model, l)`, from the kept product of effect `l`, if there
+    /// is one.
+    fn compute_residuals<P: OracleProfile>(
+        &mut self,
+        model: &Model,
+        l: usize,
+        passes: &mut Passes,
+    ) -> PartialFit<D::Raw> {
+        let old = match self.kept[l].take() {
+            Some(kept) => {
+                debug_assert!(
+                    same_bits(&self.methods.multiply::<P>(&effect_mean(model, l)), &kept),
+                    "the kept product of effect {l} differs from a direct one"
+                );
+                passes.reused += 1;
+                kept
+            }
+            None => self.multiply_effect::<P>(model, l, passes),
+        };
+        let slot_weight = model.slot.as_ref().map(|slot| slot.weights[l]);
+        let fitted_without_l: Vec<f64> = match slot_weight {
+            Some(w) => model
+                .fitted
+                .iter()
+                .zip(&old)
+                .map(|(f, x)| f - w * x)
+                .collect(),
+            None => model.fitted.iter().zip(&old).map(|(f, x)| f - x).collect(),
+        };
+        let theta_fit = model.unmappable.ash().map(|a| &a.theta_fit[..]);
+        let (residuals, raw) = self.methods.residuals::<P>(&fitted_without_l, theta_fit);
+        PartialFit {
+            fitted_without_l,
+            residuals,
+            raw,
+            slot_weight,
+        }
+    }
+
+    fn ser_input<'s>(&'s self, residuals: &'s [f64], sigma2: f64) -> SerInput<'s> {
+        SerInput {
+            residuals,
+            predictor_weights: self.methods.predictor_weights(),
+            residual_variance: sigma2,
+            log_prior_weights: &self.prior.log_prior_weights,
+            inflation: None,
+        }
+    }
+
+    /// `compute_kl(data, params, model, l)` outside NIG. `product` is effect `l`'s new one.
+    fn compute_kl<P: OracleProfile>(
+        &self,
+        input: &SerInput<'_>,
+        out: &SerOutput,
+        raw: &D::Raw,
+        product: &[f64],
+        log: &mut Vec<Message>,
+    ) -> f64 {
+        let (kl, warning) = self.methods.kl::<P>(input, out, raw, product);
+        log.extend(warning.map(Message::r_warning));
+        kl
+    }
+
+    /// `update_fitted_values(data, params, model, l)`. R multiplies `alpha[l, ] * mu[l, ]` by the
+    /// predictor again there. `product` is that product, which effect `l`'s next update reuses
+    /// when the data type keeps products.
+    fn update_fitted_values<P: OracleProfile>(
+        &mut self,
+        model: &mut Model,
+        l: usize,
+        partial: &PartialFit<D::Raw>,
+        product: Vec<f64>,
+    ) {
+        let without_l = partial.fitted_without_l.iter().zip(&product);
+        model.fitted = match partial.slot_weight {
+            Some(w) => without_l.map(|(f, x)| f + w * x).collect(),
+            None => without_l.map(|(f, x)| f + x).collect(),
+        };
+        self.methods.after_effect_update::<P>(model);
+        if D::KEEPS_PRODUCTS {
+            self.kept[l] = Some(product);
+        }
+    }
+
+    /// [`Mode::update_effect`] with the caller's hooks around a regression at the prior variance
+    /// the first hook returns. `workhorse_with_hooks` refuses hooks with NIG or a mismatch
+    /// correction, and does not call them under a fixed mixture prior.
+    fn update_effect_with_hooks<P: OracleProfile>(
+        &mut self,
+        model: &mut Model,
+        l: usize,
+        mut partial: PartialFit<D::Raw>,
+        passes: &mut Passes,
+        log: &mut Vec<Message>,
+    ) -> Result<(), Error> {
+        let stats = self
+            .methods
+            .ser_statistics::<P>(&self.ser_input(&partial.residuals, model.sigma2));
+        let v_init = model.v[l];
+        let (v, before) = self.apply_hook::<P>(HookPhase::Pre, model, &stats, l, v_init, log)?;
+        let out = ser::ser_at_v::<P>(
+            &stats,
+            &self.prior.log_prior_weights,
+            v,
+            PriorMethod::None,
+            Vec::new(),
+        );
+        model.store_ser(l, &out);
+
+        let mut product = self.multiply_effect::<P>(model, l, passes);
+        let input = self.ser_input(&partial.residuals, model.sigma2);
+        model.kl[l] = self.compute_kl::<P>(&input, &out, &partial.raw, &product, log);
+        let (v, after) = self.apply_hook::<P>(HookPhase::Post, model, &stats, l, out.v, log)?;
+        model.v[l] = v;
+        if after.active {
+            product = self.multiply_effect::<P>(model, l, passes);
+        }
+        // The hooks see the statistics already computed for this SER. Rebase the partial
+        // fit only if another effect changed, retaining R's subtraction order otherwise.
+        if before.others || after.others {
+            partial.fitted_without_l = self
+                .methods
+                .multiply::<P>(&combined_effect::<P>(model, Some(l)));
+            passes.computed += 1;
+        }
+        self.update_fitted_values::<P>(model, l, &partial, product);
+        Ok(())
+    }
+
     /// Runs either the NIG or Gaussian/mixture SER for effect `l`, returning `(out, nig_kl)`.
-    #[allow(clippy::too_many_arguments)]
     fn run_ser<P: OracleProfile>(
         &self,
         model: &mut Model,
         l: usize,
-        fitted_without_l: &[f64],
+        partial: &PartialFit<D::Raw>,
         input: &SerInput<'_>,
-        raw: &D::Raw,
         mismatch: Option<&mut Mismatch>,
-        mismatch_ref: Option<&Reference<'_>>,
         log: &mut Vec<Message>,
     ) -> Result<(SerOutput, Option<f64>), Error> {
         let at = SerContext {
             model,
             l,
-            fitted_without_l,
-            mixture: self.prior.mixture.as_ref(),
+            fitted_without_l: &partial.fitted_without_l,
         };
-        let inflate = |m: &Mismatch| mismatch_ref.and_then(|r| m.inflate::<P>(r, input, &at));
+        let mismatch_ref = self.methods.mismatch_ref();
+        if let (Some(mismatch), Some(reference)) = (mismatch.as_deref(), &mismatch_ref) {
+            mismatch.check_residuals(reference, model.sigma2)?;
+        }
+        let inflate = |m: &Mismatch| {
+            let reference = mismatch_ref.as_ref()?;
+            m.inflate::<P>(reference, input, &at)
+        };
         if let Some(nig) = &self.nig {
-            let (yy, reported) = self.methods.nig_yy::<P>(&at, raw);
+            let (yy, reported) = self.methods.nig_yy::<P>(&at, &partial.raw);
             if model.v[l].is_nan() {
                 // calculate_posterior_moments tests `V <= 0`.
                 return Err(na_condition());
@@ -177,13 +330,25 @@ impl<'a, 'b, D: DataMethods> PlainMode<'a, 'b, D> {
             inflation: inflation.as_deref(),
             ..*input
         };
-        let ser = self.methods.ser::<P>(
-            &ser_input,
-            model.v[l],
-            self.prior.method,
-            self.prior.check_null_threshold,
-            &at,
-        );
+        let stats = self.methods.ser_statistics::<P>(&ser_input);
+        let log_prior_weights = &self.prior.log_prior_weights;
+        let ser = match &self.prior.kind {
+            SerPriorKind::Mixture(mixture) => Ok(mixture::single_effect_regression::<P>(
+                mixture,
+                &stats,
+                log_prior_weights,
+            )),
+            SerPriorKind::Scalar {
+                method,
+                check_null_threshold,
+            } => ser::ser_from_statistics::<P>(
+                &stats,
+                log_prior_weights,
+                model.v[l],
+                *method,
+                *check_null_threshold,
+            ),
+        };
         match ser {
             Ok(out) => {
                 if let Some(mismatch) = mismatch {
@@ -224,142 +389,23 @@ impl<D: DataMethods> Mode for PlainMode<'_, '_, D> {
         passes: &mut Passes,
         log: &mut Vec<Message>,
     ) -> Result<(), Error> {
-        let old = match self.kept[l].take() {
-            Some(kept) => {
-                debug_assert!(
-                    same_bits(&self.methods.multiply::<P>(&effect_mean(model, l)), &kept),
-                    "the kept product of effect {l} differs from a direct one"
-                );
-                passes.reused += 1;
-                kept
-            }
-            None => {
-                passes.computed += 1;
-                self.methods.multiply::<P>(&effect_mean(model, l))
-            }
-        };
-        // The effect enters the fitted values scaled by its slot weight.
-        let sw_l = model.slot.as_ref().map(|slot| slot.weights[l]);
-        let mut fitted_without_l: Vec<f64> = match sw_l {
-            Some(w) => model
-                .fitted
-                .iter()
-                .zip(&old)
-                .map(|(f, x)| f - w * x)
-                .collect(),
-            None => model.fitted.iter().zip(&old).map(|(f, x)| f - x).collect(),
-        };
-        let theta_fit = model.unmappable.ash().map(|a| &a.theta_fit[..]);
-        let (residuals, raw) = self.methods.residuals::<P>(&fitted_without_l, theta_fit);
-        let mismatch_ref = self.methods.mismatch_ref();
-        if let (Some(mismatch), Some(reference)) = (mismatch.as_deref(), mismatch_ref.as_ref()) {
-            mismatch.check_residuals(reference, model.sigma2)?;
+        let partial = self.compute_residuals::<P>(model, l, passes);
+        if self.hooks.is_some() {
+            return self.update_effect_with_hooks::<P>(model, l, partial, passes, log);
         }
-
-        let input = SerInput {
-            residuals: &residuals,
-            predictor_weights: self.methods.predictor_weights(),
-            residual_variance: model.sigma2,
-            log_prior_weights: &self.prior.log_prior_weights,
-            inflation: None,
-        };
-        let stats = self
-            .hooks
-            .is_some()
-            .then(|| self.methods.ser_statistics::<P>(&input));
-        let mut rebuild = false;
-        let (mut out, nig_kl) = if let Some(stats) = &stats {
-            let initial = model.v[l];
-            let (v, edit) = self.apply_hook::<P>(HookPhase::Pre, model, stats, l, initial, log)?;
-            rebuild = edit.others;
-            (
-                ser::ser_at_v::<P>(
-                    stats,
-                    &self.prior.log_prior_weights,
-                    v,
-                    PriorMethod::None,
-                    Vec::new(),
-                ),
-                None,
-            )
-        } else {
-            self.run_ser::<P>(
-                model,
-                l,
-                &fitted_without_l,
-                &input,
-                &raw,
-                mismatch,
-                mismatch_ref.as_ref(),
-                log,
-            )?
-        };
+        let input = self.ser_input(&partial.residuals, model.sigma2);
+        let (mut out, nig_kl) = self.run_ser::<P>(model, l, &partial, &input, mismatch, log)?;
         log.extend(out.warnings.iter().copied().map(Message::r_warning));
-        store_mixture_grid(
-            &mut model.lbf_grid,
-            l,
-            &mut out,
-            self.prior.mixture.as_ref(),
-        )?;
+        store_mixture_grid(&mut model.lbf_grid, l, &mut out, &self.prior)?;
         model.store_ser(l, &out);
 
-        let mut new = self.methods.multiply::<P>(&effect_mean(model, l));
-        passes.computed += 1;
-        let kl = match nig_kl {
+        let product = self.multiply_effect::<P>(model, l, passes);
+        model.kl[l] = match nig_kl {
             Some(kl) => kl,
-            None => {
-                let input = SerInput {
-                    residuals: &residuals,
-                    predictor_weights: self.methods.predictor_weights(),
-                    residual_variance: model.sigma2,
-                    log_prior_weights: &self.prior.log_prior_weights,
-                    inflation: None,
-                };
-                let (kl, warning) = self.methods.kl::<P>(&input, &out, &raw, &new);
-                if let Some(w) = warning {
-                    log.push(Message::r_warning(w));
-                }
-                kl
-            }
+            None => self.compute_kl::<P>(&input, &out, &partial.raw, &product, log),
         };
-        model.kl[l] = kl;
-        model.v[l] = if let Some(stats) = &stats {
-            let (v, edit) = self.apply_hook::<P>(HookPhase::Post, model, stats, l, out.v, log)?;
-            rebuild |= edit.others;
-            if edit.active {
-                new = self.methods.multiply::<P>(&effect_mean(model, l));
-                passes.computed += 1;
-            }
-            v
-        } else {
-            out.v
-        };
-
-        // The hooks see the statistics already computed for this SER. Rebase the partial
-        // fit only if another effect changed, retaining R's subtraction order otherwise.
-        if rebuild {
-            fitted_without_l = self
-                .methods
-                .multiply::<P>(&combined_effect::<P>(model, Some(l)));
-            passes.computed += 1;
-        }
-        // update_fitted_values multiplies the same alpha[l, ] * mu[l, ].
-        model.fitted = match sw_l {
-            Some(w) => fitted_without_l
-                .iter()
-                .zip(&new)
-                .map(|(f, x)| f + w * x)
-                .collect(),
-            None => fitted_without_l
-                .iter()
-                .zip(&new)
-                .map(|(f, x)| f + x)
-                .collect(),
-        };
-        self.methods.after_effect_update::<P>(model);
-        if D::KEEPS_PRODUCTS {
-            self.kept[l] = Some(new);
-        }
+        model.v[l] = out.v;
+        self.update_fitted_values::<P>(model, l, &partial, product);
         Ok(())
     }
 

@@ -49,11 +49,17 @@ pub enum PriorSpec {
 }
 
 impl PriorSpec {
-    pub fn method(&self) -> PriorMethod {
+    /// The prior variance method, or `None` for a fixed mixture, which updates no prior variance.
+    pub fn method(&self) -> Option<PriorMethod> {
         match self {
-            PriorSpec::Scalar { method, .. } => *method,
-            PriorSpec::FixedMixture { .. } => PriorMethod::FixedMixture,
+            PriorSpec::Scalar { method, .. } => Some(*method),
+            PriorSpec::FixedMixture { .. } => None,
         }
+    }
+
+    /// `params$estimate_prior_method`.
+    pub fn r_str(&self) -> &'static str {
+        self.method().map_or("fixed_mixture", PriorMethod::r_str)
     }
 
     pub fn grid(&self) -> Option<&[f64]> {

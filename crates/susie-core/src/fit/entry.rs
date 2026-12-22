@@ -118,13 +118,13 @@ pub(crate) fn individual_unmappable<'a, P: OracleProfile>(
     log: &mut Vec<Message>,
 ) -> Result<UnmappableSetup<'a>, Error> {
     Ok(match params.unmappable_effects {
-        params::Unmappable::None => UnmappableSetup::None,
+        params::Unmappable::None => UnmappableSetup::Plain(None),
         params::Unmappable::Inf => inf::individual::<P>(data)?,
-        u => UnmappableSetup::Ash(ash::individual(
+        u => UnmappableSetup::Plain(Some(ash::individual(
             data,
             u,
             Cow::Owned(AshCache::individual::<P>(data, log)?),
-        )),
+        ))),
     })
 }
 
@@ -162,16 +162,16 @@ pub(crate) fn ss_unmappable<'a, P: OracleProfile>(
     log: &mut Vec<Message>,
 ) -> Result<UnmappableSetup<'a>, Error> {
     match params.unmappable_effects {
-        params::Unmappable::None => Ok(UnmappableSetup::None),
+        params::Unmappable::None => Ok(UnmappableSetup::Plain(None)),
         params::Unmappable::Inf => {
             refuse_inf_nig(params)?;
             inf::sufficient_stats::<P>(data, log)
         }
-        u => Ok(UnmappableSetup::Ash(ash::sufficient_stats(
+        u => Ok(UnmappableSetup::Plain(Some(ash::sufficient_stats(
             data,
             u,
             Cow::Owned(AshCache::sufficient_stats(data, log)?),
-        ))),
+        )))),
     }
 }
 

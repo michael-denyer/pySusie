@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import math
 import warnings
@@ -383,6 +384,19 @@ def test_mismatch_ser_model_keeps_the_null_column_as_susier_does():
     assert ser["variable_names"] == (*names, "")
     assert same_bits(ser["pip"], ser["alpha"][0])
     assert fit.variable_names == (*names, "null")
+
+
+@needs_fits
+def test_a_carried_model_reads_a_masked_value_as_nan():
+    z = np.array([4.0, 0.5, -1.0, 0.2, 2.5])
+    options = {"n": 1000, "R_mismatch": "eb", "L": 1}
+    first = pysusie.susie_rss(z, np.eye(5), **options)
+    ser = first.R_finite_diagnostics["ser_model"]
+    masked = np.ma.array(ser["alpha"], mask=np.arange(5) == 1)
+    start = dataclasses.replace(first, R_finite_diagnostics={"ser_model": {**ser, "alpha": masked}})
+    carried = pysusie.susie_rss(z, np.eye(5), model_init=start, **options)
+    alpha = carried.R_finite_diagnostics["ser_model"]["alpha"]
+    assert np.isnan(alpha).tolist() == [[False, True, False, False, False]]
 
 
 @needs_fits

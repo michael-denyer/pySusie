@@ -18,7 +18,7 @@ import pytest
 from conftest import REPO, make_locus, needs_fits
 
 import pysusie as sr
-from pysusie import _core, _marshal
+from pysusie import _codec, _core, _marshal
 
 STUB = ast.parse((REPO / "python" / "pysusie" / "_core.pyi").read_text())
 
@@ -364,7 +364,7 @@ def _every_outcome_call() -> None:
     sr.get_cs_correlation(fit, X=X)
     sr.get_cs_correlation(fit, X=X, max=True)
     # The package answers None itself for a fit with one set or none, so call the core.
-    _core.cs_correlation(sr.susie(X, y, L=1), None, False)
+    _core.cs_correlation(_codec.encode_fit(sr.susie(X, y, L=1)), None, False)
     sr.predict(ss)
 
     sr.univariate_regression(X, y)

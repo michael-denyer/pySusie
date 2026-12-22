@@ -3,8 +3,8 @@
 //! `susie_get_objective`, `summary`, `susie_get_posterior_samples`, `susie_get_cs_attainable`
 //! and `get_cs_correlation`.
 //!
-//! Each getter receives Python's `SusieFit` directly and extracts its attributes through
-//! [`crate::fit_io`] with 0-based indices throughout. Each returns a dictionary with `status`,
+//! Each getter takes the `FitFields` that `pysusie._codec.encode_fit` builds from a `SusieFit`,
+//! with 0-based indices throughout. Each returns a dictionary with `status`,
 //! `error`, `messages`, and its value under `value` (or `sets` / `vars`+`cs` / `b`+`gamma` /
 //! `kind`).
 
@@ -30,15 +30,13 @@ use susie_core::rmath::mat::MatRef;
 use susie_core::rmath::rng::MersenneTwister;
 
 use crate::bridge::{outcome, rng_from};
-use crate::fit_io::{
-    extract_credible_sets, extract_fitted, extract_null_index, extract_opt_vec_f64,
-    extract_prior_variance, require_susie_fit,
-};
+use crate::fit_io::{extract_credible_sets, extract_null_index, optional_doubles};
 use crate::input::{MatArg, check_aligned, corr_arg, n_purity_arg, newx_operand, rarg};
 use crate::output;
 
-/// The fields extracted directly from a Python `SusieFit`.
-struct ExtractedFit<'py> {
+/// The fields of a fit. The getters run off the interpreter lock, so this copies the vectors
+/// and borrows what is large: the matrices, and the fitted values with one entry per sample.
+struct FitArgs<'py> {
     alpha: MatArg<'py>,
     mu: MatArg<'py>,
     mu2: MatArg<'py>,
@@ -54,33 +52,28 @@ struct ExtractedFit<'py> {
     lbf: Vec<f64>,
 }
 
-impl<'py> ExtractedFit<'py> {
-    fn from_py(fit: &Bound<'py, PyAny>, read_fitted: bool) -> PyResult<Self> {
-        require_susie_fit(fit)?;
-        let intercept_obj = fit.getattr("intercept")?;
-        let intercept = if intercept_obj.is_none() {
-            None
-        } else {
-            Some(intercept_obj.extract::<f64>()?)
-        };
+impl<'py> FitArgs<'py> {
+    fn extract(fields: &Bound<'py, PyAny>) -> PyResult<Self> {
+        let matrix = |name: &str| MatArg::extract(name, &fields.get_item(name)?);
+        let vector = |name: &str| optional_doubles(name, &fields.get_item(name)?);
+        let fitted: Option<PyReadonlyArray1<'py, f64>> = fields.get_item("fitted")?.extract()?;
+        if let Some(fitted) = &fitted {
+            check_aligned("fitted", fitted.is_aligned())?;
+        }
         Ok(Self {
-            alpha: MatArg::extract_direct("alpha", &fit.getattr("alpha")?, None)?,
-            mu: MatArg::extract_direct("mu", &fit.getattr("mu")?, None)?,
-            mu2: MatArg::extract_direct("mu2", &fit.getattr("mu2")?, None)?,
-            v: extract_prior_variance(&fit.getattr("V")?)?,
-            null_index: extract_null_index(&fit.getattr("null_index")?)?,
-            scale: extract_opt_vec_f64(&fit.getattr("X_column_scale_factors")?)?,
-            intercept,
-            fitted: if read_fitted {
-                extract_fitted(&fit.getattr("fitted")?)?
-            } else {
-                None
-            },
-            slot_weights: extract_opt_vec_f64(&fit.getattr("slot_weights")?)?,
-            theta: extract_opt_vec_f64(&fit.getattr("theta")?)?,
-            sets: extract_credible_sets(&fit.getattr("sets")?)?,
-            pip: extract_opt_vec_f64(&fit.getattr("pip")?)?.unwrap_or_default(),
-            lbf: extract_opt_vec_f64(&fit.getattr("lbf")?)?.unwrap_or_default(),
+            intercept: fields.get_item("intercept")?.extract()?,
+            alpha: matrix("alpha")?,
+            mu: matrix("mu")?,
+            mu2: matrix("mu2")?,
+            v: vector("V")?,
+            null_index: extract_null_index(&fields.get_item("null_index")?)?,
+            scale: vector("X_column_scale_factors")?,
+            fitted,
+            slot_weights: vector("slot_weights")?,
+            theta: vector("theta")?,
+            sets: extract_credible_sets(&fields.get_item("sets")?)?,
+            pip: vector("pip")?.unwrap_or_default(),
+            lbf: vector("lbf")?.unwrap_or_default(),
         })
     }
 }
@@ -111,32 +104,22 @@ fn with_fit<'py, T: Send>(
     py: Python<'py>,
     fit: &Bound<'py, PyAny>,
     newx: Option<&Bound<'py, PyAny>>,
-    read_fitted: bool,
     getter: impl FnOnce(&FitView<'_>, Option<MatRef<'_>>, &mut Vec<Message>) -> Result<T, Error> + Send,
     fill: impl FnOnce(&Bound<'py, PyDict>, T) -> PyResult<()>,
 ) -> PyResult<Bound<'py, PyDict>> {
-    let extracted = ExtractedFit::from_py(fit, read_fitted)?;
+    let args = FitArgs::extract(fit)?;
     let newx = newx.map(|x| MatArg::extract("newx", x)).transpose()?;
     let (alpha, mu, mu2, newx) = (
-        extracted.alpha.view(),
-        extracted.mu.view(),
-        extracted.mu2.view(),
+        args.alpha.view(),
+        args.mu.view(),
+        args.mu2.view(),
         newx.as_ref().map(MatArg::view),
     );
-    let ExtractedFit {
-        v,
-        null_index,
-        scale,
-        intercept,
-        fitted,
-        slot_weights,
-        theta,
-        sets,
-        pip,
-        lbf,
-        ..
-    } = extracted;
-    let fitted = fitted.as_ref().map(|a| a.as_slice()).transpose()?;
+    let (null_index, intercept, sets) = (args.null_index, args.intercept, args.sets.as_ref());
+    let (v, scale) = (args.v.as_deref(), args.scale.as_deref());
+    let (slot_weights, theta) = (args.slot_weights.as_deref(), args.theta.as_deref());
+    let (pip, lbf) = (&args.pip, &args.lbf);
+    let fitted = args.fitted.as_ref().map(|a| a.as_slice()).transpose()?;
     outcome(
         py,
         move |log: &mut Vec<Message>| {
@@ -145,16 +128,16 @@ fn with_fit<'py, T: Send>(
             let (mu2, _) = mu2.matrix(false)?;
             let newx = newx.map(|x| x.matrix(false)).transpose()?;
             let fit = FitView {
-                v: v.as_deref(),
+                v,
                 null_index,
-                x_column_scale_factors: scale.as_deref(),
+                x_column_scale_factors: scale,
                 intercept,
                 fitted,
-                sets: sets.as_ref(),
-                slot_weights: slot_weights.as_deref(),
-                theta: theta.as_deref(),
-                pip: &pip,
-                lbf: &lbf,
+                sets,
+                slot_weights,
+                theta,
+                pip,
+                lbf,
                 ..FitView::from_effects(alpha.view(), mu.view(), mu2.view()).map_err(post_error)?
             };
             fit.validate().map_err(post_error)?;
@@ -175,7 +158,6 @@ pub fn coef<'py>(py: Python<'py>, fit: &Bound<'py, PyAny>) -> PyResult<Bound<'py
         py,
         fit,
         None,
-        false,
         |f, _, log| with_host!(P => Ok(core_coef::<P>(f, log))),
         values(py),
     )
@@ -219,7 +201,6 @@ pub fn predict<'py>(
         py,
         fit,
         newx,
-        newx.is_none(),
         move |f, newx, log| {
             // `fit$fitted` takes no arithmetic, so `predict` without `newx` runs on any platform.
             let Some(newx) = newx else {
@@ -246,7 +227,6 @@ pub fn posterior_mean<'py>(
         py,
         fit,
         None,
-        false,
         move |f, _, log| with_host!(P => core_mean::<P>(f, prior_tol, log).map_err(post_error)),
         values(py),
     )
@@ -263,7 +243,6 @@ pub fn posterior_sd<'py>(
         py,
         fit,
         None,
-        false,
         move |f, _, log| with_host!(P => core_sd::<P>(f, prior_tol, log).map_err(post_error)),
         values(py),
     )
@@ -281,7 +260,6 @@ pub fn pip<'py>(
         py,
         fit,
         None,
-        false,
         move |f, _, _| {
             with_host!(P => susie_get_pip::<P>(
                 f.alpha,
@@ -335,7 +313,6 @@ pub fn cs<'py>(
         py,
         fit,
         None,
-        false,
         move |f, _, log| {
             let corr = corr
                 .map(|(kind, m)| m.matrix(false).map(|(m, _)| (kind, m)))
@@ -362,7 +339,6 @@ pub fn lfsr<'py>(py: Python<'py>, fit: &Bound<'py, PyAny>) -> PyResult<Bound<'py
         py,
         fit,
         None,
-        false,
         |f, _, log| with_host!(P => Ok(core_lfsr::<P>(f, log))),
         values(py),
     )
@@ -395,7 +371,6 @@ pub fn summary<'py>(py: Python<'py>, fit: &Bound<'py, PyAny>) -> PyResult<Bound<
         py,
         fit,
         None,
-        false,
         |f, _, _| with_host!(_P => core_summary(f).map_err(post_error)),
         move |d, s| {
             let vars: Vec<(usize, f64, Option<usize>)> = s
@@ -430,7 +405,6 @@ pub fn posterior_samples<'py>(
         py,
         fit,
         None,
-        false,
         move |f, _, log| {
             with_host!(P => {
                 let mut rng = rng_from(seed, state.as_deref())?;
@@ -462,7 +436,6 @@ pub fn cs_attainable<'py>(
         py,
         fit,
         None,
-        false,
         move |f, _, log| {
             let opts = CsOptions {
                 dedup,
@@ -495,7 +468,6 @@ pub fn cs_correlation<'py>(
         py,
         fit,
         None,
-        false,
         move |f, _, log| {
             let corr = corr
                 .map(|(kind, m)| m.matrix(false).map(|(m, _)| (kind, m)))

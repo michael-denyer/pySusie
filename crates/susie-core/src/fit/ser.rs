@@ -9,7 +9,8 @@
 //! `R/generic_methods.R` (`compute_kl.default`), and R 4.5.2 `src/main/summary.c` (`rmax`).
 
 use super::SQRT_DBL_EPSILON;
-use super::prior::{self, MissingValue, PriorMethod, PriorUpdate};
+use super::prior::{self, MissingValue, PriorUpdate};
+use crate::data::params::PriorMethod;
 use crate::rmath::mat::Mat;
 use crate::rmath::ops::lbf_one;
 use crate::rmath::profile::OracleProfile;
@@ -276,32 +277,6 @@ pub(crate) fn pre_prior<P: OracleProfile>(
     prior::pre_loglik_update::<P>(method, v_init, check_null_threshold, |v| {
         lbf_model_at::<P>(stats, log_prior_weights, v, &mut scratch)
     })
-}
-
-/// Dispatches to the fixed-mixture SER when `mixture` is set, else to the scalar-prior SER.
-pub(crate) fn ser_from_stats_or_mixture<P: OracleProfile>(
-    stats: &SerStats,
-    log_prior_weights: &[f64],
-    v_init: f64,
-    method: PriorMethod,
-    check_null_threshold: f64,
-    mixture: Option<&super::mixture::Mixture<'_>>,
-) -> Result<SerOutput, MissingValue> {
-    if let Some(mixture) = mixture {
-        Ok(super::mixture::single_effect_regression::<P>(
-            mixture,
-            stats,
-            log_prior_weights,
-        ))
-    } else {
-        ser_from_statistics::<P>(
-            stats,
-            log_prior_weights,
-            v_init,
-            method,
-            check_null_threshold,
-        )
-    }
 }
 
 /// The rest of `single_effect_regression` once the prior variance update has chosen `v`, which is

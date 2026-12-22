@@ -331,14 +331,14 @@ fn joint_fit<P: OracleProfile>(
     params: &Params,
     ctx: &mut FitContext<'_>,
 ) -> Result<SusieFit, Error> {
-    let unmappable = match params.unmappable_effects {
+    let ash = match params.unmappable_effects {
         u if u.is_ash() => {
             let cache = ash::AshCache::sufficient_stats(&data.rss.ss, ctx.log)?;
-            UnmappableSetup::Ash(ash::sufficient_stats(&data.rss.ss, u, Cow::Owned(cache)))
+            Some(ash::sufficient_stats(&data.rss.ss, u, Cow::Owned(cache)))
         }
-        _ => UnmappableSetup::None,
+        _ => None,
     };
-    workhorse_with::<P, _>(data, &unmappable, params, ctx)
+    workhorse_with::<P, _>(data, &UnmappableSetup::Plain(ash), params, ctx)
 }
 
 /// What `oracle/R/cases.R`'s `panel_stage1_case` returns: `susie_workhorse` on the `ss_mixture`
@@ -606,7 +606,6 @@ mod tests {
             model: &model,
             l: 0,
             fitted_without_l: &model.fitted,
-            mixture: None,
         };
         let log_prior = vec![-(NV as f64).ln(); NV];
         let input = |residual_variance| SerInput {
