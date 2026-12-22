@@ -1,10 +1,370 @@
-"""``_core.pyi`` against the compiled module."""
+"""``_core.pyi`` against the compiled module: the names and signatures it declares, and the keys
+of the outcome dictionaries the module returns.
 
+The stub is hand-written, so these tests are what keep it true. They read it with ``ast``,
+because its ``TypedDict`` classes exist only for the type checker.
+"""
+
+from __future__ import annotations
+
+import ast
+import dataclasses
 import inspect
+from collections.abc import Callable, Iterator
+from typing import Any
 
+import numpy as np
+import pytest
+from conftest import REPO, make_locus, needs_fits
+
+import pysusie as sr
 from pysusie import _core
 
+STUB = ast.parse((REPO / "python" / "pysusie" / "_core.pyi").read_text())
 
-def test_require_lambda_has_a_signature():
-    # A parameter named after the keyword lambda gave a text signature inspect cannot parse.
-    assert list(inspect.signature(_core.require_lambda).parameters) == ["lambda_"]
+# Registered only with the parity-harness feature, which the development wheel has and the
+# released wheel does not.
+PARITY_ONLY = frozenset(
+    {
+        "_panic_probe",
+        "_max_threads",
+        "r_kinds",
+        "_default_options_differ",
+        "parity_compare",
+        "_arma_reset",
+        "_arma_random_order",
+    }
+)
+
+
+def _is_typed_dict(node: ast.ClassDef, typed_dicts: set[str]) -> bool:
+    return any(
+        (isinstance(b, ast.Name) and b.id in typed_dicts | {"TypedDict"})
+        or (isinstance(b, ast.Subscript) and ast.unparse(b.value) == "Generic")
+        for b in node.bases
+    )
+
+
+def _stub_tables() -> tuple[dict[str, ast.ClassDef], dict[str, ast.expr], dict[str, ast.AST]]:
+    """The stub's TypedDicts, its type aliases, and everything else it declares, by name."""
+    typed_dicts: dict[str, ast.ClassDef] = {}
+    aliases: dict[str, ast.expr] = {}
+    runtime: dict[str, ast.AST] = {}
+    for node in STUB.body:
+        if isinstance(node, ast.ClassDef):
+            if _is_typed_dict(node, set(typed_dicts)):
+                typed_dicts[node.name] = node
+            else:
+                runtime[node.name] = node
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            if ast.unparse(node.annotation) == "TypeAlias":
+                assert node.value is not None
+                aliases[node.target.id] = node.value
+            else:
+                runtime[node.target.id] = node
+        elif isinstance(node, ast.FunctionDef):
+            runtime[node.name] = node
+    return typed_dicts, aliases, runtime
+
+
+TYPED_DICTS, ALIASES, RUNTIME = _stub_tables()
+
+
+# --- names and signatures -------------------------------------------------------------------
+
+
+def _stub_parameters(function: ast.FunctionDef, method: bool) -> list[tuple[str, Any, Any]]:
+    args = function.args
+    positional = [(a, inspect.Parameter.POSITIONAL_ONLY) for a in args.posonlyargs]
+    positional += [(a, inspect.Parameter.POSITIONAL_OR_KEYWORD) for a in args.args]
+    defaults = [inspect.Parameter.empty] * (len(positional) - len(args.defaults))
+    defaults += [ast.literal_eval(d) for d in args.defaults]
+    parameters = [(a.arg, kind, d) for (a, kind), d in zip(positional, defaults)]
+    if args.vararg is not None:
+        parameters.append(
+            (args.vararg.arg, inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.empty)
+        )
+    for a, d in zip(args.kwonlyargs, args.kw_defaults):
+        default = inspect.Parameter.empty if d is None else ast.literal_eval(d)
+        parameters.append((a.arg, inspect.Parameter.KEYWORD_ONLY, default))
+    if args.kwarg is not None:
+        parameters.append((args.kwarg.arg, inspect.Parameter.VAR_KEYWORD, inspect.Parameter.empty))
+    # pyo3 makes self positional-only; the stub's self is the bound object either way.
+    return parameters[1:] if method else parameters
+
+
+def _module_parameters(signature: inspect.Signature, method: bool) -> list[tuple[str, Any, Any]]:
+    parameters = [(p.name, p.kind, p.default) for p in signature.parameters.values()]
+    return parameters[1:] if method else parameters
+
+
+def _is_property(function: ast.FunctionDef) -> bool:
+    return any(ast.unparse(d) == "property" for d in function.decorator_list)
+
+
+def test_the_stub_declares_what_the_module_registers():
+    module = {name for name in dir(_core) if not name.startswith("__")}
+    parity = hasattr(_core, "parity_compare")
+    assert PARITY_ONLY <= set(RUNTIME)
+    expected = set(RUNTIME) if parity else set(RUNTIME) - PARITY_ONLY
+    assert sorted(module - expected) == [], "registered in _core but not declared in _core.pyi"
+    assert sorted(expected - module) == [], "declared in _core.pyi but not registered in _core"
+
+
+def _functions() -> Iterator[tuple[str, ast.FunctionDef]]:
+    for name, node in RUNTIME.items():
+        if isinstance(node, ast.FunctionDef) and hasattr(_core, name):
+            yield name, node
+
+
+@pytest.mark.parametrize("name", [name for name, _ in _functions()])
+def test_a_function_has_the_parameters_the_stub_declares(name):
+    node = RUNTIME[name]
+    assert isinstance(node, ast.FunctionDef)
+    actual = _module_parameters(inspect.signature(getattr(_core, name)), method=False)
+    assert actual == _stub_parameters(node, method=False)
+
+
+def _classes() -> list[str]:
+    return [name for name, node in RUNTIME.items() if isinstance(node, ast.ClassDef)]
+
+
+@pytest.mark.parametrize("name", _classes())
+def test_a_class_has_the_members_the_stub_declares(name):
+    node = RUNTIME[name]
+    assert isinstance(node, ast.ClassDef)
+    cls = getattr(_core, name)
+    members = {f.name: f for f in node.body if isinstance(f, ast.FunctionDef)}
+    # A pyo3 class registers its constructor as __new__; the stub declares it as __init__.
+    constructor = members.pop("__init__", None)
+    assert (constructor is not None) == ("__new__" in vars(cls))
+    if constructor is not None:
+        actual = _module_parameters(inspect.signature(cls), method=False)
+        assert actual == _stub_parameters(constructor, method=True)
+    public = {m for m in vars(cls) if not m.startswith("__")}
+    assert public == {m for m in members if not m.startswith("__")}
+    for member, function in members.items():
+        attribute = inspect.getattr_static(cls, member)
+        if _is_property(function):
+            # A getter has no signature to compare; that it is a data descriptor is the check.
+            assert inspect.isdatadescriptor(attribute), member
+            continue
+        actual = _module_parameters(inspect.signature(attribute), method=True)
+        assert actual == _stub_parameters(function, method=True), member
+
+
+# --- outcome keys ---------------------------------------------------------------------------
+
+
+def _fields(name: str) -> dict[str, tuple[ast.expr, bool]]:
+    """A TypedDict's keys, with their annotations and whether each is required, bases first."""
+    node = TYPED_DICTS[name]
+    fields: dict[str, tuple[ast.expr, bool]] = {}
+    for base in node.bases:
+        if isinstance(base, ast.Name) and base.id in TYPED_DICTS:
+            fields.update(_fields(base.id))
+    for item in node.body:
+        if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
+            annotation = item.annotation
+            required = not (
+                isinstance(annotation, ast.Subscript)
+                and ast.unparse(annotation.value) == "NotRequired"
+            )
+            if not required:
+                assert isinstance(annotation, ast.Subscript)
+                annotation = annotation.slice
+            fields[item.target.id] = (annotation, required)
+    return fields
+
+
+def _problems(value: Any, annotation: ast.expr, bound: dict[str, ast.expr], at: str) -> list[str]:
+    """How ``value`` breaks the TypedDicts in ``annotation``: missing or undeclared keys."""
+    if isinstance(annotation, ast.BinOp) and isinstance(annotation.op, ast.BitOr):
+        left = _problems(value, annotation.left, bound, at)
+        right = _problems(value, annotation.right, bound, at)
+        return [] if not left or not right else left + right
+    if isinstance(annotation, ast.Constant) and annotation.value is None:
+        return [] if value is None else [f"{at}: expected None"]
+    if isinstance(annotation, ast.Name):
+        if annotation.id in bound:
+            return _problems(value, bound[annotation.id], {}, at)
+        if annotation.id in ALIASES:
+            return _problems(value, ALIASES[annotation.id], bound, at)
+        if annotation.id in TYPED_DICTS:
+            return _typed_dict_problems(value, annotation.id, {}, at)
+        return []
+    if isinstance(annotation, ast.Subscript):
+        head = ast.unparse(annotation.value)
+        if head in TYPED_DICTS:
+            node = TYPED_DICTS[head]
+            (generic,) = [b for b in node.bases if isinstance(b, ast.Subscript)]
+            assert isinstance(generic.slice, ast.Name)
+            return _typed_dict_problems(value, head, {generic.slice.id: annotation.slice}, at)
+        if head == "list" and isinstance(value, list):
+            element = annotation.slice
+            return [
+                p for i, v in enumerate(value) for p in _problems(v, element, bound, f"{at}[{i}]")
+            ]
+    return []
+
+
+def _typed_dict_problems(value: Any, name: str, bound: dict[str, ast.expr], at: str) -> list[str]:
+    if not isinstance(value, dict):
+        return [f"{at}: expected the dictionary {name}, got {type(value).__name__}"]
+    fields = _fields(name)
+    failed = "status" in fields and value.get("status") != "ok"
+    required = {
+        key
+        for key, (_, needed) in fields.items()
+        if needed and (not failed or key in _fields("Outcome"))
+    }
+    problems = [f"{at}: {name} has no key {key!r}" for key in sorted(required - set(value))]
+    problems += [
+        f"{at}: {name} does not declare {key!r}" for key in sorted(set(value) - set(fields))
+    ]
+    for key in sorted(set(value) & set(fields)):
+        problems += _problems(value[key], fields[key][0], bound, f"{at}[{key!r}]")
+    return problems
+
+
+def _returns_an_outcome(function: ast.FunctionDef) -> bool:
+    assert function.returns is not None
+    names = {n.id for n in ast.walk(function.returns) if isinstance(n, ast.Name)}
+    return any(n in TYPED_DICTS or n in ALIASES for n in names)
+
+
+def test_the_fit_payload_holds_the_fields_of_susie_fit():
+    fields = _fields("FitPayload")
+    declared = {f.name: f.type for f in dataclasses.fields(sr.SusieFit)}
+    assert set(fields) == {*declared, "r_fields"}
+    assert not fields["r_fields"][1]
+    for name, annotation in declared.items():
+        if name != "single_panel_fits":
+            assert ast.unparse(fields[name][0]) == annotation, name
+    assert ast.unparse(fields["single_panel_fits"][0]) == "list[FitPayload | None] | None"
+
+
+class _Recorder:
+    """Wraps each ``_core`` function that returns an outcome, and keeps what it returned."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.calls: dict[str, list[Any]] = {}
+        for name, node in _functions():
+            if _returns_an_outcome(node):
+                monkeypatch.setattr(_core, name, self._wrap(name, getattr(_core, name)))
+
+    def _wrap(self, name: str, function: Callable[..., Any]) -> Callable[..., Any]:
+        def recorded(*args: Any, **kwargs: Any) -> Any:
+            outcome = function(*args, **kwargs)
+            self.calls.setdefault(name, []).append(outcome)
+            return outcome
+
+        return recorded
+
+
+def _every_outcome_call() -> None:
+    """One call through the package to each ``_core`` function that returns an outcome."""
+    locus = make_locus(3, n=60, p=20)
+    X, y, R, z, n = locus.X, locus.y, locus.R, locus.z, locus.n
+    fit = sr.susie(X, y, L=3)
+    assert fit.sets is not None and fit.sets.cs is not None and len(fit.sets.cs) > 1
+    sr.susie(X, y, L=2, track_fit=True, compute_univariate_zscore=True)
+    stats = sr.compute_suff_stat(X, y)
+    sr.susie_ss(stats.XtX, stats.Xty, stats.yty, stats.n, L=2)
+    sr.susie_rss(z, R, n=n, L=2)
+    sr.susie_rss(z, sr.LD(R), n=n, L=2, R_finite=200)
+    sr.susie_rss_lambda(z, R, lambda_=0.1, L=2)
+    sr.susie_ser(z=z)
+    sr.susie_auto(X, y)
+    sr.susie_trendfilter(y, order=0)
+    sr.susie_init_coef([0], [0.5], 3)
+    sr.slot_prior_betabinom()
+    sr.slot_prior_poisson(C=2)
+    sr.susie_rss_control()
+    sr.susie(X, y, L=2, slot_prior=sr.slot_prior_poisson(C=2))
+
+    prepared = sr.susie(X, y, L=2, init_only=True)
+    model = sr.ibss_initialize(prepared.data, prepared.params)
+    sr.get_objective(prepared.data, prepared.params, model)
+    sr.ibss_finalize(prepared.data, prepared.params, model)
+    hooks = sr.PriorHooks(sr.pre_loglik_prior_hook, sr.post_loglik_prior_hook)
+    sr.susie_workhorse(prepared.data, prepared.params, hooks=hooks)
+
+    sr.coef(fit)
+    sr.predict(fit, X)
+    sr.predict(fit, type="coefficients")
+    sr.susie_get_pip(fit)
+    sr.susie_get_cs(fit, X=X)
+    sr.susie_get_posterior_mean(fit)
+    sr.susie_get_posterior_sd(fit)
+    sr.susie_get_lfsr(fit)
+    sr.susie_get_objective(fit)
+    sr.summary(fit)
+    sr.susie_get_posterior_samples(fit, 2, seed=1)
+    sr.susie_get_cs_attainable(fit)
+    sr.get_cs_correlation(fit, X=X)
+    sr.get_cs_correlation(fit, X=X, max=True)
+
+    sr.univariate_regression(X, y)
+    sr.calc_z(X, y)
+    sr.compute_marginal_bhat_shat(X, y)
+    sr.is_symmetric_matrix(R)
+    ld = sr.LD(R)
+    sr.estimate_s_rss(z, ld, n)
+    sr.kriging_rss(z, ld, n)
+
+    other = sr.susie(X, y + X[:, 5], L=3)
+    sr.susie_post_outcome_configuration([fit, other])
+    sr.susie_post_outcome_configuration([fit, other], method="coloc_pairwise")
+
+    sr.univar_order(X, y)
+    sr.path_order(np.asfortranarray(np.arange(24.0).reshape(12, 2)))
+    if _core.ARMADILLO_REFUSAL is None:
+        ash = sr.mr_ash(X, y)
+        ash.predict(X)
+        sr.get_full_posterior(ash)
+        stat = sr.univariate_regression(X, y)
+        sr.mr_ash_rss(stat.betahat, stat.sebetahat, R, None, n, [0.0, 0.1, 1.0], [0.5, 0.25, 0.25])
+        sr.susie(X, y, L=2, unmappable_effects="ash")
+    if hasattr(_core, "_panic_probe"):
+        _core._panic_probe()
+
+
+# Calls _every_outcome_call cannot make on a platform that refuses Armadillo's code.
+ARMADILLO = frozenset({"mr_ash", "mr_ash_predict", "mr_ash_full_posterior", "mr_ash_rss"})
+
+
+@needs_fits
+@pytest.mark.filterwarnings("ignore::pysusie.SusieWarning")
+def test_every_outcome_has_the_keys_its_type_declares(monkeypatch):
+    recorder = _Recorder(monkeypatch)
+    _every_outcome_call()
+    problems = []
+    for name, outcomes in sorted(recorder.calls.items()):
+        node = RUNTIME[name]
+        assert isinstance(node, ast.FunctionDef) and node.returns is not None
+        for i, outcome in enumerate(outcomes):
+            problems += _problems(outcome, node.returns, {}, f"{name} call {i}")
+    assert problems == []
+    unreached = {name for name, node in _functions() if _returns_an_outcome(node)}
+    unreached -= set(recorder.calls)
+    if _core.ARMADILLO_REFUSAL is not None:
+        unreached -= ARMADILLO
+    assert sorted(unreached) == [], "add a call to _every_outcome_call"
+
+
+@needs_fits
+def test_an_outcome_handle_returns_the_keys_its_type_declares():
+    locus = make_locus(3, n=60, p=20)
+    fits = [sr.susie(locus.X, locus.y, L=3), sr.susie(locus.X, locus.y + locus.X[:, 5], L=3)]
+    handle = sr.susie_post_outcome_configuration(fits)._handle
+    stub = RUNTIME["OutcomeHandle"]
+    assert isinstance(stub, ast.ClassDef)
+    members = {f.name: f for f in stub.body if isinstance(f, ast.FunctionDef)}
+    for name, outcome in [
+        ("configuration", handle.configuration()),
+        ("summary", handle.summary({})),
+    ]:
+        returns = members[name].returns
+        assert returns is not None
+        assert _problems(outcome, returns, {}, name) == []
