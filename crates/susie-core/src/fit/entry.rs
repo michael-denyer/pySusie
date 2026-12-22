@@ -124,8 +124,9 @@ pub(crate) fn individual_unmappable<'a, P: OracleProfile>(
 
 /// `susie(X, y, ...)`: construct the data and params, then run [`susie_workhorse`].
 ///
-/// `susie(..., init_only = TRUE)` is [`individual_data_constructor`] alone, whose result
-/// [`ibss_initialize`] and [`susie_workhorse`] take.
+/// `susie(..., init_only = TRUE)` is [`individual_data_constructor`], whose result
+/// [`ibss_initialize`] and [`susie_workhorse`] take. Those two build the `unmappable_effects`
+/// setup themselves; the Python API adds it once with [`super::phases::PreparedFit::new`].
 pub fn susie<'a, P: OracleProfile>(
     x: impl Into<XMatrix<'a>>,
     y: impl Into<Response<'a>>,

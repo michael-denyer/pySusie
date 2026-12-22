@@ -7,6 +7,8 @@
 //! this level, and the split between the loop and finalization so refinement can parallelize
 //! candidate loops that draw no random numbers.
 
+use std::borrow::Cow;
+
 use super::ash::Ash;
 use super::finalize::{self, SusieFit};
 use super::ibss::{
@@ -28,11 +30,7 @@ use crate::rmath::reduce;
 pub(crate) enum UnmappableSetup<'a> {
     None,
     Ash(Ash<'a>),
-    Inf {
-        eigen: inf::Eigen,
-        /// Individual data keeps `omega_var` and `XtOmegay`; `cleanup_model.ss` removes them.
-        keeps_omega: bool,
-    },
+    Inf(Cow<'a, inf::Eigen>),
 }
 
 /// What `susie_workhorse` asks of a data object.
@@ -59,27 +57,6 @@ pub(crate) trait FitData: Sync {
         ctx: &mut FitContext<'_>,
     ) -> Result<SusieFit, Error>;
 
-    /// `ibss_finalize` followed by SuSiE-inf's `cleanup_model.ss` when `keeps_omega` is false.
-    fn finalize_with<P: OracleProfile>(
-        &self,
-        unmappable: &UnmappableSetup<'_>,
-        params: &Params,
-        model: Model,
-        fitted: Fitted,
-        ctx: &mut FitContext<'_>,
-    ) -> Result<SusieFit, Error> {
-        let mut fit = self.finalize::<P>(params, model, fitted, ctx)?;
-        if let UnmappableSetup::Inf {
-            keeps_omega: false, ..
-        } = unmappable
-            && let Some(inf) = fit.unmappable.inf_mut()
-        {
-            inf.omega_var = None;
-            inf.xt_omega_y = None;
-        }
-        Ok(fit)
-    }
-
     /// `ibss_initialize` and the IBSS loop, up to the trimming of null effects. It draws no
     /// random numbers unless mismatch initialization samples its one-effect credible set.
     fn run<P: OracleProfile>(
@@ -99,7 +76,7 @@ pub(crate) trait FitData: Sync {
                 let mode = PlainMode::new::<P>(methods, Some(ash), params, &model);
                 ibss_loop::<P, _>(mode, params, &mut model, sink)?
             }
-            UnmappableSetup::Inf { eigen, .. } => {
+            UnmappableSetup::Inf(eigen) => {
                 let mode = InfMode::new::<P>(eigen, methods, params, &model);
                 ibss_loop::<P, _>(mode, params, &mut model, sink)?
             }
@@ -120,7 +97,7 @@ pub(crate) trait FitData: Sync {
             model.unmappable =
                 UnmappableState::Ash(ash.initial_state(model.alpha.nrow(), model.alpha.ncol()));
         }
-        if let UnmappableSetup::Inf { eigen, .. } = unmappable {
+        if let UnmappableSetup::Inf(eigen) = unmappable {
             model.unmappable = UnmappableState::Inf(eigen.state::<P>(
                 0.0,
                 var_y,
@@ -237,7 +214,7 @@ pub(crate) fn workhorse_with<P: OracleProfile, D: FitData>(
         return greedy::greedy_rounds::<P, D>(data, unmappable, params, step, ctx);
     }
     let (model, fitted) = data.run::<P>(unmappable, params, &mut ctx.sink())?;
-    let fit = data.finalize_with::<P>(unmappable, params, model, fitted, ctx)?;
+    let fit = data.finalize::<P>(params, model, fitted, ctx)?;
     if params.refine && !fit.credible_sets().is_empty() {
         refine::run_refine::<P, D>(fit, data, params, ctx)
     } else {

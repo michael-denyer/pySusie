@@ -22,6 +22,8 @@
 //! Original work: the `Eigen` setup state, which holds the eigen decomposition that
 //! `configure_data` attaches for the inf path.
 
+use std::borrow::Cow;
+
 use super::SQRT_DBL_EPSILON;
 use super::design::Design;
 use super::elbo;
@@ -106,10 +108,10 @@ pub struct InfFit {
 }
 
 impl InfState {
-    pub(crate) fn into_fit(self, keeps_omega: bool) -> InfFit {
+    pub(crate) fn into_fit(self) -> InfFit {
         InfFit {
-            omega_var: keeps_omega.then_some(self.omega_var),
-            xt_omega_y: keeps_omega.then_some(self.xt_omega_y),
+            omega_var: Some(self.omega_var),
+            xt_omega_y: Some(self.xt_omega_y),
             tau2: self.tau2,
             theta: self.theta,
             theta_is_column: self.theta_is_column,
@@ -729,10 +731,9 @@ fn validate_prior(
 pub(crate) fn individual<P: OracleProfile>(
     data: &IndividualData<'_>,
 ) -> Result<UnmappableSetup<'static>, Error> {
-    Ok(UnmappableSetup::Inf {
-        eigen: Eigen::of_individual::<P>(data)?,
-        keeps_omega: true,
-    })
+    Ok(UnmappableSetup::Inf(Cow::Owned(Eigen::of_individual::<P>(
+        data,
+    )?)))
 }
 
 /// The `inf` setup of sufficient statistics (shared by `susie_ss` and `susie_rss`):
@@ -741,10 +742,9 @@ pub(crate) fn sufficient_stats<P: OracleProfile>(
     data: &SsData<'_>,
     log: &mut Vec<Message>,
 ) -> Result<UnmappableSetup<'static>, Error> {
-    Ok(UnmappableSetup::Inf {
-        eigen: Eigen::of_ss::<P>(data, log)?,
-        keeps_omega: false,
-    })
+    Ok(UnmappableSetup::Inf(Cow::Owned(Eigen::of_ss::<P>(
+        data, log,
+    )?)))
 }
 
 #[cfg(test)]
