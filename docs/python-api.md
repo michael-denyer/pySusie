@@ -216,6 +216,8 @@ the standardized `X` too. `ibss_initialize`, `get_objective` and `susie_workhors
 there, and any warning from building them comes from the constructor call. susieR's constructor
 accepts the inputs whose `NotImplementedError` is listed above, so those still raise it from
 `ibss_initialize`, `get_objective` and `susie_workhorse`, and not from the constructor.
+Before any update has fitted `theta`, `ibss_finalize` returns `tau2` 0, `theta` all zeros and
+`ash_pi` None, as susieR's has no `ash_pi`.
 
 ## Sparse inputs
 

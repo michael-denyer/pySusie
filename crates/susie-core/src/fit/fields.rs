@@ -440,7 +440,8 @@ impl SusieFit {
         let ash_pi = self
             .unmappable
             .ash()
-            .map(|ash| field("ash_pi", Doubles(&ash.pi)));
+            .and_then(|ash| ash.pi.as_deref())
+            .map(|pi| field("ash_pi", Doubles(pi)));
         let ash_pi_before_reason = self
             .unmappable
             .ash()

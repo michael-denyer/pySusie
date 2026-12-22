@@ -515,12 +515,8 @@ mod tests {
     }
 
     /// Every phase in the order of the Python API, with the log of each call and the debug form
-    /// of what it returned, which tells apart any two different `f64`. Without `finalize`, it
-    /// skips `finalize`.
-    fn phases<Q: OracleProfile>(
-        prepared: &PreparedFit,
-        finalize: bool,
-    ) -> Vec<(Vec<Message>, String)> {
+    /// of what it returned, which tells apart any two different `f64`.
+    fn phases<Q: OracleProfile>(prepared: &PreparedFit) -> Vec<(Vec<Message>, String)> {
         let mut rng = MersenneTwister::set_seed(1);
         let mut calls = Vec::new();
         let mut log = Vec::new();
@@ -539,10 +535,8 @@ mod tests {
                 format!("{:?}", objective.to_bits()),
             ));
         }
-        if finalize {
-            let fit = prepared.finalize::<Q>(state, 0, &mut ctx).unwrap();
-            calls.push((std::mem::take(ctx.log), format!("{fit:?}")));
-        }
+        let fit = prepared.finalize::<Q>(state, 0, &mut ctx).unwrap();
+        calls.push((std::mem::take(ctx.log), format!("{fit:?}")));
         let fit = prepared.workhorse::<Q>(&mut ctx).unwrap();
         calls.push((std::mem::take(ctx.log), format!("{fit:?}")));
         calls
@@ -576,7 +570,7 @@ mod tests {
                         "{kind}"
                     );
                 }
-                let counts: Vec<usize> = phases::<P>(&prepared, true)
+                let counts: Vec<usize> = phases::<P>(&prepared)
                     .iter()
                     .map(|(log, _)| rank_warnings(log))
                     .collect();
@@ -609,8 +603,8 @@ mod tests {
                     data: prepared.data.clone(),
                     configured: None,
                 };
-                let stored = phases::<P>(&prepared, true);
-                let without = phases::<P>(&rebuilt, true);
+                let stored = phases::<P>(&prepared);
+                let without = phases::<P>(&rebuilt);
                 for (call, ((log, out), (log_rebuilt, out_rebuilt))) in
                     stored.iter().zip(&without).enumerate()
                 {
@@ -662,8 +656,8 @@ mod tests {
 
     /// A prepared ash fit without its stored setup builds it in every phase, as the phases did
     /// before it was stored. Both give the same bits and the same messages, and the prepared
-    /// workhorse is the full fit. `finalize` reads no setup. `Binary64`, because the macOS
-    /// `Host` refuses ash.
+    /// workhorse is the full fit. `finalize` reads no setup, so its comparison only guards the
+    /// order of the calls. `Binary64`, because the macOS `Host` refuses ash.
     #[test]
     fn stored_ash_setup_changes_no_phase_output() {
         let d = inputs(20, 5);
@@ -679,12 +673,12 @@ mod tests {
                     data: prepared.data.clone(),
                     configured: None,
                 };
-                let stored = phases::<Binary64>(&prepared, false);
-                let rebuilt = phases::<Binary64>(&rebuilt, false);
+                let stored = phases::<Binary64>(&prepared);
+                let rebuilt = phases::<Binary64>(&rebuilt);
                 assert_eq!(stored, rebuilt, "{kind} {unmappable:?}");
                 let (full_log, full) = full_fit::<Binary64>(kind, &d, unmappable);
-                assert_eq!(Ok(&stored[3].1), full.as_ref(), "{kind} {unmappable:?}");
-                log.extend(stored[3].0.iter().cloned());
+                assert_eq!(Ok(&stored[4].1), full.as_ref(), "{kind} {unmappable:?}");
+                log.extend(stored[4].0.iter().cloned());
                 assert_eq!(log, full_log, "{kind} {unmappable:?}");
             }
         }
@@ -739,6 +733,63 @@ mod tests {
                 refused,
                 "{kind}"
             );
+        }
+    }
+
+    /// `ibss_finalize` straight after `ibss_initialize`, before any update has fitted `theta`. In
+    /// a probe on the macOS oracle (susieR 4134b03) the fit has these fields, with no `ash_pi`,
+    /// `tau2` 0 and `theta` all zeros, for `"ash"` and, without the slot prior's fields,
+    /// `"ash_filter_archived"`. R's list has no `elbo` either; Python's `ibss_finalize` sets it
+    /// to None after this call.
+    #[test]
+    fn ash_finalize_before_any_update_has_no_ash_pi() {
+        let head = "alpha mu mu2 V KL lbf lbf_variable sigma2 pi tau2 theta null_index";
+        let d = inputs(20, 5);
+        for unmappable in ASH {
+            for kind in KINDS {
+                let prepared = prepare::<Binary64>(kind, &d, unmappable, &mut Vec::new());
+                let mut rng = MersenneTwister::set_seed(1);
+                let mut ctx = FitContext {
+                    rng: &mut rng,
+                    log: &mut Vec::new(),
+                    trace: None,
+                    passes: None,
+                };
+                let state = prepared.initialize::<Binary64>(&mut ctx).unwrap();
+                let fit = prepared.finalize::<Binary64>(state, 0, &mut ctx).unwrap();
+                let fields = fit.r_fields();
+                let names: Vec<&str> = fields
+                    .iter()
+                    .map(|f| f.name)
+                    .filter(|&name| name != "elbo")
+                    .collect();
+                let fitted = if kind == "individual" { "Xr" } else { "XtXr" };
+                let slot = unmappable == Unmappable::Ash;
+                let tail = [
+                    fitted,
+                    "converged",
+                    if slot { "slot_weights" } else { "" },
+                    "niter",
+                    "X_column_scale_factors",
+                    "intercept",
+                    if kind == "individual" { "fitted" } else { "" },
+                    "sets",
+                    "pip",
+                    if slot {
+                        "c_hat C_hat a_beta b_beta"
+                    } else {
+                        ""
+                    },
+                ]
+                .join(" ");
+                let expected = format!("{head} {tail}");
+                let expected: Vec<&str> = expected.split_whitespace().collect();
+                assert_eq!(names, expected, "{kind} {unmappable:?}");
+                let ash = fit.unmappable.ash().expect("an ash fit");
+                assert_eq!(ash.tau2.to_bits(), 0, "{kind} {unmappable:?}");
+                assert!(ash.theta.iter().all(|t| t.to_bits() == 0), "{kind}");
+                assert_eq!(ash.theta.len(), d.p, "{kind}");
+            }
         }
     }
 }

@@ -430,7 +430,9 @@ def test_inf_phases_use_the_decomposition_of_their_preparation(kind, shape):
 @pytest.mark.parametrize("kind", ["individual", "ss", "rss"])
 def test_ash_phases_share_the_setup_of_their_preparation(kind, unmappable):
     """The init_only call builds the ash correlation matrix and LD neighbourhoods once, as
-    configure_data does in susieR's constructor, and every phase reads that setup."""
+    configure_data does in susieR's constructor, and every phase reads that setup. Before any
+    update has fitted theta, ibss_finalize returns what the macOS oracle (susieR 4134b03)
+    returns: no ash_pi, tau2 0 and theta all zeros."""
     n, p = 20, 5
     x = np.array([[(i + 1) * (j + 2) % 7 + 0.3 * i * j for j in range(p)] for i in range(n)])
     x -= x.mean(axis=0)
@@ -452,5 +454,10 @@ def test_ash_phases_share_the_setup_of_their_preparation(kind, unmappable):
     objective = sr.get_objective(prepared.data, prepared.params, model)
     assert np.isfinite(objective)
     assert sr.get_objective(prepared.data, prepared.params, model) == objective
+    fit = sr.ibss_finalize(prepared.data, prepared.params, model)
+    assert fit.ash_pi is None
+    assert fit.tau2 == 0
+    np.testing.assert_array_equal(fit.theta, np.zeros(p))
+    np.testing.assert_array_equal(fit.alpha, model.alpha)
     workhorse = sr.susie_workhorse(prepared.data, prepared.params)
     assert_same_fit(workhorse, constructor(*args, **options))

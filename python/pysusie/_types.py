@@ -124,8 +124,9 @@ class SusieFit:
         XtOmegay: ``X' Omega^-1 y`` at the last ``tau2`` and ``sigma2``, for a ``susie`` fit
             with ``unmappable_effects="inf"``; otherwise None.
         ash_pi: The mixture weights of the last ``mr.ash`` or ``mr.ash.rss`` fit of ``theta``,
-            for a fit with ``unmappable_effects="ash"`` or ``"ash_filter_archived"``; otherwise
-            None.
+            for a fit with ``unmappable_effects="ash"`` or ``"ash_filter_archived"``. None
+            without such a fit: on other fits, and from ``ibss_finalize`` before any update
+            has fitted ``theta``.
         lbf_grid: For a fit with ``prior_variance_grid``, one p by K array per effect: the log
             Bayes factor of each variable at each of the K prior variances; otherwise None.
             ``V`` then holds the weighted mean of the grid for every effect that ``prior_tol``

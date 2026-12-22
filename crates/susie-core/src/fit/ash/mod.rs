@@ -78,7 +78,9 @@ pub struct AshState {
 pub struct AshFit {
     pub tau2: f64,
     pub theta: Vec<f64>,
-    pub pi: Vec<f64>,
+    /// `ash_pi`, absent when no update or final pass fitted `theta`, as after `ibss_finalize`
+    /// straight after `ibss_initialize`.
+    pub pi: Option<Vec<f64>>,
     /// Whether `ash_pi` precedes `convergence_reason` in R's list.
     pub pi_before_reason: bool,
 }
@@ -88,7 +90,7 @@ impl AshState {
         AshFit {
             tau2: self.tau2,
             theta: self.theta,
-            pi: self.pi.expect("the final pass sets ash_pi"),
+            pi: self.pi,
             pi_before_reason: self.pi_from_loop,
         }
     }
