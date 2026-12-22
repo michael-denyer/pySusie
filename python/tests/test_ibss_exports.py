@@ -428,11 +428,11 @@ def test_inf_phases_use_the_decomposition_of_their_preparation(kind, shape):
 @needs_armadillo
 @pytest.mark.parametrize("unmappable", ["ash", "ash_filter_archived"])
 @pytest.mark.parametrize("kind", ["individual", "ss", "rss"])
-def test_ash_phases_share_the_setup_of_their_preparation(kind, unmappable):
-    """The init_only call builds the ash correlation matrix and LD neighbourhoods once, as
-    configure_data does in susieR's constructor, and every phase reads that setup. Before any
-    update has fitted theta, ibss_finalize returns what the macOS oracle (susieR 4134b03)
-    returns: no ash_pi, tau2 0 and theta all zeros."""
+def test_ash_phases_of_a_preparation_match_the_full_fit(kind, unmappable):
+    """The phases of a prepared ash fit, which read the setup that init_only built, give the
+    full fit. Before any update has fitted theta, ibss_finalize returns what the macOS oracle
+    (susieR 4134b03) returns: no ash_pi, tau2 0 and theta all zeros. The Rust tests in
+    fit::phases show that the phases build no setup of their own."""
     n, p = 20, 5
     x = np.array([[(i + 1) * (j + 2) % 7 + 0.3 * i * j for j in range(p)] for i in range(n)])
     x -= x.mean(axis=0)

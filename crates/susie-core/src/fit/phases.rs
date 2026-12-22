@@ -132,18 +132,18 @@ macro_rules! dispatch {
     }};
 }
 
-/// The ash setup with its messages, or nothing when it refuses. susieR's constructor accepts
-/// every input the port refuses here and fails, if at all, in `susie_workhorse`
-/// (`tests::refused_ash_setup_errors_in_the_phases`), so each phase rebuilds the setup and
-/// refuses with its messages as a full fit does.
-fn ash_cache(
-    log: &mut Vec<crate::data::Message>,
-    build: impl FnOnce(&mut Vec<crate::data::Message>) -> Result<AshCache, Error>,
-) -> Option<Configured> {
-    let mut scratch = Vec::new();
-    let cache = build(&mut scratch).ok()?;
-    log.append(&mut scratch);
-    Some(Configured::Ash(cache))
+/// The ash setup, or nothing where the port refuses it as unsupported: a column without
+/// variance, a low-rank `X` in `susie_rss`, or `n = 2`. susieR's constructor accepts those inputs
+/// and fails, if at all, in `susie_workhorse`, so each phase rebuilds the setup and refuses as a
+/// full fit does (`tests::refused_ash_setup_errors_in_the_phases`). Those refusals come before
+/// the setup logs anything. Any other error is susieR's own from `configure_data`, such as an
+/// infinite entry of `X`, which stops its constructor, so it is raised here.
+fn ash_cache(setup: Result<AshCache, Error>) -> Result<Option<Configured>, Error> {
+    match setup {
+        Ok(cache) => Ok(Some(Configured::Ash(cache))),
+        Err(Error::Unsupported(_)) => Ok(None),
+        Err(e) => Err(e),
+    }
 }
 
 impl PreparedFit {
@@ -151,8 +151,8 @@ impl PreparedFit {
     /// eigendecomposition, logging the rank warning of a pivoted Cholesky here and in no phase
     /// (`tests::inf_rank_warning_comes_from_preparation_alone`), or the ash correlation matrix
     /// and LD neighbourhoods. With NIG on sufficient statistics, which `ss_unmappable` refuses
-    /// when a phase runs, it builds nothing for `inf`. Neither does a refused ash setup, see
-    /// [`ash_cache`].
+    /// when a phase runs, it builds nothing for `inf`. Neither does an ash setup the port refuses,
+    /// see [`ash_cache`].
     pub fn new<P: OracleProfile>(
         data: PreparedData,
         log: &mut Vec<crate::data::Message>,
@@ -162,14 +162,14 @@ impl PreparedFit {
                 Unmappable::None => None,
                 Unmappable::Inf if params.estimate_residual_method == ResidualMethod::Nig => None,
                 Unmappable::Inf => Some(Configured::Inf(Eigen::of_ss::<P>(data, log)?)),
-                _ => ash_cache(log, |scratch| AshCache::sufficient_stats(data, scratch)),
+                _ => ash_cache(AshCache::sufficient_stats(data, log))?,
             })
         };
         let configured = match &data {
             PreparedData::Individual(x) => match x.params.unmappable_effects {
                 Unmappable::None => None,
                 Unmappable::Inf => Some(Configured::Inf(Eigen::of_individual::<P>(&x.data)?)),
-                _ => ash_cache(log, |scratch| AshCache::individual::<P>(&x.data, scratch)),
+                _ => ash_cache(AshCache::individual::<P>(&x.data, log))?,
             },
             PreparedData::Sufficient(x) => ss_configured(&x.data, &x.params, log)?,
             PreparedData::Rss(x) => ss_configured(&x.data.ss, &x.params, log)?,
@@ -684,56 +684,198 @@ mod tests {
         }
     }
 
-    /// susieR's constructor accepts the inputs whose ash setup the port refuses (a constant
-    /// column, `susie_rss` without `n`), so preparation stores nothing and each phase refuses as
-    /// the full fit does.
+    /// `d` with its columns in reverse order, whose correlation matrix and LD neighbourhoods
+    /// differ from those of `d`.
+    fn reversed(d: &Inputs) -> Inputs {
+        let (n, p) = (d.n, d.p);
+        let flip = |m: &[f64]| -> Vec<f64> {
+            (0..p * p)
+                .map(|k| m[(p - 1 - k % p) + (p - 1 - k / p) * p])
+                .collect()
+        };
+        Inputs {
+            n,
+            p,
+            x: (0..p)
+                .rev()
+                .flat_map(|j| d.x[j * n..(j + 1) * n].to_vec())
+                .collect(),
+            y: d.y.clone(),
+            xtx: flip(&d.xtx),
+            xty: d.xty.iter().rev().copied().collect(),
+            yty: d.yty,
+            r: flip(&d.r),
+            z: d.z.iter().rev().copied().collect(),
+        }
+    }
+
+    /// The phases read the stored setup and build none of their own: with the setup of other
+    /// data stored in its place, the prepared workhorse is no longer the full fit.
+    #[test]
+    fn phases_read_the_stored_ash_setup() {
+        let d = inputs(20, 5);
+        for kind in KINDS {
+            let prepared = prepare::<Binary64>(kind, &d, Unmappable::Ash, &mut Vec::new());
+            let other = prepare::<Binary64>(kind, &reversed(&d), Unmappable::Ash, &mut Vec::new());
+            let swapped = PreparedFit {
+                data: prepared.data.clone(),
+                configured: other.configured,
+            };
+            let honest = phases::<Binary64>(&prepared);
+            assert_ne!(honest[4].1, phases::<Binary64>(&swapped)[4].1, "{kind}");
+        }
+    }
+
+    fn fit_context<'c>(rng: &'c mut MersenneTwister, log: &'c mut Vec<Message>) -> FitContext<'c> {
+        FitContext {
+            rng,
+            log,
+            trace: None,
+            passes: None,
+        }
+    }
+
+    /// susieR's constructor accepts the inputs whose ash setup the port refuses as unsupported
+    /// (a probe on the macOS oracle, susieR 4134b03), so preparation stores nothing, and each
+    /// phase gives the error and the messages of the full fit.
     #[test]
     fn refused_ash_setup_errors_in_the_phases() {
-        let mut constant = inputs(20, 5);
-        constant.x[..20].fill(0.0);
-        let cases = [("individual", constant), ("rss", inputs(20, 5))];
-        for (kind, d) in &cases {
-            let (individual, _, rss) = options(Unmappable::Ash);
-            let mut log = Vec::new();
-            let data = if *kind == "individual" {
-                let x = Matrix::new(d.n, d.p, d.x.as_slice(), None).unwrap();
-                let y = Vector::new(d.y.as_slice());
-                let built =
-                    individual_data_constructor::<Binary64>(x, y, &individual, &mut log).unwrap();
-                PreparedData::Individual(Constructed {
-                    data: built.data.into_owned(),
-                    params: built.params,
-                })
-            } else {
-                let input = RssInput {
+        let mut d = inputs(20, 5);
+        d.x[..20].fill(0.0);
+        d.xtx = (0..25)
+            .map(|k| {
+                if k % 5 == 0 || k / 5 == 0 {
+                    0.0
+                } else {
+                    d.xtx[k]
+                }
+            })
+            .collect();
+        d.xty[0] = 0.0;
+        let low_rank: Vec<f64> = (0..5)
+            .flat_map(|j| d.x[j * 20 + 1..j * 20 + 4].iter().map(|v| v / 2.0))
+            .collect();
+        let (individual, ss, rss) = options(Unmappable::Ash);
+        for kind in ["individual", "ss", "rss_without_n", "rss_low_rank_x"] {
+            let rss_case = || {
+                let mut input = RssInput {
                     n: None,
-                    ..rss_input(d)
+                    ..rss_input(&d)
                 };
-                let built = summary_stats_constructor::<Binary64>(input, &rss, &mut log).unwrap();
-                PreparedData::Rss(Constructed {
-                    data: built.data.into_owned(),
-                    params: built.params,
-                })
+                if kind == "rss_low_rank_x" {
+                    input.r = None;
+                    input.x = Some(Matrix::new(3, 5, &low_rank[..], None).unwrap());
+                    input.n = Some(RNum::Dbl(20.0).into());
+                }
+                input
+            };
+            let mut log = Vec::new();
+            let data = match kind {
+                "individual" => {
+                    let x = Matrix::new(d.n, d.p, d.x.as_slice(), None).unwrap();
+                    let y = Vector::new(d.y.as_slice());
+                    let built =
+                        individual_data_constructor::<Binary64>(x, y, &individual, &mut log);
+                    let built = built.unwrap();
+                    PreparedData::Individual(Constructed {
+                        data: built.data.into_owned(),
+                        params: built.params,
+                    })
+                }
+                "ss" => {
+                    let xtx = Matrix::new(d.p, d.p, d.xtx.as_slice(), None).unwrap();
+                    let n = RNum::Dbl(d.n as f64).into();
+                    let xty = Vector::new(&d.xty[..]);
+                    let built =
+                        sufficient_stats_constructor::<Binary64>(xtx, xty, d.yty, n, &ss, &mut log);
+                    let built = built.unwrap();
+                    PreparedData::Sufficient(Constructed {
+                        data: built.data.into_owned(),
+                        params: built.params,
+                    })
+                }
+                _ => {
+                    let built = summary_stats_constructor::<Binary64>(rss_case(), &rss, &mut log);
+                    let built = built.unwrap();
+                    PreparedData::Rss(Constructed {
+                        data: built.data.into_owned(),
+                        params: built.params,
+                    })
+                }
             };
             let before = log.clone();
             let prepared = PreparedFit::new::<Binary64>(data, &mut log).unwrap();
             assert!(prepared.configured.is_none(), "{kind}");
             assert_eq!(log, before, "{kind}");
+
+            let mut full_log = Vec::new();
             let mut rng = MersenneTwister::set_seed(1);
-            let mut ctx = FitContext {
-                rng: &mut rng,
-                log: &mut Vec::new(),
-                trace: None,
-                passes: None,
+            let mut ctx = fit_context(&mut rng, &mut full_log);
+            let full = match kind {
+                "individual" => {
+                    let x = Matrix::new(d.n, d.p, d.x.as_slice(), None).unwrap();
+                    susie::<Binary64>(x, Vector::new(d.y.as_slice()), &individual, &mut ctx)
+                }
+                "ss" => {
+                    let xtx = Matrix::new(d.p, d.p, d.xtx.as_slice(), None).unwrap();
+                    let n = RNum::Dbl(d.n as f64).into();
+                    susie_ss::<Binary64>(xtx, Vector::new(&d.xty[..]), d.yty, n, &ss, &mut ctx)
+                }
+                _ => susie_rss::<Binary64>(rss_case(), &rss, &mut ctx),
             };
-            let refused = prepared.initialize::<Binary64>(&mut ctx).err();
-            assert!(refused.is_some(), "{kind}");
+            let refusal = full.expect_err("the full fit refuses");
+            let reason = match kind {
+                "rss_without_n" => "n = 2",
+                "rss_low_rank_x" => "low-rank X",
+                _ => "no variance",
+            };
+            assert!(
+                matches!(refusal, Error::Unsupported(text) if text.contains(reason)),
+                "{kind}: {refusal}"
+            );
+            assert_eq!(full_log, log, "{kind}");
+
+            let mut rng = MersenneTwister::set_seed(1);
+            let mut phase_log = Vec::new();
+            let mut ctx = fit_context(&mut rng, &mut phase_log);
+            assert_eq!(
+                prepared.initialize::<Binary64>(&mut ctx).err(),
+                Some(refusal.clone())
+            );
             assert_eq!(
                 prepared.workhorse::<Binary64>(&mut ctx).err(),
-                refused,
+                Some(refusal),
                 "{kind}"
             );
+            assert!(phase_log.is_empty(), "{kind}");
         }
+    }
+
+    /// An infinite entry of `X` stops `configure_data` in susieR's constructor with "missing
+    /// value where TRUE/FALSE needed" (probe on the macOS oracle, susieR 4134b03), so
+    /// preparation raises it, as the full fit does.
+    #[test]
+    fn ash_setup_error_of_susier_comes_from_preparation() {
+        let mut d = inputs(20, 5);
+        d.x[23] = f64::INFINITY;
+        let (individual, _, _) = options(Unmappable::Ash);
+        let x = Matrix::new(d.n, d.p, d.x.as_slice(), None).unwrap();
+        let y = Vector::new(d.y.as_slice());
+        let mut log = Vec::new();
+        let built = individual_data_constructor::<Binary64>(x, y, &individual, &mut log).unwrap();
+        let data = PreparedData::Individual(Constructed {
+            data: built.data.into_owned(),
+            params: built.params,
+        });
+        let prepared = PreparedFit::new::<Binary64>(data, &mut log).err();
+        assert_eq!(prepared, Some(crate::data::messages::na_condition()));
+        let mut full_log = Vec::new();
+        let mut rng = MersenneTwister::set_seed(1);
+        let mut ctx = fit_context(&mut rng, &mut full_log);
+        let x = Matrix::new(d.n, d.p, d.x.as_slice(), None).unwrap();
+        let full = susie::<Binary64>(x, Vector::new(d.y.as_slice()), &individual, &mut ctx);
+        assert_eq!(full.err(), prepared);
+        assert_eq!(full_log, log);
     }
 
     /// `ibss_finalize` straight after `ibss_initialize`, before any update has fitted `theta`. In

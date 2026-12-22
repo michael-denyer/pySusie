@@ -213,9 +213,10 @@ column without variance or with `n = 2`, which `susie_rss` without `n` uses.
 With `init_only=True`, the constructor builds the correlation matrix of `X` or `XtX` and its LD
 neighbourhoods once, as susieR's does, and keeps them with the prepared data; on `susie` it keeps
 the standardized `X` too. `ibss_initialize`, `get_objective` and `susie_workhorse` read them from
-there, and any warning from building them comes from the constructor call. susieR's constructor
-accepts the inputs whose `NotImplementedError` is listed above, so those still raise it from
-`ibss_initialize`, `get_objective` and `susie_workhorse`, and not from the constructor.
+there, and any warning or error from building them comes from the constructor call, as in
+susieR: an infinite entry of `X` stops it with "missing value where TRUE/FALSE needed". susieR's
+constructor accepts a column without variance, a low-rank `X` in `susie_rss` and `n = 2`, so their
+`NotImplementedError` still comes from `ibss_initialize`, `get_objective` and `susie_workhorse`.
 Before any update has fitted `theta`, `ibss_finalize` returns `tau2` 0, `theta` all zeros and
 `ash_pi` None, as susieR's has no `ash_pi`.
 
