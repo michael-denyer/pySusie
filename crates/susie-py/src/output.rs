@@ -1,5 +1,6 @@
-//! Builds the Python objects and dictionaries a fit returns. Matrices become read-only
-//! Fortran-ordered NumPy arrays over the buffers the core filled, without a copy. Every index
+//! Builds the Python objects and dictionaries a fit returns. The fit's own matrices become
+//! read-only Fortran-ordered NumPy arrays over the buffers the core filled, without a copy; the
+//! vectors of `R_finite_diagnostics`, which the core's walk borrows, are copied. Every index
 //! leaves here 0-based (with `None` for no null column or missing index); nothing here computes.
 
 use numpy::npyffi::NPY_ORDER;
