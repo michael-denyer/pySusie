@@ -294,8 +294,12 @@ per lane and propagates command failures, so a renamed filter cannot silently ru
 case when the corpus lacks one of them, holds a slice `oracle/corpus.lock` does not name, or
 holds another number of cases than the lock. The `univariate` test reads slices the lock does not
 cover and makes none of these checks. The `m2b` and `m3` tests also fail on an empty or unknown slice
-name in `SUSIE_M2B_SLICES` or `SUSIE_M3_SLICES`. `native-probe.yml`
-then runs the installed Python development wheel against the same corpus with
+name in `SUSIE_M2B_SLICES` or `SUSIE_M3_SLICES`. Every reader of the slice lists fails, naming
+the slice, when the layout and the lock disagree or a slice has case files in two groups:
+`oracle/R/slices.R`, which `tools/reproduce.sh` tests with `oracle/R/test-slices.R` before it
+generates the corpus, `oracle/lib/slices.sh`, which `SliceListTests` in
+`tools/tests/test_validation.py` covers, and `crates/test-harness/src/corpus_slices.rs`.
+`native-probe.yml` then runs the installed Python development wheel against the same corpus with
 `oracle/python/lanes.sh`. The `vignette` step also generates sparse sufficient-statistics
 cases with the same oracle, covering CSC and CSR inputs, standardization, logical matrices,
 cancellation, a column variance that rounds below zero, and an incompatible outcome shape. The workflow then builds the shipped

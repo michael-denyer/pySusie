@@ -39,7 +39,12 @@ class MacControlTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        for name in ("oracle/macos/lanes.sh", "oracle/m2b/control.py", "tools/require-tests.py"):
+        for name in (
+            "oracle/macos/lanes.sh",
+            "oracle/lib/slices.sh",
+            "oracle/m2b/control.py",
+            "tools/require-tests.py",
+        ):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
@@ -66,7 +71,23 @@ class MacControlTests(unittest.TestCase):
         self.report = self.root / "report"
         self.add_case("fit", "caught")
 
+    def declare(self, slice_name):
+        """Add an m1 slice to the scratch layout that the lane reads its slice list from."""
+        cases = self.root / "oracle/cases" / slice_name
+        if cases.is_dir():
+            return
+        cases.mkdir(parents=True)
+        with (self.root / "oracle/corpus.lock").open("a") as lock:
+            lock.write(f"slice {slice_name} cases 1 files 1 sha256 0\n")
+
+    def undeclare(self, slice_name):
+        shutil.rmtree(self.root / "oracle/cases" / slice_name)
+        lock = self.root / "oracle/corpus.lock"
+        lines = lock.read_text().splitlines(keepends=True)
+        lock.write_text("".join(line for line in lines if line.split()[1] != slice_name))
+
     def add_case(self, slice_name, case_name, output=None, **extra):
+        self.declare(slice_name)
         case = self.corpus / slice_name / case_name
         case.mkdir(parents=True)
         (case / "manifest.json").write_text(
@@ -179,7 +200,7 @@ class MacControlTests(unittest.TestCase):
         self.assertIn("missing cases", (self.report / "control.log").read_text())
         self.add_case("fit", "lost")
         self.assertEqual(self.lane().returncode, 0)
-        (self.root / "corpus.lock").write_text("slice fit cases 2\nslice lost cases 1\n")
+        self.declare("lost")
         self.assertNotEqual(self.lane().returncode, 0)
         self.assertFalse((self.report / "control.json").exists())
 
@@ -198,6 +219,7 @@ class MacControlTests(unittest.TestCase):
 
     def test_only_skipped_cases_fail(self):
         shutil.rmtree(self.corpus / "fit")
+        self.undeclare("fit")
         self.add_case("skipped", "error", {"kind": "error"})
         result = self.lane()
         self.assertNotEqual(result.returncode, 0, result.stderr)
@@ -290,6 +312,99 @@ class MacControlTests(unittest.TestCase):
         post = self.lane("rust-post")
         self.assertEqual(post.returncode, 0, post.stderr)
         self.assertIn("--test post ", (self.report / "rust-post.log").read_text())
+
+
+class SliceListTests(unittest.TestCase):
+    """oracle/lib/slices.sh against a scratch layout, lock and lane file."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        script = self.root / "oracle/lib/slices.sh"
+        script.parent.mkdir(parents=True)
+        shutil.copy2(ROOT / "oracle/lib/slices.sh", script)
+        self.lock = self.root / "oracle/corpus.lock"
+        self.lock.write_text("")
+        (self.root / "oracle/corpus-lanes.txt").write_text(
+            "# comment\nfits m1 pick ind-*,ss-*\nrest m3 drop *-gaps\ngaps m3 pick *-gaps\n"
+        )
+        for group, name in (
+            ("m1", "ind-a"),
+            ("m1", "ss-b"),
+            ("m1", "ctor"),
+            ("m3", "nig"),
+            ("m3", "ash"),
+            ("m3", "inf-gaps"),
+        ):
+            self.add_slice(group, name)
+
+    def add_slice(self, group, name, *, lock=True, files=True):
+        if files:
+            if group == "m1":
+                (self.root / "oracle/cases" / name).mkdir(parents=True)
+            else:
+                path = self.root / "oracle/cases" / group / f"{name}.json"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("{}")
+        if lock:
+            with self.lock.open("a") as out:
+                out.write(f"slice {name} cases 1 files 1 sha256 0\n")
+
+    def run_slices(self, *args):
+        return subprocess.run(
+            ["bash", "-c", '. "$0"; "$@"', str(self.root / "oracle/lib/slices.sh"), *args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def assert_slices(self, args, expected):
+        result = self.run_slices(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.split(), expected)
+
+    def assert_fails(self, args, message):
+        result = self.run_slices(*args)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn(message, result.stderr)
+
+    def test_a_consistent_layout_gives_each_group_and_lane_its_slices(self):
+        self.assert_slices(["group_slices", "m1"], ["ctor", "ind-a", "ss-b"])
+        self.assert_slices(["group_slices", "m3", "drop", "*-gaps nig"], ["ash"])
+        self.assert_slices(["lane_slices", "fits"], ["ind-a", "ss-b"])
+        self.assert_slices(["lane_slices", "rest"], ["ash", "nig"])
+        self.assert_slices(["lane_slices", "gaps"], ["inf-gaps"])
+        self.assert_slices(["all_slices"], ["ctor", "ind-a", "ss-b", "ash", "inf-gaps", "nig"])
+
+    def test_a_lock_line_without_case_files_fails_every_reader(self):
+        self.add_slice("m3", "lost", files=False)
+        message = "slice lost has a line in"
+        for args in (["group_slices", "m1"], ["lane_slices", "rest"], ["all_slices"]):
+            self.assert_fails(args, message)
+
+    def test_case_files_without_a_lock_line_fail_every_reader(self):
+        self.add_slice("m1", "new", lock=False)
+        message = "slice new has case files but no line in"
+        for args in (["group_slices", "m3"], ["lane_slices", "fits"], ["all_slices"]):
+            self.assert_fails(args, message)
+
+    def test_a_slice_in_two_groups_fails_every_reader(self):
+        self.add_slice("m3", "ctor", lock=False)
+        message = "slice ctor has case files in two groups"
+        for args in (["group_slices", "m3"], ["lane_slices", "fits"], ["all_slices"]):
+            self.assert_fails(args, message)
+
+    def test_an_empty_lock_fails(self):
+        self.lock.write_text("")
+        self.assert_fails(["all_slices"], "names no slice")
+
+    def test_stale_and_overbroad_filters_fail(self):
+        self.assert_fails(["group_slices", "m1", "pick", "ind-* gone"], "no slice matches gone")
+        self.assert_fails(["group_slices", "m1", "drop", "*"], "no slice is left after drop")
+        self.assert_fails(["group_slices", "m2a"], "no m2a slices under")
+        self.assert_fails(["group_slices", "m4"], "unknown slice group m4")
+        self.assert_fails(["lane_slices", "nosuch"], "needs exactly one line for lane nosuch")
 
 
 class CheckLinksTests(unittest.TestCase):

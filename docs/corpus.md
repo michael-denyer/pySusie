@@ -437,8 +437,8 @@ add a row for the slice, with its case count, to its group's table under [Slices
 commit its fixtures under `tests/fixtures/<group>/<slice>/` where a fixture test reads every slice
 of its group: the Rust tests for `m2a` and `m3`, and
 `python/tests/test_rss_diagnostics_and_mismatch.py` for `m2b`. No list of slices needs an edit.
-[`oracle/gen_corpus.R`](../oracle/gen_corpus.R)
-reads the case layout. [`oracle/corpus-lanes.txt`](../oracle/corpus-lanes.txt) says, by glob
+[`oracle/gen_corpus.R`](../oracle/gen_corpus.R) reads the case layout through
+[`oracle/R/slices.R`](../oracle/R/slices.R). [`oracle/corpus-lanes.txt`](../oracle/corpus-lanes.txt) says, by glob
 pattern, which checks compare each slice, and the corpus tests (through
 [`corpus_slices.rs`](../crates/test-harness/src/corpus_slices.rs)) and the lane scripts (through
 [`oracle/lib/slices.sh`](../oracle/lib/slices.sh)) read both.

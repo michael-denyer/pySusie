@@ -84,6 +84,18 @@ group_slices() {
   echo "${names[*]}"
 }
 
+# all_slices: every slice of the layout, group by group in the lock's order. Fails as
+# group_slices does when the layout and the lock disagree.
+all_slices() {
+  local pairs group group_names names=()
+  pairs=$(_laid_out) || return 1
+  for group in m1 m2a m2b m3; do
+    read -ra group_names <<< "$(awk -v g="$group" '$1 == g {print $2}' <<< "$pairs" | LC_ALL=C sort | tr '\n' ' ')"
+    names+=(${group_names[@]+"${group_names[@]}"})
+  done
+  echo "${names[*]}"
+}
+
 # lane_slices <lane>: the slices of the lane's line in oracle/corpus-lanes.txt.
 lane_slices() {
   local file=$slices_root/oracle/corpus-lanes.txt line group args=()

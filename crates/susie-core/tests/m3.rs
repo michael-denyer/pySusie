@@ -91,6 +91,10 @@ fn every_gaps_case_is_refused_or_matches_the_fixture() {
     let corpus = Corpus::repo();
     let mut failures = Vec::new();
     for slice in corpus.lane("m3-gaps") {
+        assert!(
+            fixtures().join(&slice).is_dir(),
+            "{slice}: commit its fixtures under tests/fixtures/m3/{slice}"
+        );
         assert_eq!(
             case_dirs(&fixtures().join(&slice)).len(),
             corpus.cases(&slice),

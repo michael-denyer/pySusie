@@ -43,12 +43,10 @@ compared() {
 # shellcheck source=oracle/lib/slices.sh
 . "$root/oracle/lib/slices.sh"
 slices=()
-for group in m1 m2a m2b m3; do
-  line=$(group_slices "$group") || exit 1
-  read -ra names <<< "$line"
-  for name in "${names[@]}"; do
-    compared "$name" && slices+=("$name")
-  done
+line=$(all_slices) || exit 1
+read -ra names <<< "$line"
+for name in "${names[@]}"; do
+  compared "$name" && slices+=("$name")
 done
 
 # Each target must execute its own named corpus test. Cargo accepts a filter matching zero.
