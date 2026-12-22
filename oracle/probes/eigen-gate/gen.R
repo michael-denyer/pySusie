@@ -5,19 +5,11 @@
 # matrix, m/<id>.A.f64 (input), m/<id>.R.values.f64 and m/<id>.R.vectors.f64 (R's result). All
 # files are raw little-endian f64 in column-major order with n taken from the manifest.
 suppressPackageStartupMessages(library(susieR))
+source("oracle/probes/gate.R")
 out <- commandArgs(trailingOnly = TRUE)[1]
 if (is.na(out)) out <- "out/eigen-gate"
 mdir <- file.path(out, "m")
 dir.create(mdir, recursive = TRUE, showWarnings = FALSE)
-
-wb <- function(x, path) writeBin(as.double(x), path, size = 8, endian = "little")
-md5_bits <- function(A) {
-  f <- tempfile()
-  wb(c(dim(A), A), f)
-  h <- unname(tools::md5sum(f))
-  unlink(f)
-  h
-}
 
 reg <- new.env()
 reg$id <- character(); reg$src <- character(); reg$md5 <- character(); reg$mats <- list()
@@ -132,65 +124,20 @@ stopifnot(.eg$calls == 0L)
 invisible(susieR:::get_R_mismatch_eigen(structure(list(), class = "ss"), list(eigen_R = eigen(diag(2), symmetric = TRUE))))
 stopifnot("trace on base::eigen is not reached" = .eg$calls >= 1L)
 
-# Vignette chunks, minus the knitr setup chunk. knitr is not in the image, so its table printer
-# becomes kable(), which returns its first argument.
-rmd <- readLines("/opt/susieR-src/vignettes/rss_mismatch.Rmd")
-starts <- grep("^```\\{r", rmd); ends <- grep("^```\\s*$", rmd)
-vig <- new.env(parent = globalenv())
-vig$kable <- function(x, ...) x
 .eg$tag <- "vig"
-chunk_log <- character()
-for (s in starts) {
-  e <- min(ends[ends > s])
-  chunk_head <- rmd[s]; code <- gsub("knitr::kable(", "kable(", rmd[(s + 1):(e - 1)], fixed = TRUE)
-  if (grepl("eval\\s*=\\s*FALSE|\\{r setup", chunk_head)) next
-  r <- tryCatch({ suppressWarnings(eval(parse(text = code), envir = vig)); "ok" },
-                error = function(err) paste("error:", conditionMessage(err)))
-  chunk_log <- c(chunk_log, paste(chunk_head, r, sep = "\t"))
-}
-graphics.off()
+chunk_log <- run_vignette("rss_mismatch.Rmd")
 
-# Test files, under a stand-in for testthat (not in the image). Every expectation forces its
-# arguments, so eigen() calls inside expect_*() still run; failures and skips are only counted.
-shim <- new.env(parent = asNamespace("susieR"))
-local(envir = shim, {
-  skip <- function(...) stop(structure(class = c("skip", "error", "condition"), list(message = "skip", call = NULL)))
-  skip_if <- function(condition, ...) if (isTRUE(condition)) skip()
-  skip_if_not <- function(condition, ...) if (!isTRUE(condition)) skip()
-  skip_if_not_installed <- function(pkg, ...) if (!requireNamespace(pkg, quietly = TRUE)) skip()
-  skip_on_cran <- skip_on_ci <- skip_on_os <- local_edition <- context <- function(...) invisible()
-  test_path <- function(...) file.path("/opt/susieR-src/tests/testthat", ...)
-  test_that <- function(desc, code) {
-    r <- tryCatch({ suppressWarnings(suppressMessages(force(code))); "ok" },
-                  skip = function(e) "skip", error = function(e) "error")
-    .eg$test_status <- c(.eg$test_status, r)
-  }
-  forcing <- function(object, ...) {
-    tryCatch(suppressWarnings(suppressMessages(list(object, ...))), error = function(e) NULL)
-    invisible(TRUE)
-  }
-  for (nm in c("equal", "identical", "equivalent", "true", "false", "error", "warning", "message",
-               "no_error", "no_warning", "no_message", "silent", "length", "type", "s3_class", "s4_class",
-               "named", "lt", "gt", "lte", "gte", "null", "match", "setequal", "output", "vector", "is",
-               "contains", "in", "all_equal", "condition", "no_condition", "snapshot", "mapequal",
-               "true_or_false", "invisible", "visible", "shape", "failure", "success", "reference"))
-    assign(paste0("expect_", nm), forcing)
-})
-.eg$test_status <- character()
-tdir <- "/opt/susieR-src/tests/testthat"
-for (h in list.files(tdir, "^helper.*\\.R$", full.names = TRUE)) tryCatch(sys.source(h, envir = shim), error = function(e) NULL)
+load_test_helpers()
 test_files <- c("test_rss_mismatch.R", "test_rss_lambda_methods.R", "test_rss_utils.R", "test_susie_constructors.R",
                 "test_susie_utils.R", "test_susie_rss_multi_panel.R", "test_sparse_multiplication.R")
 test_log <- character()
 for (tf in test_files) {
-  before <- length(reg$id); calls_before <- .eg$calls; st_before <- length(.eg$test_status)
+  before <- length(reg$id); calls_before <- .eg$calls
   .eg$tag <- paste0("test_", sub("^test_(.*)\\.R$", "\\1", tf))
   t0 <- proc.time()[["elapsed"]]
-  fenv <- new.env(parent = shim)
-  r <- tryCatch({ sys.source(file.path(tdir, tf), envir = fenv); "ok" }, error = function(e) paste("error:", conditionMessage(e)))
-  st <- table(factor(.eg$test_status[seq_along(.eg$test_status) > st_before], c("ok", "skip", "error")))
-  test_log <- c(test_log, sprintf("%s\t%s\ttests ok %d skip %d error %d\teigen calls %d\tnew matrices %d\t%.0f s", tf, r,
-                                  st[["ok"]], st[["skip"]], st[["error"]], .eg$calls - calls_before, length(reg$id) - before,
+  run <- run_test_file(tf)
+  test_log <- c(test_log, sprintf("%s\t%s\ttests ok %d skip %d error %d\teigen calls %d\tnew matrices %d\t%.0f s", tf, run$result,
+                                  run$tests[["ok"]], run$tests[["skip"]], run$tests[["error"]], .eg$calls - calls_before, length(reg$id) - before,
                                   proc.time()[["elapsed"]] - t0))
 }
 untrace("eigen", where = baseenv())
