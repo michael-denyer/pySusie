@@ -30,7 +30,7 @@ set's members by index. Indices here are 0-based; R's are 1-based.
 
 The Rust port is `rmath::order::order_decreasing` (`crates/susie-core/src/rmath/order.rs:10-17`)
 and `post::cs::in_cs_x` (`cs.rs:82-94`), which `select_candidate_effects` calls once per effect
-(`cs.rs:139-145`). `formal/vectors/cs.json` holds R's values; `cs_vectors_match_r`
+(`cs.rs:120-126`). `formal/vectors/cs.json` holds R's values; `cs_vectors_match_r`
 (`crates/susie-core/tests/formal_cs_vectors.rs:338`) replays those values against the Rust port.
 The statements here concern exact arithmetic in an ordered field (ℚ for the replay, ℝ for the
 statements). R's floating-point `cumsum` rounds, and `formal/vectors/cs.json` contains rows
@@ -54,7 +54,7 @@ Linux only.
   `in_cs_x` leaves them out of the sorted values before `cumsum` (`cs.rs:83-85`), as R's
   `sort` does, so `o[1:n]` can still reach and select a NaN alpha. A NaN `coverage`, or a NaN
   running sum (a row holding `Inf` and `-Inf`), returns `PostError::NaArgument`
-  (`cs.rs:86-89`), and `susie_get_cs` stops there (`cs.rs:141`). In R, `sum(cums < NaN)` is
+  (`cs.rs:86-89`), and `susie_get_cs` stops there (`cs.rs:122`). In R, `sum(cums < NaN)` is
   NA and `o[1:NA]` stops. The `error-paths` fixture's `coverage_nan` call guards the coverage
   case. No fixture has a NaN or infinite alpha.
 * `order_decreasing` is shared by `fit/ash/mask.rs:106`, `fit/inf.rs:238`,
@@ -65,7 +65,7 @@ Linux only.
   `-0`; the `ties` fixture checks ties through `susie_get_cs`. In the model `-0 = 0`, so
   `tie_rule` covers `-0` in exact arithmetic only.
 * An empty set. `membersWith_eq_nil_iff`: the set is empty exactly when `x` is. So the
-  `!cs[l].is_empty()` test (`cs.rs:151-152`, fix bda2bb1b) drops an effect only when alpha has
+  `!cs[l].is_empty()` test (`cs.rs:132-133`, fix bda2bb1b) drops an effect only when alpha has
   no column, and `p = 0` is the only way to reach it.
 
 Source read at 1f3130bf8a97bd9be3fed85b83f0e087c5624997.

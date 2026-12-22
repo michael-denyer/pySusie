@@ -50,7 +50,7 @@ mutation the purity branch's empty check dropped, so no kept set gives an empty 
 -   else if kept es nullIdx dedup minThr medThr = [] then none
 
 # Proposed by the independent review of 2026-12-03.
-mutation purity-branch ties come out in reverse effect order (R's order(decreasing = TRUE) is stable; cs.rs order_decreasing)
+mutation purity-branch ties come out in reverse effect order (R's order(decreasing = TRUE) is stable; rmath/order.rs order_decreasing)
 -   else some (sortBy (keys es minThr medThr) (kept es nullIdx dedup minThr medThr))
 +   else some (sortBy (keys es minThr medThr) (kept es nullIdx dedup minThr medThr).reverse)
 
@@ -71,7 +71,7 @@ mutation dedup compares only with the immediately preceding effect (R's duplicat
 +   (List.range l).any (fun i => i + 1 == l && (get es i).set == (get es l).set)
 
 # Review of 2026-12-03, findings 1-4 and 8: properties added for each.
-mutation V >= 1e-9 keeps an effect at the tolerance (R 329 and cs.rs:226 compare with >)
+mutation V >= 1e-9 keeps an effect at the tolerance (R 329 and cs.rs:132 compare with >)
 -     | some v => decide (tol < v.getD l 0)
 +     | some v => decide (tol ≤ v.getD l 0)
 
@@ -87,7 +87,7 @@ mutation extension replaces the set with its tight columns (c(cs_idx, ...) dropp
 -   ((s ++ (inTight s).filter (fun j => !(decide (0 < nullIdx) && j == nullIdx))).mergeSort
 +   (((inTight s).filter (fun j => !(decide (0 < nullIdx) && j == nullIdx))).mergeSort
 
-mutation an extended set left unsorted (sort() dropped from sort(unique(...)); cs.rs:489)
+mutation an extended set left unsorted (sort() dropped from sort(unique(...)); cs.rs:425)
 -   ((s ++ (inTight s).filter (fun j => !(decide (0 < nullIdx) && j == nullIdx))).mergeSort
 -     (fun a b => decide (a ≤ b))).dedup
 +   (s ++ (inTight s).filter (fun j => !(decide (0 < nullIdx) && j == nullIdx))).dedup
@@ -96,7 +96,7 @@ mutation extension applied before dedup, so dedup compares extended sets (R 348-
 -   let inc := candidates es nullIdx dedup
 +   let inc := candidates (es.map fun e => { e with set := ext e.set }) nullIdx dedup
 
-mutation purity scored on the sets before extension (cs.rs:286-296 reads cs[l] after 280-297 replaced it)
+mutation purity scored on the sets before extension (cs.rs:299-308 reads cs[l] after 274-298 replaced it)
 -   let pur := purities gp sets s₀
 +   let pur := purities gp (inc.map fun l => (get es l).set) s₀
 
@@ -108,7 +108,7 @@ mutation the ordering keys taken over every candidate instead of the kept ones (
 -   let ky := isPure.map fun i => key minThr medThr (pur.getD i (0, 0, 0))
 +   let ky := (List.range inc.length).map fun i => key minThr medThr (pur.getD i (0, 0, 0))
 
-mutation the ordering position used as the candidate position (cs.rs:330's pure[k] dropped)
+mutation the ordering position used as the candidate position (cs.rs:196's pure[k] dropped)
 -     let i := isPure.getD k 0
 +     let i := k
 

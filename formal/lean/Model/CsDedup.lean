@@ -34,7 +34,7 @@ to the returned list. The Rust port is `post::cs::susie_get_cs`
 * lines 408-419 (`cs.rs:165-186`): a set is kept when it clears an active threshold
   (`min_abs_corr` on the min column, `median_abs_corr` on the median column, either one), or
   always when neither is set; none kept gives `cs = NULL`;
-* lines 433-441 (`cs.rs:206-224`): the kept sets in `order(purity[, col], decreasing = TRUE)`
+* lines 433-441 (`cs.rs:187-205`): the kept sets in `order(purity[, col], decreasing = TRUE)`
   order, `col` the min column when `min_abs_corr` is set, else the median column when
   `median_abs_corr` is set, else the min column. R's order is stable, so ties keep effect order.
 
@@ -45,7 +45,7 @@ purity. `rowsR_eq` proves those rows are `outIdx`'s effects in `outIdx`'s order,
 own set, coverage and purity, given that `get_purity` run over the candidates' sets in effect
 order yields the purities `outIdx` reads. `get_purity`, `in_tight_ld` and the coverage sums are
 given functions. Thresholds arrive already squared when `squared = TRUE` (lines 411, 415;
-`cs.rs:191`). The Rust port must reproduce `formal/vectors/cs.json`.
+`cs.rs:172`). The Rust port must reproduce `formal/vectors/cs.json`.
 
 Exact arithmetic in an ordered field only; nothing here describes floating point.
 
@@ -58,46 +58,46 @@ crafted fixtures named below are in `tests/fixtures/post/post-crafted/` and are 
 * NaN `V`. R's `V > 1e-9` is NA; `* (lengths(cs) > 0)` (line 340) and the dedup `*` (line 349)
   keep it NA (`NA * 0` is NA), and only the null-column `& !(null_index %in% s)` (lines 341-344)
   turns it into a value (`NA & FALSE` is FALSE). Any NA left makes `sum(include_idx) == 0` stop
-  with "missing value where TRUE/FALSE needed". `cs.rs` carries NA as `None` (148-154), sets
-  `Some(false)` when the set holds the null column (167-173), leaves `None` alone in dedup
-  (174-180) and returns `PostError::MissingValue` (181-183). Fixture `v-nan` (`V = (NaN, 1)`).
+  with "missing value where TRUE/FALSE needed". `cs.rs` carries NA as `None` (129-135), sets
+  `Some(false)` when the set holds the null column (136-142), leaves `None` alone in dedup
+  (143-149) and returns `PostError::MissingValue` (150-152). Fixture `v-nan` (`V = (NaN, 1)`).
 * `V` of the wrong length. `vKeepOf` assumes `V` has one entry per effect. R does not check:
   `V > 1e-9` is recycled against the sets (line 340). On the pinned susieR 2.0.0 with two
   effects, `V = 1` keeps both and `V = 0` drops both, silently, and a `V` of length 3 warns
   "longer object length is not a multiple of shorter object length" and returns a third set,
-  `NULL`, with coverage `NA`. `cs.rs:271-275` returns `PostError::Shape` for any length other
+  `NULL`, with coverage `NA`. `cs.rs:238-242` returns `PostError::Shape` for any length other
   than `L` (documented in `docs/susier-divergences.md`). `post/attainable.rs:93-99`
   passes such a `V` on as it is, so it meets the same refusal.
 * Argument errors. A threshold outside `[0, 1]` or not finite stops in R (lines 306-312) and
-  returns `PostError::Threshold` in `cs.rs` (96-101, 242-244); fixture `errors`, calls
+  returns `PostError::Threshold` in `cs.rs` (96-101, 223-225); fixture `errors`, calls
   `min_high` and `median_negative`. One variable with several effects returns
-  `PostError::OneVariable` (`cs.rs:276-278`); fixture `one-variable`. A NaN coverage stops in
+  `PostError::OneVariable` (`cs.rs:243-245`); fixture `one-variable`. A NaN coverage stops in
   `in_cs_x` (see `CredibleSet`); fixture `error-paths`, call `coverage_nan`.
 * `Xcorr` shape (fixes e81310d1 and d3769b11). With `check_symmetric`, a non-square `Xcorr`
-  that `Rfast::is.symmetric` would read past returns `PostError::Shape` (`cs.rs:109-111`); one
-  it calls asymmetric returns `PostError::NonConformableArrays` (`cs.rs:116-118`), as R's
-  `Xcorr + t(Xcorr)` fails; an asymmetric square one is symmetrized with a warning
-  (`cs.rs:115-119`). Fixtures `nonsquare-xcorr-tall-asym`, `nonsquare-xcorr-wide`,
+  that `Rfast::is.symmetric` would read past returns `PostError::Shape`; one it calls
+  asymmetric returns `PostError::NonConformableArrays`, as R's `Xcorr + t(Xcorr)` fails; an
+  asymmetric square one is symmetrized with a warning. All three are in
+  `PreparedCorr::prepare` (`post/corr.rs`). Fixtures `nonsquare-xcorr-tall-asym`, `nonsquare-xcorr-wide`,
   `nonsquare-xcorr-wide-const`, `nonsymmetric-xcorr`, and `error-paths` call `nonsquare_xcorr`.
 * NaN purity. In R, `purity[, 1] >= t` is NA for a NaN purity; `FALSE | NA` is NA, which
   `which(keep)` drops, and `TRUE | NA` is TRUE, so with both thresholds set the other column can
   still keep the set. With neither set, `keep[] <- TRUE` keeps it, and `order(...,
   decreasing = TRUE)` puts it last. `cs.rs` gets the same verdicts from `>=` being false on NaN
-  (191-201) and the same order from `order_decreasing` putting NaN last (`order.rs:10-15`). Fixture
+  (173-183) and the same order from `order_decreasing` putting NaN last (`order.rs:10-15`). Fixture
   `errors`, call `nan_purity`, covers the default `min_abs_corr = 0.5` drop. No crafted fixture
   has both thresholds `NULL` and a NaN purity, or a NaN purity that the other threshold keeps.
-* Extension inputs. `in_tight_ld` (`cs.rs:350-364`, 407-469) reads `|corr| > threshold` and
+* Extension inputs. `in_tight_ld` (`cs.rs:318-330`, 363-423) reads `|corr| > threshold` and
   treats a column holding a NaN as not tight, as R's `which(colSums(...) > 0)` drops the NA; for
-  a `scaled_XtX` it returns positions within the set (`cs.rs:431-449`). Its subscript errors
-  (`cs.rs:401`, 415, 422, 454) and the re-summed coverage's `PostError::SubscriptOutOfBounds`
-  (`cs.rs:319-330`) are outside `extend`. The committed fixtures
+  a `scaled_XtX` it returns positions within the set (`cs.rs:385-404`). Its subscript errors
+  (`cs.rs:367`, 381, 388, 408) and the re-summed coverage's `PostError::SubscriptOutOfBounds`
+  (`cs.rs:286-297`) are outside `extend`. The committed fixtures
   `tests/fixtures/m3/getters2/extension-*` (nine cases, among them `extension-susie`,
   `extension-ss` and `extension-rss`) are replayed by `m3_fixtures_match_the_oracle`
   (`crates/susie-core/tests/m3.rs:138`), on Linux only. Whether any of them makes two sets
   extend to the same set is not checked.
 * Callers. `fit/finalize.rs:322` passes the fit's `alpha`, `V` and `cs_extension_corr`.
   `fit/mismatch/mod.rs:548` passes one row of `alpha`, so dedup has nothing to compare.
-  `post/attainable.rs:100` passes no correlation, so it returns at `cs.rs:290-304`, before
+  `post/attainable.rs:100` passes no correlation, so it returns at `cs.rs:257-271`, before
   extension and purity; it first subsets `alpha` to the attained effects and `V` with it when
   `V` has one entry per effect (`attainable.rs:85-99`, R 541-543), so `duplicated` runs over the
   subset, and an effect the attainable filter drops no longer takes a later copy of its set down
@@ -180,30 +180,30 @@ def effectsOf (rows cums : List (List α)) (c : α) (vKeep : List Bool) (pur : L
   ((rows.zip cums).zip (vKeep.zip pur)).map fun ⟨⟨x, cs⟩, ⟨v, p⟩⟩ =>
     ⟨(membersWith cs x c).map (· + 1), v, p⟩
 
-/-- `include_idx` from `V` (R 327-329, `cs.rs:148-154`): `V[l] > 1e-9` for a numeric `V`, and
+/-- `include_idx` from `V` (R 327-329, `cs.rs:129-135`): `V[l] > 1e-9` for a numeric `V`, and
 `TRUE` for a `V` that is not numeric (`none`; Rust's `v: None`). `tol` is the double `1e-9`. -/
 def vKeepOf (V : Option (List α)) (tol : α) (L : ℕ) : List Bool :=
   (List.range L).map fun l => match V with
     | none => true
     | some v => decide (tol < v.getD l 0)
 
-/-- `extend_cs_by_correlation` on one set (R 457-474, `cs.rs:407-474`):
+/-- `extend_cs_by_correlation` on one set (R 457-474, `cs.rs:361-427`):
 `sort(unique(c(cs, setdiff(in_tight_ld, null_index))))`, the `setdiff` only when
 `null_index > 0`. `inTight s` is R's `in_tight_ld` for the set `s`, taken as given: the columns
 whose absolute correlation with some member exceeds the threshold, or, for a `scaled_XtX`,
-positions within the set (`cs.rs:431-449`). -/
+positions within the set (`cs.rs:385-404`). -/
 def extend (inTight : List ℕ → List ℕ) (nullIdx : ℕ) (s : List ℕ) : List ℕ :=
   ((s ++ (inTight s).filter (fun j => !(decide (0 < nullIdx) && j == nullIdx))).mergeSort
     (fun a b => decide (a ≤ b))).dedup
 
 /-- `get_purity` on each set in turn, threading the RNG state: `sample` draws when a set has more
 than `n_purity` members, so the sets and their order fix the stream (R 384-390,
-`cs.rs:332-342`). -/
+`cs.rs:299-308`). -/
 def purities {σ : Type*} (gp : σ → List ℕ → (α × α × α) × σ) : List (List ℕ) → σ → List (α × α × α)
   | [], _ => []
   | st :: rest, s => (gp s st).1 :: purities gp rest (gp s st).2
 
-/-- The purity branch of `susie_get_cs` (R 360-441, `cs.rs:305-347`) as R and `cs.rs` index it:
+/-- The purity branch of `susie_get_cs` (R 360-441, `cs.rs:257-313`) as R and `cs.rs` index it:
 `inc` is `effect_indices` (Rust's `kept`), `pur[i]` the purity of the `i`-th candidate, `isPure`
 holds positions in `inc` (Rust's `pure`), and `order` sorts positions in `isPure`. Each row is
 the 1-based effect, its set, its claimed coverage and its purity. `ext` is the extension step
