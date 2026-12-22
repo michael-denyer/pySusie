@@ -5,6 +5,9 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 [ $# -eq 2 ] || { echo "usage: oracle/sumstats/lanes.sh <corpus-dir> <report-dir>" >&2; exit 2; }
+# shellcheck source=oracle/lib/slices.sh
+. "$root/oracle/lib/slices.sh"
+line=$(group_slices m1 pick 'ss-* rss-* ser')
+read -ra slices <<< "$line"
 exec "$root/oracle/rust-lane.sh" sumstats SUSIE_SUMSTATS_CORPUS SUSIE_IBSS_REPORT sumstats \
-  sumstats_corpus_matches_the_oracle "" "" "$1" "$2" \
-  ss-datasets ss-options rss-datasets rss-inputs rss-options rss-errors rss-lowrank ser
+  sumstats_corpus_matches_the_oracle "" "" "$1" "$2" "${slices[@]}"

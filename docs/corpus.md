@@ -38,11 +38,13 @@ This writes `out/corpus/<slice>/<case-id>/`, `out/corpus-lock/<slice>.lock`, `ou
 and `out/corpus-timing.tsv`. `m1`, `m2a`, `m2b`, and `m3` select the four slice groups (`m1` for
 core fits and getters, `m2a` for refinement/wrappers/trend filtering, `m2b` for eigen/LD-mismatch
 and `susie_rss_lambda`, and `m3` for extended priors, sparse, multi-panel, SuSiE-inf/ash, and
-`mr.ash`). Pass `m1 m2a m2b m3` to generate everything the committed locks cover, or pass one or
-more slice names instead to generate only those slices; `out/corpus.lock` then lists only those
-slices. Remove `out/corpus` first when cases were
-deleted, because `oracle/run.sh` copies new files over old ones. To check one slice against the
-committed lock:
+`mr.ash`). A group's slices are its case files: each directory `oracle/cases/<slice>/` is an `m1`
+slice, and each `oracle/cases/<group>/<slice>.json` a slice of that group. Pass `m1 m2a m2b m3`
+to generate everything the committed locks cover, in the order `oracle/corpus.lock` lists them:
+group by group, each group's slices sorted bytewise. Pass one or more slice names instead to
+generate only those slices; `out/corpus.lock` then lists only those slices. Remove `out/corpus`
+first when cases were deleted, because `oracle/run.sh` copies new files over old ones. To check
+one slice against the committed lock:
 
 ```bash
 oracle/run.sh oracle/gen_corpus.R ind-priors
@@ -427,9 +429,20 @@ case on the same dataset.
 
 To add a case, append an object to a slice's JSON file and run that slice twice. Then regenerate
 `m1 m2a m2b m3` and commit the new `out/corpus.lock` and `out/corpus-lock/` as `oracle/corpus.lock` and
-`oracle/corpus-lock/`. To add a slice, create its directory and add its name to `m1_slices` in
-[`oracle/gen_corpus.R`](../oracle/gen_corpus.R), or add `oracle/cases/m2a/<slice>.json` and its
-name to `m2a_slices`, and likewise for `m2b` and `m3`.
+`oracle/corpus-lock/`.
+
+To add a slice, add its case files: a directory `oracle/cases/<slice>/` for `m1`, or
+`oracle/cases/<group>/<slice>.json` for `m2a`, `m2b` or `m3`. Then regenerate the locks as above,
+and add a row for the slice, with its case count, to its group's table under [Slices](#slices).
+No list of slices needs an edit: [`oracle/gen_corpus.R`](../oracle/gen_corpus.R), the corpus tests
+(through [`corpus_slices.rs`](../crates/test-harness/src/corpus_slices.rs)) and the lane scripts
+(through [`oracle/lib/slices.sh`](../oracle/lib/slices.sh)) read the case layout, and
+`cargo test -p susie-test-harness --test corpus_slices` fails, naming the slice, until the layout,
+the lock and the tables agree. A new `m3` slice joins every `m3` lane: the Rust corpus test,
+the Python `regress` and `control-m3` steps, and the matching `oracle/python/lanes.sh` feature
+step. A slice named `<name>-gaps` holds only refusals, which a fixture test checks case by case,
+so the corpus lanes leave it out. A slice whose outputs `oracle/m2b/control.py` cannot flip fails
+`control-m3` until it joins that step's exclusions.
 
 ### Errors
 

@@ -55,6 +55,14 @@ shift 2
 mkdir -p "$report_dir" || exit 1
 
 python=/lanes-py/venv/bin/python
+# shellcheck source=oracle/lib/slices.sh
+. "$root/oracle/lib/slices.sh"
+# Sets $picked to `group_slices "$@"`, or exits with its message.
+use_slices() {
+  local line
+  line=$(group_slices "$@") || exit 1
+  read -ra picked <<< "$line"
+}
 # Runs from /tmp, so `pysusie` is the installed wheel and never the source tree.
 in_container() {
   docker exec -i -w /tmp -e PYTHONPATH=/src/tools/parity_py \
@@ -120,11 +128,10 @@ for step in "$@"; do
       # shellcheck disable=SC2016  # $s and $1 expand inside the container bash.
       in_container bash -c '
         args=()
-        # inf-gaps, sparse-gaps, panels-gaps and ash-gaps record what the package refuses; Rust
-        # tests check the refusals.
+        # The *-gaps slices record what the package refuses; Rust tests check the refusals.
         while read -r kind s _; do
           [ "$kind" = slice ] || continue
-          case "$s" in inf-gaps|sparse-gaps|panels-gaps|ash-gaps) continue ;; esac
+          case "$s" in *-gaps) continue ;; esac
           args+=(--corpus "/lanes-py/corpus/$s")
         done < /src/oracle/corpus.lock
         "$1" -m susie_parity "${args[@]}" --report /lanes-py/report/regress.json
@@ -169,24 +176,26 @@ if unexposed:
       ;;
     control-m1)
       # The remaining milestone 1 slices the package exposes, through control.py (which skips
-      # error cases, init_only cases and integer-only getters).
+      # error cases, init_only cases and integer-only getters): not the constructors, and not
+      # the *-datasets slices, which the control step covers.
+      use_slices m1 drop 'ctor-* *-datasets'
       stale control-m1.json || exit 1
       in_container "$python" /src/oracle/m2b/control.py /lanes-py/corpus \
-        /lanes-py/report/control-m1.json ind-priors ind-options ind-trace ind-edge ss-options \
-        rss-inputs rss-options rss-errors rss-lowrank cs-matrix cs-sampled getters ser univariate \
-        || status=1
+        /lanes-py/report/control-m1.json "${picked[@]}" || status=1
       fetch control-m1.json || status=1
       ;;
     control-m2a)
+      use_slices m2a
       stale control-m2a.json || exit 1
       in_container "$python" /src/oracle/m2b/control.py /lanes-py/corpus \
-        /lanes-py/report/control-m2a.json refine wrappers trendfilter || status=1
+        /lanes-py/report/control-m2a.json "${picked[@]}" || status=1
       fetch control-m2a.json || status=1
       ;;
     control-m2b)
+      use_slices m2b
       stale control-m2b.json || exit 1
       in_container "$python" /src/oracle/m2b/control.py /lanes-py/corpus \
-        /lanes-py/report/control-m2b.json || status=1
+        /lanes-py/report/control-m2b.json "${picked[@]}" || status=1
       fetch control-m2b.json || status=1
       ;;
     lane4-m2b)
@@ -210,15 +219,14 @@ if unexposed:
       "$root/oracle/m2b/perf.sh" "$report_dir" 7 || status=1
       ;;
     control-m3)
-      # The same control on the milestone 3 slices the package exposes.
+      # The same control on the milestone 3 slices, except the *-gaps refusals and the kernel
+      # and probe slices, which control.py does not cover. A new slice is in by default, and
+      # fails here until control.py catches a flip in it or it joins this exclusion.
+      use_slices m3 drop '*-gaps *-kernels spearman svd chol-pivot solve logsumexp potrf cov2cor
+        panels-stage1 panels-errors'
       stale control-m3.json || exit 1
       in_container "$python" /src/oracle/m2b/control.py /lanes-py/corpus \
-        /lanes-py/report/control-m3.json nig getters2 mixture slot slot-sumstats \
-        mismatch2 mismatch2-cycle mismatch2-track mismatch2-track-options mismatch2-nig \
-        mismatch2-refine mismatch2-warm mrash mrash-rss lambda-x outcome outcome-coloc \
-        outcome-summary inf inf-ss inf-getters inf-mismatch sparse sparse-options panels \
-        panels-options panels-x panels-mismatch panels-one \
-        ash ash-archived ash-ss ash-mismatch ash-getters ash-panels || status=1
+        /lanes-py/report/control-m3.json "${picked[@]}" || status=1
       fetch control-m3.json || status=1
       ;;
     perf-m3)
@@ -240,7 +248,8 @@ if unexposed:
       "$root/oracle/m3/perf-mrash.sh" "$report_dir" 7 || status=1
       ;;
     lambda-x)
-      run_parity lambda-x-python.json lambda-x || exit 1
+      use_slices m3 pick 'lambda-x'
+      run_parity lambda-x-python.json "${picked[@]}" || exit 1
       ;;
     perf-lambda-x)
       "$root/oracle/m3/perf-lambda-x.sh" "$report_dir" 7 || status=1
@@ -249,26 +258,29 @@ if unexposed:
       "$root/oracle/m3/perf-outcome.sh" "$report_dir" 7 || status=1
       ;;
     inf)
-      run_parity inf-python.json inf inf-ss inf-getters inf-mismatch chol-pivot solve logsumexp || exit 1
+      use_slices m3 pick 'inf inf-* chol-pivot solve logsumexp' drop '*-gaps'
+      run_parity inf-python.json "${picked[@]}" || exit 1
       ;;
     perf-inf)
       "$root/oracle/m3/perf-inf.sh" "$report_dir" 7 || status=1
       ;;
     ash)
-      run_parity ash-python.json ash ash-archived ash-ss ash-mismatch ash-getters ash-panels || exit 1
+      use_slices m3 pick 'ash ash-*' drop '*-gaps'
+      run_parity ash-python.json "${picked[@]}" || exit 1
       ;;
     perf-ash)
       "$root/oracle/m3/perf-ash.sh" "$report_dir" 7 || status=1
       ;;
     sparse)
-      run_parity sparse-python.json sparse sparse-options sparse-kernels || exit 1
+      use_slices m3 pick 'sparse sparse-*' drop '*-gaps'
+      run_parity sparse-python.json "${picked[@]}" || exit 1
       ;;
     perf-sparse)
       "$root/oracle/m3/perf-sparse.sh" "$report_dir" 7 || status=1
       ;;
     panels)
-      run_parity panels-python.json panels panels-options panels-x panels-mismatch panels-one \
-        panels-stage1 panels-errors potrf cov2cor || exit 1
+      use_slices m3 pick 'panels panels-* potrf cov2cor' drop '*-gaps'
+      run_parity panels-python.json "${picked[@]}" || exit 1
       ;;
     perf-panels)
       "$root/oracle/m3/perf-panels.sh" "$report_dir" 7 || status=1

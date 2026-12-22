@@ -15,59 +15,9 @@ use std::path::PathBuf;
 use parity::{Case, CompareOptions, Node, Value, compare_cases, load_case};
 use susie_core::data::messages::Error;
 use susie_core::rmath::profile::{Host as P, OracleProfile};
+use susie_test_harness::corpus_slices::{Corpus, select};
 use susie_test_harness::fit_golden::{self, Entry, actual_case, check_slice};
 use susie_test_harness::support::ctor_golden::repo_root;
-
-const SLICES: [&str; 48] = [
-    "gamma-kernels",
-    "nig",
-    "rng-kernels",
-    "getters2",
-    "mixture",
-    "slot",
-    "slot-sumstats",
-    "spearman",
-    "mismatch2",
-    "mismatch2-cycle",
-    "mismatch2-track",
-    "mismatch2-track-options",
-    "mismatch2-nig",
-    "mismatch2-refine",
-    "mismatch2-warm",
-    "mrash-kernels",
-    "mrash",
-    "mrash-rss",
-    "svd",
-    "lambda-x",
-    "outcome",
-    "outcome-coloc",
-    "outcome-summary",
-    "chol-pivot",
-    "solve",
-    "logsumexp",
-    "inf",
-    "inf-ss",
-    "inf-getters",
-    "inf-mismatch",
-    "sparse-kernels",
-    "sparse",
-    "sparse-options",
-    "potrf",
-    "cov2cor",
-    "panels",
-    "panels-options",
-    "panels-x",
-    "panels-mismatch",
-    "panels-one",
-    "panels-stage1",
-    "panels-errors",
-    "ash",
-    "ash-archived",
-    "ash-ss",
-    "ash-mismatch",
-    "ash-getters",
-    "ash-panels",
-];
 
 pub(crate) fn fixtures() -> PathBuf {
     repo_root().join("tests/fixtures/m3")
@@ -78,15 +28,13 @@ pub(crate) fn fixture(case: &str) -> Case {
     load_case(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
 }
 
-fn selected_slices(only: Option<&str>) -> Vec<&str> {
-    if let Some(names) = only {
-        let slices: Vec<_> = names.split(',').collect();
-        for name in &slices {
-            assert!(SLICES.contains(name), "unknown M3 slice {name:?}");
-        }
-        return slices;
+fn selected_slices(only: Option<&str>) -> Vec<String> {
+    // The `*-gaps` slices hold only refusals, which `unmappable_and_panels` checks case by case.
+    let slices = Corpus::repo().slices("m3", |name| !name.ends_with("-gaps"));
+    if only.is_some() {
+        return select(slices, only, "m3");
     }
-    SLICES
+    slices
         .into_iter()
         .filter(|name| {
             // A profile that refuses susieR's Armadillo code has no ash or mrash fits to check.
@@ -97,13 +45,13 @@ fn selected_slices(only: Option<&str>) -> Vec<&str> {
 }
 
 #[test]
-#[should_panic(expected = "unknown M3 slice")]
+#[should_panic(expected = "unknown m3 slice")]
 fn empty_m3_selection_fails() {
     selected_slices(Some(""));
 }
 
 #[test]
-#[should_panic(expected = "unknown M3 slice")]
+#[should_panic(expected = "unknown m3 slice")]
 fn partially_unknown_m3_selection_fails() {
     selected_slices(Some("nig,typo"));
 }
@@ -111,7 +59,7 @@ fn partially_unknown_m3_selection_fails() {
 pub(crate) fn check(base: &std::path::Path, only: Option<&str>) {
     let mut failures = Vec::new();
     for slice in selected_slices(only) {
-        let result = check_slice::<P>(base, slice);
+        let result = check_slice::<P>(base, &slice);
         failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
         failures.extend(
             result
@@ -138,7 +86,9 @@ fn m3_corpus_matches_the_oracle() {
     let base: PathBuf = std::env::var_os("SUSIE_M3_CORPUS")
         .expect("SUSIE_M3_CORPUS names the directory holding the m3 slices")
         .into();
-    check(&base, std::env::var("SUSIE_M3_SLICES").ok().as_deref());
+    let only = std::env::var("SUSIE_M3_SLICES").ok();
+    Corpus::repo().check_generated(&base, &selected_slices(only.as_deref()));
+    check(&base, only.as_deref());
 }
 
 /// The output leaf at `path`, such as `rv`, `value/b` or `lbf_grid/1`, where a list without
