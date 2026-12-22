@@ -418,7 +418,8 @@ class RunKaniTests(unittest.TestCase):
             pins: The text of kani-expected.txt, or None for no such file.
             harnesses: The harness paths to name to the script.
             ran: The harnesses that `cargo kani` runs, separated by spaces.
-            found: The harnesses that `cargo kani list` prints, or None if the crate does not compile.
+            found: The harnesses that `cargo kani list` finds, or None if the package does not
+                compile. The first is in the library, the second in a binary, and others check contracts.
         """
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -427,15 +428,24 @@ class RunKaniTests(unittest.TestCase):
         cargo.parent.mkdir()
         cargo.write_text(
             '#!/bin/sh\n[ "$1" = kani ] || exit 0\necho "cargo got: $*"\n'
-            '[ "$2" = list ] || exec cat "$KANI_LOG"\ncat list || { echo "error[E0425]"; exit 1; }\n'
+            '[ "$2" = list ] || exec cat "$KANI_LOG"\n'
+            'cp found.json kani-list.json || { echo "error[E0425]"; exit 1; }\n'
         )
         cargo.chmod(0o755)
-        (root / "crates/demo").mkdir(parents=True)
+        crate = root / "crates/demo"
+        crate.mkdir(parents=True)
         if found is not None:
-            rows = "".join(f"|       | demo  | {name}    |\n" for name in found.split())
-            (root / "crates/demo/list").write_text(
-                "Standard Harnesses (#[kani::proof]):\n"
-                f"|       | Crate | Harness |\n{rows}| Total |       | 1       |\n"
+            names = found.split()
+            (crate / "found.json").write_text(
+                json.dumps(
+                    {
+                        "standard-harnesses": {
+                            "crates/demo/src/lib.rs": names[:1],
+                            "crates/demo/src/bin/other.rs": names[1:2],
+                        },
+                        "contract-harnesses": {"crates/demo/src/lib.rs": names[2:]},
+                    }
+                )
             )
         blocks = [
             f"Checking harness {name}...\n{covers if at == 0 else ''}VERIFICATION:- SUCCESSFUL\n"
@@ -455,13 +465,15 @@ class RunKaniTests(unittest.TestCase):
             KANI_LOG=str(root / "kani.log"),
             KANI_EXPECTED=str(root / "kani-expected.txt"),
         )
-        return subprocess.run(
+        result = subprocess.run(
             ["bash", str(ROOT / "tools/lint/scripts/run-kani.sh"), "demo", *harnesses],
             capture_output=True,
             text=True,
             env=env,
             check=False,
         )
+        self.assertFalse((crate / "kani-list.json").exists(), "the script left Kani's list behind")
+        return result
 
     def test_every_cover_satisfied_passes(self):
         result = self.run_kani(self.COVERED)
@@ -513,6 +525,7 @@ class RunKaniTests(unittest.TestCase):
     def test_with_names_the_pins_must_match_the_harnesses_kani_finds_before_any_runs(self):
         for pins, found, difference in (
             ("demo m::a 2 9", "m::a m::b", "> m::b\n"),
+            ("demo m::a 2 9\ndemo m::b 0 1", "m::a m::b m::c", "> m::c\n"),
             ("demo m::a 2 9\nother m::b 0 1", "m::a m::b", "> m::b\n"),
             ("demo m::a 2 9\ndemo m::b 0 1", "m::a", "< m::b\n"),
             ("demo m::a 2 9\ndemo m::a 2 9", "m::a", "< m::a\n"),

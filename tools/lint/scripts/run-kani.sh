@@ -35,16 +35,13 @@ log=$(mktemp "${TMPDIR:-/tmp}/run-kani.XXXXXX") || exit 1
 trap 'rm -f "$log"' EXIT
 
 if (($#)); then
-  # Kani lists the crate it runs in, and does not read `stubbing = true` from its Cargo.toml.
-  echo "+ cargo kani list -Z stubbing, in crates/$package" >&2
-  (cd "crates/$package" && cargo kani list -Z stubbing) 2>&1 | tee "$log"
-  status=${PIPESTATUS[0]}
-  if ((status != 0)); then
-    echo "run-kani: cargo kani list exited with status $status" >&2
-    exit "$status"
-  fi
-  if ! diff <(awk -v package="$package" '$1 == package { print $2 }' "$expected_file" | sort) \
-    <(awk -F '[| ]+' -v crate="${package//-/_}" '$2 == crate { print $3 }' "$log" | sort) >&2; then
+  # Kani lists the package it runs in and writes kani-list.json there. It does not read
+  # `stubbing = true` from the package's Cargo.toml.
+  echo "+ cargo kani list -Z stubbing --format json, in crates/$package" >&2
+  (cd "crates/$package" && cargo kani list -Z stubbing --format json && mv kani-list.json "$log") || exit 1
+  found=$(jq -r '(."standard-harnesses", ."contract-harnesses")[][]' "$log" | sort) || exit 1
+  pinned=$(awk -v package="$package" '$1 == package { print $2 }' "$expected_file" | sort) || exit 1
+  if ! diff <(echo "$pinned") <(echo "$found") >&2; then
     echo "run-kani: tools/lint/kani-expected.txt has the harnesses marked <, and Kani finds the ones marked >." >&2
     exit 1
   fi
