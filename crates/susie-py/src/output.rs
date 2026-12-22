@@ -287,7 +287,9 @@ pub fn slot_prior_dict<'py>(
     Ok(d)
 }
 
-/// Every kind a fit's `r_fields` can name, so the Python parity writer can show it encodes each.
+/// The 18 kinds of [`Kind::ALL`], so the Python parity writer can show it encodes each: the
+/// kinds a fit's `r_fields` can name, and `ser_model` and `bf_attenuation`, which appear only
+/// inside `R_finite_diagnostics`.
 #[cfg(feature = "parity-harness")]
 #[pyfunction]
 pub fn r_kinds() -> Vec<&'static str> {

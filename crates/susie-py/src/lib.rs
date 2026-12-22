@@ -283,9 +283,9 @@ fn susie_rss<'py>(
 #[pyfunction]
 fn require_lambda<'py>(
     py: Python<'py>,
-    lambda: Option<&Bound<'py, PyAny>>,
+    lambda_: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Bound<'py, PyDict>> {
-    let given = lambda.is_some();
+    let given = lambda_.is_some();
     outcome_sync(
         py,
         |_| {

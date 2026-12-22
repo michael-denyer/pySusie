@@ -8,15 +8,20 @@ from __future__ import annotations
 
 import secrets
 import threading
-from collections.abc import Generator, Mapping
+from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import numpy as np
 
 from ._types import Named, RssControl, SlotPrior, SusieFit, SusieInternalError
 from ._warnings import emit
+
+if TYPE_CHECKING:
+    from ._core import Control, Outcome
+
+_O = TypeVar("_O", bound="Outcome")
 
 # Type alias for the 4-tuple every dense matrix crosses _core as:
 # (array_or_non_numeric_descriptor, rownames, colnames, storage).
@@ -362,7 +367,7 @@ def _whole(name: str, value: Any, least: int) -> int:
     return integer
 
 
-def _control(seed: Any, n_threads: Any) -> tuple[int, int | None, bool | None]:
+def _control(seed: Any, n_threads: Any) -> Control:
     capture = _raw_sink.get()
     return _seed(seed), _threads(n_threads), None if capture is None else capture[1]
 
@@ -378,7 +383,7 @@ def _fit_of(fit: Any) -> SusieFit:
     return fit
 
 
-def _error(outcome: Mapping[str, Any]) -> Exception:
+def _error(outcome: Outcome) -> Exception:
     status, text = outcome["status"], outcome["error"]
     if status == "unsupported":
         return NotImplementedError(text)
@@ -388,7 +393,7 @@ def _error(outcome: Mapping[str, Any]) -> Exception:
     return _SusieValueError(text, r_stop=status == "stop")
 
 
-def _diagnostic(outcome: Mapping[str, Any], *, stacklevel: int = 3) -> Mapping[str, Any]:
+def _diagnostic(outcome: _O, *, stacklevel: int = 3) -> _O:
     """Emit a diagnostic's messages, then return its outcome or raise its error."""
     emit(outcome["messages"], stacklevel=stacklevel)
     if outcome["status"] != "ok":
