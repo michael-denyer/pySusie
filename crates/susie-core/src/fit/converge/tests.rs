@@ -93,31 +93,31 @@ mod oracle_profile {
 
     fn mat_hex(m: &Mat) -> Bits {
         (0..m.nrow())
-            .map(|i| (0..m.ncol()).map(|j| hex(m.as_ref().get(i, j))).collect())
+            .map(|i| (0..m.ncol()).map(|j| hex(m[(i, j)])).collect())
             .collect()
     }
 
+    #[track_caller]
     fn f64_of(v: &Value) -> f64 {
         let s = v.as_str().expect("16-hex-digit bit pattern");
         f64::from_bits(u64::from_str_radix(s, 16).expect("hex"))
     }
 
+    #[track_caller]
     fn vec_of(v: &Value) -> Vec<f64> {
         v.as_array().expect("values").iter().map(f64_of).collect()
     }
 
+    #[track_caller]
     fn mat_of(v: &Value) -> Mat {
         let rows: Vec<Vec<f64>> = v.as_array().expect("rows").iter().map(vec_of).collect();
-        let (nrow, ncol) = (rows.len(), rows[0].len());
-        let mut data = Vec::with_capacity(nrow * ncol);
-        for j in 0..ncol {
-            for row in &rows {
-                data.push(row[j]);
-            }
-        }
-        Mat::from_vec(nrow, ncol, data).expect("rectangular matrix")
+        // The rows laid end to end are the columns of the transpose.
+        Mat::from_vec(rows[0].len(), rows.len(), rows.concat())
+            .expect("rectangular matrix")
+            .transpose()
     }
 
+    #[track_caller]
     fn count_of(v: &Value) -> usize {
         v.as_u64().expect("count") as usize
     }
@@ -143,7 +143,7 @@ mod oracle_profile {
         sigma2: String,
         elbo: Vec<String>,
         alpha: Bits,
-        messages: Vec<(String, String)>,
+        messages: Vec<Message>,
         checks: Vec<Check>,
     }
 
@@ -202,7 +202,7 @@ mod oracle_profile {
             method: match params["convergence_method"].as_str().expect("method") {
                 "elbo" => Convergence::Elbo,
                 "pip" => Convergence::Pip,
-                other => panic!("unknown convergence_method {other}"),
+                other => panic!("{}: unknown convergence_method {other}", case["id"]),
             },
             tol: f64_of(&params["tol"]),
             prior_tol: f64_of(&params["prior_tol"]),
@@ -224,13 +224,6 @@ mod oracle_profile {
         let (elbo, niter) =
             drive_ibss_loop::<P, _>(&mut stepper, cfg, max_iter, &mut model, &mut log)
                 .unwrap_or_else(|e| panic!("{}: drive_ibss_loop failed: {e}", case["id"]));
-        let message = |m: Message| {
-            let class = match m.class {
-                Class::Message => "message",
-                Class::Warning => "warning",
-            };
-            (class.to_owned(), m.text)
-        };
         Outcome {
             niter,
             converged: model.converged,
@@ -238,7 +231,7 @@ mod oracle_profile {
             sigma2: hex(model.sigma2),
             elbo: elbo.into_iter().map(hex).collect(),
             alpha: mat_hex(&model.alpha),
-            messages: log.into_iter().map(message).collect(),
+            messages: log,
             checks: stepper.checks,
         }
     }
@@ -262,11 +255,13 @@ mod oracle_profile {
                 .map(alpha_named)
                 .collect(),
         };
-        let message = |m: &Value| {
-            (
-                string_of(&m["class"]).expect("class"),
-                string_of(&m["text"]).expect("text"),
-            )
+        let message = |m: &Value| Message {
+            class: match m["class"].as_str().expect("class") {
+                "message" => Class::Message,
+                "warning" => Class::Warning,
+                other => panic!("{}: unknown message class {other}", case["id"]),
+            },
+            text: string_of(&m["text"]).expect("text"),
         };
         let messages = expected["messages"].as_array().expect("messages");
         let events = expected["events"].as_array().expect("events");
@@ -288,7 +283,7 @@ mod oracle_profile {
 
     /// The reasons that the port leaves in the case `elbo-stale-reason`, in place of R's.
     ///
-    /// Documented in formal/tla/IBSSLoop.tla:103-111: the port sets `lambda_infl_changed(...)`
+    /// Documented in formal/tla/IBSSLoop.tla:103-112: the port sets `lambda_infl_changed(...)`
     /// only under `Convergence::Pip`, which every constructor forces when `R_finite` or
     /// `R_mismatch` is active. Under synthetic `elbo` + `lambda_bias_diff`, iteration 3's PIP
     /// fallback leaves `alpha_pip_fixed_point` in place instead of overwriting it with
@@ -296,8 +291,8 @@ mod oracle_profile {
     fn expect_the_port_s_stale_reason(r: &mut Outcome) {
         assert_eq!(r.reason.as_deref(), Some("lambda_infl_changed(1e-02)"));
         let fixed_point = Some("alpha_pip_fixed_point".to_owned());
-        for check in &mut r.checks {
-            check.reason = fixed_point.clone().filter(|_| check.iter > 2);
+        for check in r.checks.iter_mut().filter(|check| check.iter > 2) {
+            check.reason = fixed_point.clone();
         }
         r.reason = fixed_point;
     }
