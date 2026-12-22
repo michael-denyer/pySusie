@@ -882,10 +882,9 @@ mod tests {
     /// `ibss_finalize` straight after `ibss_initialize`, before any update has fitted `theta`. In
     /// a probe on the macOS oracle (susieR 4134b03) the fit has these fields, with no `ash_pi`,
     /// `tau2` 0 and `theta` all zeros, for `"ash"` and, without the slot prior's fields,
-    /// `"ash_filter_archived"`. R's list has no `elbo` either; Python's `ibss_finalize` sets it
-    /// to None after this call.
+    /// `"ash_filter_archived"`, and no `elbo`.
     #[test]
-    fn ash_finalize_before_any_update_has_no_ash_pi() {
+    fn ash_finalize_before_any_update_has_the_fields_of_susier() {
         let head = "alpha mu mu2 V KL lbf lbf_variable sigma2 pi tau2 theta null_index";
         let d = inputs(20, 5);
         for unmappable in ASH {
@@ -896,12 +895,7 @@ mod tests {
                 let mut ctx = fit_context(&mut rng, &mut log);
                 let state = prepared.initialize::<Binary64>(&mut ctx).unwrap();
                 let fit = prepared.finalize::<Binary64>(state, 0, &mut ctx).unwrap();
-                let fields = fit.r_fields();
-                let names: Vec<&str> = fields
-                    .iter()
-                    .map(|f| f.name)
-                    .filter(|&name| name != "elbo")
-                    .collect();
+                let names: Vec<&str> = fit.r_fields().iter().map(|f| f.name).collect();
                 let fitted = if kind == "individual" { "Xr" } else { "XtXr" };
                 let slot = unmappable == Unmappable::Ash;
                 let tail = [
