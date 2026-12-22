@@ -47,7 +47,7 @@ mutation sweep's default FUN "-" kept, so the weighted alpha is alpha - w instea
 -     let res := (subsetBy rows keep).zipWith (fun r c => r.map (· * c)) kw
 +     let res := (subsetBy rows keep).zipWith (fun r c => r.map (· - c)) kw
 
-mutation V >= prior_tol keeps an effect at the threshold (R and pip.rs:54 compare with >)
+mutation V >= prior_tol keeps an effect at the threshold (R and the Rust susie_get_pip compare with >)
 -     | some v => (List.range v.length).filter (fun l => (v.getD l none).any (fun x => decide (tol < x)))
 +     | some v => (List.range v.length).filter (fun l => (v.getD l none).any (fun x => decide (tol ≤ x)))
 

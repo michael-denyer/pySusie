@@ -19,7 +19,7 @@ run pip non-transitive | MaxIter=6 Method="pip" Window=5 Tol=2 ElboVals={0} Toke
 # variance update after it reads the averaged alpha.
 run pip lambda | MaxIter=5 Method="pip" Window=5 Tol=2 ElboVals={0} Tokens={"t0","t1","t2"} CloseRel={} LamVals={FALSE,TRUE}
 # Windows below the shipped 5. They describe R only: the port fixes the window at 5
-# (CYCLE_WINDOW, converge.rs:19) and susie() never sets pip_stall_window. The window=1 run also
+# (CYCLE_WINDOW in converge.rs) and susie() never sets pip_stall_window. The window=1 run also
 # varies the ELBO, which convergence_method "pip" must ignore: no decrease or non-finite message.
 run pip window=1 R-only | MaxIter=5 Method="pip" Window=1 Tol=2 ElboVals={0,3,99} Tokens={"t0","t1","t2"} CloseRel={} LamVals={FALSE}
 run pip window=2 R-only | MaxIter=5 Method="pip" Window=2 Tol=2 ElboVals={0} Tokens={"t0","t1","t2","t3"} CloseRel={} LamVals={FALSE}
