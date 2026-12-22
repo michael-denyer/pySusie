@@ -136,7 +136,7 @@ impl PreparedFit {
                     let mut mode = PlainMode::new::<P>(methods, ash, params, &model);
                     initialize_mismatch::<P, _>(&mut mode, params, &mut model, &mut ctx.sink())?.0
                 }
-                UnmappableSetup::Inf { eigen, .. } => {
+                UnmappableSetup::Inf(eigen) => {
                     let mut mode = InfMode::new::<P>(eigen, methods, params, &model);
                     initialize_mismatch::<P, _>(&mut mode, params, &mut model, &mut ctx.sink())?.0
                 }
@@ -169,7 +169,7 @@ impl PreparedFit {
                     )
                     .map(|(objective, _)| objective)
                 }
-                UnmappableSetup::Inf { eigen, .. } => {
+                UnmappableSetup::Inf(eigen) => {
                     let mut mode = InfMode::new::<P>(eigen, methods, params, model);
                     objective_with_slots::<P, _>(
                         &mut mode,
@@ -200,9 +200,13 @@ impl PreparedFit {
             mismatch: state.mismatch.map(Mismatch::take),
             mixture: None,
         };
-        dispatch!(self, ctx.log, |data, params, unmappable| {
-            data.finalize_with::<P>(&unmappable, params, state.model, fitted, ctx)
-        })
+        match self {
+            Self::Individual(x) => x.data.finalize::<P>(&x.params, state.model, fitted, ctx),
+            Self::Sufficient(x) => x.data.finalize::<P>(&x.params, state.model, fitted, ctx),
+            Self::Rss(x) => x.data.finalize::<P>(&x.params, state.model, fitted, ctx),
+            Self::Lambda(x) => x.data.finalize::<P>(&x.params, state.model, fitted, ctx),
+            Self::Trend(x) => x.data.finalize::<P>(&x.params, state.model, fitted, ctx),
+        }
     }
 
     pub fn workhorse<P: OracleProfile>(&self, ctx: &mut FitContext<'_>) -> Result<SusieFit, Error> {
@@ -243,7 +247,7 @@ impl PreparedFit {
             };
             let mode = PlainMode::new::<P>(methods, ash, params, &model).with_hooks(hooks);
             let fitted = ibss_loop::<P, _>(mode, params, &mut model, &mut ctx.sink())?;
-            data.finalize_with::<P>(&unmappable, params, model, fitted, ctx)
+            data.finalize::<P>(params, model, fitted, ctx)
         })
     }
 }
