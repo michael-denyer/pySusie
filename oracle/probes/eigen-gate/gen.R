@@ -110,11 +110,7 @@ n_fixed <- length(reg$id)
   if (is.complex(x) || !is.numeric(x)) return(invisible())
   sym <- if (is.na(symmetric)) isSymmetric.matrix(x) else isTRUE(symmetric)
   if (!sym) return(invisible())
-  calls <- sys.calls()
-  at <- which(vapply(calls, function(cl) identical(cl[[1]], quote(eigen)), NA))
-  fn <- if (length(at) && max(at) > 1) calls[[max(at) - 1]][[1]] else quote(top)
-  caller <- if (is.name(fn) || (is.call(fn) && identical(fn[[1]], quote(`:::`)))) deparse(fn)[1] else "anonymous"
-  caller <- gsub("[^A-Za-z0-9]+", "_", caller)
+  caller <- caller_of(quote(eigen))
   .eg$k <- .eg$k + 1L
   add(sprintf("%s_%s_%d", .eg$tag, caller, .eg$k), x, sprintf("%s, eigen() called from %s", .eg$tag, caller))
 }

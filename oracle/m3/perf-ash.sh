@@ -27,4 +27,4 @@ summarize oracle python
 judge_pair
 perf_write perf-ash \
   "susie(X[, 1:300], y, L = 10, unmappable_effects = ash, max_iter = 30) on unmappable_data: $one_fit" \
-  "\"susie\": {$(work niter=niter final_objective=elbo)$sides\"result\": \"$verdict\"},"
+  "\"susie\": {$(work niter final_objective=elbo)$sides\"result\": \"$verdict\"},"

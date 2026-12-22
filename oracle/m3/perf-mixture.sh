@@ -21,4 +21,4 @@ perf_pair oracle/m3/perf-mixture elbo /lanes-py/perf/mixture
 summarize oracle python
 judge_pair
 perf_write perf-mixture "susie(X, y, L = 10, prior_variance_grid = var(y) * c(0.01, 0.05, 0.2)) on N3finemapping: $one_fit" \
-  "$(work niter=niter final_objective=elbo)$sides"
+  "$(work niter final_objective=elbo)$sides"

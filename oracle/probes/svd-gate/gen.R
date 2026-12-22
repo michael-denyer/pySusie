@@ -113,11 +113,7 @@ n_fixed <- length(reg$id)
   if (is.complex(x) || !is.numeric(x) || !is.matrix(x)) return(invisible())
   np <- min(dim(x))
   .sg$jobs <- c(.sg$jobs, if (!nu && !nv) "N" else if (nu <= np && nv <= np) "S" else "A")
-  calls <- sys.calls()
-  at <- which(vapply(calls, function(cl) identical(cl[[1]], quote(svd)), NA))
-  fn <- if (length(at) && max(at) > 1) calls[[max(at) - 1]][[1]] else quote(top)
-  caller <- if (is.name(fn) || (is.call(fn) && identical(fn[[1]], quote(`:::`)))) deparse(fn)[1] else "anonymous"
-  caller <- gsub("[^A-Za-z0-9]+", "_", caller)
+  caller <- caller_of(quote(svd))
   .sg$k <- .sg$k + 1L
   add(sprintf("%s_%s_%d", .sg$tag, caller, .sg$k), x, sprintf("%s, svd() called from %s", .sg$tag, caller))
 }

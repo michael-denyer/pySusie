@@ -27,7 +27,7 @@ gate_c chol chol2inv backsolve
 # set cannot tell the blocked route from the unblocked one.
 gate_skips C \
   || awk '/^V: control, unblocked dpotrf2/ { if ($8 == $10 && $16 < $18) ok = 1 } END { exit !ok }' "$results/summary.txt" \
-  || { echo "gate: the unblocked control does not separate the routes" >&2; gate=1; }
+  || { echo "gate: the unblocked control does not separate the routes" >&2; failed=1; }
 gate_rust '^(chol|chol2inv|backsolve|cov2cor) gate'
 gate_copy gen.log {,result_rust_}{chol,chol2inv,backsolve,cov2cor}.tsv
 gate_finish

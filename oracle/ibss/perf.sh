@@ -26,6 +26,6 @@ for i in $(seq 1 "$rounds"); do
 done
 summarize oracle rust
 judge "fail when the Rust median exceeds the oracle median, or Rust's peak memory exceeds the oracle's" \
-  'rust_median <= oracle_median && rust_peak <= oracle_peak'
+  "$rust_median <= $oracle_median && $rust_peak <= $oracle_peak"
 perf_write "perf-$dataset" "susie(X, y, L = 10) on $dataset: $one_fit" \
-  "$(work niter=niter final_elbo=elbo)$sides\"oracle_over_rust\": $(ratio 1 "$oracle_median" "$rust_median"),"
+  "$(work niter final_elbo=elbo)$sides\"oracle_over_rust\": $(ratio 1 "$oracle_median" "$rust_median"),"

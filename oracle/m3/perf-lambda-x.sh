@@ -22,7 +22,6 @@ perf_args "oracle/m3/perf-lambda-x.sh <report-dir> [rounds]" "${2:-7}" "$@"
 dump=/lanes-py/perf/lambda-x
 
 oracle_r oracle/m3/perf-lambda-x.R "$dump" >&2 || exit 1
-# Builds the svd timing test, then runs its binary directly in each round.
 rust_build test -p susie-core --release --test svd_gate || exit 1
 binary=$(docker exec "$container" sh -c 'ls -t /build/target/release/deps/svd_gate-* | grep -v "\.d$" | head -1') \
   || exit 1
@@ -40,4 +39,4 @@ summarize oracle python oracle_svd rust_svd
 judge_pair
 perf_write perf-lambda-x \
   "susie_rss_lambda(z, X = X, n = 574, L = 10, lambda = estimate) on N3finemapping: $one_fit" \
-  "$(work niter=niter final_objective=elbo)\"svd_step\": \"svd(standardize_X(X), nu = 0), 574 by 1001, median of three calls per round\", $sides"
+  "$(work niter final_objective=elbo)\"svd_step\": \"svd(standardize_X(X), nu = 0), 574 by 1001, median of three calls per round\", $sides"

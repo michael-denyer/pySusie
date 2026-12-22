@@ -26,4 +26,4 @@ summarize oracle python
 judge_pair
 perf_write perf-outcome \
   'susie_post_outcome_configuration(list(t1, t2), method = \"coloc_pairwise\") on susie(X, Y[, k], L = 10) fits of the two N3finemapping traits: wall seconds per call over '"$reps"' calls in one process after one untimed call, and peak resident kB of the process' \
-  "\"reps_per_round\": $reps, $(work rows=rows sum_pp_h4=h4)$sides"
+  "\"reps_per_round\": $reps, $(work rows sum_pp_h4=h4)$sides"

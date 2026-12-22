@@ -24,4 +24,4 @@ perf_pair oracle/m3/perf-mismatch elbo /lanes-py/perf/mismatch
 summarize oracle python
 judge_pair
 perf_write perf-mismatch "susie_rss(z, R, n, R_finite = B, R_mismatch = eb_mix, track_fit = TRUE, mixture_reference_p = 1e-6) on ld_mismatch: mean wall seconds of 20 fits after one untimed fit, and peak resident kB of the process" \
-  "$(work niter=niter final_objective=elbo)$sides"
+  "$(work niter final_objective=elbo)$sides"

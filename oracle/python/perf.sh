@@ -33,7 +33,6 @@ ld_kb=$(docker exec "$container" du -k "$dump/R.f64" | awk '{print $1}')
 summarize oracle rust python
 overhead=$(awk -v p="$python_median" -v r="$rust_median" 'BEGIN {printf "%.1f", 100 * (p / r - 1)}')
 judge "fail when the Python median exceeds the Rust median by more than 5%, or exceeds the oracle median, or Python's peak memory exceeds twice the LD matrix plus 150 MB; OpenBLAS R and numpy on MKL are not measured" \
-  'python_median <= 1.05 * rust_median && python_median <= oracle_median && python_peak <= 2 * ld_kb + 153600' \
-  -v ld_kb="$ld_kb"
+  "$python_median <= 1.05 * $rust_median && $python_median <= $oracle_median && $python_peak <= 2 * $ld_kb + 153600"
 perf_write "perf-$dataset" "susie_rss(z, R, n, L = 10) on $dataset: $one_fit" \
-  "$(work niter=niter final_elbo=elbo)$sides\"python_overhead_percent\": $overhead, \"ld_matrix_kb\": $ld_kb,"
+  "$(work niter final_elbo=elbo)$sides\"python_overhead_percent\": $overhead, \"ld_matrix_kb\": $ld_kb,"

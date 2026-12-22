@@ -28,7 +28,7 @@ for i in $(seq 1 "$rounds"); do
   keep python_eigen_seconds "$p"
 done
 summarize oracle python oracle_eigen python_eigen
-judge "fail when the Python median of the fit exceeds twice the oracle median" 'python_median <= 2 * oracle_median'
+judge "fail when the Python median of the fit exceeds twice the oracle median" "$python_median <= 2 * $oracle_median"
 perf_write perf-rss-lambda \
   "susie_rss_lambda(z, R, n, lambda = 'estimate', L = 10) on the first 1000 columns of N3finemapping: wall seconds of one fit after one untimed fit, wall seconds of one eigendecomposition of R, and peak resident kB of the process" \
-  "$(work niter=niter final_elbo=elbo)$sides"
+  "$(work niter final_elbo=elbo)$sides"

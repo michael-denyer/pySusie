@@ -39,5 +39,5 @@ judge_pair
 # shellcheck disable=SC2086  # the kept values are words.
 perf_write perf-sim5000 \
   "susie_rss(z, R, n, L = 10) on sim5000 (p = 5000): $one_fit from /usr/bin/time -l" \
-  "$(work niter=niter final_elbo=elbo)$sides
+  "$(work niter final_elbo=elbo)$sides
  \"oracle_round_peaks_kb\": [$(join $oracle_peak_kb)], \"python_round_peaks_kb\": [$(join $python_peak_kb)],"

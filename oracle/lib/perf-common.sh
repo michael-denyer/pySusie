@@ -7,14 +7,14 @@
 # `store` to a prefix for those names, as in `store=susie_ perf_round ...`.
 
 field() { awk -v k="$1" '$1 == k {print $2}'; }
-perf_matches() { python3 "${BASH_SOURCE[0]%/*}/perf-compare.py" "$@"; }
 median() { printf '%s\n' "$@" | sort -g | awk '{a[NR] = $1} END {print (NR % 2) ? a[(NR + 1) / 2] : (a[NR / 2] + a[NR / 2 + 1]) / 2}'; }
 largest() { printf '%s\n' "$@" | sort -g | tail -1; }
 join() { local IFS=,; echo "$*"; }
 # ratio <digits> <numerator> <denominator>
 ratio() { awk -v d="$1" -v a="$2" -v b="$3" 'BEGIN {printf "%." d "f", a / b}'; }
 
-# summarize fills these.
+# summarize sets these by name, which shellcheck cannot follow.
+# shellcheck disable=SC2034  # for the drivers' conditions.
 oracle_median='' oracle_peak='' python_median='' python_peak='' rust_median='' rust_peak=''
 # shellcheck disable=SC2034  # for the drivers' metrics.
 one_fit='wall seconds of one fit after one untimed fit, and peak resident kB of the process'
@@ -63,7 +63,7 @@ keep() {
 perf_round() {
   local label=$1 kind=$2 times=''
   shift 2
-  if ! perf_matches "$kind" "$@"; then
+  if ! python3 "$root/oracle/lib/perf-compare.py" "$kind" "$@"; then
     echo "$label: the results differ" >&2
     printf '%s\n' "$@" >&2
     exit 1
@@ -90,8 +90,8 @@ perf_pair() {
   done
 }
 
-# work <name in the report>=<name printed>...: the oracle's results in its last round, as JSON
-# fields.
+# work <name>[=<name printed>]...: the oracle's results in its last round, as JSON fields. The name
+# printed is given where the report uses another.
 work() {
   local pair last=${store:-}oracle_last
   for pair in "$@"; do
@@ -101,35 +101,30 @@ work() {
 
 # summarize <side>...: sets <side>_median, <side>_peak when peaks were kept, and `sides`, the JSON
 # fields that report them.
+# shellcheck disable=SC2086  # the kept values are words.
 summarize() {
   local side seconds peaks result
   sides=''
   for side in "$@"; do
     seconds=${store:-}${side}_seconds peaks=${store:-}${side}_peak_kb
-    # shellcheck disable=SC2086  # the kept values are words.
     result=$(median ${!seconds})
     printf -v "${side}_median" '%s' "$result"
-    # shellcheck disable=SC2086
     sides+="\"${side}_seconds\": [$(join ${!seconds})], \"${side}_median\": $result, "
     [ -n "${!peaks:-}" ] || continue
-    # shellcheck disable=SC2086
     result=$(largest ${!peaks})
     printf -v "${side}_peak" '%s' "$result"
     sides+="\"${side}_peak_kb\": $result, "
   done
 }
 
-# judge <rule> <awk condition> [awk options]...: sets `rule`, and `verdict` to pass or fail.
+# judge <rule> <awk condition>: sets `rule`, and `verdict` to pass or fail.
 judge() {
   rule=$1
-  verdict=$(awk -v oracle_median="$oracle_median" -v oracle_peak="$oracle_peak" \
-    -v python_median="$python_median" -v python_peak="$python_peak" \
-    -v rust_median="$rust_median" -v rust_peak="$rust_peak" "${@:3}" \
-    "BEGIN {print ($2) ? \"pass\" : \"fail\"}")
+  verdict=$(awk "BEGIN {print ($2) ? \"pass\" : \"fail\"}")
 }
 judge_pair() {
   judge "fail when the Python median exceeds the oracle median or the Python peak exceeds the oracle peak" \
-    'python_median <= oracle_median && python_peak <= oracle_peak'
+    "$python_median <= $oracle_median && $python_peak <= $oracle_peak"
 }
 
 # perf_write <name> <metric> <JSON fields, each with its comma>: writes <report-dir>/<name>.json,

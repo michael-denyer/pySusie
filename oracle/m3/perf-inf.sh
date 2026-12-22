@@ -31,7 +31,7 @@ for call in susie susie_ss; do
   summarize oracle python
   judge_pair
   [ "$verdict" = pass ] || overall=fail
-  calls+="\"$call\": {$(work niter=niter final_objective=elbo)$sides\"result\": \"$verdict\"}, "
+  calls+="\"$call\": {$(work niter final_objective=elbo)$sides\"result\": \"$verdict\"}, "
 done
 verdict=$overall
 rule='fail when a Python median exceeds its oracle median or a Python peak exceeds the oracle peak'

@@ -37,10 +37,10 @@ done
 
 rust_one_thread_median='' rust_no_refine_median='' rust_no_refine_one_thread_median=''
 summarize oracle rust rust_one_thread python rust_no_refine rust_no_refine_one_thread
-judge "fail when the Python median exceeds the oracle median" 'python_median <= oracle_median'
+judge "fail when the Python median exceeds the oracle median" "$python_median <= $oracle_median"
 perf_write perf-refine \
   "susie_ss(XtX, Xty, yty, n, refine = TRUE) on FinemappingConvergence1k (p = 1001): $one_fit" \
-  "$(work niter=niter final_elbo=elbo)$sides
+  "$(work niter final_elbo=elbo)$sides
  \"rust_thread_budget\": $(field rust_threads <<<"$r"),
  \"oracle_over_python\": $(ratio 2 "$oracle_median" "$python_median"),
  \"refine_speedup_from_threads\": $(ratio 2 "$rust_one_thread_median" "$rust_median"),

@@ -27,4 +27,4 @@ summarize oracle python
 judge_pair
 perf_write perf-panels \
   "susie_rss(z = mp\$z, R = mp\$R, n = mp\$n) on rss_mismatch_cases\$multi_panel: $one_fit" \
-  "$(work niter=niter final_objective=elbo omega_1=omega)$sides"
+  "$(work niter final_objective=elbo omega_1=omega)$sides"

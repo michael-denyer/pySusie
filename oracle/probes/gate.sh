@@ -23,7 +23,7 @@ gate_start() {
   dumps=/$name-gate
   export PYSUSIE_CONTAINER=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
   container=$PYSUSIE_CONTAINER
-  gate=0 rust=0
+  failed=0
   mkdir -p "$results" || exit 1
 
   linux_cargo --version >&2 || exit 1
@@ -49,7 +49,7 @@ gate_c() {
   local tag kernel
   if gate_skips C; then return; fi
   in_src -e GATE_PROBE="/src/$here/probe.c" -e EIGEN_GATE_BUILD="/tmp/$name-gate-build" "$container" \
-    sh oracle/probes/eigen-gate/container-gate.sh crates/susie-lapack "$dumps" > /dev/null || gate=1
+    sh oracle/probes/eigen-gate/container-gate.sh crates/susie-lapack "$dumps" > /dev/null || failed=1
   gate_copy flags.txt fma.txt summary.txt
   [ $# -gt 0 ] || set -- ''
   for tag in A B Blto V O0 O3v3 O2fma; do
@@ -63,12 +63,12 @@ gate_rust() {
   linux_cargo --config "env.SUSIE_${prefix}_DIR=\"$dumps\"" \
     test -p susie-core --release --test "$test" -- \
     --ignored --exact "${test}_dumps_match_bit_for_bit" --nocapture \
-    | tee /dev/stderr | grep -E "$1" > "$results/rust.txt" || rust=1
+    | tee /dev/stderr | grep -E "$1" > "$results/rust.txt" || failed=1
 }
 
-# Prints both summaries. Its status says whether the C probe and the Rust test passed.
+# gate_finish: its status says whether the C probe and the Rust test passed.
 gate_finish() {
   gate_skips C || cat "$results/summary.txt"
   cat "$results/rust.txt"
-  [ "$gate" -eq 0 ] && [ "$rust" -eq 0 ]
+  [ "$failed" -eq 0 ]
 }

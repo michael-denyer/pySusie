@@ -21,4 +21,4 @@ perf_pair oracle/m3/perf-slot elbo /lanes-py/perf/slot
 summarize oracle python
 judge_pair
 perf_write perf-slot "susie(X, y, L = 10, slot_prior = slot_prior_betabinom()) on N3finemapping: $one_fit" \
-  "$(work niter=niter final_objective=elbo)$sides"
+  "$(work niter final_objective=elbo)$sides"

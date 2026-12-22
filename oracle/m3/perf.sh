@@ -21,4 +21,4 @@ perf_pair oracle/m3/perf elbo /lanes-py/perf/nig
 summarize oracle python
 judge_pair
 perf_write perf-nig "susie(X, y, L = 10, estimate_residual_method = 'NIG') on N3finemapping: $one_fit" \
-  "$(work niter=niter final_objective=elbo)$sides"
+  "$(work niter final_objective=elbo)$sides"

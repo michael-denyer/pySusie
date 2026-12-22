@@ -30,7 +30,7 @@ for fit in mr.ash mr.ash.rss; do
   summarize oracle python
   judge_pair
   [ "$verdict" = pass ] || overall=fail
-  fits+=("{\"fit\": \"$fit\", $(work niter=niter final_objective=objective)$sides\"result\": \"$verdict\"}")
+  fits+=("{\"fit\": \"$fit\", $(work niter final_objective=objective)$sides\"result\": \"$verdict\"}")
 done
 verdict=$overall
 rule='fail when either Python median exceeds its oracle median or either Python peak exceeds its oracle peak'

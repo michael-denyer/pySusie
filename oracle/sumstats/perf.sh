@@ -32,8 +32,8 @@ ld_kb=$(docker exec "$container" du -k /perf-sumstats/R.f64 | awk '{print $1}')
 
 summarize oracle rust
 judge "fail when the Rust median exceeds the oracle median, or Rust's peak memory exceeds twice the LD matrix plus 100 MB; the OpenBLAS median is not measured" \
-  'rust_median <= oracle_median && rust_peak <= 2 * ld_kb + 102400' -v ld_kb="$ld_kb"
+  "$rust_median <= $oracle_median && $rust_peak <= 2 * $ld_kb + 102400"
 perf_write "perf-$dataset" "susie_rss(z, R, n, L = 10) on $dataset: $one_fit" \
-  "$(work niter=niter final_elbo=elbo)$sides
+  "$(work niter final_elbo=elbo)$sides
  \"oracle_over_rust\": $(ratio 1 "$oracle_median" "$rust_median"), \"ld_matrix_kb\": $ld_kb,
  \"ld_products_computed\": $computed, \"ld_products_reused\": $reused, \"ld_products_in_r\": $((computed + reused)),"

@@ -30,6 +30,6 @@ for i in $(seq 1 "$rounds"); do
   echo "round $i: oracle $(field oracle_seconds <<<"$o")s, rust $(field rust_seconds <<<"$r")s" >&2
 done
 summarize oracle rust
-judge "fail when the Rust median exceeds the oracle median" 'rust_median <= oracle_median'
+judge "fail when the Rust median exceeds the oracle median" "$rust_median <= $oracle_median"
 perf_write perf "constructor wall time, unmappable_data 1000 by 5000, seconds" \
   "$sides\"oracle_over_rust\": $(ratio 1 "$oracle_median" "$rust_median"),"

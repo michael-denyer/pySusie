@@ -48,4 +48,4 @@ summarize oracle python
 judge_pair
 perf_write "perf-sparse-$design" \
   "susie(X, y) on the $design design of oracle/m3/perf-sparse.R, X a dgCMatrix and a CSC matrix: $one_fit" \
-  "$(work niter=niter final_objective=elbo)$sides\"python_dense_route\": $dense,"
+  "$(work niter final_objective=elbo)$sides\"python_dense_route\": $dense,"

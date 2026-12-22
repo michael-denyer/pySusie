@@ -20,6 +20,6 @@ perf_args "oracle/m3/perf-samples.sh <report-dir> [rounds]" "${2:-7}" "$@"
 
 perf_pair oracle/m3/perf-samples samples /lanes-py/perf/samples
 summarize oracle python
-judge "fail when the Python median exceeds the oracle median" 'python_median <= oracle_median'
+judge "fail when the Python median exceeds the oracle median" "$python_median <= $oracle_median"
 perf_write perf-samples "susie_get_posterior_samples(fit, 1000) after set.seed(1), on a fit of N3finemapping with L = 10: wall seconds of one call after one untimed call, and peak resident kB of the process" \
-  "$(work nonzero=nonzero largest=largest)$sides"
+  "$(work nonzero largest)$sides"

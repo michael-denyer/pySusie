@@ -2,6 +2,7 @@
 # they run susieR's vignettes and test files, so that a traced function sees the inputs susieR
 # passes to it. A script sources this file from the root of the checkout.
 susier_src <- "/opt/susieR-src"
+susier_tests <- file.path(susier_src, "tests/testthat")
 
 wb <- function(x, path) writeBin(as.double(x), path, size = 8, endian = "little")
 md5_bits <- function(A) {
@@ -23,6 +24,15 @@ md5_of <- function(...) {
 }
 one_line <- function(s) gsub("[\t\n]", " ", s)
 quiet <- function(expr) suppressWarnings(suppressMessages(tryCatch(expr, error = function(e) conditionMessage(e))))
+
+# The function that made the innermost call of `name`, as the eigen and svd manifests name it.
+caller_of <- function(name) {
+  calls <- sys.calls()
+  at <- which(vapply(calls, function(cl) identical(cl[[1]], name), NA))
+  fn <- if (length(at) && max(at) > 1) calls[[max(at) - 1]][[1]] else quote(top)
+  caller <- if (is.name(fn) || (is.call(fn) && identical(fn[[1]], quote(`:::`)))) deparse(fn)[1] else "anonymous"
+  gsub("[^A-Za-z0-9]+", "_", caller)
+}
 
 # Runs a vignette's chunks, minus the knitr setup chunk, and returns a line per chunk with its
 # result. knitr is not in the image, so its table printer becomes kable(), which returns its first
@@ -55,7 +65,7 @@ local(envir = shim, {
   skip_if_not <- function(condition, ...) if (!isTRUE(condition)) skip()
   skip_if_not_installed <- function(pkg, ...) if (!requireNamespace(pkg, quietly = TRUE)) skip()
   skip_on_cran <- skip_on_ci <- skip_on_os <- local_edition <- context <- function(...) invisible()
-  test_path <- function(...) file.path("/opt/susieR-src/tests/testthat", ...)
+  test_path <- function(...) file.path(susier_tests, ...)
   # The eigen and svd manifests name the caller of a traced function, which is force() here.
   test_that <- function(desc, code) {
     r <- tryCatch({ suppressWarnings(suppressMessages(force(code))); "ok" },
@@ -74,7 +84,7 @@ local(envir = shim, {
     assign(paste0("expect_", nm), forcing)
 })
 load_test_helpers <- function() {
-  for (h in list.files(file.path(susier_src, "tests/testthat"), "^helper.*\\.R$", full.names = TRUE))
+  for (h in list.files(susier_tests, "^helper.*\\.R$", full.names = TRUE))
     tryCatch(sys.source(h, envir = shim), error = function(e) NULL)
 }
 
@@ -83,7 +93,7 @@ load_test_helpers <- function() {
 run_test_file <- function(name) {
   before <- length(shim$.status)
   result <- tryCatch({
-    sys.source(file.path(susier_src, "tests/testthat", name), envir = new.env(parent = shim))
+    sys.source(file.path(susier_tests, name), envir = new.env(parent = shim))
     "ok"
   }, error = function(e) paste("error:", conditionMessage(e)))
   list(result = result, tests = table(factor(tail(shim$.status, length(shim$.status) - before), c("ok", "skip", "error"))))
