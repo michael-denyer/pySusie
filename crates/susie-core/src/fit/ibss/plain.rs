@@ -295,7 +295,12 @@ impl<D: DataMethods> Mode for PlainMode<'_, '_, D> {
             )?
         };
         log.extend(out.warnings.iter().copied().map(Message::r_warning));
-        store_mixture_grid(model, l, &mut out, self.prior.mixture.as_ref())?;
+        store_mixture_grid(
+            &mut model.lbf_grid,
+            l,
+            &mut out,
+            self.prior.mixture.as_ref(),
+        )?;
         model.store_ser(l, &out);
 
         let mut new = self.methods.multiply::<P>(&effect_mean(model, l));

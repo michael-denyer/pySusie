@@ -26,7 +26,9 @@ use super::SQRT_DBL_EPSILON;
 use super::design::Design;
 use super::elbo;
 use super::finalize;
-use super::ibss::{DataMethods, Mode, Model, Passes, SerPrior, UnmappableState};
+use super::ibss::{
+    DataMethods, Mode, Model, Passes, SerPrior, UnmappableState, store_mixture_grid,
+};
 use super::mismatch::Mismatch;
 use super::mixture::{self, Mixture};
 use super::prior::{MissingValue, PriorMethod, apply_null_check, r_if};
@@ -624,15 +626,7 @@ impl<M: DataMethods> Mode for InfMode<'_, M> {
             }
         };
         log.extend(out.warnings.iter().copied().map(Message::r_warning));
-        if let Some(grid) = out.lbf_grid.take() {
-            if out.mu.iter().any(|m| m.is_nan()) {
-                return Err(unsupported(
-                    "prior_variance_grid with a variable that has no variance under \
-                     unmappable_effects = \"inf\"",
-                ));
-            }
-            model.lbf_grid[l] = Some(grid);
-        }
+        store_mixture_grid(&mut model.lbf_grid, l, &mut out, mixture)?;
         // SER_posterior_e_loglik on the inf path, then compute_kl.default.
         let eb: Vec<f64> = (0..p).map(|j| out.alpha[j] * out.mu[j]).collect();
         let eb_r: Vec<f64> = eb.iter().zip(&residuals).map(|(e, r)| e * r).collect();

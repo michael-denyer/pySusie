@@ -252,6 +252,14 @@ fn mixture_refuses_what_susier_fails_on() {
         set_arg(inputs, "X", Node::new(Value::F64 { shape, data }));
     };
     assert!(refused(&constant_column).starts_with(no_variance));
+    let infinite_under_inf = |i: &mut Node| {
+        set_arg(i, "unmappable_effects", strings(&["inf".to_string()]));
+        set_arg(i, "prior_variance_grid", f64s(&[0.5, 1.0, f64::INFINITY]));
+    };
+    assert_eq!(
+        refused(&infinite_under_inf),
+        "prior_variance_grid with a point that is not finite"
+    );
     let nig = |i: &mut Node| set_arg(i, "estimate_residual_method", strings(&["NIG".to_string()]));
     assert_eq!(
         refused(&nig),

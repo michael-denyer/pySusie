@@ -120,6 +120,7 @@ def test_kriging_loglr_follows_the_seed(locus):
 
 @needs_fits
 def test_diagnostics_refuse_sizes_that_do_not_agree(locus):
+    # oracle/m2b/review_probe.R prints susieR's messages for these inputs.
     for call in (pysusie.estimate_s_rss, pysusie.kriging_rss):
         with pytest.raises(ValueError, match="non-conformable arguments"):
             call(locus.z[:3], locus.R, locus.n)
@@ -144,6 +145,7 @@ def test_estimate_s_checks_sample_size_before_method(n, message):
 
 @needs_fits
 def test_kriging_stops_on_an_infinite_standardized_difference():
+    # oracle/m2b/review_probe.R prints susieR's messages for these inputs.
     for s in (None, 0.1):
         with pytest.raises(ValueError, match="'from' must be a finite number"):
             pysusie.kriging_rss(np.array([1e200, 0.0, 0.0]), np.eye(3, order="F"), s=s)

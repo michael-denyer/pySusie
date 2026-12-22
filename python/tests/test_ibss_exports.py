@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pytest
-from conftest import REPO, needs_fits
+from conftest import REPO, assert_same_fit, needs_fits
 
 import pysusie as sr
 
@@ -40,13 +40,6 @@ def ibss_case():
         "coverage": 0.0,
     }
     return x, y, options
-
-
-def assert_same_fit(actual, expected):
-    for name in ("V", "alpha", "mu", "mu2", "KL", "elbo", "pip"):
-        np.testing.assert_array_equal(getattr(actual, name), getattr(expected, name))
-    assert actual.niter == expected.niter
-    assert actual.converged == expected.converged
 
 
 @needs_fits
@@ -366,7 +359,6 @@ def test_noop_model_copy_preserves_bits_and_foreign_hook_is_rejected(ibss_case):
     unchanged = run(lambda data, params, model, stats, effect, v: sr.PriorHookResult(v, model))
     copied = run(same)
     assert_same_fit(copied, unchanged)
-    assert copied.fitted.tobytes() == unchanged.fitted.tobytes()
     assert copied.trace["alpha"] == unchanged.trace["alpha"]
 
     other = sr.susie(x, y, init_only=True, **options)

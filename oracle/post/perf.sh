@@ -20,7 +20,7 @@ case "$side" in
     SUSIE_ORACLE_OUT="$out_dir" exec "$root/oracle/post/run-capped.sh" oracle/post/perf.R
     ;;
   rust)
-    container=${PYSUSIE_CONTAINER:-pysusie-x86}
+    container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
     [ -d "$out_dir/post-perf/unmappable" ] || { echo "no $out_dir/post-perf/unmappable; run the oracle side" >&2; exit 2; }
     # Starts the container if it is not running.
     "$root/oracle/kernels/test-linux.sh" version >/dev/null || exit 1

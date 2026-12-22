@@ -78,8 +78,6 @@ pub struct RssLambdaData<'a> {
     pub p: RNum,
     pub lambda: f64,
     pub intercept_value: f64,
-    pub r_tol: f64,
-    pub prior_variance: RNumeric<Vec<f64>>,
     /// `eigen(R, symmetric = TRUE)` with the eigenvalues below `r_tol` set to 0.
     pub eigen: Eigen,
     /// `crossprod(eigen_R$vectors, z)`.
@@ -290,8 +288,6 @@ pub fn rss_lambda_constructor<'a, P: OracleProfile>(
             p: p_r,
             lambda,
             intercept_value: opts.intercept_value,
-            r_tol,
-            prior_variance: opts.prior_variance.clone(),
             eigen,
             vtz,
             z_null_norm2,

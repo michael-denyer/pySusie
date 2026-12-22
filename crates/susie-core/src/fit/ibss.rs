@@ -26,6 +26,7 @@ use super::track::{self, Snapshot};
 use crate::data::messages::{r_double_str, stop, unsupported};
 use crate::data::params::{self, Params};
 use crate::data::{Error, Message};
+use crate::rmath::mat::Mat;
 use crate::rmath::profile::OracleProfile;
 
 pub use super::entry::{
@@ -221,9 +222,10 @@ impl<'a> SerPrior<'a> {
 }
 
 /// Refuses a fixed-mixture SER whose posterior mean holds NaN (zero-variance column or infinite
-/// grid point), storing the grid on `model.lbf_grid[l]` otherwise.
-fn store_mixture_grid(
-    model: &mut Model,
+/// grid point), storing the grid on `grids[l]`, of `model.lbf_grid`, otherwise. `grids` is empty
+/// under a scalar prior, whose SER has no grid.
+pub(super) fn store_mixture_grid(
+    grids: &mut [Option<Mat>],
     l: usize,
     out: &mut SerOutput,
     mixture: Option<&Mixture<'_>>,
@@ -244,7 +246,7 @@ fn store_mixture_grid(
             "prior_variance_grid with a point that is not finite"
         }));
     }
-    model.lbf_grid[l] = Some(grid);
+    grids[l] = Some(grid);
     Ok(())
 }
 
