@@ -47,6 +47,11 @@ pub fn doubles<'py>(
     Ok(Some(array))
 }
 
+/// The values of a vector [`doubles`] borrowed.
+pub fn slice<'a>(array: &'a Option<PyReadonlyArray1<'_, f64>>) -> PyResult<Option<&'a [f64]>> {
+    Ok(array.as_ref().map(|a| a.as_slice()).transpose()?)
+}
+
 /// [`doubles`] for a vector that must be there, copied.
 fn owned_doubles(name: &str, obj: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
     let array: PyReadonlyArray1<'_, f64> = obj.extract()?;
@@ -100,8 +105,7 @@ pub fn extract_credible_sets(fields: &Bound<'_, PyAny>) -> PyResult<Option<Credi
         ));
     }
     let coverage = doubles("coverage", &fields.get_item("coverage")?)?;
-    let coverage = coverage.as_ref().map(|a| a.as_slice()).transpose()?;
-    let coverage = coverage.unwrap_or_default();
+    let coverage = slice(&coverage)?.unwrap_or_default();
     if coverage.len() != count {
         return Err(PyValueError::new_err(
             "coverage must have one entry per credible set",

@@ -111,21 +111,19 @@ def _columns(values: Any) -> np.ndarray:
 def _sets(sets: CredibleSets | None) -> SetsFields | None:
     if sets is None:
         return None
-    fields: SetsFields = {
+    # Without cs the core reads neither coverage nor purity, so a bad one is not converted.
+    return {
         "purity_columns": sets.purity_columns,
         "requested_coverage": sets.requested_coverage,
         "cs": sets.cs,
-        "cs_index": None,
-        "coverage": None,
-        "purity": None,
+        "cs_index": sets.cs_index,
+        "coverage": None
+        if sets.cs is None or sets.coverage is None
+        else _vector("coverage", _masked_f64(sets.coverage))[0],
+        "purity": None
+        if sets.cs is None or sets.purity is None
+        else _matrix("purity", _masked_f64(sets.purity)),
     }
-    if sets.cs is not None:
-        fields["cs_index"] = sets.cs_index
-        if sets.coverage is not None:
-            fields["coverage"], _ = _vector("coverage", _masked_f64(sets.coverage))
-        if sets.purity is not None:
-            fields["purity"] = _matrix("purity", _masked_f64(sets.purity))
-    return fields
 
 
 def encode_fit(fit: Any, *, fitted: bool = False) -> FitFields:

@@ -30,7 +30,7 @@ use susie_core::rmath::mat::MatRef;
 use susie_core::rmath::rng::MersenneTwister;
 
 use crate::bridge::{outcome, rng_from};
-use crate::fit_io::{doubles, extract_credible_sets, extract_null_index};
+use crate::fit_io::{doubles, extract_credible_sets, extract_null_index, slice};
 use crate::input::{MatArg, check_aligned, corr_arg, n_purity_arg, newx_operand, rarg};
 use crate::output;
 
@@ -143,10 +143,6 @@ fn with_fit<'py, T: Send>(
         },
         fill,
     )
-}
-
-fn slice<'a>(array: &'a Option<PyReadonlyArray1<'_, f64>>) -> PyResult<Option<&'a [f64]>> {
-    Ok(array.as_ref().map(|a| a.as_slice()).transpose()?)
 }
 
 fn values<'py>(py: Python<'py>) -> impl FnOnce(&Bound<'py, PyDict>, Vec<f64>) -> PyResult<()> {

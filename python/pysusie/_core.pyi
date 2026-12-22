@@ -98,7 +98,7 @@ class FitPayload(TypedDict):
 # ``_marshal._matrix`` returns, and an ``Any`` is the caller's own value, which the core checks.
 
 class SetsFields(TypedDict):
-    """A ``CredibleSets``. The last three are None when ``cs`` is."""
+    """A ``CredibleSets``. The last two are None when ``cs`` is."""
 
     purity_columns: Any
     requested_coverage: Any
