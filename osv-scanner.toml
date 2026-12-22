@@ -1,6 +1,6 @@
-# osv-scanner reads this file for uv.lock, which sits beside it.
+# osv-scanner reads this file for the lockfiles beside it, Cargo.lock and uv.lock.
 
 [[IgnoredVulns]]
 id = "GHSA-rr9w-vmjp-9cg9"
-ignoreUntil = 2027-01-22T00:00:00Z
+effectiveUntil = 2027-01-22T00:00:00Z
 reason = "Pillow's ImageMath can crash on integer division or modulo. Every release through 13.0.0 is affected and none fixes it. pysusie uses Pillow only through PIL.Image to write the GIF of susie_plot_iteration and never calls ImageMath."
