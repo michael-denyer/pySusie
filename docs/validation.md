@@ -385,7 +385,7 @@ failed, a tool is missing) both fail the job. The script reads only the models a
 vectors. So `formal/check.sh` does not by itself prove a model still follows its code. Two Rust
 tests tie the committed vectors to the port: `crates/susie-core/tests/formal_cs_vectors.rs` replays
 `formal/vectors/cs.json` through `in_cs_x`, `susie_get_cs` and `susie_get_pip`, and
-`crates/susie-core/src/fit/converge.rs` (`ibss_control_vectors_match_r`) replays the 38
+`crates/susie-core/src/fit/converge/tests.rs` (`ibss_control_vectors_match_r`) replays the 38
 `CYCLE_WINDOW = 5` cases of `formal/vectors/ibss_control.json` through the production
 `drive_ibss_loop` with scripted sweep and variance inputs. The corpus lanes cover the numerical
 steps. A change to a file that a model's header cites updates the model in the same change and

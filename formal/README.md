@@ -11,7 +11,7 @@ IBSS outer loop, and credible-set construction. This directory models those two 
 
 R generates vectors for each model, and a checker confirms that the model agrees with every one
 of them. `crates/susie-core/tests/formal_cs_vectors.rs` replays `cs.json` against the port, bit for
-bit, and `crates/susie-core/src/fit/converge.rs` (`ibss_control_vectors_match_r`) replays the 38
+bit, and `crates/susie-core/src/fit/converge/tests.rs` (`ibss_control_vectors_match_r`) replays the 38
 `CYCLE_WINDOW = 5` cases of `ibss_control.json` through the production `drive_ibss_loop`
 with scripted sweep and variance inputs. The corpus lanes cover the numerical steps.
 
