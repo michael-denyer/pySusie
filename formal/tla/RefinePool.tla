@@ -30,7 +30,7 @@
    takes the sequential path of `candidates`: one step per candidate, which
    pushes it or leaves by a panic or an Err, either of which drops the Vec.
    Inside `candidates`, on either path, no fit has a stream, so a fit there
-   that starts with a SER panics in `after_init_update`. It reaches that line
+   that starts with a SER panics in `after_init_update`. It gets that far
    whenever a correlation cutoff is set (finalize.rs:549-559), and refinement
    runs only on a fit with credible sets (workhorse.rs:214-216), which need one.
    The fits decide on the same mode and B as the gate, so one constant stands
