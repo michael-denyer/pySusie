@@ -274,9 +274,15 @@ mod tests {
     /// One `purity` call as a line: its value bits or error, its messages, and the next draw of
     /// the generator, so a change in draws, warnings or errors shows as a changed line. It runs
     /// under `Binary64`, which every host has, so the recorded bits hold on each of them.
-    fn observe(corr: CsCorr<'_>, pos: &[usize], squared: bool, n_purity: NPurity) -> String {
+    fn observe(
+        corr: CsCorr<'_>,
+        check_symmetric: bool,
+        pos: &[usize],
+        squared: bool,
+        n_purity: NPurity,
+    ) -> String {
         let mut msgs = Messages::new();
-        let prepared = PreparedCorr::prepare(corr, false, &mut msgs).expect("prepare");
+        let prepared = PreparedCorr::prepare(corr, check_symmetric, &mut msgs).expect("prepare");
         let mut rng = MersenneTwister::set_seed(7);
         let out = match prepared.purity::<Binary64>(pos, squared, n_purity, &mut rng, &mut msgs) {
             Ok(v) => format!("{:x?}", v.map(f64::to_bits)),
@@ -411,9 +417,41 @@ mod tests {
             for (case, corr, pos, squared, n_purity) in cases {
                 got.push(format!(
                     "{name} {case}: {}",
-                    observe(corr, pos, squared, n_purity)
+                    observe(corr, false, pos, squared, n_purity)
                 ));
             }
+        }
+        // Without a constant column, `safe_cor` takes `Rfast::cora`.
+        let sx = dense_csc(&x);
+        for (name, corr) in [
+            ("X", CsCorr::X(x.as_ref())),
+            ("SparseX", CsCorr::SparseX(&sx)),
+        ] {
+            for (case, n_purity) in [
+                ("cora", NPurity::Auto),
+                ("cora subsample", NPurity::Value(3.0)),
+            ] {
+                got.push(format!(
+                    "{name} {case}: {}",
+                    observe(corr, false, &pos, false, n_purity)
+                ));
+            }
+        }
+        // An asymmetric `Xcorr` that `prepare` repairs, so purity must read the repaired copy.
+        let mut asym = xcorr.clone();
+        asym.col_mut(3)[0] += 0.25;
+        for (case, check) in [
+            ("asymmetric unchecked", false),
+            ("asymmetric repaired", true),
+        ] {
+            let line = observe(
+                CsCorr::Xcorr(asym.as_ref()),
+                check,
+                &pos,
+                false,
+                NPurity::Auto,
+            );
+            got.push(format!("Xcorr {case}: {line}"));
         }
         // One row: R's block is 1 by 1, so its upper triangle is empty.
         let row = Mat::from_vec(1, p, (0..p).map(|j| j as f64).collect()).unwrap();
@@ -428,7 +466,7 @@ mod tests {
             ] {
                 got.push(format!(
                     "{name} {case}: {}",
-                    observe(corr, &pos, false, n_purity)
+                    observe(corr, false, &pos, false, n_purity)
                 ));
             }
         }
@@ -504,6 +542,12 @@ Cov2cor NaN n_purity out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca0000
 Cov2cor one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
 Cov2cor bad data: PurityNan [\"Warning NaNs produced\"] next=3fefa5251ca00000
 Cov2cor bad data subsample: PurityNan [\"Warning NaNs produced\"] next=3fefa5251ca00000
+X cora: [3fc51c900e3151c6, 3fe2e2f3771f7e53, 3fe30b39f48296cb] [] next=3fefa5251ca00000
+X cora subsample: [3fc51c900e3151c6, 3fdce90ff30bac05, 3fe1ecfef415be74] [] next=3fb1db0ca6000000
+SparseX cora: [3fc51c900e3151c6, 3fe2e2f3771f7e53, 3fe30b39f48296cb] [] next=3fefa5251ca00000
+SparseX cora subsample: [3fc51c900e3151c6, 3fdce90ff30bac05, 3fe1ecfef415be74] [] next=3fb1db0ca6000000
+Xcorr asymmetric unchecked: [3fa461d4a562593e, 3fd735078049376f, 3fd48973b54a5d83] [] next=3fefa5251ca00000
+Xcorr asymmetric repaired: [3fa461d4a562593e, 3fd88a5cd59e8cc4, 3fd48973b54a5d83] [\"Message WARNING: Xcorr is not symmetric; using (Xcorr + t(Xcorr))/2.\\n\"] next=3fefa5251ca00000
 X one row: PurityNan [\"Warning no non-missing arguments to min; returning Inf\"] next=3fefa5251ca00000
 X one row subsample: PurityNan [\"Warning no non-missing arguments to min; returning Inf\"] next=3fbd9e5ea0000000
 SparseX one row: PurityNan [\"Warning no non-missing arguments to min; returning Inf\"] next=3fefa5251ca00000
