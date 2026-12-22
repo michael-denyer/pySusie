@@ -110,6 +110,20 @@ pub(crate) trait RChoice: Copy + Sized + 'static {
     }
 }
 
+/// The 0-based index of a 1-based R integer index, `None` for NA and anything below 1.
+pub fn from_r_i32(number: i32) -> Option<usize> {
+    usize::try_from(number).ok()?.checked_sub(1)
+}
+
+/// The 0-based index of a 1-based R double index, truncated toward zero: `None` for NA, an
+/// infinity and anything below 1.
+pub fn from_r_f64(number: f64) -> Option<usize> {
+    if !number.is_finite() {
+        return None;
+    }
+    (number as usize).checked_sub(1)
+}
+
 /// An R numeric scalar. `nrow()` gives an integer and `p + 1` a double, and the golden format
 /// records which.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -716,5 +730,22 @@ impl<'a> Matrix<'a> {
         data.resize(target, 0.0);
         let dimnames = cbind_zero_dimnames(self.dimnames.as_ref());
         Matrix::from_parts(self.nrow, self.ncol + 1, Cow::Owned(data), dimnames)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{from_r_f64, from_r_i32};
+
+    #[test]
+    fn r_indices_must_reach_the_first_column() {
+        for missing in [0.0, -0.0, 0.5, -1.0, f64::NAN, f64::INFINITY] {
+            assert_eq!(from_r_f64(missing), None);
+        }
+        for missing in [0, -1, i32::MIN] {
+            assert_eq!(from_r_i32(missing), None);
+        }
+        assert_eq!(from_r_f64(1.0), Some(0));
+        assert_eq!(from_r_i32(2), Some(1));
     }
 }

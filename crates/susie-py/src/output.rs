@@ -6,6 +6,7 @@ use numpy::npyffi::NPY_ORDER;
 use numpy::{Element, PyArray, PyArray1, PyArray2, PyArrayMethods};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList, PyTuple};
+use susie_core::data::robj::{from_r_f64, from_r_i32};
 use susie_core::data::{Class, Error, RNum, SlotFamily, SlotPrior, Vector};
 use susie_core::fit::mismatch::{BfAttenuation, MismatchFit, Region, SerModel};
 use susie_core::fit::slot::{SlotFit, SlotPosterior};
@@ -25,19 +26,8 @@ fn freeze<'py, T: Element, D: numpy::ndarray::Dimension>(
     Ok(arr)
 }
 
-fn from_r_i32(number: i32) -> Option<usize> {
-    usize::try_from(number).ok()?.checked_sub(1)
-}
-
 fn from_r_opt_i32(number: Option<i32>) -> Option<usize> {
     number.and_then(from_r_i32)
-}
-
-fn from_r_f64(number: f64) -> Option<usize> {
-    if !number.is_finite() {
-        return None;
-    }
-    (number as usize).checked_sub(1)
 }
 
 pub fn array<'py>(py: Python<'py>, data: Vec<f64>) -> PyResult<Bound<'py, PyArray1<f64>>> {
@@ -707,21 +697,4 @@ pub fn run_dict<'py>(py: Python<'py>, run: Run) -> PyResult<Bound<'py, PyDict>> 
         }
     }
     Ok(d)
-}
-
-#[cfg(test)]
-mod index_tests {
-    use super::{from_r_f64, from_r_i32};
-
-    #[test]
-    fn r_indices_must_reach_the_first_column() {
-        for missing in [0.0, -0.0, 0.5, -1.0, f64::NAN, f64::INFINITY] {
-            assert_eq!(from_r_f64(missing), None);
-        }
-        for missing in [0, -1, i32::MIN] {
-            assert_eq!(from_r_i32(missing), None);
-        }
-        assert_eq!(from_r_f64(1.0), Some(0));
-        assert_eq!(from_r_i32(2), Some(1));
-    }
 }

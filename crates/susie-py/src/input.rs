@@ -553,7 +553,7 @@ impl<'a> XView<'a> {
         };
         let invalid = |e: CscError| Error::Invalid(format!("X: {e}"));
         let (csc, handling) = if s.csr {
-            let csc = csr_to_csc(s.nrow, s.ncol, s.indptr, s.indices, s.data)
+            let csc = Csc::from_csr(s.nrow, s.ncol, s.indptr, s.indices, s.data)
                 .map_err(|e| Error::Invalid(format!("X: {e}")))?;
             (csc, Handling::Copied)
         } else {
@@ -578,59 +578,6 @@ impl<'a> XView<'a> {
             handling,
         ))
     }
-}
-
-/// The CSC form of an `nrow` by `ncol` CSR matrix: a counting sort of the entries by column, so
-/// each column's rows come out in increasing order. Two entries of one position still fail.
-fn csr_to_csc(
-    nrow: usize,
-    ncol: usize,
-    indptr: &[usize],
-    indices: &[i32],
-    data: &[f64],
-) -> Result<Csc<'static>, String> {
-    // The row pointers have the shape of CSC column pointers of the transpose.
-    let rows = Csc::new(ncol, nrow, indptr, indices, data).or_else(|e| match e {
-        CscError::Unsorted { .. } => {
-            Csc::sorted(ncol, nrow, indptr.to_vec(), indices.to_vec(), data.to_vec())
-        }
-        other => Err(other),
-    });
-    // Reported in the CSR's own terms: a "column" of the transpose is a row.
-    let rows = rows.map_err(|e| match e {
-        CscError::Duplicate { col, row } => {
-            format!("row {} holds column index {row} twice", col + 1)
-        }
-        CscError::RowIndex { col, row } => {
-            format!(
-                "row {} has column index {row}, outside the columns",
-                col + 1
-            )
-        }
-        CscError::Pointers(why) => format!("the row pointers {}", why.replace("columns", "rows")),
-        other => other.to_string(),
-    })?;
-    let nnz = rows.nnz();
-    let mut colptr = vec![0usize; ncol + 1];
-    for &c in rows.rowind() {
-        colptr[c as usize + 1] += 1;
-    }
-    for j in 0..ncol {
-        colptr[j + 1] += colptr[j];
-    }
-    let mut next = colptr.clone();
-    let mut rowind = vec![0i32; nnz];
-    let mut values = vec![0.0; nnz];
-    for i in 0..nrow {
-        let (cs, vs) = rows.col(i);
-        for (&c, &v) in cs.iter().zip(vs) {
-            let k = next[c as usize];
-            rowind[k] = i as i32;
-            values[k] = v;
-            next[c as usize] += 1;
-        }
-    }
-    Csc::new(nrow, ncol, colptr, rowind, values).map_err(|e| e.to_string())
 }
 
 /// Converts a `newx` matrix view into R's `Operand::Vector` or `Operand::Matrix` form.
