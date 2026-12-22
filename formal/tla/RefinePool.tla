@@ -3,66 +3,66 @@
    gate in front of it that keeps fits drawing random numbers out of it.
 
    Sources:
-   - crates/susie-core/src/fit/refine.rs, lines 146-192: `candidates`, the
+   - crates/susie-core/src/fit/refine.rs, lines 152-198: `candidates`, the
      pool, and the sequential path it takes with fewer than two workers.
-   - crates/susie-core/src/fit/refine.rs, lines 211-280: `refine_step`. Its
-     gate (lines 233-237) sends the candidates to the serial loop (lines
-     238-257) or to `candidates`, whose returned Vec it takes in order and
-     finalizes on the calling thread (lines 259-262). Those finalizations are
+   - crates/susie-core/src/fit/refine.rs, lines 217-284: `refine_step`. Its
+     gate (lines 239-243) sends the candidates to the serial loop (lines
+     244-263) or to `candidates`, whose returned Vec it takes in order and
+     finalizes on the calling thread (lines 265-269). Those finalizations are
      sequential and are not modelled past the return.
-   - crates/susie-core/src/fit/refine.rs, lines 67-81: `looped`, which runs
-     every fit of `candidates` with no random stream (line 74).
+   - crates/susie-core/src/fit/refine.rs, lines 73-87: `looped`, which runs
+     every fit of `candidates` with no random stream (line 80).
    - crates/susie-core/src/fit/mismatch/types.rs (lines 110-116) and
      crates/susie-core/src/fit/mismatch/mod.rs (lines 527-561):
      `starts_with_ser`, `init_update`, and `after_init_update`, which panics
      at lines 554-556 when it runs with no stream.
-   - crates/susie-core/src/rmath/blas.rs, lines 64-90: `max_threads` and
+   - crates/susie-core/src/rmath/blas.rs, lines 63-89: `max_threads` and
      `with_thread_budget`, the thread-local budget each worker runs under.
 
    Gate. SerStart says that the mode of `model.mismatch` starts with a SER at
-   its B (refine.rs:233-237, mismatch/types.rs:110-116). Then every candidate's
-   first fit, which starts cold (refine.rs:91-96), updates effect 1 and takes
-   its credible set before its first iteration (ibss.rs:935-950,
+   its B (refine.rs:239-243, mismatch/types.rs:110-116). Then every candidate's
+   first fit, which starts cold (refine.rs:97-102), updates effect 1 and takes
+   its credible set before its first iteration (ibss.rs:622-637,
    mismatch/mod.rs:537-561). That asks for the caller's stream and may draw from
-   it, for purity on a factor matrix (post/corr.rs:98-107, 169-183). So the caller fits the
+   it, for purity on a factor matrix (post/corr.rs:103-121, 176-188). So the caller fits the
    candidates itself, in index order, on its own stream, each followed by its
-   finalizations (refine.rs:238-257). The model takes that serial loop as it
+   finalizations (refine.rs:244-263). The model takes that serial loop as it
    takes the sequential path of `candidates`: one step per candidate, which
    pushes it or leaves by a panic or an Err, either of which drops the Vec.
    Inside `candidates`, on either path, no fit has a stream, so a fit there
    that starts with a SER panics at mismatch/mod.rs:554-556. It reaches that line
-   whenever a correlation cutoff is set (finalize.rs:547-561), and refinement
-   runs only on a fit with credible sets (workhorse.rs:225-227), which need one.
+   whenever a correlation cutoff is set (finalize.rs:549-559), and refinement
+   runs only on a fit with credible sets (workhorse.rs:214-216), which need one.
    The fits decide on the same mode and B as the gate, so one constant stands
    for both. The gate reads data.r_mismatch and the B of
-   R_finite_diagnostics (mismatch/finalize.rs:118-123); the fits read
+   R_finite_diagnostics (mismatch/finalize.rs:118-125); the fits read
    params.rss.r_mismatch and the reference's B (mismatch/mod.rs:527-534). Both
    modes are opts.r_mismatch of one constructor (data/rss.rs;
-   fit/panels/constructor.rs:315, 360), which refinement only struct-updates
-   (refine.rs:91-117, 301-308). Both Bs are the constructor's r_finite_b
-   (data/rss.rs; fit/panels/constructor.rs:256-260, 357). A list of panels
-   moves its B only in an iteration's omega update (panels/methods.rs:239-243), and
-   each fit builds fresh methods in `FitData::run` (workhorse.rs:91) and
+   fit/panels/constructor.rs:311, 348), which refinement only struct-updates
+   (refine.rs:97-123, 307-314). Both Bs are the constructor's r_finite_b
+   (data/rss.rs; fit/panels/constructor.rs:256-260, 345). A list of panels
+   moves its B only in an iteration's omega update (panels/methods.rs:236-240), and
+   each fit builds fresh methods in `FitData::run` (workhorse.rs:68) and
    initializes first.
 
    Budget. max_threads() returns the calling thread's budget, or the machine's
-   parallelism when none is set (blas.rs:72-76). The budget is a thread_local,
-   which a scoped worker does not inherit (blas.rs:64-71). CallerBudget is the
+   parallelism when none is set (blas.rs:71-75). The budget is a thread_local,
+   which a scoped worker does not inherit (blas.rs:63-71). CallerBudget is the
    caller's, 0 for none; the Python API sets it from its `threads` argument
-   (crates/susie-py/src/bridge.rs:137-139). The caller reads max_threads() once,
-   before it spawns (refine.rs:153), and each worker runs its loop under
-   budget / workers (refine.rs:166). A worker that read max_threads() itself
+   (crates/susie-py/src/bridge.rs:149-152). The caller reads max_threads() once,
+   before it spawns (refine.rs:159), and each worker runs its loop under
+   budget / workers (refine.rs:172). A worker that read max_threads() itself
    would get the machine's parallelism.
 
-   Threads. The caller and W = min(Budget, Weights) workers (refine.rs:153-154),
+   Threads. The caller and W = min(Budget, Weights) workers (refine.rs:159-160),
    where Weights is weights.len(). With W <= 1 the caller fits every candidate
-   itself, in index order (refine.rs:155-160). Otherwise it spawns W scoped
-   workers one at a time (refine.rs:162-181). A worker claims an index with
-   next.fetch_add(1, Relaxed) (refine.rs:169), returns its private `mine` on
-   its first claim past the end (refine.rs:170-172), and otherwise fits that
-   candidate and pushes it (refine.rs:173-176). The caller joins the handles
-   in spawn order, appends each worker's `mine` (refine.rs:182-188), and sorts
-   the result by index (refine.rs:190-191).
+   itself, in index order (refine.rs:161-166). Otherwise it spawns W scoped
+   workers one at a time (refine.rs:168-187). A worker claims an index with
+   next.fetch_add(1, Relaxed) (refine.rs:175), returns its private `mine` on
+   its first claim past the end (refine.rs:176-178), and otherwise fits that
+   candidate and pushes it (refine.rs:179-182). The caller joins the handles
+   in spawn order, appends each worker's `mine` (refine.rs:188-194), and sorts
+   the result by index (refine.rs:196-197).
 
    Steps. fetch_add is one atomic read-modify-write, so a claim is one step,
    together with the bounds check on the claimed index, which only the
@@ -76,11 +76,11 @@
    Init takes both.
 
    Panics. Any fit may panic, on a worker, on the caller's sequential path or
-   on the serial loop, where an Err (refine.rs:246-256) also drops the Vec.
+   on the serial loop, where an Err (refine.rs:252-262) also drops the Vec.
    Scope::spawn panics when the OS cannot start a thread. A worker's panic
    unwinds its closure, which drops its `mine` and restores its budget
-   (blas.rs:82-88), and leaves Err in its handle. The caller meets that Err at
-   the worker's join and calls resume_unwind (refine.rs:186), which drops the
+   (blas.rs:81-87), and leaves Err in its handle. The caller meets that Err at
+   the worker's join and calls resume_unwind (refine.rs:192), which drops the
    results collected so far. Then, as after a panic while spawning,
    thread::scope waits for every spawned worker, drops the results of the
    handles not joined, and resumes the panic out of `candidates`. A scope whose
@@ -93,15 +93,15 @@
    - The Relaxed ordering on `next` is not modelled. The read-modify-write
      alone makes each claim unique, and each worker's results reach the
      caller through join, which synchronizes with the worker's exit.
-   - Machine >= 1, since available_parallelism falls back to 1 (blas.rs:75),
-     and with_thread_budget stores at least 1 (blas.rs:88). So 0 never names
+   - Machine >= 1, since available_parallelism falls back to 1 (blas.rs:74),
+     and with_thread_budget stores at least 1 (blas.rs:87). So 0 never names
      a set budget, and Budget >= 1. The split budget / workers is a constant
      of each configuration. A worker's restore of its budget when it stops
-     (blas.rs:82-88) is not modelled: a stopped worker starts no kernel.
+     (blas.rs:81-87) is not modelled: a stopped worker starts no kernel.
    - A candidate is abstracted to its index. Its data, its two IBSS loops and
      its finalization in refine_step are not modelled. On the serial loop its
      two fits are one step, so a change that sent only the second fits, which
-     may also start cold (refine.rs:250-256), to the pool is outside the
+     may also start cold (refine.rs:256-262), to the pool is outside the
      model.
 
    Ghost variables, read only by the properties: `fits` counts the fits
@@ -115,15 +115,15 @@ CONSTANTS Weights, CallerBudget, Machine, SerStart
 ASSUME /\ Weights \in Nat /\ CallerBudget \in Nat /\ Machine \in Nat \ {0}
        /\ SerStart \in BOOLEAN
 
-\* max_threads() on a thread whose budget is tb, 0 for none (blas.rs:72-76).
+\* max_threads() on a thread whose budget is tb, 0 for none (blas.rs:71-75).
 \* A scoped worker starts with none.
 MaxThreads(tb) == IF tb = 0 THEN Machine ELSE tb
-\* let budget = blas::max_threads(), read on the caller (refine.rs:153).
+\* let budget = blas::max_threads(), read on the caller (refine.rs:159).
 Budget == MaxThreads(CallerBudget)
 W == IF Budget < Weights THEN Budget ELSE Weights
 Threaded == W >= 2
 Workers == IF Threaded THEN 1..W ELSE {}
-\* budget / workers (refine.rs:166), at least one thread (blas.rs:88).
+\* budget / workers (refine.rs:172), at least one thread (blas.rs:87).
 WorkerBudget == IF Budget \div W >= 1 THEN Budget \div W ELSE 1
 Idx == 0..(Weights - 1)
 Ends == {"returned", "unwound"}
@@ -133,7 +133,7 @@ InCandidates == {"seq", "spawn", "join", "unwinding", "sort"}
 \* or the serial loop on its own stream.
 Sequential == {"seq", "serial"}
 
-VARIABLES next,                        \* the AtomicUsize (refine.rs:161)
+VARIABLES next,                        \* the AtomicUsize (refine.rs:167)
           wpc, at, mine,               \* each worker's pc, claimed index and results
           cpc, spawned, joined, done,  \* the caller's pc, its handle counts and collected Vec
           fits, failed, dropped        \* ghosts
@@ -160,8 +160,8 @@ Init == /\ next = 0
         /\ wpc = [w \in Workers |-> "idle"]
         /\ at = [w \in Workers |-> 0]
         /\ mine = [w \in Workers |-> <<>>]
-        \* The SER gate (refine.rs:233-237), then the choice of path in
-        \* `candidates` (refine.rs:153-155).
+        \* The SER gate (refine.rs:239-243), then the choice of path in
+        \* `candidates` (refine.rs:159-161).
         /\ cpc = IF SerStart THEN "serial" ELSE IF Threaded THEN "spawn" ELSE "seq"
         /\ spawned = 0
         /\ joined = 0
@@ -171,8 +171,8 @@ Init == /\ next = 0
         /\ dropped = [i \in Idx |-> 0]
 
 \* The caller fits index Len(done) itself: on the sequential path of
-\* `candidates` (refine.rs:155-160) with no stream, or on the serial loop
-\* (refine.rs:246-257) on its own. A panic, or on the serial loop an Err, drops
+\* `candidates` (refine.rs:161-166) with no stream, or on the serial loop
+\* (refine.rs:252-263) on its own. A panic, or on the serial loop an Err, drops
 \* the Vec collected so far and leaves.
 SeqFit == /\ cpc \in Sequential
           /\ Len(done) < Weights
@@ -190,7 +190,7 @@ SeqEnd == /\ cpc \in Sequential
           /\ cpc' = "returned"
           /\ UNCHANGED <<next, worker, spawned, joined, done, ghost>>
 
-\* scope.spawn for the next of the W workers (refine.rs:162-181). The worker
+\* scope.spawn for the next of the W workers (refine.rs:168-187). The worker
 \* starts at its first claim.
 Spawn == /\ cpc = "spawn"
          /\ spawned' = spawned + 1
@@ -204,7 +204,7 @@ SpawnPanics == /\ cpc = "spawn"
                /\ cpc' = "unwinding"
                /\ UNCHANGED <<next, worker, spawned, joined, done, ghost>>
 
-\* handle.join() on the next handle in spawn order (refine.rs:182-187) waits
+\* handle.join() on the next handle in spawn order (refine.rs:188-193) waits
 \* for that worker to finish. Ok(mine) appends its results. Err resumes the
 \* panic, which drops the Vec collected so far.
 Join == /\ cpc = "join"
@@ -221,14 +221,14 @@ Join == /\ cpc = "join"
         /\ UNCHANGED <<next, wpc, at, spawned, fits, failed>>
 
 \* After the last join the scope closure returns, and thread::scope waits for
-\* every spawned worker before `candidates` goes on (refine.rs:162, 189).
+\* every spawned worker before `candidates` goes on (refine.rs:168, 195).
 ScopeReturn == /\ cpc = "join" /\ joined = W /\ AllStopped
                /\ cpc' = "sort"
                /\ UNCHANGED <<next, worker, spawned, joined, done, ghost>>
 
 \* The scope closure panicked: thread::scope waits for every spawned worker,
 \* drops the results of the handles not joined, and resumes the panic out of
-\* `candidates` (refine.rs:162, 189).
+\* `candidates` (refine.rs:168, 195).
 ScopeUnwind == /\ cpc = "unwinding" /\ AllStopped
                /\ cpc' = "unwound"
                /\ mine' = [w \in Workers |-> <<>>]
@@ -236,14 +236,14 @@ ScopeUnwind == /\ cpc = "unwinding" /\ AllStopped
                /\ UNCHANGED <<next, wpc, at, spawned, joined, done, fits, failed>>
 
 \* done.sort_by_key(|(at, _)| *at), then the candidates return in that order
-\* (refine.rs:190-191).
+\* (refine.rs:196-197).
 Sort == /\ cpc = "sort"
         /\ done' = SortSeq(done)
         /\ cpc' = "returned"
         /\ UNCHANGED <<next, worker, spawned, joined, ghost>>
 
-\* What a claim of index a does: weights.get(a) (refine.rs:170). Past the end
-\* the worker returns `mine` (refine.rs:170-172); otherwise it starts fitting a.
+\* What a claim of index a does: weights.get(a) (refine.rs:176). Past the end
+\* the worker returns `mine` (refine.rs:176-178); otherwise it starts fitting a.
 Took(w, a) == IF a < Weights
                 THEN /\ wpc' = [wpc EXCEPT ![w] = "fit"]
                      /\ at' = [at EXCEPT ![w] = a]
@@ -251,13 +251,13 @@ Took(w, a) == IF a < Weights
                 ELSE /\ wpc' = [wpc EXCEPT ![w] = "returned"]
                      /\ UNCHANGED <<at, fits>>
 
-\* let at = next.fetch_add(1, Ordering::Relaxed) (refine.rs:169).
+\* let at = next.fetch_add(1, Ordering::Relaxed) (refine.rs:175).
 Claim(w) == /\ wpc[w] = "claim"
             /\ next' = next + 1
             /\ Took(w, next)
             /\ UNCHANGED <<mine, caller, failed, dropped>>
 
-\* candidate(...) returns, and mine.push((at, candidate)) (refine.rs:173-176).
+\* candidate(...) returns, and mine.push((at, candidate)) (refine.rs:179-182).
 FitDone(w) == /\ wpc[w] = "fit"
               /\ wpc' = [wpc EXCEPT ![w] = "claim"]
               /\ mine' = [mine EXCEPT ![w] = Append(@, at[w])]
@@ -337,7 +337,7 @@ NoLeak == cpc \in Ends => /\ \A w \in Workers : mine[w] = <<>>
 
 \* A fit that may draw from the caller's stream never runs without it: while
 \* there is a candidate and its fits start with a SER, the caller stays out of
-\* `candidates`, where each fit runs with no stream (refine.rs:74) and would
+\* `candidates`, where each fit runs with no stream (refine.rs:80) and would
 \* panic in `Mismatch::after_init_update` (mismatch/mod.rs:554-556).
 StreamGate == SerStart /\ Weights > 0 => cpc \notin InCandidates
 
