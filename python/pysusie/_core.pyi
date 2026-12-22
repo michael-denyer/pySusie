@@ -1,11 +1,13 @@
 """Type stubs for the compiled ``pysusie._core`` PyO3 extension module.
 
 ``python/tests/test_core_stub.py`` checks the functions and classes here against the compiled
-module, and the outcome types against the dictionaries it returns.
+module, and the keys and value types of each outcome type against a call's dictionary.
 
-Every call returns an outcome dictionary: ``status`` is ``"ok"``, ``"stop"``, ``"invalid"``,
-``"unsupported"`` or ``"panic"``, ``error`` is the error's text, and ``messages`` holds what R
-would raise, in order. The other keys of an outcome are there only when ``status`` is ``"ok"``.
+A function typed to return an ``Outcome`` returns a dictionary with ``status``, ``error`` and
+``messages``. ``status`` is ``"ok"``, ``"stop"``, ``"invalid"``, ``"unsupported"`` or
+``"panic"``, ``error`` is the error's text, and ``messages`` holds what R would raise, in order.
+The other keys of an outcome are there only when ``status`` is ``"ok"``, except ``handled``,
+which ``FitOutcome`` describes.
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -92,8 +94,8 @@ class FitPayload(TypedDict):
     r_fields: NotRequired[list[tuple[str, str]]]
 
 class FitOutcome(Outcome):
-    """``handled`` is missing after a panic; ``ser_trace`` and ``seed_after`` come with a
-    parity capture."""
+    """``handled`` comes with a fit that ran or stopped, whatever its status, and not after a
+    panic or a failed ``prepare``. ``ser_trace`` and ``seed_after`` come with a parity capture."""
 
     handled: NotRequired[dict[str, str]]
     fit: FitPayload

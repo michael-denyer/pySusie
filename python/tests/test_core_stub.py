@@ -18,7 +18,7 @@ import pytest
 from conftest import REPO, make_locus, needs_fits
 
 import pysusie as sr
-from pysusie import _core
+from pysusie import _core, _marshal
 
 STUB = ast.parse((REPO / "python" / "pysusie" / "_core.pyi").read_text())
 
@@ -164,35 +164,88 @@ def _fields(name: str) -> dict[str, tuple[ast.expr, bool]]:
     return fields
 
 
+# The classes an annotation's name stands for, where the name is not a TypedDict or an alias.
+# float takes an int as well, as a type checker does.
+_CLASSES: dict[str, tuple[type, ...]] = {
+    "float": (float, int),
+    "int": (int,),
+    "bool": (bool,),
+    "str": (str,),
+    "CredibleSets": (sr.CredibleSets,),
+    "IbssModel": (_core.IbssModel,),
+    "PreparedHandle": (_core.PreparedHandle,),
+    "OutcomeHandle": (_core.OutcomeHandle,),
+}
+# _warnings.Message, which the stub imports.
+_MESSAGE = ast.parse("tuple[str, str]", mode="eval").body
+
+
 def _problems(value: Any, annotation: ast.expr, bound: dict[str, ast.expr], at: str) -> list[str]:
-    """How ``value`` breaks the TypedDicts in ``annotation``: missing or undeclared keys."""
+    """How ``value`` breaks ``annotation``: a missing or undeclared key, or a wrong type."""
     if isinstance(annotation, ast.BinOp) and isinstance(annotation.op, ast.BitOr):
         left = _problems(value, annotation.left, bound, at)
         right = _problems(value, annotation.right, bound, at)
         return left + right if left and right else []
     if isinstance(annotation, ast.Constant) and annotation.value is None:
-        return [] if value is None else [f"{at}: expected None"]
-    if isinstance(annotation, ast.Name):
-        if annotation.id in bound:
-            return _problems(value, bound[annotation.id], {}, at)
-        if annotation.id in ALIASES:
-            return _problems(value, ALIASES[annotation.id], bound, at)
-        if annotation.id in TYPED_DICTS:
-            return _typed_dict_problems(value, annotation.id, {}, at)
+        return [] if value is None else [f"{at}: expected None, got {type(value).__name__}"]
+    text = ast.unparse(annotation)
+    if text == "Any":
         return []
-    if isinstance(annotation, ast.Subscript):
-        head = ast.unparse(annotation.value)
-        if head in TYPED_DICTS:
-            node = TYPED_DICTS[head]
-            (generic,) = [b for b in node.bases if isinstance(b, ast.Subscript)]
-            assert isinstance(generic.slice, ast.Name)
-            return _typed_dict_problems(value, head, {generic.slice.id: annotation.slice}, at)
-        if head == "list" and isinstance(value, list):
-            element = annotation.slice
-            return [
-                p for i, v in enumerate(value) for p in _problems(v, element, bound, f"{at}[{i}]")
-            ]
-    return []
+    if text == "np.ndarray":
+        return _instance(value, (np.ndarray,), at)
+    if isinstance(annotation, ast.Name):
+        name = annotation.id
+        if name in bound:
+            return _problems(value, bound[name], {}, at)
+        if name in ALIASES:
+            return _problems(value, ALIASES[name], bound, at)
+        if name in TYPED_DICTS:
+            return _typed_dict_problems(value, name, {}, at)
+        if name == "Message":
+            return _problems(value, _MESSAGE, bound, at)
+        assert name in _CLASSES, f"{at}: the test cannot check the annotation {text}"
+        return _instance(value, _CLASSES[name], at)
+    assert isinstance(annotation, ast.Subscript), f"{at}: the test cannot check {text}"
+    head, args = ast.unparse(annotation.value), annotation.slice
+    items = args.elts if isinstance(args, ast.Tuple) else [args]
+    if head in TYPED_DICTS:
+        (generic,) = [b for b in TYPED_DICTS[head].bases if isinstance(b, ast.Subscript)]
+        assert isinstance(generic.slice, ast.Name)
+        return _typed_dict_problems(value, head, {generic.slice.id: args}, at)
+    if head == "NDArray":
+        return _instance(value, (np.ndarray,), at)
+    if head == "Literal":
+        allowed = [ast.literal_eval(item) for item in items]
+        return [] if value in allowed else [f"{at}: {value!r} is not one of {allowed}"]
+    if head == "list":
+        return _instance(value, (list,), at) or _each(value, items[0], bound, at)
+    if head == "tuple":
+        if problems := _instance(value, (tuple,), at):
+            return problems
+        if len(items) == 2 and isinstance(items[1], ast.Constant) and items[1].value is ...:
+            return _each(value, items[0], bound, at)
+        if len(value) != len(items):
+            return [f"{at}: expected {len(items)} items, got {len(value)}"]
+        return [
+            p
+            for i, (v, a) in enumerate(zip(value, items))
+            for p in _problems(v, a, bound, f"{at}[{i}]")
+        ]
+    assert head in ("dict", "Mapping"), f"{at}: the test cannot check {text}"
+    if problems := _instance(value, (dict,), at):
+        return problems
+    return [p for k, v in value.items() for p in _problems(v, items[1], bound, f"{at}[{k!r}]")]
+
+
+def _instance(value: Any, classes: tuple[type, ...], at: str) -> list[str]:
+    # A bool is an int to isinstance, and not to the stub.
+    if isinstance(value, classes) and not (isinstance(value, bool) and bool not in classes):
+        return []
+    return [f"{at}: {type(value).__name__} is not {' or '.join(c.__name__ for c in classes)}"]
+
+
+def _each(values: Any, annotation: ast.expr, bound: dict[str, ast.expr], at: str) -> list[str]:
+    return [p for i, v in enumerate(values) for p in _problems(v, annotation, bound, f"{at}[{i}]")]
 
 
 def _typed_dict_problems(value: Any, name: str, bound: dict[str, ast.expr], at: str) -> list[str]:
@@ -221,6 +274,17 @@ def _outcome_functions() -> set[str]:
         if names & (TYPED_DICTS.keys() | ALIASES.keys()):
             outcomes.add(name)
     return outcomes
+
+
+def test_only_option_names_returns_an_untyped_dictionary():
+    # A function typed as a plain dictionary would escape the key check below.
+    plain = {
+        name
+        for name, function in FUNCTIONS.items()
+        if function.returns is not None
+        and ast.unparse(function.returns).split("[")[0] in ("dict", "Mapping")
+    }
+    assert plain == {"option_names"}
 
 
 def test_the_fit_payload_holds_the_fields_of_susie_fit():
@@ -259,7 +323,13 @@ def _every_outcome_call() -> None:
     assert fit.sets is not None and fit.sets.cs is not None and len(fit.sets.cs) > 1
     sr.susie(X, y, L=2, track_fit=True, compute_univariate_zscore=True)
     stats = sr.compute_suff_stat(X, y)
-    sr.susie_ss(stats.XtX, stats.Xty, stats.yty, stats.n, L=2)
+    ss = sr.susie_ss(stats.XtX, stats.Xty, stats.yty, stats.n, L=2)
+    with _marshal._raw():
+        sr.susie(X, y, L=2)
+    with pytest.raises(ValueError):
+        sr.susie(X, y, L=2, prior_weights=np.zeros(X.shape[1]))
+    with pytest.raises(ValueError):
+        sr.susie(X, y, L=2, init_only=True, prior_weights=np.zeros(X.shape[1]))
     sr.susie_rss(z, R, n=n, L=2)
     sr.susie_rss(z, sr.LD(R), n=n, L=2, R_finite=200)
     sr.susie_rss_lambda(z, R, lambda_=0.1, L=2)
@@ -293,6 +363,9 @@ def _every_outcome_call() -> None:
     sr.susie_get_cs_attainable(fit)
     sr.get_cs_correlation(fit, X=X)
     sr.get_cs_correlation(fit, X=X, max=True)
+    # The package answers None itself for a fit with one set or none, so call the core.
+    _core.cs_correlation(sr.susie(X, y, L=1), None, False)
+    sr.predict(ss)
 
     sr.univariate_regression(X, y)
     sr.calc_z(X, y)
