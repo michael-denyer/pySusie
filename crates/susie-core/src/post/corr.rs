@@ -303,6 +303,7 @@ mod tests {
         const_data[2 * n + 1] = f64::NAN;
         let x_na = Mat::from_vec(n, p, const_data).unwrap();
         let dense_csc = |m: &Mat| {
+            let n = m.nrow();
             let colptr: Vec<usize> = (0..=p).map(|j| j * n).collect();
             let rowind: Vec<i32> = (0..p).flat_map(|_| 0..n as i32).collect();
             Csc::new(n, p, colptr, rowind, m.data().to_vec()).unwrap()
@@ -416,14 +417,7 @@ mod tests {
         }
         // One row: R's block is 1 by 1, so its upper triangle is empty.
         let row = Mat::from_vec(1, p, (0..p).map(|j| j as f64).collect()).unwrap();
-        let sparse_row = Csc::new(
-            1,
-            p,
-            (0..=p).collect::<Vec<_>>(),
-            vec![0; p],
-            row.data().to_vec(),
-        )
-        .unwrap();
+        let sparse_row = dense_csc(&row);
         for (name, corr) in [
             ("X", CsCorr::X(row.as_ref())),
             ("SparseX", CsCorr::SparseX(&sparse_row)),
