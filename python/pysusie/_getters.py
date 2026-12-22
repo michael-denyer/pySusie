@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any, TextIO
 import numpy as np
 
 from . import _core
+from ._codec import encode_fit
 from ._marshal import (
     _bare,
     _diagnostic,
@@ -47,7 +48,7 @@ def coef(fit: SusieFit | MrAshFit) -> np.ndarray:
     """
     if isinstance(fit, MrAshFit):
         return fit.coef()
-    return _value(_core.coef(fit))
+    return _value(_core.coef(encode_fit(fit)))
 
 
 def predict(
@@ -72,9 +73,10 @@ def predict(
     _fit_of(fit)
     kind = _diagnostic(_core.predict_type(type, newx is not None), stacklevel=3)["value"]
     if kind == "coefficients":
-        return _value(_core.coef(fit))
+        return _value(_core.coef(encode_fit(fit)))
     newx, newx_is_vector = (None, False) if newx is None else _newx(newx)
-    outcome = _diagnostic(_core.predict(fit, newx, newx_is_vector), stacklevel=3)
+    fields = encode_fit(fit, fitted=newx is None)
+    outcome = _diagnostic(_core.predict(fields, newx, newx_is_vector), stacklevel=3)
     value = outcome["value"]
     return None if value is None else _frozen(value)
 
@@ -85,13 +87,13 @@ def susie_get_posterior_mean(fit: SusieFit, prior_tol: float = 1e-9) -> np.ndarr
     Effects whose prior variance ``V`` is at most ``prior_tol`` are left out. The means are on
     the scale of the original variables.
     """
-    return _value(_core.posterior_mean(fit, float(prior_tol)))
+    return _value(_core.posterior_mean(encode_fit(fit), float(prior_tol)))
 
 
 def susie_get_posterior_sd(fit: SusieFit, prior_tol: float = 1e-9) -> np.ndarray:
     """The posterior standard deviation of each effect size, as susieR's
     ``susie_get_posterior_sd``. Effects whose ``V`` is at most ``prior_tol`` are left out."""
-    return _value(_core.posterior_sd(fit, float(prior_tol)))
+    return _value(_core.posterior_sd(encode_fit(fit), float(prior_tol)))
 
 
 def susie_get_pip(fit: SusieFit, prune_by_cs: bool = False, prior_tol: float = 1e-9) -> np.ndarray:
@@ -102,7 +104,7 @@ def susie_get_pip(fit: SusieFit, prune_by_cs: bool = False, prior_tol: float = 1
     susieR reads ``sets$cs_index``. A fit with a slot prior scales each effect by its slot
     weight. With no effect left every PIP is 0.
     """
-    return _value(_core.pip(fit, bool(prune_by_cs), float(prior_tol)))
+    return _value(_core.pip(encode_fit(fit), bool(prune_by_cs), float(prior_tol)))
 
 
 def susie_get_cs(
@@ -190,10 +192,12 @@ def _susie_get_cs(
         "median_abs_corr": _bare("median_abs_corr", median_abs_corr),
         "cs_extension_corr": _bare("cs_extension_corr", cs_extension_corr),
     }
+    # susieR stops on X given with Xcorr before it reads the fit.
+    corr = _one_correlation(X, Xcorr)
     outcome = _diagnostic(
         _core.cs(
-            fit,
-            _one_correlation(X, Xcorr),
+            encode_fit(fit),
+            corr,
             args,
             _seed(seed),
             None if state is None else list(state),
@@ -210,7 +214,7 @@ def susie_get_lfsr(fit: SusieFit) -> np.ndarray:
     posterior mean, from ``pnorm(0, mu, sqrt(mu2 - mu^2))``; a variable with ``mu`` and ``mu2``
     both 0 counts as having no sign.
     """
-    return _value(_core.lfsr(fit))
+    return _value(_core.lfsr(encode_fit(fit)))
 
 
 def susie_get_objective(
@@ -277,7 +281,7 @@ def summary(fit: SusieFit) -> SusieSummary:
         ValueError: susieR's "replacement has length zero", where susieR stops: a credible set
             without purity, or one whose purity is squared.
     """
-    outcome = _diagnostic(_core.summary(fit), stacklevel=3)
+    outcome = _diagnostic(_core.summary(encode_fit(fit)), stacklevel=3)
     rows = outcome["vars"]
     vars_ = {
         "variable": _frozen(np.array([r[0] for r in rows], dtype=np.int64)),
@@ -343,7 +347,7 @@ def _posterior_samples(
     """The draws and the generator's state after them. ``state`` continues an earlier stream."""
     outcome = _diagnostic(
         _core.posterior_samples(
-            fit,
+            encode_fit(fit),
             _whole("num_samples", num_samples, 0),
             _seed(seed),
             None if state is None else list(state),
@@ -398,7 +402,7 @@ def susie_get_cs_attainable(
     """
     outcome = _diagnostic(
         _core.cs_attainable(
-            fit,
+            encode_fit(fit),
             float(coverage),
             None if ethres is None else float(ethres),
             bool(dedup),
@@ -437,13 +441,8 @@ def get_cs_correlation(
     cs = None if fit.sets is None else fit.sets.cs
     if cs is None or len(cs) == 1:
         return None
-    outcome = _diagnostic(
-        _core.cs_correlation(
-            fit,
-            _one_correlation(X, Xcorr),
-            bool(max),
-        )
-    )
+    corr = _one_correlation(X, Xcorr)
+    outcome = _diagnostic(_core.cs_correlation(encode_fit(fit), corr, bool(max)))
     if outcome["kind"] == "na":
         return None
     return outcome["value"] if outcome["kind"] == "max" else _frozen(outcome["value"])

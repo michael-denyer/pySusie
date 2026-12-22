@@ -246,10 +246,12 @@ def test_outcome_loads_the_old_raw_state(method):
     import io
     import pickle
 
+    from pysusie._codec import encode_trait
     from pysusie._outcome import _configuration
 
     _, fit1, fit2 = _two_traits()
-    raw = _core.outcome_configuration([("a", fit1), ("b", fit2)], {"method": method})["value"]
+    items = [("a", encode_trait(fit1)), ("b", encode_trait(fit2))]
+    raw = _core.outcome_configuration(items, {"method": method})["value"]
     outcome = _configuration(raw)
     legacy = {"_raw": {key: value for key, value in raw.items() if key != "handle"}}
 

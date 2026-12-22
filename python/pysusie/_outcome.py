@@ -12,6 +12,7 @@ from typing import Any, NoReturn
 import numpy as np
 
 from . import _core
+from ._codec import encode_trait
 from ._marshal import _diagnostic, _frozen
 from ._types import SusieFit
 
@@ -449,7 +450,7 @@ def susie_post_outcome_configuration(
         "p12": p12,
     }
     outcome = _diagnostic(
-        _core.outcome_configuration(items, args),
+        _core.outcome_configuration([(name, encode_trait(fit)) for name, fit in items], args),
         stacklevel=3,
     )
     value = outcome["value"]

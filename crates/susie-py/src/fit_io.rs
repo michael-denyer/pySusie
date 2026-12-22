@@ -1,19 +1,18 @@
-//! Direct PyO3 extraction of Python's `SusieFit`, `SusieInit`, `CredibleSets`, `SerModel`, and
-//! `SlotPrior` objects into `susie-core` types.
+//! Reads the dictionaries `pysusie._codec` builds from Python's `SusieFit`, `SusieInit`,
+//! `CredibleSets` and carried `ser_model` into `susie-core` types, and Python's `SlotPrior`.
 //!
-//! Keeps the Python ↔ Rust representation seam in one module: real fits returned by the core take
-//! zero-copy / slice fast paths over their aligned NumPy buffers, while hand-built or exotic
-//! inputs (lists, masked arrays, integer arrays, `Named`) fall back to `pysusie._marshal`.
+//! Python turns every array into one this module borrows, so nothing here calls back into the
+//! package. Numbers, names and indices arrive as the caller gave them and are checked here.
 
 use std::borrow::Cow;
 
-use numpy::{PyReadonlyArray1, PyReadonlyArray2, PyUntypedArray, PyUntypedArrayMethods};
-use pyo3::exceptions::{PyKeyError, PyTypeError, PyValueError};
+use numpy::{PyReadonlyArray1, PyUntypedArray, PyUntypedArrayMethods};
+use pyo3::exceptions::{PyBaseException, PyKeyError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyDict, PyFloat, PyMapping};
+use pyo3::types::PyMapping;
 use susie_core::data::params::ModelInit;
 use susie_core::data::warm_start::{InitRecord, SerModel};
-use susie_core::data::{Given, RNum, SlotFamily, SlotPrior, SlotSchedule, Storage, Vector};
+use susie_core::data::{Given, RNum, SlotFamily, SlotPrior, SlotSchedule, Vector};
 use susie_core::post::CredibleSets;
 use susie_core::post::cs::CredibleSet;
 use susie_core::rmath::mat::Mat;
@@ -21,31 +20,7 @@ use susie_core::rmath::mat::Mat;
 use crate::input::{MatArg, check_aligned, rarg, storage_of};
 use crate::options::Fail;
 
-/// Whether `obj` is an instance of `pysusie._types.SusieFit`.
-pub fn is_susie_fit(obj: &Bound<'_, PyAny>) -> PyResult<bool> {
-    let cls = obj.py().import("pysusie._types")?.getattr("SusieFit")?;
-    obj.is_instance(&cls)
-}
-
-/// Rejects anything that is not a `SusieFit` with the package's `TypeError`.
-pub fn require_susie_fit(obj: &Bound<'_, PyAny>) -> PyResult<()> {
-    if is_susie_fit(obj)? {
-        Ok(())
-    } else {
-        let name = obj.get_type().qualname()?;
-        Err(PyTypeError::new_err(format!(
-            "fit must be a SusieFit, got {name}"
-        )))
-    }
-}
-
-/// Whether `obj` is an instance of `pysusie._types.CredibleSets`.
-fn is_credible_sets(obj: &Bound<'_, PyAny>) -> PyResult<bool> {
-    let cls = obj.py().import("pysusie._types")?.getattr("CredibleSets")?;
-    obj.is_instance(&cls)
-}
-
-/// Reads a 0-based `null_index` attribute (`int | None`), rejecting negative values.
+/// Reads a 0-based `null_index` (`int | None`), rejecting negative values.
 pub fn extract_null_index(obj: &Bound<'_, PyAny>) -> PyResult<Option<usize>> {
     if obj.is_none() {
         return Ok(None);
@@ -59,20 +34,16 @@ pub fn extract_null_index(obj: &Bound<'_, PyAny>) -> PyResult<Option<usize>> {
     Ok(Some(index as usize))
 }
 
-/// Reads an optional 1-D vector of floats from a NumPy array or Python sequence.
-pub fn extract_opt_vec_f64(obj: &Bound<'_, PyAny>) -> PyResult<Option<Vec<f64>>> {
-    if obj.is_none() {
-        return Ok(None);
-    }
-    if let Some(a) = plain_f64_vector(obj) {
-        return Ok(Some(a.as_slice()?.to_vec()));
-    }
-    let flat = masked_f64(obj)?.call_method0("ravel")?;
-    let array: PyReadonlyArray1<'_, f64> = flat.extract()?;
-    if array.is_aligned() {
-        return Ok(Some(array.as_slice()?.to_vec()));
-    }
-    Ok(Some(flat.call_method0("tolist")?.extract()?))
+/// Copies a vector of `pysusie._codec`, which is contiguous, aligned float64.
+fn doubles(name: &str, obj: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
+    let array: PyReadonlyArray1<'_, f64> = obj.extract()?;
+    check_aligned(name, array.is_aligned())?;
+    Ok(array.as_slice()?.to_vec())
+}
+
+/// [`doubles`], or `None` for Python's `None`.
+pub fn optional_doubles(name: &str, obj: &Bound<'_, PyAny>) -> PyResult<Option<Vec<f64>>> {
+    (!obj.is_none()).then(|| doubles(name, obj)).transpose()
 }
 
 /// Reads a 1-D vector of `usize` indices from a NumPy integer array or Python sequence.
@@ -93,115 +64,44 @@ pub fn extract_vec_usize(obj: &Bound<'_, PyAny>) -> PyResult<Vec<usize>> {
     obj.extract()
 }
 
-/// Reads `fit.V` as R's `is.numeric()` sees it: numeric values as `Some(Vec<f64>)`, and `None`,
-/// logical, character, or complex values as `None`.
-pub fn extract_prior_variance(obj: &Bound<'_, PyAny>) -> PyResult<Option<Vec<f64>>> {
-    if obj.is_none() {
+/// Reads the `SetsFields` of a `CredibleSets`.
+pub fn extract_credible_sets(fields: &Bound<'_, PyAny>) -> PyResult<Option<CredibleSets>> {
+    if fields.is_none() {
         return Ok(None);
     }
-    if let Some(a) = plain_f64_vector(obj) {
-        return Ok(Some(a.as_slice()?.to_vec()));
-    }
-    let np = obj.py().import("numpy")?;
-    let arr = np.call_method1("asarray", (obj,))?;
-    let kind: String = arr.getattr("dtype")?.getattr("kind")?.extract()?;
-    if !matches!(kind.as_str(), "i" | "u" | "f") {
-        return Ok(None);
-    }
-    extract_opt_vec_f64(obj)
-}
-
-/// Borrows a plain aligned, contiguous float64 vector. Array subclasses may carry a mask.
-fn plain_f64_vector<'py>(obj: &Bound<'py, PyAny>) -> Option<PyReadonlyArray1<'py, f64>> {
-    if !obj.is_exact_instance_of::<PyUntypedArray>() {
-        return None;
-    }
-    let a: PyReadonlyArray1<'py, f64> = obj.extract().ok()?;
-    (a.is_aligned() && a.is_contiguous()).then_some(a)
-}
-
-/// Reads `fit.fitted` for `predict(fit)` without `newx`, copying or filling masks as necessary.
-pub fn extract_fitted<'py>(
-    obj: &Bound<'py, PyAny>,
-) -> PyResult<Option<PyReadonlyArray1<'py, f64>>> {
-    (!obj.is_none())
-        .then(|| numeric_vector("fitted", obj))
-        .transpose()
-}
-
-fn numeric_vector<'py>(
-    name: &str,
-    obj: &Bound<'py, PyAny>,
-) -> PyResult<PyReadonlyArray1<'py, f64>> {
-    if let Some(a) = plain_f64_vector(obj) {
-        return Ok(a);
-    }
-    let marshal = obj.py().import("pysusie._marshal")?;
-    let (arr, _names): (Bound<'py, PyAny>, Option<Vec<String>>) =
-        marshal.call_method1("_vector", (name, obj))?.extract()?;
-    let a: PyReadonlyArray1<'py, f64> = arr.extract()?;
-    check_aligned(name, a.is_aligned())?;
-    Ok(a)
-}
-
-fn masked_f64<'py>(obj: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
-    obj.py()
-        .import("pysusie._marshal")?
-        .call_method1("_masked_f64", (obj,))
-}
-
-/// Reads a Python `CredibleSets` object directly into `susie_core::post::CredibleSets`.
-pub fn extract_credible_sets(obj: &Bound<'_, PyAny>) -> PyResult<Option<CredibleSets>> {
-    if obj.is_none() {
-        return Ok(None);
-    }
-    let purity_columns: Vec<String> = obj.getattr("purity_columns")?.extract()?;
+    let purity_columns: Vec<String> = fields.get_item("purity_columns")?.extract()?;
     let squared = purity_columns.first().is_some_and(|c| c == "min.sq.corr");
-    let requested_coverage: f64 = obj.getattr("requested_coverage")?.extract()?;
-    let cs_obj = obj.getattr("cs")?;
-    if cs_obj.is_none() {
+    let requested_coverage: f64 = fields.get_item("requested_coverage")?.extract()?;
+    let cs = fields.get_item("cs")?;
+    if cs.is_none() {
         return Ok(Some(CredibleSets {
             sets: Vec::new(),
             requested_coverage,
             squared,
         }));
     }
-    let variables: Vec<_> = cs_obj
+    let variables: Vec<_> = cs
         .try_iter()?
         .map(|vars| extract_vec_usize(&vars?))
         .collect::<PyResult<_>>()?;
     let count = variables.len();
-    let cs_index = extract_vec_usize(&obj.getattr("cs_index")?)?;
+    let cs_index = extract_vec_usize(&fields.get_item("cs_index")?)?;
     if cs_index.len() != count {
         return Err(PyValueError::new_err(
             "cs_index must have one entry per credible set",
         ));
     }
-    let coverage_obj = obj.getattr("coverage")?;
-    let coverage_array = (!coverage_obj.is_none())
-        .then(|| {
-            if let Some(a) = plain_f64_vector(&coverage_obj) {
-                return Ok(a);
-            }
-            numeric_vector("coverage", &masked_f64(&coverage_obj)?)
-        })
-        .transpose()?;
-    let coverage = coverage_array
-        .as_ref()
-        .map(|a| a.as_slice())
-        .transpose()?
-        .unwrap_or(&[]);
+    let coverage = optional_doubles("coverage", &fields.get_item("coverage")?)?.unwrap_or_default();
     if coverage.len() != count {
         return Err(PyValueError::new_err(
             "coverage must have one entry per credible set",
         ));
     }
-    let purity_obj = obj.getattr("purity")?;
-    let purity_rows: Option<Vec<[f64; 3]>> = if purity_obj.is_none() {
+    let purity = fields.get_item("purity")?;
+    let purity_rows: Option<Vec<[f64; 3]>> = if purity.is_none() {
         None
     } else {
-        let purity_obj = masked_f64(&purity_obj)?;
-        let purity = MatArg::extract_direct("purity", &purity_obj, None)?;
+        let purity = MatArg::extract("purity", &purity)?;
         let (purity, _) = purity
             .view()
             .matrix(false)
@@ -271,195 +171,53 @@ pub fn extract_slot_prior(obj: &Bound<'_, PyAny>) -> Result<SlotPrior, Fail> {
     })
 }
 
-/// Reads an attribute that may be missing or `None`.
-fn getattr_opt<'py>(obj: &Bound<'py, PyAny>, name: &str) -> PyResult<Option<Bound<'py, PyAny>>> {
-    match obj.getattr(name) {
-        Ok(v) => Ok((!v.is_none()).then_some(v)),
-        Err(e) if e.is_instance_of::<pyo3::exceptions::PyAttributeError>(obj.py()) => Ok(None),
-        Err(e) => Err(e),
-    }
-}
-
-/// Reads a `model_init` field (`V` or `sigma2`) with the storage mode R would assign it.
-fn extract_given_f64s(
-    name: &str,
-    obj: Option<Bound<'_, PyAny>>,
-) -> PyResult<Option<Given<Vec<f64>>>> {
-    let Some(value) = obj else {
+/// Reads a start's `V` or `sigma2`: `None`, or its values with the storage mode R would give it.
+fn extract_given(name: &str, obj: &Bound<'_, PyAny>) -> PyResult<Option<Given<Vec<f64>>>> {
+    if obj.is_none() {
         return Ok(None);
-    };
-    if let Some(a) = plain_f64_vector(&value)
-        && let Ok(slice) = a.as_slice()
-    {
-        return Ok(Some(Given {
-            value: slice.to_vec(),
-            storage: Storage::Double,
-        }));
     }
-    if value.is_instance_of::<PyFloat>() {
-        return Ok(Some(Given {
-            value: vec![value.extract::<f64>()?],
-            storage: Storage::Double,
-        }));
-    }
-    let py = value.py();
-    let marshal = py.import("pysusie._marshal")?;
-    let unwrapped = marshal.call_method1("_unwrap", (&value,))?.get_item(0)?;
-    let storage_str: String = marshal.call_method1("_storage", (&unwrapped,))?.extract()?;
-    let storage = storage_of(name, Some(&storage_str))?;
-    let values_obj = if storage_str == "other" {
-        let np = py.import("numpy")?;
-        let arr = np.call_method1("atleast_1d", (&unwrapped,))?;
-        let shape = np.call_method1("shape", (&arr,))?;
-        np.call_method1("full", (shape, f64::NAN))?
-    } else {
-        unwrapped
-    };
-    let floats: Vec<f64> = marshal
-        .call_method1("_floats", (name, &values_obj))?
-        .extract()?;
+    let (values, storage): (Bound<'_, PyAny>, String) = obj.extract()?;
     Ok(Some(Given {
-        value: floats,
-        storage,
+        value: doubles(name, &values)?,
+        storage: storage_of(name, Some(&storage))?,
     }))
 }
 
-fn extract_optional_floats(
-    name: &str,
-    obj: Option<Bound<'_, PyAny>>,
-) -> PyResult<Option<Vec<f64>>> {
-    let Some(value) = obj else {
-        return Ok(None);
+/// Reads the `SerModelFields` of a fit's `R_finite_diagnostics["ser_model"]`.
+fn extract_carried_ser_model(fields: &Bound<'_, PyAny>) -> PyResult<SerModel> {
+    let row = |name: &str| doubles(name, &fields.get_item(name)?);
+    let named = |name: &str| -> PyResult<Vector<'static>> {
+        let (values, names): (Bound<'_, PyAny>, Option<Vec<String>>) =
+            fields.get_item(name)?.extract()?;
+        Ok(Vector {
+            data: Cow::Owned(doubles(name, &values)?),
+            names,
+        })
     };
-    if let Some(a) = plain_f64_vector(&value)
-        && let Ok(slice) = a.as_slice()
-    {
-        return Ok(Some(slice.to_vec()));
-    }
-    let marshal = value.py().import("pysusie._marshal")?;
-    marshal.call_method1("_floats", (name, &value))?.extract()
-}
-
-/// Keys expected on `R_finite_diagnostics["ser_model"]` produced by `pysusie`.
-const SER_MODEL_KEYS: &[&str] = &[
-    "alpha",
-    "mu",
-    "mu2",
-    "lbf",
-    "lbf_variable",
-    "V",
-    "KL",
-    "sigma2",
-    "pi",
-    "names",
-    "null_index",
-    "null_index_is_integer",
-    "z",
-    "sets",
-    "variable_names",
-];
-
-fn extract_row_f64(obj: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
-    if let Ok(a) = obj.extract::<PyReadonlyArray2<'_, f64>>()
-        && a.is_aligned()
-    {
-        let view = a.as_array();
-        if let Some(slice) = view.reversed_axes().to_slice() {
-            return Ok(slice.to_vec());
-        }
-        let mut out = Vec::with_capacity(view.len());
-        for j in 0..view.ncols() {
-            for i in 0..view.nrows() {
-                out.push(view[[i, j]]);
-            }
-        }
-        return Ok(out);
-    }
-    if let Ok(a) = obj.extract::<PyReadonlyArray1<'_, f64>>()
-        && a.is_aligned()
-        && let Ok(slice) = a.as_slice()
-    {
-        return Ok(slice.to_vec());
-    }
-    let np = obj.py().import("numpy")?;
-    let float64 = np.getattr("float64")?;
-    let arr = np.call_method1("asarray", (obj, float64))?;
-    let kwargs = PyDict::new(obj.py());
-    kwargs.set_item("order", "F")?;
-    let flat = arr.call_method("ravel", (), Some(&kwargs))?;
-    flat.call_method0("tolist")?.extract()
-}
-
-fn extract_carried_ser_model(obj: &Bound<'_, PyAny>) -> PyResult<SerModel> {
-    let invalid = || {
-        PyTypeError::new_err(
-            "R_finite_diagnostics['ser_model'] must be the ser_model of a fit pysusie returned",
-        )
-    };
-    let Ok(map) = obj.cast::<PyMapping>() else {
-        return Err(invalid());
-    };
-    for &key in SER_MODEL_KEYS {
-        if !map.contains(key)? {
-            return Err(invalid());
-        }
-    }
-    let sets_obj = map.get_item("sets")?;
-    if !sets_obj.is_none() && !is_credible_sets(&sets_obj)? {
-        return Err(invalid());
-    }
-
-    let names_obj = map.get_item("names")?;
-    let names_map = names_obj.cast::<PyMapping>().map_err(|_| invalid())?;
-    let vec_names = |field: &str| -> PyResult<Option<Vec<String>>> {
-        if !names_map.contains(field)? {
-            return Ok(None);
-        }
-        let v = names_map.get_item(field)?;
-        if v.is_none() {
-            Ok(None)
-        } else {
-            Ok(Some(v.extract()?))
-        }
-    };
-
-    let null_index = extract_null_index(&map.get_item("null_index")?)?;
-    let null_index_is_integer: bool = map.get_item("null_index_is_integer")?.extract()?;
+    let null_index = extract_null_index(&fields.get_item("null_index")?)?;
+    let null_index_is_integer: bool = fields.get_item("null_index_is_integer")?.extract()?;
     let r_null = match null_index {
         None => 0.0,
         Some(n) => (n + 1) as f64,
     };
-    let variable_names_obj = map.get_item("variable_names")?;
-    let variable_names: Option<Vec<String>> = if variable_names_obj.is_none() {
-        None
-    } else {
-        Some(variable_names_obj.extract()?)
-    };
-
     Ok(SerModel {
-        alpha: extract_row_f64(&map.get_item("alpha")?)?,
-        mu: extract_row_f64(&map.get_item("mu")?)?,
-        mu2: extract_row_f64(&map.get_item("mu2")?)?,
-        lbf: map.get_item("lbf")?.extract()?,
-        lbf_variable: extract_row_f64(&map.get_item("lbf_variable")?)?,
-        v: map.get_item("V")?.extract()?,
-        kl: map.get_item("KL")?.extract()?,
-        sigma2: map.get_item("sigma2")?.extract()?,
-        pi: Vector {
-            data: Cow::Owned(extract_row_f64(&map.get_item("pi")?)?),
-            names: vec_names("pi")?,
-        },
+        variable_names: fields.get_item("variable_names")?.extract()?,
+        alpha: row("alpha")?,
+        mu: row("mu")?,
+        mu2: row("mu2")?,
+        lbf: fields.get_item("lbf")?.extract()?,
+        lbf_variable: row("lbf_variable")?,
+        v: fields.get_item("V")?.extract()?,
+        kl: fields.get_item("KL")?.extract()?,
+        sigma2: fields.get_item("sigma2")?.extract()?,
+        pi: named("pi")?,
         null_index: if null_index_is_integer {
             RNum::Int(r_null as i32)
         } else {
             RNum::Dbl(r_null)
         },
-        z: Vector {
-            data: Cow::Owned(extract_row_f64(&map.get_item("z")?)?),
-            names: vec_names("z")?,
-        },
-        sets: extract_credible_sets(&sets_obj)?,
-        variable_names,
+        z: named("z")?,
+        sets: extract_credible_sets(&fields.get_item("sets")?)?,
     })
 }
 
@@ -481,55 +239,35 @@ fn extract_carried_mismatch_init(obj: &Bound<'_, PyAny>) -> PyResult<InitRecord>
     })
 }
 
-/// Extracts `model_init` / `s_init` directly from a `SusieFit`, `SusieInit`, or compatible object.
-pub fn extract_model_init(name: &str, obj: &Bound<'_, PyAny>) -> Result<ModelInit, Fail> {
-    let (Some(alpha), Some(mu), Some(mu2)) = (
-        getattr_opt(obj, "alpha")?,
-        getattr_opt(obj, "mu")?,
-        getattr_opt(obj, "mu2")?,
-    ) else {
-        let ty = obj.get_type().qualname()?;
-        return Err(PyTypeError::new_err(format!(
-            "{name} must be a SusieFit, a SusieInit or the result of susie_init_coef(), got {ty}"
-        ))
-        .into());
-    };
-    let read_mat = |field: &str, val: &Bound<'_, PyAny>| -> Result<Mat, Fail> {
-        let full = format!("{name}.{field}");
-        let arg = MatArg::extract_direct(&full, val, None)?;
+/// Reads the `StartFields` of `model_init` or `s_init`, or raises the error Python met while it
+/// built them.
+pub fn extract_model_init(name: &str, fields: &Bound<'_, PyAny>) -> Result<ModelInit, Fail> {
+    if fields.is_instance_of::<PyBaseException>() {
+        return Err(PyErr::from_value(fields.clone()).into());
+    }
+    let matrix = |field: &str| -> Result<Mat, Fail> {
+        let arg = MatArg::extract(&format!("{name}.{field}"), &fields.get_item(field)?)?;
         let (m, _) = arg.view().matrix(false)?;
         Ok(Mat::from_vec(m.nrow(), m.ncol(), m.data().to_vec()).expect("the matrix's own shape"))
     };
-    let v = extract_given_f64s(&format!("{name}.V"), getattr_opt(obj, "V")?)?;
-    let sigma2 = extract_given_f64s(&format!("{name}.sigma2"), getattr_opt(obj, "sigma2")?)?;
-    let pi = extract_optional_floats(&format!("{name}.pi"), getattr_opt(obj, "pi")?)?;
-
-    let (mut ser_model, mut mismatch_init) = (None, None);
-    if let Some(diag_obj) = getattr_opt(obj, "R_finite_diagnostics")?
-        && let Ok(diag) = diag_obj.cast::<PyMapping>()
-    {
-        if diag.contains("ser_model")? {
-            let ser_obj = diag.get_item("ser_model")?;
-            if !ser_obj.is_none() {
-                ser_model = Some(extract_carried_ser_model(&ser_obj)?);
-            }
-        }
-        if diag.contains("R_mismatch_init")? {
-            let init_obj = diag.get_item("R_mismatch_init")?;
-            if !init_obj.is_none() {
-                mismatch_init = Some(extract_carried_mismatch_init(&init_obj)?);
-            }
-        }
-    }
-
+    let given = |field: &str| extract_given(&format!("{name}.{field}"), &fields.get_item(field)?);
+    let pi = fields.get_item("pi")?;
+    let ser_model = fields.get_item("ser_model")?;
+    let mismatch_init = fields.get_item("R_mismatch_init")?;
     Ok(ModelInit {
-        alpha: read_mat("alpha", &alpha)?,
-        mu: read_mat("mu", &mu)?,
-        mu2: read_mat("mu2", &mu2)?,
-        v,
-        sigma2,
-        pi,
-        ser_model,
-        mismatch_init,
+        v: given("V")?,
+        sigma2: given("sigma2")?,
+        pi: (!pi.is_none())
+            .then(|| doubles(&format!("{name}.pi"), &pi))
+            .transpose()?,
+        ser_model: (!ser_model.is_none())
+            .then(|| extract_carried_ser_model(&ser_model))
+            .transpose()?,
+        mismatch_init: (!mismatch_init.is_none())
+            .then(|| extract_carried_mismatch_init(&mismatch_init))
+            .transpose()?,
+        alpha: matrix("alpha")?,
+        mu: matrix("mu")?,
+        mu2: matrix("mu2")?,
     })
 }

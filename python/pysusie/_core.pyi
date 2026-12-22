@@ -17,7 +17,8 @@ import numpy as np
 from numpy.typing import NDArray
 from typing_extensions import NotRequired
 
-from pysusie._types import CredibleSets, SusieFit
+from pysusie._marshal import MatPayload
+from pysusie._types import CredibleSets
 from pysusie._warnings import Message
 
 _T = TypeVar("_T")
@@ -92,6 +93,73 @@ class FitPayload(TypedDict):
     null_weight: float | None
     pve_adjustment: np.ndarray | None
     r_fields: NotRequired[list[tuple[str, str]]]
+
+# What ``_codec`` builds for the core to read. A vector is contiguous float64, a matrix is what
+# ``_marshal._matrix`` returns, and an ``Any`` is the caller's own value, which the core checks.
+
+class SetsFields(TypedDict):
+    """A ``CredibleSets``. The last two are None when ``cs`` is."""
+
+    purity_columns: Any
+    requested_coverage: Any
+    cs: Any
+    cs_index: Any
+    coverage: np.ndarray | None
+    purity: MatPayload | None
+
+class FitFields(TypedDict):
+    """The fields of a ``SusieFit`` the getters read."""
+
+    intercept: Any
+    alpha: MatPayload
+    mu: MatPayload
+    mu2: MatPayload
+    V: np.ndarray | None
+    null_index: Any
+    X_column_scale_factors: np.ndarray | None
+    fitted: np.ndarray | None
+    slot_weights: np.ndarray | None
+    theta: np.ndarray | None
+    sets: SetsFields | None
+    pip: np.ndarray | None
+    lbf: np.ndarray | None
+
+class TraitFields(TypedDict):
+    """The fields of a ``SusieFit`` ``susie_post_outcome_configuration`` reads."""
+
+    alpha: MatPayload | None
+    lbf_variable: MatPayload | None
+    cs_index: Any
+
+class SerModelFields(TypedDict):
+    """``R_finite_diagnostics["ser_model"]``, with ``pi`` and ``z`` beside their names."""
+
+    null_index: Any
+    null_index_is_integer: Any
+    variable_names: Any
+    alpha: np.ndarray
+    mu: np.ndarray
+    mu2: np.ndarray
+    lbf: Any
+    lbf_variable: np.ndarray
+    V: Any
+    KL: Any
+    sigma2: Any
+    pi: tuple[np.ndarray, Any]
+    z: tuple[np.ndarray, Any]
+    sets: SetsFields | None
+
+class StartFields(TypedDict):
+    """The fields of a ``model_init``, with ``V`` and ``sigma2`` beside R's storage mode."""
+
+    V: tuple[np.ndarray, str] | None
+    sigma2: tuple[np.ndarray, str] | None
+    pi: np.ndarray | None
+    ser_model: SerModelFields | None
+    R_mismatch_init: Any
+    alpha: MatPayload
+    mu: MatPayload
+    mu2: MatPayload
 
 class FitOutcome(Outcome):
     """``handled`` comes with a fit that ran or stopped, whatever its status, and not after a
@@ -409,43 +477,43 @@ def kriging_rss(
     seed: int,
 ) -> KrigingOutcome: ...
 def posterior_samples(
-    fit: SusieFit, num_samples: int, seed: int, state: Sequence[int] | None
+    fit: FitFields, num_samples: int, seed: int, state: Sequence[int] | None
 ) -> SamplesOutcome: ...
 def cs_attainable(
-    fit: SusieFit,
+    fit: FitFields,
     coverage: float,
     ethres: float | None,
     dedup: bool,
 ) -> SetsOutcome: ...
 def cs_correlation(
-    fit: SusieFit, corr: tuple[str, Any] | None, max: bool
+    fit: FitFields, corr: tuple[str, Any] | None, max: bool
 ) -> CorrelationOutcome: ...
-def coef(fit: SusieFit) -> ValueOutcome[NDArray[np.float64]]: ...
+def coef(fit: FitFields) -> ValueOutcome[NDArray[np.float64]]: ...
 def predict(
-    fit: SusieFit, newx: Any, newx_is_vector: bool = False
+    fit: FitFields, newx: Any, newx_is_vector: bool = False
 ) -> ValueOutcome[NDArray[np.float64] | None]: ...
 def predict_type(
     kind: Any, newx_given: bool
 ) -> ValueOutcome[Literal["response", "coefficients"]]: ...
-def posterior_mean(fit: SusieFit, prior_tol: float) -> ValueOutcome[NDArray[np.float64]]: ...
-def posterior_sd(fit: SusieFit, prior_tol: float) -> ValueOutcome[NDArray[np.float64]]: ...
+def posterior_mean(fit: FitFields, prior_tol: float) -> ValueOutcome[NDArray[np.float64]]: ...
+def posterior_sd(fit: FitFields, prior_tol: float) -> ValueOutcome[NDArray[np.float64]]: ...
 def pip(
-    fit: SusieFit, prune_by_cs: bool, prior_tol: float
+    fit: FitFields, prune_by_cs: bool, prior_tol: float
 ) -> ValueOutcome[NDArray[np.float64]]: ...
 def cs(
-    fit: SusieFit,
+    fit: FitFields,
     corr: tuple[str, Any] | None,
     args: Mapping[str, Any],
     seed: int,
     state: Sequence[int] | None,
 ) -> SetsOutcome: ...
-def lfsr(fit: SusieFit) -> ValueOutcome[NDArray[np.float64]]: ...
+def lfsr(fit: FitFields) -> ValueOutcome[NDArray[np.float64]]: ...
 def objective(
     elbo: NDArray[np.float64], last_only: bool, warning_tol: float
 ) -> ValueOutcome[NDArray[np.float64]]: ...
-def summary(fit: SusieFit) -> SummaryOutcome: ...
+def summary(fit: FitFields) -> SummaryOutcome: ...
 def outcome_configuration(
-    input: Sequence[Any],
+    input: Sequence[tuple[str | None, TraitFields | None]],
     args: Mapping[str, Any],
 ) -> ValueOutcome[Configuration | None]: ...
 def susie_auto(
