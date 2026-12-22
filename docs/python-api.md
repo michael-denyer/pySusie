@@ -179,8 +179,10 @@ placeholder of its trend-filtering `X`, not the basis the fit uses.
 
 With `init_only=True`, the constructor decomposes `X` or `XtX` once, as susieR's does, and keeps
 the decomposition with the prepared data. `ibss_initialize`, `get_objective` and `susie_workhorse`
-read it from there. The prepared data therefore hold the eigenvectors for as long as they live. A
-rank-deficient `XtX` gives its warning from the constructor call, and from no later phase.
+read it from there. The prepared data and every model from `ibss_initialize` share it, so the
+eigenvectors stay in memory until the last of them is gone. A rank-deficient `XtX` gives its
+warning from the constructor call, and from no later phase. The refusals that come from the
+decomposition, such as one variable, or a low-rank `X` in `susie_rss`, are raised there too.
 
 ## SuSiE-ash
 

@@ -248,13 +248,13 @@ where
     outcome(
         py,
         move |log| {
-            let prepare = || {
+            let prepare_fit = || {
                 let data = prepare(log)?;
                 with_host!(P => PreparedFit::new::<P>(data, log))
             };
             match control.n_threads {
-                Some(n) => with_thread_budget(n, prepare),
-                None => prepare(),
+                Some(n) => with_thread_budget(n, prepare_fit),
+                None => prepare_fit(),
             }
         },
         |d, prepared| {

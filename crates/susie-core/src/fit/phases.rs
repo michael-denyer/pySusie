@@ -31,7 +31,8 @@ pub enum PreparedData {
 }
 
 /// The prepared data with what `configure_data` adds for `unmappable_effects = "inf"`: the
-/// eigendecomposition every phase reads, built once here as susieR's constructor builds it.
+/// eigendecomposition that `initialize`, `objective` and `workhorse` read, built once here as
+/// susieR's constructor builds it.
 #[derive(Clone)]
 pub struct PreparedFit {
     data: PreparedData,
@@ -116,22 +117,18 @@ impl PreparedFit {
         data: PreparedData,
         log: &mut Vec<crate::data::Message>,
     ) -> Result<Self, Error> {
-        let params = match &data {
-            PreparedData::Individual(x) => &x.params,
-            PreparedData::Sufficient(x) => &x.params,
-            PreparedData::Rss(x) => &x.params,
-            PreparedData::Lambda(_) | PreparedData::Trend(_) => {
-                return Ok(PreparedFit { data, inf: None });
-            }
+        let ss_inf = |params: &Params| {
+            params.unmappable_effects == Unmappable::Inf
+                && params.estimate_residual_method != ResidualMethod::Nig
         };
-        let ss_inf = params.unmappable_effects == Unmappable::Inf
-            && params.estimate_residual_method != ResidualMethod::Nig;
         let inf = match &data {
             PreparedData::Individual(x) if x.params.unmappable_effects == Unmappable::Inf => {
                 Some(Eigen::of_individual::<P>(&x.data)?)
             }
-            PreparedData::Sufficient(x) if ss_inf => Some(Eigen::of_ss::<P>(&x.data, log)?),
-            PreparedData::Rss(x) if ss_inf => Some(Eigen::of_ss::<P>(&x.data.ss, log)?),
+            PreparedData::Sufficient(x) if ss_inf(&x.params) => {
+                Some(Eigen::of_ss::<P>(&x.data, log)?)
+            }
+            PreparedData::Rss(x) if ss_inf(&x.params) => Some(Eigen::of_ss::<P>(&x.data.ss, log)?),
             _ => None,
         };
         Ok(PreparedFit { data, inf })
@@ -534,9 +531,11 @@ mod tests {
         }
     }
 
-    /// A prepared fit without its stored decomposition builds it in every phase, as each phase
-    /// did before the decomposition was stored. Both give the same bits and, rank warnings aside,
-    /// the same messages in the same order. The prepared workhorse is the full fit.
+    /// A prepared fit without its stored decomposition builds it in `initialize`, `objective`
+    /// and `workhorse`, as those phases did before it was stored. Both give the same bits and,
+    /// rank warnings aside, the same messages in the same order. The prepared workhorse is the
+    /// full fit. `finalize` reads no decomposition, so its comparison only guards the order of
+    /// the calls; `oracle/macos/equivalence.sh` compares finalized fits with the oracle.
     #[test]
     fn stored_inf_decomposition_changes_no_phase_output() {
         for (n, p) in [(5, 10), (20, 5)] {
