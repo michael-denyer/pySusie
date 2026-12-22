@@ -66,7 +66,7 @@ crafted fixtures named below are in `tests/fixtures/post/post-crafted/` and are 
   effects, `V = 1` keeps both and `V = 0` drops both, silently, and a `V` of length 3 warns
   "longer object length is not a multiple of shorter object length" and returns a third set,
   `NULL`, with coverage `NA`. `cs.rs:238-242` returns `PostError::Shape` for any length other
-  than `L` (documented in `docs/susier-divergences.md`). `post/attainable.rs:93-99`
+  than `L` (documented in `docs/susier-divergences.md`). `post/attainable.rs:103-109`
   passes such a `V` on as it is, so it meets the same refusal.
 * Argument errors. A threshold outside `[0, 1]` or not finite stops in R (lines 306-312) and
   returns `PostError::Threshold` in `cs.rs` (96-101, 223-225); fixture `errors`, calls
@@ -97,11 +97,11 @@ crafted fixtures named below are in `tests/fixtures/post/post-crafted/` and are 
   extend to the same set is not checked.
 * Callers. `fit/finalize.rs:322` passes the fit's `alpha`, `V` and `cs_extension_corr`.
   `fit/mismatch/mod.rs:548` passes one row of `alpha`, so dedup has nothing to compare.
-  `post/attainable.rs:100` passes no correlation, so it returns at `cs.rs:257-271`, before
+  `post/attainable.rs:110-118` passes no correlation, so it returns at `cs.rs:257-271`, before
   extension and purity; it first subsets `alpha` to the attained effects and `V` with it when
-  `V` has one entry per effect (`attainable.rs:85-99`, R 541-543), so `duplicated` runs over the
+  `V` has one entry per effect (`attainable.rs:95-109`, R 541-543), so `duplicated` runs over the
   subset, and an effect the attainable filter drops no longer takes a later copy of its set down
-  with it. The effect indices are mapped back afterwards (`attainable.rs:109-112`).
+  with it. The effect indices are mapped back afterwards (`attainable.rs:120-122`).
 
 Source read at 1f3130bf8a97bd9be3fed85b83f0e087c5624997.
 -/
