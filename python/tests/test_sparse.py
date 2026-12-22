@@ -8,7 +8,14 @@ import warnings
 
 import numpy as np
 import pytest
-from conftest import FIT_ARRAYS, FIXTURES, flipped, needs_fits, needs_linux_fixtures, same_bits
+from conftest import (
+    FIXTURES,
+    assert_same_fit,
+    flipped,
+    needs_fits,
+    needs_linux_fixtures,
+    same_bits,
+)
 
 import pysusie
 import susie_parity as parity
@@ -131,11 +138,6 @@ def _fit(X, y, **kw):
         return pysusie.susie(X, y, L=5, seed=1, **kw)
 
 
-def _same_fit(a, b):
-    for name in FIT_ARRAYS:
-        assert same_bits(getattr(a, name), getattr(b, name)), name
-
-
 @needs_fits
 def test_sparse_csc_is_read_in_place_and_other_forms_give_its_bits():
     dense, y = _design()
@@ -144,14 +146,14 @@ def test_sparse_csc_is_read_in_place_and_other_forms_give_its_bits():
     assert fit_module.last_handled() == {"X": "borrowed"}
     # The same matrix with int64 indices: they are narrowed on a copy, the values read in place.
     wide = DuckSparse(csc.indptr, csc.indices.astype(np.int64), csc.data, csc.shape, "csc")
-    _same_fit(base, _fit(wide, y))
+    assert_same_fit(base, _fit(wide, y))
     assert fit_module.last_handled() == {"X": "borrowed"}
     # Unsorted rows in a column are sorted on a copy, which adds nothing.
     shuffled = DuckSparse(csc.indptr, csc.indices.copy(), csc.data.copy(), csc.shape, "csc")
     a, b = csc.indptr[2], csc.indptr[3]
     shuffled.indices[a:b] = shuffled.indices[a:b][::-1]
     shuffled.data[a:b] = shuffled.data[a:b][::-1]
-    _same_fit(base, _fit(shuffled, y))
+    assert_same_fit(base, _fit(shuffled, y))
 
 
 @needs_fits
@@ -160,7 +162,7 @@ def test_sparse_csr_gives_the_csc_fit():
     csc = _csc(dense)
     csr = _csc(np.asfortranarray(dense.T))
     csr = DuckSparse(csr.indptr, csr.indices, csr.data, dense.shape, "csr")
-    _same_fit(_fit(csc, y), _fit(csr, y))
+    assert_same_fit(_fit(csc, y), _fit(csr, y))
     assert fit_module.last_handled() == {"X": "copied"}
 
 
@@ -281,7 +283,7 @@ def test_scipy_matrices_and_arrays_give_the_duck_typed_fit():
     for make in ("csc_matrix", "csr_matrix", "csc_array", "csr_array"):
         if not hasattr(sparse, make):
             continue
-        _same_fit(base, _fit(getattr(sparse, make)(dense), y))
+        assert_same_fit(base, _fit(getattr(sparse, make)(dense), y))
     with pytest.raises(NotImplementedError, match="tocsc"):
         _fit(sparse.coo_matrix(dense), y)
     with pytest.raises(TypeError, match="tocsc"):

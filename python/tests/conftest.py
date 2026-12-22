@@ -106,7 +106,7 @@ def assert_same_fit(a, b) -> None:
         left, right = getattr(a, field), getattr(b, field)
         assert (left is None) == (right is None), field
         if left is not None:
-            assert same_bits(left.ravel(order="F"), right.ravel(order="F")), field
+            assert same_bits(left, right), field
     for field in ("sigma2", "intercept"):
         assert np.float64(getattr(a, field)).tobytes() == np.float64(getattr(b, field)).tobytes()
     assert (a.niter, a.converged, a.null_index, a.null_weight) == (
