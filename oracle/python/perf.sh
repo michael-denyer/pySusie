@@ -28,7 +28,7 @@ for i in $(seq 1 "$rounds"); do
   p=$(wheel_py oracle/python/perf.py "$dump") || exit 1
   perf_round "round $i" elbo oracle "$o" rust "$r" python "$p"
 done
-ld_kb=$(docker exec "$container" du -k "$dump/R.f64" | awk '{print $1}')
+ld_kb=$(docker exec "$container" du -k "$dump/R.f64" | awk '{print $1}') || exit 1
 
 summarize oracle rust python
 overhead=$(awk -v p="$python_median" -v r="$rust_median" 'BEGIN {printf "%.1f", 100 * (p / r - 1)}')

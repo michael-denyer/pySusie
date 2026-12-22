@@ -22,7 +22,8 @@ root=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 . "$root/oracle/probes/gate.sh"
 
 gate_start chol-solve
-gate_c chol solve
+gate_c
 gate_rust '^(chol|solve|logSumExp) (gate|control)'
 gate_copy gen.log {,result_rust_}{chol,solve,lse}.tsv
+gate_copy_c chol solve
 gate_finish

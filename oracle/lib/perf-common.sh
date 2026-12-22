@@ -27,7 +27,7 @@ perf_args() {
   fi
   rounds=$2 report_dir=$3
   case $rounds in
-    '' | *[!0-9]* | 0) echo "rounds must be a positive integer, got '$rounds'" >&2; exit 2 ;;
+    '' | *[!0-9]* | 0*) echo "rounds must be a positive integer, got '$rounds'" >&2; exit 2 ;;
   esac
   export PYSUSIE_CONTAINER=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
   container=$PYSUSIE_CONTAINER
@@ -50,7 +50,7 @@ rust_bench() {
 keep() {
   local name=${store:-}$1 value
   value=$(field "$1" <<<"$2")
-  if ! [[ $value =~ ^[0-9.]+(e[-+]?[0-9]+)?$ ]]; then
+  if ! [[ $value =~ ^[0-9]+(\.[0-9]+)?(e[-+]?[0-9]+)?$ ]]; then
     printf 'a round printed no number for %s:\n%s\n' "$1" "$2" >&2
     exit 1
   fi

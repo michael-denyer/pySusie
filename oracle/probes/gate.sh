@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # The steps of the LAPACK gates' run-gate.sh: eigen, svd, potrf and chol-solve. A gate's script
-# sets `root`, sources this file and calls gate_start, gate_c, gate_rust, gate_copy and
-# gate_finish. <GATE>_GATE_SKIP_GEN=1 keeps the dumps of the last run, and <GATE>_GATE_SKIP_C=1
+# sets `root`, sources this file and calls gate_start, gate_c, gate_rust, gate_copy, gate_copy_c
+# and gate_finish. <GATE>_GATE_SKIP_GEN=1 keeps the dumps of the last run, and <GATE>_GATE_SKIP_C=1
 # skips the C probe, as in CHOL_SOLVE_GATE_SKIP_C=1.
 
 : "${root:?set root to the checkout first}"
@@ -43,13 +43,19 @@ gate_copy() {
   for table in "$@"; do docker cp "$container:$dumps/$table" "$results/$table" || exit 1; done
 }
 
-# gate_c [<kernel>]...: compiles crates/susie-lapack/fortran under each flag set with the gate's
-# probe.c, compares it with the dumps, and copies its tables, one per flag set and kernel.
+# gate_c: compiles crates/susie-lapack/fortran under each flag set with the gate's probe.c, and
+# compares it with the dumps.
 gate_c() {
-  local tag kernel
   if gate_skips C; then return; fi
   in_src -e GATE_PROBE="/src/$here/probe.c" -e EIGEN_GATE_BUILD="/tmp/$name-gate-build" "$container" \
     sh oracle/probes/eigen-gate/container-gate.sh crates/susie-lapack "$dumps" > /dev/null || failed=1
+}
+
+# gate_copy_c [<kernel>]...: copies the tables of gate_c, one per flag set and kernel. It comes
+# after gate_rust, since a probe that did not build leaves no tables and stops the gate here.
+gate_copy_c() {
+  local tag kernel
+  if gate_skips C; then return; fi
   gate_copy flags.txt fma.txt summary.txt
   [ $# -gt 0 ] || set -- ''
   for tag in A B Blto V O0 O3v3 O2fma; do

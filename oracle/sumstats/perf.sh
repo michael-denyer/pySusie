@@ -28,7 +28,7 @@ for i in $(seq 1 "$rounds"); do
 done
 computed=$(field rust_products_computed <<<"$r")
 reused=$(field rust_products_reused <<<"$r")
-ld_kb=$(docker exec "$container" du -k /perf-sumstats/R.f64 | awk '{print $1}')
+ld_kb=$(docker exec "$container" du -k /perf-sumstats/R.f64 | awk '{print $1}') || exit 1
 
 summarize oracle rust
 judge "fail when the Rust median exceeds the oracle median, or Rust's peak memory exceeds twice the LD matrix plus 100 MB; the OpenBLAS median is not measured" \

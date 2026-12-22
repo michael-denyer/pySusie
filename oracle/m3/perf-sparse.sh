@@ -39,6 +39,7 @@ for ((i = 1; i <= dense_rounds; i++)); do
   d=$(wheel dense) || exit 1
   store=dense_ keep python_seconds "$d"
   store=dense_ keep python_peak_kb "$d"
+  echo "dense round $i: python $(field python_seconds <<<"$d")s $(field python_peak_kb <<<"$d") kB" >&2
 done
 if [ "$dense_rounds" -gt 0 ]; then
   # shellcheck disable=SC2086  # the kept values are words.

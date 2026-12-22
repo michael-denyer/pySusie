@@ -23,4 +23,5 @@ gate_start svd
 gate_c
 gate_rust '^svd gate, Rust'
 gate_copy manifest.tsv gen.log result_rust.tsv
+gate_copy_c
 gate_finish

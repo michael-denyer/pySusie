@@ -20,8 +20,8 @@ class PerfProbeTests(unittest.TestCase):
             """#!/bin/sh
 case "$*" in
   */lanes-py/venv/bin/python*)
-    printf 'python_seconds 1\npython_peak_kb %s\npython_niter %s\npython_elbo %s\n' \
-      "$PROBE_PYTHON_PEAK" "$PROBE_NITER" "$PROBE_PYTHON_ELBO" ;;
+    printf 'python_seconds %s\npython_peak_kb %s\npython_niter %s\npython_elbo %s\n' \
+      "$PROBE_PYTHON_SECONDS" "$PROBE_PYTHON_PEAK" "$PROBE_NITER" "$PROBE_PYTHON_ELBO" ;;
   */lanes-py/perf/slot) : ;;
   *)
     printf 'oracle_seconds 1\noracle_peak_kb 100\noracle_niter %s\noracle_elbo %s\n' \
@@ -32,7 +32,14 @@ esac
         docker.chmod(0o755)
 
     def probe(
-        self, *, niter="2", oracle_elbo="-25", python_elbo="-25", python_peak="100", rounds="1"
+        self,
+        *,
+        niter="2",
+        oracle_elbo="-25",
+        python_elbo="-25",
+        python_seconds="1",
+        python_peak="100",
+        rounds="1",
     ):
         report = Path(tempfile.mkdtemp(dir=self.root))
         result = subprocess.run(
@@ -43,6 +50,7 @@ esac
                 "PROBE_NITER": niter,
                 "PROBE_ORACLE_ELBO": oracle_elbo,
                 "PROBE_PYTHON_ELBO": python_elbo,
+                "PROBE_PYTHON_SECONDS": python_seconds,
                 "PROBE_PYTHON_PEAK": python_peak,
             },
             capture_output=True,
@@ -73,15 +81,16 @@ esac
                 self.assertNotEqual(result.returncode, 0, result.stdout)
                 self.assertFalse(report.exists())
 
-    def test_a_round_without_a_peak_fails(self):
-        for bad in ("", "NA"):
-            with self.subTest(peak=bad):
-                result, report = self.probe(python_peak=bad)
-                self.assertNotEqual(result.returncode, 0, result.stdout)
-                self.assertFalse(report.exists())
+    def test_a_round_without_a_time_or_a_peak_fails(self):
+        for field in ("python_seconds", "python_peak"):
+            for bad in ("", "NA", "1.2.3"):
+                with self.subTest(field=field, value=bad):
+                    result, report = self.probe(**{field: bad})
+                    self.assertNotEqual(result.returncode, 0, result.stdout)
+                    self.assertFalse(report.exists())
 
     def test_the_number_of_rounds_must_be_positive(self):
-        for bad in ("0", "-1", "two"):
+        for bad in ("0", "00", "-1", "two"):
             with self.subTest(rounds=bad):
                 result, report = self.probe(rounds=bad)
                 self.assertEqual(result.returncode, 2, result.stdout)

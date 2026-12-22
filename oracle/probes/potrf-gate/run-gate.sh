@@ -22,12 +22,13 @@ root=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 . "$root/oracle/probes/gate.sh"
 
 gate_start potrf
-gate_c chol chol2inv backsolve
+gate_c
+gate_rust '^(chol|chol2inv|backsolve|cov2cor) gate'
+gate_copy gen.log {,result_rust_}{chol,chol2inv,backsolve,cov2cor}.tsv
+gate_copy_c chol chol2inv backsolve
 # The unblocked control must match every factor up to order 64 and miss one above it, or the
 # set cannot tell the blocked route from the unblocked one.
 gate_skips C \
   || awk '/^V: control, unblocked dpotrf2/ { if ($8 == $10 && $16 < $18) ok = 1 } END { exit !ok }' "$results/summary.txt" \
   || { echo "gate: the unblocked control does not separate the routes" >&2; failed=1; }
-gate_rust '^(chol|chol2inv|backsolve|cov2cor) gate'
-gate_copy gen.log {,result_rust_}{chol,chol2inv,backsolve,cov2cor}.tsv
 gate_finish
