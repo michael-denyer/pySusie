@@ -933,10 +933,13 @@ mod tests {
                     assert_eq!(trace.iteration.len(), 1, "{case}");
                     assert_eq!(trace.effect.len(), 2, "{case}");
                     assert!(!trace.alpha.is_empty(), "{case}");
-                    let iterations = (trace.alpha.iter().map(|r| r.iteration))
+                    let mut iterations = trace
+                        .alpha
+                        .iter()
+                        .map(|r| r.iteration)
                         .chain(trace.effect.iter().map(|r| r.iteration))
                         .chain(trace.iteration.iter().map(|r| r.iteration));
-                    assert!(iterations.into_iter().all(|i| i == count), "{case}");
+                    assert!(iterations.all(|i| i == count), "{case}");
                 }
             }
         }
