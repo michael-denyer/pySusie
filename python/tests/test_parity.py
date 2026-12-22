@@ -101,8 +101,8 @@ def test_no_r_only_call_hides_a_parity_handler():
 
 @needs_parity_harness
 def test_the_writer_encodes_every_kind_the_core_lays_out():
-    # A kind the core's r_fields can name and the writer has no encoder for would fail only on
-    # a case that has it; this fails on any platform.
+    # A kind the core lays out, in r_fields or inside R_finite_diagnostics, that the writer has
+    # no encoder for would fail only on a case that has it; this fails on any platform.
     assert set(parity._KIND_NODES) == set(_core.r_kinds())
 
 
