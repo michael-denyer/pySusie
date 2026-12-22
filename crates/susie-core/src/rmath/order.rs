@@ -1,5 +1,4 @@
-//! R's `order(x, decreasing = TRUE)` on doubles, which credible sets, the effect orders of
-//! `mr.ash` and the eigenvalue order of SuSiE-inf sort by.
+//! R's `order(x, decreasing = TRUE)` on doubles.
 //!
 //! Derived from: R 4.5.2 `src/library/base/R/sort.R` (`order`, whose default method on doubles is
 //! the radix sort).
