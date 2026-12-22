@@ -674,8 +674,8 @@ mod tests {
                     configured: None,
                 };
                 let stored = phases::<Binary64>(&prepared);
-                let rebuilt = phases::<Binary64>(&rebuilt);
-                assert_eq!(stored, rebuilt, "{kind} {unmappable:?}");
+                let without = phases::<Binary64>(&rebuilt);
+                assert_eq!(stored, without, "{kind} {unmappable:?}");
                 let (full_log, full) = full_fit::<Binary64>(kind, &d, unmappable);
                 assert_eq!(Ok(&stored[4].1), full.as_ref(), "{kind} {unmappable:?}");
                 log.extend(stored[4].0.iter().cloned());
@@ -840,7 +840,8 @@ mod tests {
             let mut ctx = fit_context(&mut rng, &mut phase_log);
             assert_eq!(
                 prepared.initialize::<Binary64>(&mut ctx).err(),
-                Some(refusal.clone())
+                Some(refusal.clone()),
+                "{kind}"
             );
             assert_eq!(
                 prepared.workhorse::<Binary64>(&mut ctx).err(),
@@ -891,12 +892,8 @@ mod tests {
             for kind in KINDS {
                 let prepared = prepare::<Binary64>(kind, &d, unmappable, &mut Vec::new());
                 let mut rng = MersenneTwister::set_seed(1);
-                let mut ctx = FitContext {
-                    rng: &mut rng,
-                    log: &mut Vec::new(),
-                    trace: None,
-                    passes: None,
-                };
+                let mut log = Vec::new();
+                let mut ctx = fit_context(&mut rng, &mut log);
                 let state = prepared.initialize::<Binary64>(&mut ctx).unwrap();
                 let fit = prepared.finalize::<Binary64>(state, 0, &mut ctx).unwrap();
                 let fields = fit.r_fields();
