@@ -16,45 +16,11 @@ set -u
 set -o pipefail
 
 root=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
-here=oracle/probes/svd-gate
-container=${PYSUSIE_CONTAINER:-pysusie-x86-$(basename "$root")}
-export PYSUSIE_CONTAINER=$container
-dumps=/svd-gate
+# shellcheck source=oracle/probes/gate.sh
+. "$root/oracle/probes/gate.sh"
 
-# Starts the container if needed and copies the checkout to /src.
-SUSIE_STREAM_CORPUS=0 "$root/oracle/kernels/test-linux.sh" --version >&2 || exit 1
-in_src() { docker exec -w /src "$@"; }
-
-in_src "$container" Rscript --vanilla oracle/manifest.R > /dev/null || { echo "the container is not the locked oracle" >&2; exit 1; }
-if [ "${SVD_GATE_SKIP_GEN:-0}" != 1 ]; then
-  in_src "$container" rm -rf "$dumps" || exit 1
-  in_src "$container" Rscript --vanilla "$here/gen.R" "$dumps" >&2 || exit 1
-fi
-gate=0
-if [ "${SVD_GATE_SKIP_C:-0}" != 1 ]; then
-  in_src -e GATE_PROBE="/src/$here/probe.c" -e EIGEN_GATE_BUILD=/tmp/svd-gate-build "$container" \
-    sh oracle/probes/eigen-gate/container-gate.sh crates/susie-lapack "$dumps"
-  gate=$?
-fi
-
-mkdir -p "$root/$here/results"
-SUSIE_STREAM_CORPUS=0 "$root/oracle/kernels/test-linux.sh" \
-  --config "env.SUSIE_SVD_GATE_DIR=\"$dumps\"" \
-  test -p susie-core --release --test svd_gate -- --ignored --exact svd_gate_dumps_match_bit_for_bit --nocapture \
-  | tee /dev/stderr | grep '^svd gate, Rust' > "$root/$here/results/rust.txt"
-rust=$?
-
-for f in manifest.tsv gen.log result_rust.tsv; do
-  docker cp "$container:$dumps/$f" "$root/$here/results/$f" || exit 1
-done
-if [ "${SVD_GATE_SKIP_C:-0}" != 1 ]; then
-  for f in flags.txt fma.txt summary.txt; do
-    docker cp "$container:$dumps/$f" "$root/$here/results/$f" || exit 1
-  done
-  for tag in A B Blto V O0 O3v3 O2fma; do
-    docker cp "$container:$dumps/result_$tag.tsv" "$root/$here/results/result_$tag.tsv" || exit 1
-  done
-  cat "$root/$here/results/summary.txt"
-fi
-cat "$root/$here/results/rust.txt"
-[ "$gate" -eq 0 ] && [ "$rust" -eq 0 ]
+gate_start svd
+gate_c
+gate_rust '^svd gate, Rust'
+gate_copy manifest.tsv gen.log result_rust.tsv
+gate_finish
