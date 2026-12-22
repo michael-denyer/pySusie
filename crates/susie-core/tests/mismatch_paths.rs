@@ -1,12 +1,16 @@
 //! The mismatch correction of `R_finite` and `R_mismatch` on paths no oracle corpus case reaches:
 //! `sigma2` at or below machine epsilon, a list of panels under a grid prior, and the options a
-//! list of panels refuses. Each test fits a small problem under `Binary64` and checks what the fit
-//! reports.
+//! list of panels refuses. Then the order of the fields such a fit adds between `converged` and
+//! `elbo`, for each mix of the fields `R_mismatch` starts the model with, the first effect and
+//! weight updates add, and `compute_R_mismatch_state` adds after them. Each test fits a small
+//! problem under `Binary64` and checks what the fit reports.
 
-use susie_core::data::params::{RFinite, RMismatch, ResidualMethod, RssOptions, Unmappable};
+use susie_core::data::params::{
+    ModelInit, RFinite, RMismatch, ResidualMethod, RssOptions, Unmappable,
+};
 use susie_core::data::{Error, Matrix, RNum, RNumeric, RssInput, Vector};
 use susie_core::fit::mismatch::MismatchFit;
-use susie_core::fit::{FitContext, SusieFit, susie_rss, susie_rss_panel_stage1};
+use susie_core::fit::{FitContext, RValue, SusieFit, susie_rss, susie_rss_panel_stage1};
 use susie_core::rmath::profile::Binary64;
 use susie_core::rmath::rng::MersenneTwister;
 
@@ -147,5 +151,178 @@ fn mismatch_on_a_list_of_panels_refuses_nig_and_inf() {
             Err(other) => panic!("{what}: {other}"),
             Ok(_) => panic!("{what}: a fit"),
         }
+    }
+}
+
+fn fit_ok(reference: Reference, configure: impl FnOnce(&mut RssOptions)) -> SusieFit {
+    fit(reference, configure).unwrap_or_else(|e| panic!("{reference:?}: {e}"))
+}
+
+/// A cold fit, then a warm start from it, which carries its `R_mismatch_init`.
+fn cold_and_warm(
+    reference: Reference,
+    configure: impl Fn(&mut RssOptions),
+) -> (SusieFit, SusieFit) {
+    let cold = fit_ok(reference, &configure);
+    let init = ModelInit::from_fit(&cold);
+    assert!(
+        init.mismatch_init.is_some(),
+        "{reference:?}: nothing to carry"
+    );
+    let warm = fit_ok(reference, |opts| {
+        configure(opts);
+        opts.common.model_init = Some(init);
+    });
+    (cold, warm)
+}
+
+/// The names of the fields between `converged` and `elbo`.
+fn between_converged_and_elbo(fit: &SusieFit) -> Vec<&'static str> {
+    let names: Vec<_> = fit.r_fields().iter().map(|f| f.name).collect();
+    let start = names
+        .iter()
+        .position(|&n| n == "converged")
+        .expect("converged");
+    let end = names.iter().position(|&n| n == "elbo").expect("elbo");
+    names[start + 1..end].to_vec()
+}
+
+const LAMBDA: [&str; 3] = ["lambda_bias", "B_corrected", "R_finite_B"];
+const REGION: [&str; 8] = [
+    "R_mismatch_method",
+    "Q_art",
+    "artifact_evaluable",
+    "artifact_flag",
+    "low_eigen_count",
+    "low_eigen_fraction",
+    "eig_delta",
+    "mode_label",
+];
+const INIT: &str = "R_mismatch_init";
+const TRACE: &str = "R_mismatch_trace";
+const MIXTURE: [&str; 3] = ["Z", "zbar", "diag_postb2"];
+
+fn names(parts: &[&[&'static str]]) -> Vec<&'static str> {
+    parts.concat()
+}
+
+/// The first effect update adds `lbf_grid` after the fields `R_mismatch` starts the model with,
+/// which on a warm start end with the carried `R_mismatch_init`.
+#[test]
+fn lbf_grid_follows_the_lambda_fields_and_a_carried_init() {
+    let (cold, warm) = cold_and_warm(Reference::One, |opts| {
+        opts.r_mismatch = RMismatch::Eb;
+        opts.common.prior_variance_grid = Some(vec![0.005, 0.02, 0.1, 0.5]);
+    });
+    assert_eq!(
+        between_converged_and_elbo(&cold),
+        names(&[
+            &LAMBDA,
+            &["lbf_grid"],
+            &REGION,
+            &[INIT],
+            &["convergence_reason"]
+        ])
+    );
+    assert_eq!(
+        between_converged_and_elbo(&warm),
+        names(&[
+            &LAMBDA,
+            &[INIT],
+            &["lbf_grid"],
+            &REGION,
+            &["convergence_reason"]
+        ])
+    );
+}
+
+#[test]
+fn nig_fields_follow_the_lambda_fields_and_a_carried_init() {
+    let (cold, warm) = cold_and_warm(Reference::One, |opts| {
+        opts.r_mismatch = RMismatch::Eb;
+        opts.common.estimate_residual_method = ResidualMethod::Nig;
+    });
+    assert_eq!(
+        between_converged_and_elbo(&cold),
+        names(&[
+            &LAMBDA,
+            &["yy_residual"],
+            &REGION,
+            &[INIT],
+            &["convergence_reason"]
+        ])
+    );
+    assert_eq!(
+        between_converged_and_elbo(&warm),
+        names(&[
+            &LAMBDA,
+            &[INIT],
+            &["yy_residual"],
+            &REGION,
+            &["convergence_reason"]
+        ])
+    );
+}
+
+/// On a mixture of panels the weight update sets `R_finite_B` where `R_mismatch` started it.
+#[test]
+fn mixture_fields_follow_the_lambda_fields_and_a_carried_init() {
+    let (cold, warm) = cold_and_warm(Reference::Two, |opts| {
+        opts.r_mismatch = RMismatch::Eb;
+        opts.common.track_fit = true;
+        // Sizes under which the weight update's R_finite_B differs from the start's.
+        opts.r_finite = Some(RFinite::B(vec![250.0, 400.0]));
+    });
+    let tail = ["omega", "omega_converged", "convergence_reason"];
+    assert_eq!(
+        between_converged_and_elbo(&cold),
+        names(&[&LAMBDA, &MIXTURE, &REGION, &[TRACE, INIT], &tail])
+    );
+    assert_eq!(
+        between_converged_and_elbo(&warm),
+        names(&[&LAMBDA, &[INIT], &MIXTURE, &REGION, &[TRACE], &tail])
+    );
+    for fit in [&cold, &warm] {
+        let m = fit.mismatch.as_ref().expect("mismatch fields");
+        let start = m.b.value();
+        let update = fit.mixture.as_ref().and_then(|x| x.r_finite_b);
+        assert_ne!(Some(start.to_bits()), update.map(f64::to_bits));
+        assert_r_finite_b_is_the_weight_updates(fit);
+    }
+}
+
+/// Without `R_mismatch` nothing starts `R_finite_B`, and the weight update adds it after `omega`.
+#[test]
+fn mixture_without_mismatch_adds_r_finite_b_after_omega() {
+    let fit = fit_ok(Reference::Two, |_| {});
+    assert_eq!(
+        between_converged_and_elbo(&fit),
+        names(&[
+            &MIXTURE,
+            &[
+                "omega",
+                "R_finite_B",
+                "omega_converged",
+                "convergence_reason"
+            ]
+        ])
+    );
+    assert_r_finite_b_is_the_weight_updates(&fit);
+}
+
+fn assert_r_finite_b_is_the_weight_updates(fit: &SusieFit) {
+    let expected = fit
+        .mixture
+        .as_ref()
+        .and_then(|m| m.r_finite_b)
+        .expect("the weight update sets R_finite_B");
+    let fields = fit.r_fields();
+    let b = fields
+        .iter()
+        .find(|f| f.name == "R_finite_B")
+        .expect("R_finite_B");
+    match b.value {
+        RValue::Number(RNum::Dbl(b)) => assert_eq!(b.to_bits(), expected.to_bits()),
+        _ => panic!("R_finite_B is not a double"),
     }
 }
