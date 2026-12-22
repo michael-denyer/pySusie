@@ -511,6 +511,8 @@ def test_ibss_finalize_reports_the_iteration_count_it_is_given(kind, iter, track
     assert fit.niter == iter
     assert sr.susie_get_niter(fit) == iter
     assert fit.elbo is None
+    assert sr.susie_get_objective(fit) is None
+    assert sr.susie_get_objective(fit, last_only=False) is None
     if not track_fit:
         assert fit.trace is None
         return
