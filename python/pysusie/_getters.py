@@ -210,23 +210,29 @@ def susie_get_lfsr(fit: SusieFit) -> np.ndarray:
 
 def susie_get_objective(
     fit: SusieFit, last_only: bool = True, warning_tol: float = 1e-6
-) -> float | np.ndarray:
+) -> float | np.ndarray | None:
     """The objective (ELBO), as susieR's ``susie_get_objective``: the last value, or every
     iteration's with ``last_only=False``. Warns "Objective is decreasing" when any step falls by
-    more than ``warning_tol``.
+    more than ``warning_tol``. None for a fit without an objective history, as from
+    ``ibss_finalize``, where susieR returns NULL.
 
     Raises:
         ValueError: A comparison with the warning tolerance is missing and no comparison
             shows a decrease, where susieR stops with "missing value where TRUE/FALSE needed".
     """
     history = _fit_of(fit).elbo
-    elbo, _ = _vector("elbo", [] if history is None else history)
+    if history is None:
+        return None
+    elbo, _ = _vector("elbo", history)
     value = _value(_core.objective(elbo, bool(last_only), float(warning_tol)))
     return float(value[0]) if last_only and value.size == 1 else value
 
 
 def susie_get_niter(fit: SusieFit) -> int | None:
-    """The number of iterations the fit ran, as susieR's ``susie_get_niter``."""
+    """The number of iterations the fit ran, as susieR's ``susie_get_niter``.
+
+    None for a fit from ``ibss_finalize`` without ``iter``, where susieR returns NA.
+    """
     return None if fit.niter is None else int(fit.niter)
 
 
