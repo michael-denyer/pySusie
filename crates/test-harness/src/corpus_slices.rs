@@ -159,12 +159,15 @@ fn parse_lock(text: &str, path: &Path) -> Vec<Locked> {
         if words.first() != Some(&"slice") {
             continue;
         }
-        match words.as_slice() {
-            ["slice", name, "cases", n, ..] if n.parse::<usize>().is_ok() => slices.push(Locked {
+        if let ["slice", name, "cases", n, ..] = words.as_slice()
+            && let Ok(cases) = n.parse()
+        {
+            slices.push(Locked {
                 name: (*name).to_owned(),
-                cases: n.parse().unwrap(),
-            }),
-            _ => panic!("{}: malformed slice line {line:?}", path.display()),
+                cases,
+            });
+        } else {
+            panic!("{}: malformed slice line {line:?}", path.display());
         }
     }
     assert!(!slices.is_empty(), "{} names no slice", path.display());
