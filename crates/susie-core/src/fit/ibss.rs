@@ -19,12 +19,11 @@ use super::elbo;
 use super::finalize::{self, MixtureFit};
 use super::mismatch::{Mismatch, MismatchState, Reference};
 use super::mixture::Mixture;
-use super::prior::{MissingValue, PriorMethod};
 use super::residual::update_model_variance;
 use super::ser::{self, SerInput, SerOutput};
 use super::track::{self, Snapshot};
 use crate::data::messages::{r_double_str, stop, unsupported};
-use crate::data::params::{self, Params};
+use crate::data::params::{ConvergenceConfig, Params, PriorMethod, PriorSpec};
 use crate::data::{Error, Message};
 use crate::rmath::mat::Mat;
 use crate::rmath::profile::OracleProfile;
@@ -48,9 +47,6 @@ pub(crate) struct SerContext<'m> {
     pub l: usize,
     /// The fitted values without effect `l`.
     pub fitted_without_l: &'m [f64],
-    /// The fixed mixture prior, under which a data type hands its `compute_ser_statistics` to
-    /// [`mixture::single_effect_regression`].
-    pub mixture: Option<&'m Mixture<'m>>,
 }
 
 /// What the loop asks of a data type: R's S3 methods on the `data` object that
@@ -136,28 +132,9 @@ pub(crate) trait DataMethods {
         Ok(())
     }
 
-    /// `single_effect_regression(data, params, model, l)` up to `compute_kl`, once
-    /// `compute_residuals` has run. The default is the SER of individual data and sufficient
-    /// statistics, whose statistics come from the predictor weights and the input's inflation.
-    /// `method` is not read under a fixed mixture prior.
-    fn ser<P: OracleProfile>(
-        &self,
-        input: &SerInput<'_>,
-        v_init: f64,
-        method: PriorMethod,
-        check_null_threshold: f64,
-        at: &SerContext<'_>,
-    ) -> Result<SerOutput, MissingValue> {
-        ser::ser_from_stats_or_mixture::<P>(
-            &self.ser_statistics::<P>(input),
-            input.log_prior_weights,
-            v_init,
-            method,
-            check_null_threshold,
-            at.mixture,
-        )
-    }
-
+    /// `compute_ser_statistics(data, params, model, l)`, once `compute_residuals` has run. The
+    /// default is that of individual data and sufficient statistics, from the predictor weights
+    /// and the input's inflation.
     fn ser_statistics<P: OracleProfile>(&self, input: &SerInput<'_>) -> ser::SerStats {
         ser::SerStats::of(input)
     }
@@ -191,32 +168,34 @@ pub(crate) trait DataMethods {
     }
 }
 
-pub(crate) fn prior_method(method: params::PriorMethod) -> PriorMethod {
-    match method {
-        params::PriorMethod::Optim => PriorMethod::Optim,
-        params::PriorMethod::Em => PriorMethod::Em,
-        params::PriorMethod::Simple => PriorMethod::Simple,
-        // A fixed mixture updates no prior variance, and its regression reads no method.
-        params::PriorMethod::None | params::PriorMethod::FixedMixture => PriorMethod::None,
-    }
-}
-
-/// What the single-effect regressions of one fit share: the log prior weights, the prior variance
-/// method, the null threshold and a fixed mixture prior.
+/// The prior that the single-effect regressions of one fit share.
 pub(crate) struct SerPrior<'a> {
     pub(crate) log_prior_weights: Vec<f64>,
-    pub(crate) method: PriorMethod,
-    pub(crate) check_null_threshold: f64,
-    pub(crate) mixture: Option<Mixture<'a>>,
+    pub(crate) kind: SerPriorKind<'a>,
+}
+
+/// The prior of an effect's size, as [`PriorSpec`] gives it.
+pub(crate) enum SerPriorKind<'a> {
+    Scalar {
+        method: PriorMethod,
+        check_null_threshold: f64,
+    },
+    Mixture(Mixture<'a>),
 }
 
 impl<'a> SerPrior<'a> {
     pub(crate) fn of<P: OracleProfile>(params: &'a Params, model: &Model) -> Self {
         SerPrior {
             log_prior_weights: ser::log_prior_weights(&model.pi.data),
-            method: prior_method(params.prior.method()),
-            check_null_threshold: params.check_null_threshold,
-            mixture: Mixture::of::<P>(params),
+            kind: match &params.prior {
+                PriorSpec::Scalar { method, .. } => SerPriorKind::Scalar {
+                    method: *method,
+                    check_null_threshold: params.check_null_threshold,
+                },
+                PriorSpec::FixedMixture { grid, weights } => {
+                    SerPriorKind::Mixture(Mixture::new::<P>(grid, weights))
+                }
+            },
         }
     }
 }
@@ -228,7 +207,7 @@ pub(super) fn store_mixture_grid(
     grids: &mut [Option<Mat>],
     l: usize,
     out: &mut SerOutput,
-    mixture: Option<&Mixture<'_>>,
+    prior: &SerPrior<'_>,
 ) -> Result<(), Error> {
     let Some(grid) = out.lbf_grid.take() else {
         return Ok(());
@@ -238,7 +217,7 @@ pub(super) fn store_mixture_grid(
     // point does the same to every variable. susieR then stops by accident on a missing
     // value, or with one iteration and a fixed residual variance returns a fit of NaN.
     if out.mu.iter().any(|m| m.is_nan()) {
-        let finite = mixture.is_some_and(Mixture::is_finite);
+        let finite = matches!(&prior.kind, SerPriorKind::Mixture(mixture) if mixture.is_finite());
         return Err(unsupported(if finite {
             "prior_variance_grid with a variable that has no variance (a constant \
              column, or the null column of null_weight)"
@@ -455,7 +434,7 @@ pub(crate) trait IbssStepper {
 /// iterations, and emits the non-convergence warning when the loop ends unconverged.
 pub(crate) fn drive_ibss_loop<P: OracleProfile, S: IbssStepper>(
     stepper: &mut S,
-    cfg: params::ConvergenceConfig,
+    cfg: ConvergenceConfig,
     max_iter: f64,
     model: &mut Model,
     log: &mut Vec<Message>,

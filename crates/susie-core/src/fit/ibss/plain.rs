@@ -4,19 +4,19 @@
 //! `single_effect_regression`) and `R/iterative_bayesian_stepwise_selection.R`.
 
 use super::{
-    DataMethods, Mode, Model, Passes, SerContext, SerPrior, effect_mean, same_bits, start_effect,
-    store_mixture_grid,
+    DataMethods, Mode, Model, Passes, SerContext, SerPrior, SerPriorKind, effect_mean, same_bits,
+    start_effect, store_mixture_grid,
 };
 use crate::data::messages::na_condition;
-use crate::data::params::Params;
+use crate::data::params::{Params, PriorMethod};
 use crate::data::{Error, Message};
 use crate::fit::ash::Ash;
 use crate::fit::elbo;
 use crate::fit::hooks::{HookCall, HookPhase, ModelEdit, PriorHooks, adopt_model, default_hook};
 use crate::fit::mismatch::{Mismatch, Reference};
+use crate::fit::mixture;
 use crate::fit::model::combined_effect;
 use crate::fit::nig::{self, Nig};
-use crate::fit::prior::PriorMethod;
 use crate::fit::ser::{self, SerInput, SerOutput};
 use crate::rmath::profile::OracleProfile;
 
@@ -143,7 +143,6 @@ impl<'a, 'b, D: DataMethods> PlainMode<'a, 'b, D> {
             model,
             l,
             fitted_without_l,
-            mixture: self.prior.mixture.as_ref(),
         };
         let inflate = |m: &Mismatch| mismatch_ref.and_then(|r| m.inflate::<P>(r, input, &at));
         if let Some(nig) = &self.nig {
@@ -177,13 +176,25 @@ impl<'a, 'b, D: DataMethods> PlainMode<'a, 'b, D> {
             inflation: inflation.as_deref(),
             ..*input
         };
-        let ser = self.methods.ser::<P>(
-            &ser_input,
-            model.v[l],
-            self.prior.method,
-            self.prior.check_null_threshold,
-            &at,
-        );
+        let stats = self.methods.ser_statistics::<P>(&ser_input);
+        let log_prior_weights = &self.prior.log_prior_weights;
+        let ser = match &self.prior.kind {
+            SerPriorKind::Mixture(mixture) => Ok(mixture::single_effect_regression::<P>(
+                mixture,
+                &stats,
+                log_prior_weights,
+            )),
+            SerPriorKind::Scalar {
+                method,
+                check_null_threshold,
+            } => ser::ser_from_statistics::<P>(
+                &stats,
+                log_prior_weights,
+                model.v[l],
+                *method,
+                *check_null_threshold,
+            ),
+        };
         match ser {
             Ok(out) => {
                 if let Some(mismatch) = mismatch {
@@ -295,12 +306,7 @@ impl<D: DataMethods> Mode for PlainMode<'_, '_, D> {
             )?
         };
         log.extend(out.warnings.iter().copied().map(Message::r_warning));
-        store_mixture_grid(
-            &mut model.lbf_grid,
-            l,
-            &mut out,
-            self.prior.mixture.as_ref(),
-        )?;
+        store_mixture_grid(&mut model.lbf_grid, l, &mut out, &self.prior)?;
         model.store_ser(l, &out);
 
         let mut new = self.methods.multiply::<P>(&effect_mean(model, l));

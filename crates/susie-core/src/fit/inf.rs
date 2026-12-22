@@ -24,25 +24,23 @@
 
 use std::borrow::Cow;
 
-use super::SQRT_DBL_EPSILON;
 use super::design::Design;
 use super::elbo;
 use super::finalize;
 use super::ibss::{
-    DataMethods, Mode, Model, Passes, SerPrior, UnmappableState, store_mixture_grid,
+    DataMethods, Mode, Model, Passes, SerPrior, SerPriorKind, UnmappableState, store_mixture_grid,
 };
 use super::mismatch::Mismatch;
-use super::mixture::{self, Mixture};
-use super::prior::{MissingValue, PriorMethod, apply_null_check, r_if};
+use super::mixture;
+use super::prior::{MissingValue, apply_null_check, search_prior_variance};
 use super::residual::clamp_sigma2;
 use super::ser::{self, SerInput, SerOutput, SerStats};
 use super::workhorse::UnmappableSetup;
 use crate::data::messages::{Error, Message, na_condition, stop, unsupported};
-use crate::data::params::Params;
+use crate::data::params::{Params, PriorMethod};
 use crate::data::{IndividualData, Predictor, SsData};
 use crate::post::cs::order_decreasing;
 use crate::rmath::blas;
-use crate::rmath::brent::optim_brent;
 use crate::rmath::lapack::eigen_symmetric;
 use crate::rmath::lapack::svd;
 use crate::rmath::lapack::{DEFAULT_TOL, solve};
@@ -456,19 +454,23 @@ fn moment_estimate(sol: [f64; 2], x1: f64, n: f64) -> Result<(f64, f64), Error> 
 fn ser<P: OracleProfile>(
     input: &SerInput<'_>,
     v_init: f64,
-    method: PriorMethod,
-    check_null_threshold: f64,
-    mixture: Option<&Mixture<'_>>,
+    prior: &SerPriorKind<'_>,
 ) -> Result<SerOutput, MissingValue> {
     let stats = SerStats::of(input);
     let inflation = input.inflation;
-    if let Some(mixture) = mixture {
-        return Ok(mixture::single_effect_regression::<P>(
-            mixture,
-            &stats,
-            input.log_prior_weights,
-        ));
-    }
+    let (method, check_null_threshold) = match prior {
+        SerPriorKind::Mixture(mixture) => {
+            return Ok(mixture::single_effect_regression::<P>(
+                mixture,
+                &stats,
+                input.log_prior_weights,
+            ));
+        }
+        SerPriorKind::Scalar {
+            method,
+            check_null_threshold,
+        } => (*method, *check_null_threshold),
+    };
     let (pw, r, lw) = (
         input.predictor_weights,
         input.residuals,
@@ -477,7 +479,7 @@ fn ser<P: OracleProfile>(
     let mut scratch = vec![0.0; pw.len()];
     // neg_loglik.ss / neg_loglik.individual on the inf path; infl is 1 without inflation.
     let infl = |j: usize| inflation.map_or(1.0, |i| i[j]);
-    let mut neg_loglik = |v: f64| {
+    let neg_loglik = |v: f64| {
         for (j, s) in scratch.iter_mut().enumerate() {
             let a = 1.0 + v * pw[j] / infl(j);
             *s = -0.5 * a.ln() + v * (r[j] * r[j]) / (2.0 * infl(j) * a) + lw[j];
@@ -487,18 +489,8 @@ fn ser<P: OracleProfile>(
     let (v, warnings) = match method {
         PriorMethod::Em | PriorMethod::None | PriorMethod::Simple => (v_init, Vec::new()),
         PriorMethod::Optim => {
-            let opt = optim_brent::<P>(&mut neg_loglik, V_BOUNDS.0, V_BOUNDS.1, SQRT_DBL_EPSILON)
-                .expect("the bounds and reltol are finite constants");
-            let (opt_value, init_value) = (neg_loglik(opt.argmin), neg_loglik(v_init));
-            match r_if(opt_value, init_value, |a, b| a > b) {
-                Some(true) => (v_init, opt.warnings),
-                Some(false) => (opt.argmin, opt.warnings),
-                None => {
-                    return Err(MissingValue {
-                        warnings: opt.warnings,
-                    });
-                }
-            }
+            let (v, warnings) = search_prior_variance::<P>(neg_loglik, V_BOUNDS, v_init)?;
+            (v.unwrap_or(v_init), warnings)
         }
     };
     let (v, warnings) = if matches!(method, PriorMethod::Em | PriorMethod::None) {
@@ -574,8 +566,6 @@ impl<M: DataMethods> Mode for InfMode<'_, M> {
         log: &mut Vec<Message>,
     ) -> Result<(), Error> {
         let p = model.alpha.ncol();
-        let (method, check_null_threshold) = (self.prior.method, self.prior.check_null_threshold);
-        let mixture = self.prior.mixture.as_ref();
         // compute_residuals: b_minus_l = colSums(sw * alpha * mu) - sw_l * alpha[l, ] * mu[l, ].
         let sw_l = model.slot.as_ref().map_or(1.0, |slot| slot.weights[l]);
         let mut b = finalize::sparse_effect::<P>(model);
@@ -610,7 +600,7 @@ impl<M: DataMethods> Mode for InfMode<'_, M> {
             inflation: inflation.as_deref(),
         };
         let v_init = model.v[l];
-        let ser_out = ser::<P>(&input, v_init, method, check_null_threshold, mixture);
+        let ser_out = ser::<P>(&input, v_init, &self.prior.kind);
         let mut out = match ser_out {
             Ok(out) => {
                 if let Some(mismatch) = mismatch {
@@ -628,7 +618,7 @@ impl<M: DataMethods> Mode for InfMode<'_, M> {
             }
         };
         log.extend(out.warnings.iter().copied().map(Message::r_warning));
-        store_mixture_grid(&mut model.lbf_grid, l, &mut out, mixture)?;
+        store_mixture_grid(&mut model.lbf_grid, l, &mut out, &self.prior)?;
         // SER_posterior_e_loglik on the inf path, then compute_kl.default.
         let eb: Vec<f64> = (0..p).map(|j| out.alpha[j] * out.mu[j]).collect();
         let eb_r: Vec<f64> = eb.iter().zip(&residuals).map(|(e, r)| e * r).collect();

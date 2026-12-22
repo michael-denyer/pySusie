@@ -105,10 +105,10 @@ fn data_prior_estimation_off_sets_method_none() {
         c.estimate_prior_method = PriorMethodChoice::Em;
     })
     .unwrap();
-    assert_eq!(p.prior.method(), PriorMethod::None);
+    assert_eq!(p.prior.method(), Some(PriorMethod::None));
     assert!(!p.use_nig());
     let p = validated(|c| c.estimate_prior_method = PriorMethodChoice::Simple).unwrap();
-    assert_eq!(p.prior.method(), PriorMethod::Simple);
+    assert_eq!(p.prior.method(), Some(PriorMethod::Simple));
 }
 
 #[test]
@@ -327,7 +327,7 @@ fn data_mixture_prior_resolves_as_resolve_mixture_prior() {
     let c = uniform;
     let supported = c.check_supported::<Profile>().unwrap();
     let p = Params::new(supported, &c, params_input(&c), &mut Vec::new()).unwrap();
-    assert_eq!(p.prior.method(), PriorMethod::FixedMixture);
+    assert_eq!(p.prior.r_str(), "fixed_mixture");
     assert!(!p.estimate_prior_variance);
     assert_eq!(p.prior.grid(), Some(&[0.5, 4.0][..]));
     assert_eq!(p.prior.weights(), Some(&[0.5, 0.5][..]));
@@ -354,7 +354,7 @@ fn data_nig_overrides_follow_r() {
         })
     );
     assert_eq!(p.convergence.method, Convergence::Pip);
-    assert_eq!(p.prior.method(), PriorMethod::Em);
+    assert_eq!(p.prior.method(), Some(PriorMethod::Em));
     let hints: Vec<&str> = log.iter().map(|m| m.text.as_str()).collect();
     assert_eq!(hints.len(), 3, "{hints:?}");
     assert!(hints[0].contains(messages::NIG_TOL));
@@ -369,7 +369,7 @@ fn data_nig_overrides_follow_r() {
     })
     .unwrap();
     assert_eq!(p.convergence.method, Convergence::Elbo);
-    assert_eq!(p.prior.method(), PriorMethod::None);
+    assert_eq!(p.prior.method(), Some(PriorMethod::None));
     assert!(p.estimate_residual_variance);
 
     assert_eq!(

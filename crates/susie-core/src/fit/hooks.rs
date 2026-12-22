@@ -3,11 +3,11 @@
 //! Derived from: susieR 4134b03 `R/single_effect_regression.R`
 //! (`pre_loglik_prior_hook.default` and `post_loglik_prior_hook.default`).
 
-use super::ibss::{Model, prior_method, row};
-use super::prior::{PriorMethod, em_update};
+use super::ibss::{Model, row};
+use super::prior::em_update;
 use super::ser::{self, SerStats};
 use crate::data::messages::{na_condition, unsupported};
-use crate::data::params::{Params, Unmappable};
+use crate::data::params::{Params, PriorMethod, Unmappable};
 use crate::data::{Error, Message};
 use crate::rmath::profile::OracleProfile;
 
@@ -111,9 +111,8 @@ pub fn default_hook<P: OracleProfile>(
             "SER statistics must match the predictor count".into(),
         ));
     }
-    let method = prior_method(params.prior.method());
-    match (phase, method) {
-        (HookPhase::Pre, PriorMethod::Optim | PriorMethod::Simple) => {
+    match (phase, params.prior.method()) {
+        (HookPhase::Pre, Some(method @ (PriorMethod::Optim | PriorMethod::Simple))) => {
             if params.unmappable_effects == Unmappable::Inf {
                 return Err(unsupported(
                     "standalone pre_loglik_prior_hook for SuSiE-inf",
@@ -137,7 +136,7 @@ pub fn default_hook<P: OracleProfile>(
                 }
             }
         }
-        (HookPhase::Post, PriorMethod::Em) => Ok(em_update::<P>(
+        (HookPhase::Post, Some(PriorMethod::Em)) => Ok(em_update::<P>(
             &row(&model.alpha, effect),
             &row(&model.mu2, effect),
         )),

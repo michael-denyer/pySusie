@@ -9,10 +9,9 @@ use std::borrow::Cow;
 
 use super::finalize::{self, FittedField, SerFit, SusieFit, UnmappableFit};
 use super::ibss::FitContext;
-use super::prior::PriorMethod;
 use super::ser::{self, SerStats};
 use crate::data::messages::{Class, Error, Message, na_condition, stop, warn_sqrt};
-use crate::data::params::ZMethod;
+use crate::data::params::{PriorMethod, ZMethod};
 pub use crate::data::params::{SerOptions, SerPriorMethod};
 use crate::data::robj::{Given, RNum, RScalar, Vector};
 use crate::data::rss::{

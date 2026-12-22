@@ -160,7 +160,7 @@ fn params_node(p: &Params) -> Node {
             string(p.estimate_residual_method.r_str()),
         ),
         ("estimate_prior_variance", lgl(p.estimate_prior_variance)),
-        ("estimate_prior_method", string(p.prior.method().r_str())),
+        ("estimate_prior_method", string(p.prior.r_str())),
         ("prior_variance_grid", opt_f64s(p.prior.grid())),
         ("mixture_weights", opt_f64s(p.prior.weights())),
         ("unmappable_effects", string(p.unmappable_effects.r_str())),

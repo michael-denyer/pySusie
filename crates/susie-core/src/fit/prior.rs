@@ -8,19 +8,10 @@
 use std::fmt;
 
 use super::SQRT_DBL_EPSILON;
+use crate::data::params::PriorMethod;
 use crate::rmath::brent::optim_brent;
 use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce;
-
-/// susieR's `estimate_prior_method` for the scalar prior. `None` is what the params code sets when
-/// `estimate_prior_variance = FALSE`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PriorMethod {
-    Optim,
-    Em,
-    Simple,
-    None,
-}
 
 /// Brent's bounds on log V, `optim_bounds` in `compute_ser_statistics` for every data type
 /// outside SuSiE-inf.
@@ -59,28 +50,35 @@ pub fn pre_loglik_update<P: OracleProfile>(
         }
         PriorMethod::Simple => (v_init, Vec::new()),
         PriorMethod::Optim => {
-            let mut neg_loglik = |log_v: f64| -lbf_model(log_v.exp());
-            // optim's default reltol is sqrt(.Machine$double.eps).
-            let opt = optim_brent::<P>(
-                &mut neg_loglik,
-                LOG_V_BOUNDS.0,
-                LOG_V_BOUNDS.1,
-                SQRT_DBL_EPSILON,
-            )
-            .expect("the bounds and reltol are finite constants");
-            let (opt_value, init_value) = (neg_loglik(opt.argmin), neg_loglik(v_init.ln()));
-            match r_if(opt_value, init_value, |a, b| a > b) {
-                Some(true) => (v_init, opt.warnings),
-                Some(false) => (opt.argmin.exp(), opt.warnings),
-                None => {
-                    return Err(MissingValue {
-                        warnings: opt.warnings,
-                    });
-                }
-            }
+            let (log_v, warnings) = search_prior_variance::<P>(
+                |log_v| -lbf_model(log_v.exp()),
+                LOG_V_BOUNDS,
+                v_init.ln(),
+            )?;
+            (log_v.map_or(v_init, f64::exp), warnings)
         }
     };
     apply_null_check(v, check_null_threshold, warnings, lbf_model)
+}
+
+/// `optim(method = "Brent")` over `bounds`, shared by Gaussian SER and SuSiE-inf: the optimum, or
+/// `None` when `neg_loglik` is smaller at `init`, and the warnings Brent raised. Stops on NaN.
+pub(crate) fn search_prior_variance<P: OracleProfile>(
+    mut neg_loglik: impl FnMut(f64) -> f64,
+    bounds: (f64, f64),
+    init: f64,
+) -> Result<(Option<f64>, Vec<&'static str>), MissingValue> {
+    // optim's default reltol is sqrt(.Machine$double.eps).
+    let opt = optim_brent::<P>(&mut neg_loglik, bounds.0, bounds.1, SQRT_DBL_EPSILON)
+        .expect("the bounds and reltol are finite constants");
+    let (opt_value, init_value) = (neg_loglik(opt.argmin), neg_loglik(init));
+    match r_if(opt_value, init_value, |a, b| a > b) {
+        Some(true) => Ok((None, opt.warnings)),
+        Some(false) => Ok((Some(opt.argmin), opt.warnings)),
+        None => Err(MissingValue {
+            warnings: opt.warnings,
+        }),
+    }
 }
 
 /// `check_null_threshold` comparison shared by Gaussian SER and SuSiE-inf: sets `V = 0` when
@@ -105,7 +103,7 @@ pub(crate) fn apply_null_check(
 }
 
 /// R's `if (cmp(a, b))`: `None` where R stops, because a comparison with NaN is NA.
-pub(crate) fn r_if(a: f64, b: f64, cmp: impl Fn(f64, f64) -> bool) -> Option<bool> {
+fn r_if(a: f64, b: f64, cmp: impl Fn(f64, f64) -> bool) -> Option<bool> {
     (!a.is_nan() && !b.is_nan()).then(|| cmp(a, b))
 }
 
