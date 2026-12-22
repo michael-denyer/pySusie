@@ -385,6 +385,13 @@ mod tests {
                     NPurity::Value(2.0),
                 ),
                 (
+                    "NaN n_purity out of bounds",
+                    good,
+                    &[0, 9, 2][..],
+                    false,
+                    NPurity::Value(f64::NAN),
+                ),
+                (
                     "one variable",
                     good,
                     &[9][..],
@@ -444,6 +451,7 @@ X subsample squared: [0, 3fbac71af4e70ddc, 0] [] next=3fb1db0ca6000000
 X NaN n_purity: NPurity [] next=3fefa5251ca00000
 X out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
 X out of bounds subsample: SubscriptOutOfBounds [] next=3fbd9e5ea0000000
+X NaN n_purity out of bounds: NPurity [] next=3fefa5251ca00000
 X one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
 X bad data: PurityNan [] next=3fefa5251ca00000
 X bad data subsample: PurityNan [] next=3fb1db0ca6000000
@@ -454,6 +462,7 @@ SparseX subsample squared: [0, 3fbac71af4e70ddc, 0] [] next=3fb1db0ca6000000
 SparseX NaN n_purity: NPurity [] next=3fefa5251ca00000
 SparseX out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
 SparseX out of bounds subsample: SubscriptOutOfBounds [] next=3fbd9e5ea0000000
+SparseX NaN n_purity out of bounds: NPurity [] next=3fefa5251ca00000
 SparseX one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
 SparseX bad data: PurityNan [] next=3fefa5251ca00000
 SparseX bad data subsample: PurityNan [] next=3fb1db0ca6000000
@@ -464,6 +473,7 @@ ZeroX subsample squared: [0, 0, 0] [] next=3fb1db0ca6000000
 ZeroX NaN n_purity: NPurity [] next=3fefa5251ca00000
 ZeroX out of bounds: [0, 0, 0] [] next=3fefa5251ca00000
 ZeroX out of bounds subsample: [0, 0, 0] [] next=3fbd9e5ea0000000
+ZeroX NaN n_purity out of bounds: NPurity [] next=3fefa5251ca00000
 ZeroX one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
 ZeroX bad data: [0, 0, 0] [] next=3fefa5251ca00000
 ZeroX bad data subsample: [0, 0, 0] [] next=3fb1db0ca6000000
@@ -474,6 +484,7 @@ Xcorr subsample squared: [3f59f6e9cad54cf1, 3fcf4b4952425161, 3fc27bd91b5e26fb] 
 Xcorr NaN n_purity: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
 Xcorr out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
 Xcorr out of bounds subsample: SubscriptOutOfBounds [] next=3fefa5251ca00000
+Xcorr NaN n_purity out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
 Xcorr one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
 Xcorr bad data: PurityNan [] next=3fefa5251ca00000
 Xcorr bad data subsample: PurityNan [] next=3fefa5251ca00000
@@ -484,6 +495,7 @@ ScaledXtX subsample squared: [3f59f6e9cad54cf1, 3fcf4b4952425161, 3fc27bd91b5e26
 ScaledXtX NaN n_purity: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
 ScaledXtX out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
 ScaledXtX out of bounds subsample: SubscriptOutOfBounds [] next=3fefa5251ca00000
+ScaledXtX NaN n_purity out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
 ScaledXtX one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
 ScaledXtX bad data: PurityNan [\"Warning NaNs produced\"] next=3fefa5251ca00000
 ScaledXtX bad data subsample: PurityNan [\"Warning NaNs produced\"] next=3fefa5251ca00000
@@ -494,6 +506,7 @@ Cov2cor subsample squared: [3f59f6e9cad54cf1, 3fcf4b4952425161, 3fc27bd91b5e26fb
 Cov2cor NaN n_purity: [3fa461d4a562593e, 3fd9dfb22af3e219, 3fd837052c4a102f] [] next=3fefa5251ca00000
 Cov2cor out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
 Cov2cor out of bounds subsample: SubscriptOutOfBounds [] next=3fefa5251ca00000
+Cov2cor NaN n_purity out of bounds: SubscriptOutOfBounds [] next=3fefa5251ca00000
 Cov2cor one variable: [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] [] next=3fefa5251ca00000
 Cov2cor bad data: PurityNan [\"Warning NaNs produced\"] next=3fefa5251ca00000
 Cov2cor bad data subsample: PurityNan [\"Warning NaNs produced\"] next=3fefa5251ca00000
