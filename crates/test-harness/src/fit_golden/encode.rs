@@ -8,7 +8,7 @@ use susie_core::rmath::mat::Mat;
 
 use crate::post_common::render_sets;
 use crate::support::ctor_golden::{
-    classed, f64n, f64s, lgl, list, null, num, string, strings, vector_node, with_attrs,
+    classed, f64n, f64s, lgl, list, null, num, string, strings, with_attrs,
 };
 
 use super::m2b;
@@ -274,13 +274,17 @@ pub(super) fn fit_node(fit: &SusieFit) -> Node {
 fn r_node(value: RValue<'_>, names: Option<&Vec<String>>) -> Node {
     match value {
         RValue::Doubles(v) => f64s(v),
+        RValue::Double(x) => f64n(x),
         RValue::Matrix(m) => matrix_node(m, None),
         RValue::VariableMatrix(m) => matrix_node(m, names),
         RValue::Column(v) => {
             let column = Mat::from_vec(v.len(), 1, v.to_vec()).expect("p by 1");
             matrix_node(&column, None)
         }
-        RValue::Named(v) => vector_node(v),
+        RValue::Named(v, names) => {
+            let attrs = names.map_or_else(Vec::new, |n| vec![("names", strings(n))]);
+            with_attrs(f64s(v), attrs)
+        }
         RValue::Number(n) => num(n),
         RValue::Integer(i) => i32n(i),
         RValue::Logical(b) => lgl(b),
@@ -292,9 +296,16 @@ fn r_node(value: RValue<'_>, names: Option<&Vec<String>>) -> Node {
             }
             Part::Sets(sets) => render_sets(sets),
             Part::Trace(track) => track_node(track),
-            Part::Diagnostics(m) => m2b::diagnostics_node(m),
+            Part::Diagnostics(m) => list(
+                m.diagnostics_fields()
+                    .into_iter()
+                    .map(|f| (f.name, r_node(f.value, None)))
+                    .collect(),
+            ),
             Part::MismatchInit(m) => m2b::init_node(m).expect("a fit with R_mismatch_init"),
             Part::MismatchTrace(m) => m2b::trace_node(m).expect("a fit with R_mismatch_trace"),
+            Part::SerModel(s) => m2b::ser_model_node(s),
+            Part::BfAttenuation(m) => m2b::bf_node(m),
             Part::SinglePanelFits(fits) => unnamed_list(
                 fits.iter()
                     .map(|f| f.as_ref().map_or_else(null, fit_node))

@@ -4,15 +4,17 @@
 
 use numpy::npyffi::NPY_ORDER;
 use numpy::{Element, PyArray, PyArray1, PyArray2, PyArrayMethods};
+use pyo3::IntoPyObjectExt;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList, PyTuple};
 use susie_core::data::robj::{from_r_f64, from_r_i32};
 use susie_core::data::{Class, Error, RNum, SlotFamily, SlotPrior, Vector};
-use susie_core::fit::mismatch::{BfAttenuation, MismatchFit, Region, SerModel};
+use susie_core::fit::mismatch::{MismatchFit, SerModel};
 use susie_core::fit::slot::{SlotFit, SlotPosterior};
 use susie_core::fit::track::Track;
 use susie_core::fit::{
-    FittedField, MixtureFit, NigFit, PanelFit, SerTrace, SusieFit, UnmappableFit,
+    FittedField, MixtureFit, NigFit, PanelFit, Part, RField, RValue, SerTrace, SusieFit,
+    UnmappableFit,
 };
 use susie_core::post::CredibleSets;
 use susie_core::rmath::mat::Mat;
@@ -122,7 +124,11 @@ macro_rules! columns {
     }};
 }
 
-fn track_dict<'py>(py: Python<'py>, t: Track) -> PyResult<Bound<'py, PyDict>> {
+fn track_dict<'py>(
+    py: Python<'py>,
+    t: Track,
+    null_index: Option<usize>,
+) -> PyResult<Bound<'py, PyDict>> {
     let d = PyDict::new(py);
     d.set_item(
         "alpha",
@@ -239,25 +245,11 @@ fn track_dict<'py>(py: Python<'py>, t: Track) -> PyResult<Bound<'py, PyDict>> {
         "min_alpha" => t.meta.min_alpha,
         "variable_names" => t.meta.variable_names,
     })?;
-    d.set_item("meta", meta)?;
-    Ok(d)
-}
-
-/// What a slot prior adds to a fit: the slot weights, their sum, and the family's parameters.
-fn slot_dict<'py>(py: Python<'py>, slot: SlotFit) -> PyResult<Bound<'py, PyDict>> {
-    let d = PyDict::new(py);
-    d.set_item("slot_weights", array(py, slot.weights)?)?;
-    d.set_item("C_hat", slot.c_hat_total)?;
-    match slot.posterior {
-        SlotPosterior::BetaBinom { a_beta, b_beta } => {
-            d.set_item("a_beta", a_beta)?;
-            d.set_item("b_beta", b_beta)?;
-        }
-        SlotPosterior::Poisson { a_g, b_g } => {
-            d.set_item("a_g", a_g)?;
-            d.set_item("b_g", b_g)?;
-        }
+    // R counts predictors in p, but its sparse alpha rows also hold the null column.
+    if let Some(index) = null_index {
+        meta.set_item("null_index", index)?;
     }
+    d.set_item("meta", meta)?;
     Ok(d)
 }
 
@@ -302,6 +294,8 @@ pub fn r_kinds() -> Vec<&'static str> {
     Kind::ALL.map(Kind::name).to_vec()
 }
 
+/// A fit as the fields of Python's `pysusie._types.SusieFit`, under the same names, with
+/// `r_fields` added for a parity capture.
 fn fit_dict<'py>(
     py: Python<'py>,
     fit: SusieFit,
@@ -352,6 +346,8 @@ fn fit_dict<'py>(
         panels,
         ser,
     } = fit;
+    // The names of the vectors that have them, in the order the vectors are set below.
+    let names = PyDict::new(py);
     d.set_item("alpha", matrix(py, alpha)?)?;
     d.set_item("mu", matrix(py, mu)?)?;
     d.set_item("mu2", matrix(py, mu2)?)?;
@@ -360,16 +356,38 @@ fn fit_dict<'py>(
     d.set_item("lbf", array(py, lbf)?)?;
     d.set_item("lbf_variable", matrix(py, lbf_variable)?)?;
     d.set_item("sigma2", sigma2)?;
-    d.set_item("pi", named(py, pi)?)?;
+    set_named(&d, &names, "pi", Some(pi))?;
     let (rv, yy_residual) = match nig {
         Some(NigFit { rv, yy_residual }) => (Some(rv), yy_residual),
         None => (None, None),
     };
     d.set_item("rv", rv.map(|rv| array(py, rv)).transpose()?)?;
     d.set_item("yy_residual", yy_residual)?;
-    // SuSiE-inf: tau2 and theta, and on individual data omega_var and XtOmegay. SuSiE-ash: tau2,
-    // theta and ash_pi.
-    for key in ["omega_var", "XtOmegay", "tau2", "theta", "ash_pi"] {
+    // The fields only some fits have. SuSiE-inf: tau2 and theta, and on individual data
+    // omega_var and XtOmegay. SuSiE-ash: tau2, theta and ash_pi. A slot prior: its weights,
+    // their sum and its family's parameters. A list of one panel: the mixture's z-scale
+    // summaries. A list of panels: the weights and the single-panel fits.
+    for key in [
+        "omega_var",
+        "XtOmegay",
+        "tau2",
+        "theta",
+        "ash_pi",
+        "Xr",
+        "XtXr",
+        "slot_weights",
+        "c_hat",
+        "C_hat",
+        "a_beta",
+        "b_beta",
+        "a_g",
+        "b_g",
+        "Z",
+        "zbar",
+        "diag_postb2",
+        "omega_weights",
+        "single_panel_fits",
+    ] {
         d.set_item(key, py.None())?;
     }
     match unmappable {
@@ -393,7 +411,8 @@ fn fit_dict<'py>(
         UnmappableFit::None => {}
     }
     // 0-based null column index (`None` without a null column).
-    d.set_item("null_index", from_r_f64(null_index.value()))?;
+    let null_index = from_r_f64(null_index.value());
+    d.set_item("null_index", null_index)?;
     match fitted_field {
         FittedField::Xr(v) => d.set_item("Xr", array(py, v)?)?,
         FittedField::XtXr(v) => d.set_item("XtXr", array(py, v)?)?,
@@ -402,99 +421,218 @@ fn fit_dict<'py>(
     d.set_item("converged", converged)?;
     let lbf_grid = lbf_grid
         .map(|grids| {
-            grids
+            let grids = grids
                 .into_iter()
                 .map(|g| matrix(py, g))
-                .collect::<PyResult<Vec<_>>>()
+                .collect::<PyResult<Vec<_>>>()?;
+            PyTuple::new(py, grids)
         })
         .transpose()?;
     d.set_item("lbf_grid", lbf_grid)?;
-    d.set_item("slot", slot.map(|s| slot_dict(py, s)).transpose()?)?;
+    if let Some(SlotFit {
+        weights,
+        c_hat_total,
+        posterior,
+    }) = slot
+    {
+        // R's c_hat holds the slot weights again, so the two fields share one array.
+        let weights = array(py, weights)?;
+        d.set_item("slot_weights", &weights)?;
+        d.set_item("c_hat", weights)?;
+        d.set_item("C_hat", c_hat_total)?;
+        match posterior {
+            SlotPosterior::BetaBinom { a_beta, b_beta } => {
+                d.set_item("a_beta", a_beta)?;
+                d.set_item("b_beta", b_beta)?;
+            }
+            SlotPosterior::Poisson { a_g, b_g } => {
+                d.set_item("a_g", a_g)?;
+                d.set_item("b_g", b_g)?;
+            }
+        }
+    }
     d.set_item("convergence_reason", convergence_reason)?;
     d.set_item("elbo", array(py, elbo)?)?;
     d.set_item("niter", niter)?;
-    d.set_item(
-        "X_column_scale_factors",
-        x_column_scale_factors.map(|v| named(py, v)).transpose()?,
-    )?;
+    set_named(&d, &names, "X_column_scale_factors", x_column_scale_factors)?;
     d.set_item("intercept", intercept)?;
-    d.set_item("fitted", fitted.map(|v| named(py, v)).transpose()?)?;
+    set_named(&d, &names, "fitted", fitted)?;
     d.set_item("sets", sets.map(|s| credible_sets(py, s)).transpose()?)?;
-    d.set_item("pip", named(py, pip)?)?;
+    set_named(&d, &names, "pip", Some(pip))?;
     // R returns a p by 1 matrix when `y` was a one-column matrix.
     match z {
         Some(z) if z_is_column => {
             let column = Mat::from_vec(z.len(), 1, z.data.into_owned()).expect("p by 1");
-            d.set_item("z", (matrix(py, column)?, Option::<Vec<String>>::None))?;
+            d.set_item("z", matrix(py, column)?)?;
         }
-        z => d.set_item("z", z.map(|z| named(py, z)).transpose()?)?,
+        z => set_named(&d, &names, "z", z)?,
     }
-    d.set_item("variable_names", variable_names)?;
-    d.set_item("trace", trace.map(|t| track_dict(py, t)).transpose()?)?;
     d.set_item(
-        "mismatch",
-        mismatch.map(|m| mismatch_dict(py, m)).transpose()?,
+        "variable_names",
+        variable_names.map(|v| PyTuple::new(py, v)).transpose()?,
     )?;
-    d.set_item("mixture", mixture.map(|m| mixture_dict(py, m)).transpose()?)?;
     d.set_item(
-        "panels",
-        panels
-            .map(|p| panels_dict(py, p, capture_raw))
+        "trace",
+        trace.map(|t| track_dict(py, t, null_index)).transpose()?,
+    )?;
+    // The fields `R_mismatch` leaves on the fit belong to a fit that estimated lambda_bias.
+    let fields = mismatch
+        .as_ref()
+        .filter(|m| m.lambda.is_some())
+        .map(|m| fields_dict(py, m.fit_fields()))
+        .transpose()?;
+    d.set_item("mismatch", fields)?;
+    d.set_item(
+        "R_finite_diagnostics",
+        mismatch
+            .as_ref()
+            .map(|m| diagnostics_dict(py, m))
             .transpose()?,
     )?;
+    // What the data of a list of one panel leaves on the model. The weight fields belong to the
+    // joint fit of two panels or more, which no Python call returns.
+    if let Some(MixtureFit {
+        z,
+        zbar,
+        diag_postb2,
+        ..
+    }) = mixture
+    {
+        d.set_item("Z", matrix(py, z)?)?;
+        d.set_item("zbar", array(py, zbar)?)?;
+        d.set_item("diag_postb2", array(py, diag_postb2)?)?;
+    }
+    if let Some(PanelFit {
+        omega_weights,
+        single_panel_fits,
+    }) = panels
+    {
+        d.set_item(
+            "omega_weights",
+            omega_weights.map(|w| array(py, w)).transpose()?,
+        )?;
+        let fits = single_panel_fits
+            .into_iter()
+            .map(|f| f.map(|f| fit_dict(py, f, capture_raw)).transpose())
+            .collect::<PyResult<Vec<_>>>()?;
+        d.set_item("single_panel_fits", fits)?;
+    }
     d.set_item("null_weight", ser.as_ref().and_then(|s| s.null_weight))?;
-    d.set_item(
+    set_named(
+        &d,
+        &names,
         "pve_adjustment",
-        ser.and_then(|s| s.pve_adjustment)
-            .map(|v| named(py, v))
-            .transpose()?,
+        ser.and_then(|s| s.pve_adjustment),
     )?;
+    d.set_item("names", names)?;
     Ok(d)
 }
 
-/// What the data of a list of one panel leaves on the model. The weight fields belong to the
-/// joint fit of two panels or more, which no Python call returns.
-fn mixture_dict<'py>(py: Python<'py>, m: MixtureFit) -> PyResult<Bound<'py, PyDict>> {
+/// Sets `key` to the vector, or to `None`, and records the vector's names under `key` in `names`.
+fn set_named<'py>(
+    d: &Bound<'py, PyDict>,
+    names: &Bound<'py, PyDict>,
+    key: &str,
+    v: Option<Vector<'static>>,
+) -> PyResult<()> {
+    let Some(v) = v else {
+        return d.set_item(key, d.py().None());
+    };
+    let (values, labels) = named(d.py(), v)?;
+    if let Some(labels) = labels {
+        names.set_item(key, PyTuple::new(d.py(), labels)?)?;
+    }
+    d.set_item(key, values)
+}
+
+/// The fields of one of the core's `R_mismatch` walks, in its order.
+fn fields_dict<'py>(py: Python<'py>, fields: Vec<RField<'_>>) -> PyResult<Bound<'py, PyDict>> {
+    let d = PyDict::new(py);
+    for RField { name, value } in fields {
+        match value {
+            RValue::Double(x) | RValue::Number(RNum::Dbl(x)) => d.set_item(name, x)?,
+            RValue::Number(RNum::Int(n)) | RValue::Integer(n) => d.set_item(name, n)?,
+            RValue::Doubles(v) | RValue::Named(v, _) => d.set_item(name, array(py, v.to_vec())?)?,
+            RValue::Logical(b) => d.set_item(name, b)?,
+            RValue::String(s) => d.set_item(name, s)?,
+            RValue::Part(Part::MismatchInit(m)) => d.set_item(name, init_dict(py, m)?)?,
+            RValue::Part(Part::MismatchTrace(m)) => d.set_item(name, mismatch_trace(py, m)?)?,
+            RValue::Part(Part::SerModel(s)) => d.set_item(name, ser_model_dict(py, s)?)?,
+            RValue::Part(Part::BfAttenuation(m)) => d.set_item(name, attenuation_dict(py, m)?)?,
+            other => unreachable!("an R_mismatch walk lays out {name} as {:?}", other.kind()),
+        }
+    }
+    Ok(d)
+}
+
+/// `fit$R_finite_diagnostics`, with the names of its vectors that have any under `names`, last.
+fn diagnostics_dict<'py>(py: Python<'py>, m: &MismatchFit) -> PyResult<Bound<'py, PyDict>> {
+    let fields = m.diagnostics_fields();
+    let names = PyDict::new(py);
+    for f in &fields {
+        if let RValue::Named(_, Some(labels)) = f.value
+            && !labels.is_empty()
+        {
+            names.set_item(f.name, PyTuple::new(py, labels)?)?;
+        }
+    }
+    let d = fields_dict(py, fields)?;
+    d.set_item("names", names)?;
+    Ok(d)
+}
+
+/// `R_mismatch_init`, the one-effect diagnostics of a cold start or the ones a warm start
+/// carries.
+fn init_dict<'py>(py: Python<'py>, m: &MismatchFit) -> PyResult<Bound<'py, PyDict>> {
+    let i = &m.init.as_ref().expect("a fit with R_mismatch_init").record;
     pydict!(py, {
-        "Z" => matrix(py, m.z)?,
-        "zbar" => array(py, m.zbar)?,
-        "diag_postb2" => array(py, m.diag_postb2)?,
+        "method" => "ser",
+        "ld_coherence" => i.ld_coherence,
+        "lambda_bias" => i.lambda_bias,
+        "Q_art" => i.q_art,
+        "artifact_flag" => i.artifact_flag,
     })
 }
 
-/// The weights and single-panel fits a fit to a list of panels ends with.
-fn panels_dict<'py>(
-    py: Python<'py>,
-    p: PanelFit,
-    capture_raw: bool,
-) -> PyResult<Bound<'py, PyDict>> {
-    let fits = p
-        .single_panel_fits
-        .into_iter()
-        .map(|f| f.map(|f| fit_dict(py, f, capture_raw)).transpose())
-        .collect::<PyResult<Vec<_>>>()?;
-    pydict!(py, {
-        "omega_weights" => p.omega_weights.map(|w| array(py, w)).transpose()?,
-        "single_panel_fits" => fits,
-    })
+/// `R_mismatch_trace`: one dictionary per fit of `lambda_bias`, under susieR's names.
+fn mismatch_trace<'py>(py: Python<'py>, m: &MismatchFit) -> PyResult<Bound<'py, PyList>> {
+    let rows = m.trace.as_ref().expect("a fit with R_mismatch_trace");
+    let region = m.region.as_ref().expect("a traced fit has its region");
+    let b = match m.b {
+        RNum::Int(n) => n.into_bound_py_any(py)?,
+        RNum::Dbl(x) => x.into_bound_py_any(py)?,
+    };
+    let list = PyList::empty(py);
+    for r in rows {
+        list.append(pydict!(py, {
+            "sweep" => r.sweep,
+            "phase" => if r.init_ser { "init_ser" } else { "sweep" },
+            "R_mismatch" => m.mode.r_str(),
+            "R_mismatch_method" => region.method.r_str(),
+            "lambda_bias" => r.lambda_bias,
+            "B_corrected" => r.b_corrected,
+            "B" => &b,
+            "sigma2" => r.sigma2,
+            "n_effects" => r.n_effects,
+            "n_nonzero_lbf" => r.n_nonzero_lbf,
+            "mean_r2" => r.mean_r2,
+            "median_r2" => r.median_r2,
+            "max_r2" => r.max_r2,
+            "mean_s" => r.mean_s,
+            "median_s" => r.median_s,
+            "max_s" => r.max_s,
+            "cor_r2_s" => r.cor_r2_s,
+            "Q_art" => r.q_art,
+            "artifact_flag" => r.artifact_flag,
+            "low_eigen_count" => r.low_eigen_count,
+        })?)?;
+    }
+    Ok(list)
 }
 
-fn region_dict<'py>(py: Python<'py>, r: &Region) -> PyResult<Bound<'py, PyDict>> {
-    pydict!(py, {
-        "R_mismatch_method" => r.method.r_str(),
-        "Q_art" => r.q_art,
-        "artifact_evaluable" => r.artifact_evaluable,
-        "artifact_flag" => r.artifact_flag,
-        "low_eigen_count" => r.low_eigen_count,
-        "low_eigen_fraction" => r.low_eigen_fraction,
-        "eig_delta" => r.eig_delta,
-        "mode_label" => r.mode_label(),
-    })
-}
-
-fn ser_model_dict<'py>(py: Python<'py>, s: SerModel) -> PyResult<Bound<'py, PyDict>> {
-    let (pi, pi_names) = named(py, s.pi)?;
-    let (z, z_names) = named(py, s.z)?;
+fn ser_model_dict<'py>(py: Python<'py>, s: &SerModel) -> PyResult<Bound<'py, PyDict>> {
+    let (pi, pi_names) = named(py, s.pi.clone())?;
+    let (z, z_names) = named(py, s.z.clone())?;
     let names = PyDict::new(py);
     if let Some(labels) = pi_names {
         names.set_item("pi", PyTuple::new(py, labels)?)?;
@@ -504,16 +642,17 @@ fn ser_model_dict<'py>(py: Python<'py>, s: SerModel) -> PyResult<Bound<'py, PyDi
     }
     let variable_names = s
         .variable_names
+        .as_ref()
         .map(|vn| PyTuple::new(py, vn))
         .transpose()?;
     // as.vector(ser$alpha[1, ]): the null column stays, as R's list has no null_weight.
     let pip = array(py, s.alpha.clone())?;
     pydict!(py, {
-        "alpha" => row_matrix(py, s.alpha)?,
-        "mu" => row_matrix(py, s.mu)?,
-        "mu2" => row_matrix(py, s.mu2)?,
+        "alpha" => row_matrix(py, s.alpha.clone())?,
+        "mu" => row_matrix(py, s.mu.clone())?,
+        "mu2" => row_matrix(py, s.mu2.clone())?,
         "lbf" => s.lbf,
-        "lbf_variable" => row_matrix(py, s.lbf_variable)?,
+        "lbf_variable" => row_matrix(py, s.lbf_variable.clone())?,
         "V" => s.v,
         "KL" => s.kl,
         "sigma2" => s.sigma2,
@@ -523,99 +662,33 @@ fn ser_model_dict<'py>(py: Python<'py>, s: SerModel) -> PyResult<Bound<'py, PyDi
         "converged" => py.None(),
         "pip" => pip,
         "z" => z,
-        "sets" => s.sets.map(|s| credible_sets(py, s)).transpose()?,
+        "sets" => s.sets.clone().map(|s| credible_sets(py, s)).transpose()?,
         "variable_names" => variable_names,
         "names" => names,
         "null_index_is_integer" => matches!(s.null_index, RNum::Int(_)),
     })
 }
 
-fn attenuation_dict<'py>(py: Python<'py>, b: BfAttenuation) -> PyResult<Bound<'py, PyDict>> {
-    let variant_component: Vec<Option<usize>> = b
-        .variant_component
-        .into_iter()
-        .map(from_r_opt_i32)
-        .collect();
-    let cs_top_variable: Vec<Option<usize>> =
-        b.cs_top_variable.into_iter().map(from_r_opt_i32).collect();
+/// `bf_attenuation`, with the names of the credible sets its per-set entries belong to.
+fn attenuation_dict<'py>(py: Python<'py>, m: &MismatchFit) -> PyResult<Bound<'py, PyDict>> {
+    let b = m
+        .bf_attenuation
+        .as_ref()
+        .expect("a fit with bf_attenuation");
+    let index = |numbers: &[Option<i32>]| -> Vec<Option<usize>> {
+        numbers.iter().copied().map(from_r_opt_i32).collect()
+    };
     pydict!(py, {
-        "variant_max" => array(py, b.variant_max)?,
-        "variant_component" => variant_component,
-        "variant_label" => b.variant_label,
-        "cs_max" => array(py, b.cs_max)?,
-        "cs_weighted" => array(py, b.cs_weighted)?,
-        "cs_label" => b.cs_label,
-        "cs_top_variable" => cs_top_variable,
-        "cs_top_attenuation" => array(py, b.cs_top_attenuation)?,
+        "variant_max" => array(py, b.variant_max.clone())?,
+        "variant_component" => index(&b.variant_component),
+        "variant_label" => &b.variant_label,
+        "cs_max" => array(py, b.cs_max.clone())?,
+        "cs_weighted" => array(py, b.cs_weighted.clone())?,
+        "cs_label" => &b.cs_label,
+        "cs_top_variable" => index(&b.cs_top_variable),
+        "cs_top_attenuation" => array(py, b.cs_top_attenuation.clone())?,
         "threshold" => b.threshold,
-        "flag" => b.flag,
-    })
-}
-
-/// What `R_finite` and `R_mismatch` add to a fit, with R's 1-based effect and variable numbers.
-fn mismatch_dict<'py>(py: Python<'py>, m: MismatchFit) -> PyResult<Bound<'py, PyDict>> {
-    let init_carried = m.init.as_ref().is_some_and(|i| i.carried);
-    let init = match &m.init {
-        None => None,
-        Some(i) => {
-            let i = &i.record;
-            Some(pydict!(py, {
-                "ld_coherence" => i.ld_coherence,
-                "lambda_bias" => i.lambda_bias,
-                "Q_art" => i.q_art,
-                "artifact_flag" => i.artifact_flag,
-            })?)
-        }
-    };
-    let trace = match m.trace {
-        None => None,
-        Some(rows) => {
-            let list = PyList::empty(py);
-            for r in rows {
-                list.append(pydict!(py, {
-                    "sweep" => r.sweep,
-                    "phase" => if r.init_ser { "init_ser" } else { "sweep" },
-                    "lambda_bias" => r.lambda_bias,
-                    "B_corrected" => r.b_corrected,
-                    "sigma2" => r.sigma2,
-                    "n_effects" => r.n_effects,
-                    "n_nonzero_lbf" => r.n_nonzero_lbf,
-                    "mean_r2" => r.mean_r2,
-                    "median_r2" => r.median_r2,
-                    "max_r2" => r.max_r2,
-                    "mean_s" => r.mean_s,
-                    "median_s" => r.median_s,
-                    "max_s" => r.max_s,
-                    "cor_r2_s" => r.cor_r2_s,
-                    "Q_art" => r.q_art,
-                    "artifact_flag" => r.artifact_flag,
-                    "low_eigen_count" => r.low_eigen_count,
-                })?)?;
-            }
-            Some(list)
-        }
-    };
-    pydict!(py, {
-        "R_mismatch" => m.mode.r_str(),
-        "R_finite_B" => m.b.value(),
-        "B_is_integer" => matches!(m.b, RNum::Int(_)),
-        "lambda_bias" => m.lambda.map(|l| l.lambda_bias),
-        "B_corrected" => m.lambda.map(|l| l.b_corrected),
-        "region" => m.region.as_ref().map(|r| region_dict(py, r)).transpose()?,
-        "init" => init,
-        "init_carried" => init_carried,
-        "trace" => trace,
-        "p" => m.base.p,
-        "R_frob_sq_debiased" => m.base.r_frob_sq_debiased,
-        "effective_rank" => m.base.effective_rank,
-        "r_over_B" => m.base.r_over_b,
-        "Rhat_diag_deviation" => (array(py, m.base.rhat_diag_deviation)?, m.base_names),
-        "per_variable_penalty" => m.per_variable_penalty.map(|v| array(py, v)).transpose()?,
-        "ser_model" => m.ser_model.map(|s| ser_model_dict(py, s)).transpose()?,
-        "bf_attenuation" => m.bf_attenuation.map(|b| attenuation_dict(py, b)).transpose()?,
-        "set_names" => m.set_names,
-        "R_reliability_flag" => m.r_reliability_flag,
-        "SER_fallback" => m.ser_fallback,
+        "set_names" => PyTuple::new(py, &m.set_names)?,
     })
 }
 
