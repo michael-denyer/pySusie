@@ -70,10 +70,10 @@ pub enum CsCorr<'a> {
     /// passes `safe_cov2cor(data$R)`. Purity reads it as it reads a `scaled_XtX`; extension
     /// reads whole rows of the converted matrix.
     Cov2cor(MatRef<'a>),
-    /// An `X` of `nrow` rows whose every entry is zero, which is what `susie_trendfilter` stores
-    /// as `data$X`. `safe_cor` gives such columns zero correlation with each other, so the
-    /// matrix is never formed.
-    ZeroX { nrow: usize },
+    /// An `X` of `nrow` rows and `ncol` columns whose every entry is zero, which is what
+    /// `susie_trendfilter` stores as `data$X`. `safe_cor` gives such columns zero correlation
+    /// with each other, so the matrix is never formed.
+    ZeroX { nrow: usize, ncol: usize },
 }
 
 /// R's `order(x, decreasing = TRUE)` for doubles: radix order, stable, so ties keep ascending
