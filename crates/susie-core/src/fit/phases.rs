@@ -5,6 +5,7 @@
 
 use std::borrow::Cow;
 
+use super::ash::{self, AshCache};
 use super::entry::{individual_unmappable, ss_unmappable};
 use super::hooks::PriorHooks;
 use super::ibss::{
@@ -30,13 +31,21 @@ pub enum PreparedData {
     Trend(Constructed<TrendFilterData>),
 }
 
-/// The prepared data with what `configure_data` adds for `unmappable_effects = "inf"`: the
-/// eigendecomposition that `initialize`, `objective` and `workhorse` read, built once here as
-/// susieR's constructor builds it.
+/// The prepared data with what `configure_data` adds for `unmappable_effects`, which
+/// `initialize`, `objective` and `workhorse` read, built once here as susieR's constructor builds
+/// it.
 #[derive(Clone)]
 pub struct PreparedFit {
     data: PreparedData,
-    inf: Option<Eigen>,
+    configured: Option<Configured>,
+}
+
+/// What `configure_data` adds: the eigendecomposition of `"inf"`, or the correlation matrix and
+/// LD neighbourhoods of `"ash"` and `"ash_filter_archived"`.
+#[derive(Clone)]
+enum Configured {
+    Inf(Eigen),
+    Ash(AshCache),
 }
 
 /// The state between initialization and finalization. Mismatch state is kept with the working
@@ -64,8 +73,13 @@ macro_rules! dispatch {
                 data: $data,
                 params: $params,
             }) => {
-                let $unmappable = match &prepared.inf {
-                    Some(eigen) => UnmappableSetup::Inf(Cow::Borrowed(eigen)),
+                let $unmappable = match &prepared.configured {
+                    Some(Configured::Inf(eigen)) => UnmappableSetup::Inf(Cow::Borrowed(eigen)),
+                    Some(Configured::Ash(cache)) => UnmappableSetup::Ash(ash::individual(
+                        $data,
+                        $params.unmappable_effects,
+                        Cow::Borrowed(cache),
+                    )),
                     None => individual_unmappable::<P>($data, $params, $log)?,
                 };
                 $body
@@ -74,8 +88,13 @@ macro_rules! dispatch {
                 data: $data,
                 params: $params,
             }) => {
-                let $unmappable = match &prepared.inf {
-                    Some(eigen) => UnmappableSetup::Inf(Cow::Borrowed(eigen)),
+                let $unmappable = match &prepared.configured {
+                    Some(Configured::Inf(eigen)) => UnmappableSetup::Inf(Cow::Borrowed(eigen)),
+                    Some(Configured::Ash(cache)) => UnmappableSetup::Ash(ash::sufficient_stats(
+                        $data,
+                        $params.unmappable_effects,
+                        Cow::Borrowed(cache),
+                    )),
                     None => ss_unmappable::<P>($data, $params, $log)?,
                 };
                 $body
@@ -84,8 +103,13 @@ macro_rules! dispatch {
                 data: $data,
                 params: $params,
             }) => {
-                let $unmappable = match &prepared.inf {
-                    Some(eigen) => UnmappableSetup::Inf(Cow::Borrowed(eigen)),
+                let $unmappable = match &prepared.configured {
+                    Some(Configured::Inf(eigen)) => UnmappableSetup::Inf(Cow::Borrowed(eigen)),
+                    Some(Configured::Ash(cache)) => UnmappableSetup::Ash(ash::sufficient_stats(
+                        &$data.ss,
+                        $params.unmappable_effects,
+                        Cow::Borrowed(cache),
+                    )),
                     None => ss_unmappable::<P>(&$data.ss, $params, $log)?,
                 };
                 $body
@@ -108,30 +132,50 @@ macro_rules! dispatch {
     }};
 }
 
+/// The ash setup with its messages, or nothing when it refuses. susieR's constructor accepts
+/// every input the port refuses here and fails, if at all, in `susie_workhorse`
+/// (`tests::refused_ash_setup_errors_in_the_phases`), so each phase rebuilds the setup and
+/// refuses with its messages as a full fit does.
+fn ash_cache(
+    log: &mut Vec<crate::data::Message>,
+    build: impl FnOnce(&mut Vec<crate::data::Message>) -> Result<AshCache, Error>,
+) -> Option<Configured> {
+    let mut scratch = Vec::new();
+    let cache = build(&mut scratch).ok()?;
+    log.append(&mut scratch);
+    Some(Configured::Ash(cache))
+}
+
 impl PreparedFit {
-    /// Adds the `inf` eigendecomposition, logging the rank warning of a pivoted Cholesky here,
-    /// where `configure_data` in susieR's constructor gives it, and in no phase
-    /// (`tests::inf_rank_warning_comes_from_preparation_alone`). With NIG on sufficient
-    /// statistics, which `ss_unmappable` refuses when a phase runs, it builds nothing.
+    /// Adds what `configure_data` builds in susieR's constructor, with its messages: the `inf`
+    /// eigendecomposition, logging the rank warning of a pivoted Cholesky here and in no phase
+    /// (`tests::inf_rank_warning_comes_from_preparation_alone`), or the ash correlation matrix
+    /// and LD neighbourhoods. With NIG on sufficient statistics, which `ss_unmappable` refuses
+    /// when a phase runs, it builds nothing for `inf`. Neither does a refused ash setup, see
+    /// [`ash_cache`].
     pub fn new<P: OracleProfile>(
         data: PreparedData,
         log: &mut Vec<crate::data::Message>,
     ) -> Result<Self, Error> {
-        let ss_inf = |params: &Params| {
-            params.unmappable_effects == Unmappable::Inf
-                && params.estimate_residual_method != ResidualMethod::Nig
+        let ss_configured = |data: &SsData<'_>, params: &Params, log: &mut Vec<_>| {
+            Ok::<_, Error>(match params.unmappable_effects {
+                Unmappable::None => None,
+                Unmappable::Inf if params.estimate_residual_method == ResidualMethod::Nig => None,
+                Unmappable::Inf => Some(Configured::Inf(Eigen::of_ss::<P>(data, log)?)),
+                _ => ash_cache(log, |scratch| AshCache::sufficient_stats(data, scratch)),
+            })
         };
-        let inf = match &data {
-            PreparedData::Individual(x) if x.params.unmappable_effects == Unmappable::Inf => {
-                Some(Eigen::of_individual::<P>(&x.data)?)
-            }
-            PreparedData::Sufficient(x) if ss_inf(&x.params) => {
-                Some(Eigen::of_ss::<P>(&x.data, log)?)
-            }
-            PreparedData::Rss(x) if ss_inf(&x.params) => Some(Eigen::of_ss::<P>(&x.data.ss, log)?),
-            _ => None,
+        let configured = match &data {
+            PreparedData::Individual(x) => match x.params.unmappable_effects {
+                Unmappable::None => None,
+                Unmappable::Inf => Some(Configured::Inf(Eigen::of_individual::<P>(&x.data)?)),
+                _ => ash_cache(log, |scratch| AshCache::individual::<P>(&x.data, scratch)),
+            },
+            PreparedData::Sufficient(x) => ss_configured(&x.data, &x.params, log)?,
+            PreparedData::Rss(x) => ss_configured(&x.data.ss, &x.params, log)?,
+            PreparedData::Lambda(_) | PreparedData::Trend(_) => None,
         };
-        Ok(PreparedFit { data, inf })
+        Ok(PreparedFit { data, configured })
     }
 
     /// The fitted values of a standalone model whose posterior was replaced.
@@ -315,7 +359,7 @@ mod tests {
     };
     use crate::fit::entry::{susie, susie_rss, susie_ss};
     use crate::rmath::lapack::RANK_DEFICIENT;
-    use crate::rmath::profile::Host as P;
+    use crate::rmath::profile::{Binary64, Host as P};
     use crate::rmath::reduce;
     use crate::rmath::rng::MersenneTwister;
 
@@ -381,13 +425,13 @@ mod tests {
         }
     }
 
-    fn options() -> (IndividualOptions, SsOptions, RssOptions) {
+    fn options(unmappable: Unmappable) -> (IndividualOptions, SsOptions, RssOptions) {
         let mut individual = IndividualOptions::default();
         let mut ss = SsOptions::default();
         let mut rss = RssOptions::default();
         for common in [&mut individual.common, &mut ss.common, &mut rss.common] {
             common.l = Some(2.0);
-            common.unmappable_effects = Unmappable::Inf;
+            common.unmappable_effects = unmappable;
         }
         (individual, ss, rss)
     }
@@ -401,8 +445,13 @@ mod tests {
         }
     }
 
-    fn prepare(kind: &str, d: &Inputs, log: &mut Vec<Message>) -> PreparedFit {
-        let (individual, ss, rss) = options();
+    fn prepare<Q: OracleProfile>(
+        kind: &str,
+        d: &Inputs,
+        unmappable: Unmappable,
+        log: &mut Vec<Message>,
+    ) -> PreparedFit {
+        let (individual, ss, rss) = options(unmappable);
         let data = match kind {
             "individual" => {
                 let x = Matrix::new(d.n, d.p, d.x.as_slice(), None)
@@ -410,7 +459,7 @@ mod tests {
                     .into_owned();
                 let y = Vector::new(d.y.as_slice()).into_owned();
                 PreparedData::Individual(
-                    individual_data_constructor::<P>(x, y, &individual, log).unwrap(),
+                    individual_data_constructor::<Q>(x, y, &individual, log).unwrap(),
                 )
             }
             "ss" => {
@@ -420,23 +469,27 @@ mod tests {
                 let xty = Vector::new(&d.xty[..]);
                 let n = RNum::Dbl(d.n as f64).into();
                 PreparedData::Sufficient(
-                    sufficient_stats_constructor::<P>(xtx, xty, d.yty, n, &ss, log).unwrap(),
+                    sufficient_stats_constructor::<Q>(xtx, xty, d.yty, n, &ss, log).unwrap(),
                 )
             }
             _ => {
-                let built = summary_stats_constructor::<P>(rss_input(d), &rss, log).unwrap();
+                let built = summary_stats_constructor::<Q>(rss_input(d), &rss, log).unwrap();
                 PreparedData::Rss(Constructed {
                     data: built.data.into_owned(),
                     params: built.params,
                 })
             }
         };
-        PreparedFit::new::<P>(data, log).unwrap()
+        PreparedFit::new::<Q>(data, log).unwrap()
     }
 
     /// The full fit through `susie`, `susie_ss` or `susie_rss`, with its log.
-    fn full_fit(kind: &str, d: &Inputs) -> (Vec<Message>, String) {
-        let (individual, ss, rss) = options();
+    fn full_fit<Q: OracleProfile>(
+        kind: &str,
+        d: &Inputs,
+        unmappable: Unmappable,
+    ) -> (Vec<Message>, Result<String, Error>) {
+        let (individual, ss, rss) = options(unmappable);
         let mut rng = MersenneTwister::set_seed(1);
         let mut log = Vec::new();
         let mut ctx = FitContext {
@@ -448,22 +501,26 @@ mod tests {
         let fit = match kind {
             "individual" => {
                 let x = Matrix::new(d.n, d.p, d.x.as_slice(), None).unwrap();
-                susie::<P>(x, Vector::new(d.y.as_slice()), &individual, &mut ctx)
+                susie::<Q>(x, Vector::new(d.y.as_slice()), &individual, &mut ctx)
             }
             "ss" => {
                 let xtx = Matrix::new(d.p, d.p, d.xtx.as_slice(), None).unwrap();
                 let n = RNum::Dbl(d.n as f64).into();
-                susie_ss::<P>(xtx, Vector::new(&d.xty[..]), d.yty, n, &ss, &mut ctx)
+                susie_ss::<Q>(xtx, Vector::new(&d.xty[..]), d.yty, n, &ss, &mut ctx)
             }
-            _ => susie_rss::<P>(rss_input(d), &rss, &mut ctx),
+            _ => susie_rss::<Q>(rss_input(d), &rss, &mut ctx),
         }
-        .unwrap();
-        (log, format!("{fit:?}"))
+        .map(|fit| format!("{fit:?}"));
+        (log, fit)
     }
 
     /// Every phase in the order of the Python API, with the log of each call and the debug form
-    /// of what it returned, which tells apart any two different `f64`.
-    fn phases(prepared: &PreparedFit) -> Vec<(Vec<Message>, String)> {
+    /// of what it returned, which tells apart any two different `f64`. Without `finalize`, it
+    /// skips `finalize`.
+    fn phases<Q: OracleProfile>(
+        prepared: &PreparedFit,
+        finalize: bool,
+    ) -> Vec<(Vec<Message>, String)> {
         let mut rng = MersenneTwister::set_seed(1);
         let mut calls = Vec::new();
         let mut log = Vec::new();
@@ -473,18 +530,20 @@ mod tests {
             trace: None,
             passes: None,
         };
-        let state = prepared.initialize::<P>(&mut ctx).unwrap();
+        let state = prepared.initialize::<Q>(&mut ctx).unwrap();
         calls.push((std::mem::take(ctx.log), format!("{:?}", state.model)));
         for _ in 0..2 {
-            let objective = prepared.objective::<P>(&state, ctx.log).unwrap();
+            let objective = prepared.objective::<Q>(&state, ctx.log).unwrap();
             calls.push((
                 std::mem::take(ctx.log),
                 format!("{:?}", objective.to_bits()),
             ));
         }
-        let fit = prepared.finalize::<P>(state, 0, &mut ctx).unwrap();
-        calls.push((std::mem::take(ctx.log), format!("{fit:?}")));
-        let fit = prepared.workhorse::<P>(&mut ctx).unwrap();
+        if finalize {
+            let fit = prepared.finalize::<Q>(state, 0, &mut ctx).unwrap();
+            calls.push((std::mem::take(ctx.log), format!("{fit:?}")));
+        }
+        let fit = prepared.workhorse::<Q>(&mut ctx).unwrap();
         calls.push((std::mem::take(ctx.log), format!("{fit:?}")));
         calls
     }
@@ -508,7 +567,7 @@ mod tests {
             for kind in KINDS {
                 let warns = usize::from(n + 1 < p && kind != "individual");
                 let mut log = Vec::new();
-                let prepared = prepare(kind, &d, &mut log);
+                let prepared = prepare::<P>(kind, &d, Unmappable::Inf, &mut log);
                 assert_eq!(rank_warnings(&log), warns, "{kind} {n}x{p}");
                 if warns == 1 {
                     assert_eq!(
@@ -517,13 +576,13 @@ mod tests {
                         "{kind}"
                     );
                 }
-                let counts: Vec<usize> = phases(&prepared)
+                let counts: Vec<usize> = phases::<P>(&prepared, true)
                     .iter()
                     .map(|(log, _)| rank_warnings(log))
                     .collect();
                 assert_eq!(counts, [0; 5], "{kind} {n}x{p}");
                 assert_eq!(
-                    rank_warnings(&full_fit(kind, &d).0),
+                    rank_warnings(&full_fit::<P>(kind, &d, Unmappable::Inf).0),
                     warns,
                     "{kind} {n}x{p}"
                 );
@@ -541,14 +600,17 @@ mod tests {
         for (n, p) in [(5, 10), (20, 5)] {
             let d = inputs(n, p);
             for kind in KINDS {
-                let prepared = prepare(kind, &d, &mut Vec::new());
-                assert!(prepared.inf.is_some(), "{kind}");
+                let prepared = prepare::<P>(kind, &d, Unmappable::Inf, &mut Vec::new());
+                assert!(
+                    matches!(prepared.configured, Some(Configured::Inf(_))),
+                    "{kind}"
+                );
                 let rebuilt = PreparedFit {
                     data: prepared.data.clone(),
-                    inf: None,
+                    configured: None,
                 };
-                let stored = phases(&prepared);
-                let without = phases(&rebuilt);
+                let stored = phases::<P>(&prepared, true);
+                let without = phases::<P>(&rebuilt, true);
                 for (call, ((log, out), (log_rebuilt, out_rebuilt))) in
                     stored.iter().zip(&without).enumerate()
                 {
@@ -559,7 +621,11 @@ mod tests {
                         .collect();
                     assert_eq!(log.iter().collect::<Vec<_>>(), others, "{kind} call {call}");
                 }
-                assert_eq!(stored[4].1, full_fit(kind, &d).1, "{kind} {n}x{p}");
+                assert_eq!(
+                    Ok(&stored[4].1),
+                    full_fit::<P>(kind, &d, Unmappable::Inf).1.as_ref(),
+                    "{kind} {n}x{p}"
+                );
             }
         }
     }
@@ -570,7 +636,7 @@ mod tests {
     fn finalize_keeps_omega_on_individual_data_alone() {
         let d = inputs(5, 10);
         for kind in KINDS {
-            let prepared = prepare(kind, &d, &mut Vec::new());
+            let prepared = prepare::<P>(kind, &d, Unmappable::Inf, &mut Vec::new());
             let mut rng = MersenneTwister::set_seed(1);
             let mut log = Vec::new();
             let mut ctx = FitContext {
@@ -589,6 +655,90 @@ mod tests {
                 assert_eq!(inf.omega_var.is_some(), kept, "{kind}");
                 assert_eq!(inf.xt_omega_y.is_some(), kept, "{kind}");
             }
+        }
+    }
+
+    const ASH: [Unmappable; 2] = [Unmappable::Ash, Unmappable::AshFilterArchived];
+
+    /// A prepared ash fit without its stored setup builds it in every phase, as the phases did
+    /// before it was stored. Both give the same bits and the same messages, and the prepared
+    /// workhorse is the full fit. `finalize` reads no setup. `Binary64`, because the macOS
+    /// `Host` refuses ash.
+    #[test]
+    fn stored_ash_setup_changes_no_phase_output() {
+        let d = inputs(20, 5);
+        for unmappable in ASH {
+            for kind in KINDS {
+                let mut log = Vec::new();
+                let prepared = prepare::<Binary64>(kind, &d, unmappable, &mut log);
+                assert!(
+                    matches!(prepared.configured, Some(Configured::Ash(_))),
+                    "{kind} {unmappable:?}"
+                );
+                let rebuilt = PreparedFit {
+                    data: prepared.data.clone(),
+                    configured: None,
+                };
+                let stored = phases::<Binary64>(&prepared, false);
+                let rebuilt = phases::<Binary64>(&rebuilt, false);
+                assert_eq!(stored, rebuilt, "{kind} {unmappable:?}");
+                let (full_log, full) = full_fit::<Binary64>(kind, &d, unmappable);
+                assert_eq!(Ok(&stored[3].1), full.as_ref(), "{kind} {unmappable:?}");
+                log.extend(stored[3].0.iter().cloned());
+                assert_eq!(log, full_log, "{kind} {unmappable:?}");
+            }
+        }
+    }
+
+    /// susieR's constructor accepts the inputs whose ash setup the port refuses (a constant
+    /// column, `susie_rss` without `n`), so preparation stores nothing and each phase refuses as
+    /// the full fit does.
+    #[test]
+    fn refused_ash_setup_errors_in_the_phases() {
+        let mut constant = inputs(20, 5);
+        constant.x[..20].fill(0.0);
+        let cases = [("individual", constant), ("rss", inputs(20, 5))];
+        for (kind, d) in &cases {
+            let (individual, _, rss) = options(Unmappable::Ash);
+            let mut log = Vec::new();
+            let data = if *kind == "individual" {
+                let x = Matrix::new(d.n, d.p, d.x.as_slice(), None).unwrap();
+                let y = Vector::new(d.y.as_slice());
+                let built =
+                    individual_data_constructor::<Binary64>(x, y, &individual, &mut log).unwrap();
+                PreparedData::Individual(Constructed {
+                    data: built.data.into_owned(),
+                    params: built.params,
+                })
+            } else {
+                let input = RssInput {
+                    n: None,
+                    ..rss_input(d)
+                };
+                let built = summary_stats_constructor::<Binary64>(input, &rss, &mut log).unwrap();
+                PreparedData::Rss(Constructed {
+                    data: built.data.into_owned(),
+                    params: built.params,
+                })
+            };
+            let before = log.clone();
+            let prepared = PreparedFit::new::<Binary64>(data, &mut log).unwrap();
+            assert!(prepared.configured.is_none(), "{kind}");
+            assert_eq!(log, before, "{kind}");
+            let mut rng = MersenneTwister::set_seed(1);
+            let mut ctx = FitContext {
+                rng: &mut rng,
+                log: &mut Vec::new(),
+                trace: None,
+                passes: None,
+            };
+            let refused = prepared.initialize::<Binary64>(&mut ctx).err();
+            assert!(refused.is_some(), "{kind}");
+            assert_eq!(
+                prepared.workhorse::<Binary64>(&mut ctx).err(),
+                refused,
+                "{kind}"
+            );
         }
     }
 }
