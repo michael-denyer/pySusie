@@ -89,7 +89,12 @@ impl std::fmt::Display for CsrError {
                 )
             }
             CsrError::Rows(CscError::Pointers(why)) => {
-                write!(f, "the row pointers {}", why.replace("columns", "rows"))
+                // Swaps the words, so "2 row indices" and "describe 3 rows" read as the CSR's.
+                let why = why
+                    .replace("columns", "\0")
+                    .replace("row", "column")
+                    .replace('\0', "rows");
+                write!(f, "the row pointers {why}")
             }
             CsrError::Rows(other) | CsrError::Csc(other) => other.fmt(f),
         }
@@ -660,13 +665,12 @@ mod tests {
         );
         assert_eq!(
             bad(2, 3, &[0, 1, 1], &[0, 1]),
-            "the row pointers end at 1, but there are 2 row indices and 2 values"
+            "the row pointers end at 1, but there are 2 column indices and 2 values"
         );
-        // The transpose's row count is the CSR's column count.
         let wide = i32::MAX as usize + 1;
         assert_eq!(
             bad(1, wide, &[0, 0], &[]),
-            format!("the row pointers describe {wide} rows, more than an R integer holds")
+            format!("the row pointers describe {wide} columns, more than an R integer holds")
         );
         // A failure of the CSC slots keeps the CSC terms.
         assert_eq!(
