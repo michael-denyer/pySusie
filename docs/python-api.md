@@ -33,6 +33,9 @@ uni = pysusie.univariate_regression(X, y)
 
 ## Checking variant order
 
+Fits and getters read matrices in place and let other Python threads run meanwhile. Do not
+change an array while another thread runs a call that reads it.
+
 `susie_rss` and `susie_rss_lambda` pair summary statistics and reference variants by position.
 If the orders differ, a high inclusion probability can end up on the wrong variant. Pass
 `check_variant_order=True` to check the names before fitting. Use the labels from each input

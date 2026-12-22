@@ -19,7 +19,7 @@ use susie_core::post::outcome::{
 };
 
 use crate::bridge::outcome;
-use crate::fit_io::{extract_vec_usize, is_susie_fit};
+use crate::fit_io::extract_vec_usize;
 use crate::input::{MatArg, MatView, rarg};
 use crate::output;
 
@@ -187,21 +187,41 @@ pub fn _unpickle_outcome_handle(
     })
 }
 
-/// The fields of one fit the analysis reads, borrowed from Python's arrays.
-struct FitArgs<'py> {
+/// The `TraitFields` of one fit, borrowed from their arrays.
+struct TraitArgs<'py> {
     alpha: Option<MatArg<'py>>,
     lbf: Option<MatArg<'py>>,
     cs: Option<Vec<usize>>,
 }
 
-type InputItem<'py> = (Option<String>, Bound<'py, PyAny>);
+impl<'py> TraitArgs<'py> {
+    fn extract(fields: &Bound<'py, PyAny>) -> PyResult<Self> {
+        let matrix = |name: &str| -> PyResult<Option<MatArg<'py>>> {
+            let matrix = fields.get_item(name)?;
+            (!matrix.is_none())
+                .then(|| MatArg::extract(name, &matrix))
+                .transpose()
+        };
+        let cs = fields.get_item("cs_index")?;
+        Ok(Self {
+            alpha: matrix("alpha")?,
+            lbf: matrix("lbf_variable")?,
+            cs: (!cs.is_none())
+                .then(|| extract_vec_usize(&cs))
+                .transpose()?,
+        })
+    }
+}
+
+/// An element's name, and its fields when it is a fit.
+type InputItem<'py> = (Option<String>, Option<Bound<'py, PyAny>>);
 
 /// The views of one fit's `alpha` and `lbf_variable`, with its credible sets' effects.
 type FitViews<'a> = (Option<MatView<'a>>, Option<MatView<'a>>, Option<Vec<usize>>);
 
-/// `susie_post_outcome_configuration(input, ...)`. `input` holds `(name, fit)` per element,
-/// where `fit` is a `SusieFit` (or any other Python object, which the core treats as a non-fit).
-/// `args` holds the remaining arguments by R's names.
+/// `susie_post_outcome_configuration(input, ...)`. `input` holds `(name, fields)` per element,
+/// where `fields` is what `pysusie._codec.encode_trait` returns, `None` for an element that is not
+/// a fit. `args` holds the remaining arguments by R's names.
 #[pyfunction]
 #[pyo3(signature = (input, args))]
 pub fn outcome_configuration<'py>(
@@ -226,47 +246,10 @@ pub fn outcome_configuration<'py>(
         p12: arg(args, "p12", d.p12)?,
     };
     let mut names = Vec::with_capacity(input.len());
-    let mut fits: Vec<Option<FitArgs<'py>>> = Vec::with_capacity(input.len());
-    for (name, obj) in input {
+    let mut fits = Vec::with_capacity(input.len());
+    for (name, fields) in input {
         names.push(name);
-        if !is_susie_fit(&obj)? {
-            fits.push(None);
-            continue;
-        }
-        let var_names_obj = obj.getattr("variable_names")?;
-        let var_names: Option<Vec<String>> = if var_names_obj.is_none() {
-            None
-        } else {
-            Some(var_names_obj.extract()?)
-        };
-        let alpha_obj = obj.getattr("alpha")?;
-        let alpha = if alpha_obj.is_none() {
-            None
-        } else {
-            Some(MatArg::extract_direct(
-                "alpha",
-                &alpha_obj,
-                var_names.clone(),
-            )?)
-        };
-        let lbf_obj = obj.getattr("lbf_variable")?;
-        let lbf = if lbf_obj.is_none() {
-            None
-        } else {
-            Some(MatArg::extract_direct("lbf_variable", &lbf_obj, var_names)?)
-        };
-        let sets_obj = obj.getattr("sets")?;
-        let cs = if sets_obj.is_none() {
-            None
-        } else {
-            let cs_index_obj = sets_obj.getattr("cs_index")?;
-            if cs_index_obj.is_none() {
-                None
-            } else {
-                Some(extract_vec_usize(&cs_index_obj)?)
-            }
-        };
-        fits.push(Some(FitArgs { alpha, lbf, cs }));
+        fits.push(fields.map(|f| TraitArgs::extract(&f)).transpose()?);
     }
     let views: Vec<Option<FitViews<'_>>> = fits
         .iter()

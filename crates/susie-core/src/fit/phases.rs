@@ -75,11 +75,11 @@ macro_rules! dispatch {
             }) => {
                 let $unmappable = match &prepared.configured {
                     Some(Configured::Inf(eigen)) => UnmappableSetup::Inf(Cow::Borrowed(eigen)),
-                    Some(Configured::Ash(cache)) => UnmappableSetup::Ash(ash::individual(
+                    Some(Configured::Ash(cache)) => UnmappableSetup::Plain(Some(ash::individual(
                         $data,
                         $params.unmappable_effects,
                         Cow::Borrowed(cache),
-                    )),
+                    ))),
                     None => individual_unmappable::<P>($data, $params, $log)?,
                 };
                 $body
@@ -90,11 +90,13 @@ macro_rules! dispatch {
             }) => {
                 let $unmappable = match &prepared.configured {
                     Some(Configured::Inf(eigen)) => UnmappableSetup::Inf(Cow::Borrowed(eigen)),
-                    Some(Configured::Ash(cache)) => UnmappableSetup::Ash(ash::sufficient_stats(
-                        $data,
-                        $params.unmappable_effects,
-                        Cow::Borrowed(cache),
-                    )),
+                    Some(Configured::Ash(cache)) => {
+                        UnmappableSetup::Plain(Some(ash::sufficient_stats(
+                            $data,
+                            $params.unmappable_effects,
+                            Cow::Borrowed(cache),
+                        )))
+                    }
                     None => ss_unmappable::<P>($data, $params, $log)?,
                 };
                 $body
@@ -105,11 +107,13 @@ macro_rules! dispatch {
             }) => {
                 let $unmappable = match &prepared.configured {
                     Some(Configured::Inf(eigen)) => UnmappableSetup::Inf(Cow::Borrowed(eigen)),
-                    Some(Configured::Ash(cache)) => UnmappableSetup::Ash(ash::sufficient_stats(
-                        &$data.ss,
-                        $params.unmappable_effects,
-                        Cow::Borrowed(cache),
-                    )),
+                    Some(Configured::Ash(cache)) => {
+                        UnmappableSetup::Plain(Some(ash::sufficient_stats(
+                            &$data.ss,
+                            $params.unmappable_effects,
+                            Cow::Borrowed(cache),
+                        )))
+                    }
                     None => ss_unmappable::<P>(&$data.ss, $params, $log)?,
                 };
                 $body
@@ -118,14 +122,14 @@ macro_rules! dispatch {
                 data: $data,
                 params: $params,
             }) => {
-                let $unmappable = UnmappableSetup::None;
+                let $unmappable = UnmappableSetup::Plain(None);
                 $body
             }
             PreparedData::Trend(Constructed {
                 data: $data,
                 params: $params,
             }) => {
-                let $unmappable = UnmappableSetup::None;
+                let $unmappable = UnmappableSetup::Plain(None);
                 $body
             }
         }
@@ -222,12 +226,8 @@ impl PreparedFit {
             let methods = data.methods::<P>();
             let mut model = data.initialize_model::<P>(&unmappable, params, &methods, ctx.log)?;
             let mismatch = match &unmappable {
-                UnmappableSetup::None | UnmappableSetup::Ash(_) => {
-                    let ash = match &unmappable {
-                        UnmappableSetup::Ash(ash) => Some(ash),
-                        _ => None,
-                    };
-                    let mut mode = PlainMode::new::<P>(methods, ash, params, &model);
+                UnmappableSetup::Plain(ash) => {
+                    let mut mode = PlainMode::new::<P>(methods, ash.as_ref(), params, &model);
                     initialize_mismatch::<P, _>(&mut mode, params, &mut model, &mut ctx.sink())?.0
                 }
                 UnmappableSetup::Inf(eigen) => {
@@ -248,32 +248,17 @@ impl PreparedFit {
             let model = &state.model;
             let methods = data.methods::<P>();
             let mut passes = Passes::default();
-            match &unmappable {
-                UnmappableSetup::None | UnmappableSetup::Ash(_) => {
-                    let ash = match &unmappable {
-                        UnmappableSetup::Ash(ash) => Some(ash),
-                        _ => None,
-                    };
-                    let mut mode = PlainMode::new::<P>(methods, ash, params, model);
-                    objective_with_slots::<P, _>(
-                        &mut mode,
-                        model,
-                        state.mismatch.as_ref(),
-                        &mut passes,
-                    )
-                    .map(|(objective, _)| objective)
+            let mismatch = state.mismatch.as_ref();
+            Ok(match &unmappable {
+                UnmappableSetup::Plain(ash) => {
+                    let mut mode = PlainMode::new::<P>(methods, ash.as_ref(), params, model);
+                    objective_with_slots::<P, _>(&mut mode, model, mismatch, &mut passes)?.0
                 }
                 UnmappableSetup::Inf(eigen) => {
                     let mut mode = InfMode::new::<P>(eigen, methods, params, model);
-                    objective_with_slots::<P, _>(
-                        &mut mode,
-                        model,
-                        state.mismatch.as_ref(),
-                        &mut passes,
-                    )
-                    .map(|(objective, _)| objective)
+                    objective_with_slots::<P, _>(&mut mode, model, mismatch, &mut passes)?.0
                 }
-            }
+            })
         })
     }
 
@@ -339,11 +324,10 @@ impl PreparedFit {
                 ));
             }
             let mut model = data.initialize_model::<P>(&unmappable, params, &methods, ctx.log)?;
-            let ash = match &unmappable {
-                UnmappableSetup::Ash(ash) => Some(ash),
-                _ => None,
+            let UnmappableSetup::Plain(ash) = &unmappable else {
+                unreachable!("SuSiE-inf is refused above")
             };
-            let mode = PlainMode::new::<P>(methods, ash, params, &model).with_hooks(hooks);
+            let mode = PlainMode::new::<P>(methods, ash.as_ref(), params, &model).with_hooks(hooks);
             let fitted = ibss_loop::<P, _>(mode, params, &mut model, &mut ctx.sink())?;
             data.finalize::<P>(params, model, fitted, ctx)
         })

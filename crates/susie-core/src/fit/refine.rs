@@ -74,7 +74,7 @@ fn looped<P: OracleProfile, D: FitData>(data: &D, params: &Params, traced: bool)
     let mut log = Vec::new();
     let mut trace = Vec::new();
     let result = data.run::<P>(
-        &UnmappableSetup::None,
+        &UnmappableSetup::Plain(None),
         params,
         &mut Sink {
             rng: None,
@@ -252,7 +252,7 @@ fn refine_step<P: OracleProfile, D: FitData>(
         for zeroed in &weights {
             let first = first_params::<P>(base, zeroed);
             let (model, fitted) =
-                data.run::<P>(&UnmappableSetup::None, &first, &mut serial.sink())?;
+                data.run::<P>(&UnmappableSetup::Plain(None), &first, &mut serial.sink())?;
             let second = second_params::<P>(base, original, &model);
             data.finalize::<P>(&first, model, fitted, &mut serial)?;
             fits.push(super::workhorse::workhorse::<P, D>(

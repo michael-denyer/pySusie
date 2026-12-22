@@ -94,7 +94,8 @@ _OPTION_NAMES = _core.option_names()
 _PYTHON_NAME = {"na.rm": "na_rm", "lambda": "lambda_"}
 
 _LISTS = ("prior_variance_grid", "mixture_weights", "maf")
-_NAMED_OPTIONS = {"prior_weights", "X_colmeans", "model_init", "s_init", "slot_prior"}
+_STARTS = {"model_init", "s_init"}
+_NAMED_OPTIONS = {"prior_weights", "X_colmeans", "slot_prior"} | _STARTS
 
 
 def susie_rss_control(
@@ -153,6 +154,8 @@ def _options(args: Mapping[str, Any], entry: str) -> dict[str, Any]:
     for name in _LISTS:
         if name in options:
             options[name] = _floats(name, options[name])
+    for name in _STARTS & options.keys():
+        options[name] = _codec.encode_start(name, options[name])
     # susieR tests scaled_prior_variance with is.numeric() after other stops, so a value that is
     # not real numbers reaches the core as given.
     spv = options.get("scaled_prior_variance")

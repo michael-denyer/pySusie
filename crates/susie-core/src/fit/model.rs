@@ -13,7 +13,7 @@ use super::nig::NigState;
 use super::ser::SerOutput;
 use super::slot::SlotState;
 use crate::data::messages::{self, na_condition, stop};
-use crate::data::params::{self, Params};
+use crate::data::params::Params;
 use crate::data::{Error, Message, RNum, Vector};
 use crate::rmath::NA_REAL;
 use crate::rmath::mat::Mat;
@@ -360,7 +360,7 @@ pub(crate) fn initialize<P: OracleProfile, D: DataMethods>(
             marginal_loglik: vec![NA_REAL; l],
             yy_residual: None,
         }),
-        lbf_grid: if params.prior.method() == params::PriorMethod::FixedMixture {
+        lbf_grid: if params.prior.grid().is_some() {
             vec![None; l]
         } else {
             Vec::new()

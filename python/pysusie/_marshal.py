@@ -304,11 +304,14 @@ def _optional_doubles(name: str, value: Any) -> list[float] | None:
     return None if value is None else _doubles(name, value)
 
 
+def _flat(name: str, value: Any) -> np.ndarray:
+    """A scalar or numbers of any shape as contiguous doubles in row order."""
+    return _aligned(np.atleast_1d(np.asarray(_real(name, value), dtype=np.float64)).ravel())
+
+
 def _floats(name: str, value: Any) -> list[float] | None:
     """A scalar or a sequence of numbers as a list of doubles."""
-    if value is None:
-        return None
-    return np.atleast_1d(_real(name, value)).astype(np.float64).ravel().tolist()
+    return None if value is None else _flat(name, value).tolist()
 
 
 def _bare(name: str, value: Any) -> Any:
@@ -379,7 +382,7 @@ def _control_options(control: RssControl) -> dict[str, Any]:
 
 def _fit_of(fit: Any) -> SusieFit:
     if not isinstance(fit, SusieFit):
-        raise TypeError(f"fit must be a SusieFit, got {type(fit).__name__}")
+        raise TypeError(f"fit must be a SusieFit, got {type(fit).__qualname__}")
     return fit
 
 

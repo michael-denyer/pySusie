@@ -30,12 +30,11 @@ pub use types::{
 use std::borrow::Cow;
 
 use super::finalize as fit_finalize;
-use super::ibss::{Model, SerContext, SerPrior, Sink, row, slot_weighted_mean};
+use super::ibss::{Model, SerContext, SerPrior, SerPriorKind, Sink, row, slot_weighted_mean};
 use super::panels::MixtureSs;
-use super::prior::PriorMethod;
 use super::ser::{SerInput, SerOutput, SerStats, gaussian_ser_lbf, r_max};
 use crate::data::messages::{Error, na_condition, stop};
-use crate::data::params::{Params, RMismatch, RssParams};
+use crate::data::params::{Params, PriorMethod, RMismatch, RssParams};
 use crate::data::{Predictor, RssData};
 use crate::post::cs::susie_get_cs;
 use crate::rmath::NA_REAL;
@@ -501,10 +500,10 @@ impl Mismatch {
         let Some(infl) = input.inflation else {
             return;
         };
-        if prior.mixture.is_some() {
+        let SerPriorKind::Scalar { method, .. } = prior.kind else {
             return;
-        }
-        let v = if prior.method == PriorMethod::Em {
+        };
+        let v = if method == PriorMethod::Em {
             v_init
         } else {
             out.v

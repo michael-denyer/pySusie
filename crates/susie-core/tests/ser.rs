@@ -8,7 +8,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use parity::{Case, CompareOptions, List, Node, Value, compare_nodes, load_case, same_f64};
-use susie_core::fit::prior::{PriorMethod, pre_loglik_update};
+use susie_core::data::params::PriorMethod;
+use susie_core::fit::prior::pre_loglik_update;
 use susie_core::fit::ser::{
     Moments, PosteriorWeights, SerInput, SerOutput, compute_posterior_weights, gaussian_ser_kl,
     gaussian_ser_lbf, gaussian_ser_moments, gaussian_ser_posterior_e_loglik, lbf_stabilization,
