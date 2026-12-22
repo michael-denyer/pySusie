@@ -249,7 +249,7 @@ impl PreparedFit {
             let methods = data.methods::<P>();
             let mut passes = Passes::default();
             let mismatch = state.mismatch.as_ref();
-            let objective = match &unmappable {
+            Ok(match &unmappable {
                 UnmappableSetup::Plain(ash) => {
                     let mut mode = PlainMode::new::<P>(methods, ash.as_ref(), params, model);
                     objective_with_slots::<P, _>(&mut mode, model, mismatch, &mut passes)?.0
@@ -258,8 +258,7 @@ impl PreparedFit {
                     let mut mode = InfMode::new::<P>(eigen, methods, params, model);
                     objective_with_slots::<P, _>(&mut mode, model, mismatch, &mut passes)?.0
                 }
-            };
-            Ok(objective)
+            })
         })
     }
 

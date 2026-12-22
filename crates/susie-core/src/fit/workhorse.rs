@@ -25,9 +25,9 @@ use crate::rmath::profile::OracleProfile;
 use crate::rmath::reduce;
 
 /// What the loop needs for `unmappable_effects`, with one case for each of its modes:
-/// [`PlainMode`], with the ash setup when the fit has one, and [`InfMode`]. `workhorse`,
-/// `greedy_rounds` and `run_refine` take it beside the data, so they monomorphize only over the 6
-/// concrete data types.
+/// [`PlainMode`], with the ash setup when the fit has one, and [`InfMode`]. `FitData::run`,
+/// `workhorse_with` and `greedy_rounds` take it beside the data, so they monomorphize only over
+/// the 6 concrete data types.
 pub(crate) enum UnmappableSetup<'a> {
     Plain(Option<Ash<'a>>),
     Inf(Cow<'a, inf::Eigen>),
@@ -89,21 +89,18 @@ pub(crate) trait FitData: Sync {
     ) -> Result<Model, Error> {
         let var_y = self.var_y::<P>();
         let mut model = initialize::<P, _>(methods, var_y, self.p(), params, log)?;
-        match unmappable {
-            UnmappableSetup::Plain(None) => {}
+        model.unmappable = match unmappable {
+            UnmappableSetup::Plain(None) => UnmappableState::None,
             UnmappableSetup::Plain(Some(ash)) => {
-                model.unmappable =
-                    UnmappableState::Ash(ash.initial_state(model.alpha.nrow(), model.alpha.ncol()));
+                UnmappableState::Ash(ash.initial_state(model.alpha.nrow(), model.alpha.ncol()))
             }
-            UnmappableSetup::Inf(eigen) => {
-                model.unmappable = UnmappableState::Inf(eigen.state::<P>(
-                    0.0,
-                    var_y,
-                    vec![0.0; model.alpha.ncol()],
-                    false,
-                ));
-            }
-        }
+            UnmappableSetup::Inf(eigen) => UnmappableState::Inf(eigen.state::<P>(
+                0.0,
+                var_y,
+                vec![0.0; model.alpha.ncol()],
+                false,
+            )),
+        };
         Ok(model)
     }
 }
