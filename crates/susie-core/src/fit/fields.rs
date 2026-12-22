@@ -372,7 +372,8 @@ impl SusieFit {
             push_mismatch_start_fields(fields, m, &mut weight_update_b);
         }
         // The first effect update adds its fields after the ones `R_mismatch` starts the model
-        // with, and before the ones the first sweep ends with.
+        // with. `compute_R_mismatch_state` runs after it, in a cold start's one-effect
+        // initialization or at the end of the first sweep.
         if let Some(NigFit { rv, yy_residual }) = &self.nig {
             if let Some(yy) = yy_residual {
                 fields.push(field("yy_residual", double(yy)));
@@ -402,7 +403,7 @@ impl SusieFit {
             ]);
         }
         if let Some(m) = &self.mismatch {
-            push_mismatch_sweep_fields(fields, m);
+            push_mismatch_state_fields(fields, m);
         }
         if let Some(m) = &self.mixture {
             if let Some(omega) = &m.omega {
@@ -496,8 +497,8 @@ fn push_mismatch_start_fields<'a>(
     m: &'a MismatchFit,
     weight_update_b: &mut Option<RNum>,
 ) {
-    // The first sweep's fields are laid out by `push_mismatch_sweep_fields`. The writers of the
-    // nested lists read the rest, and so does a warm start.
+    // `push_mismatch_state_fields` lays out the region, the trace and a cold start's record. The
+    // writers of the nested lists read the rest, and so does a warm start.
     let MismatchFit {
         mode: _,
         b,
@@ -534,9 +535,9 @@ fn push_mismatch_start_fields<'a>(
     }
 }
 
-/// The fields the first sweep of a fit with `R_finite` or `R_mismatch` ends with:
+/// The fields of a fit with `R_mismatch` that follow the first effect update:
 /// `compute_R_mismatch_state`'s, `R_mismatch_trace`, and the `R_mismatch_init` of a cold start.
-fn push_mismatch_sweep_fields<'a>(fields: &mut Vec<RField<'a>>, m: &'a MismatchFit) {
+fn push_mismatch_state_fields<'a>(fields: &mut Vec<RField<'a>>, m: &'a MismatchFit) {
     use RValue::Logical;
     let MismatchFit {
         region,
