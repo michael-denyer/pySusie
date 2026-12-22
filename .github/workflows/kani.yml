@@ -1,8 +1,9 @@
 name: kani
 
-# Runs `cargo kani` on every crate under crates/ that has a Kani harness (`#[kani::proof]` or
-# `#[cfg(kani)]`). The job matrix is built from the repository. With no harness the run ends green
-# after the discovery job, and the log says so.
+# Runs `cargo kani` on every `#[kani::proof]` under crates/. Kani takes one harness at a time, so the
+# discovery job splits each crate's harnesses into jobs of about 15 minutes, by the seconds in
+# tools/lint/kani-expected.txt. With no harness the run ends green after the discovery job, and the
+# log says so.
 on:
   push:
     branches: [main]
@@ -11,12 +12,18 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - ".github/workflows/kani.yml"
+      - "tools/lint/kani-expected.txt"
+      - "tools/lint/scripts/run-kani.sh"
+      - "tools/lint/src/discover.rs"
   pull_request:
     paths:
       - "crates/**"
       - "Cargo.toml"
       - "Cargo.lock"
       - ".github/workflows/kani.yml"
+      - "tools/lint/kani-expected.txt"
+      - "tools/lint/scripts/run-kani.sh"
+      - "tools/lint/src/discover.rs"
   schedule:
     - cron: "41 4 * * 1"
   workflow_dispatch:
@@ -48,7 +55,7 @@ jobs:
           persist-credentials: false
       - name: Install the toolchain from rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install --profile minimal
-      - name: Discover Kani packages
+      - name: Discover Kani harnesses
         id: discover
         run: cargo run --manifest-path tools/lint/Cargo.toml --locked -- discover kani | tee -a "$GITHUB_OUTPUT"
       - name: Report an empty matrix
@@ -56,17 +63,19 @@ jobs:
         run: echo "::notice::No crate under crates/ has a Kani harness yet, so nothing was verified."
 
   kani:
+    name: kani (${{ matrix.package }} ${{ matrix.shard }})
     needs: discover
     if: needs.discover.outputs.count != '0'
     # Public GitHub-hosted ubuntu-24.04 runners provide 16 GB RAM, enough for every harness here.
     # Set KANI_LARGE_RUNNER to override the runner label when more memory or cores are wanted.
     runs-on: ${{ vars.KANI_LARGE_RUNNER || 'ubuntu-24.04' }}
-    timeout-minutes: 120
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
     env:
       KANI_PACKAGE: ${{ matrix.package }}
+      KANI_HARNESSES: ${{ matrix.harnesses }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -90,4 +99,6 @@ jobs:
       - name: Set up Kani
         run: cargo kani setup
       - name: Verify
-        run: tools/lint/scripts/run-kani.sh "$KANI_PACKAGE"
+        run: |
+          read -ra harnesses <<< "$KANI_HARNESSES"
+          tools/lint/scripts/run-kani.sh "$KANI_PACKAGE" "${harnesses[@]}"
