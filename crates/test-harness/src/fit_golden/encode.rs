@@ -302,8 +302,8 @@ fn r_node(value: RValue<'_>, names: Option<&Vec<String>>) -> Node {
                     .map(|f| (f.name, r_node(f.value, None)))
                     .collect(),
             ),
-            Part::MismatchInit(m) => m2b::init_node(m).expect("a fit with R_mismatch_init"),
-            Part::MismatchTrace(m) => m2b::trace_node(m).expect("a fit with R_mismatch_trace"),
+            Part::MismatchInit(m) => m2b::init_node(m),
+            Part::MismatchTrace(m) => m2b::trace_node(m),
             Part::SerModel(s) => m2b::ser_model_node(s),
             Part::BfAttenuation(m) => m2b::bf_node(m),
             Part::SinglePanelFits(fits) => unnamed_list(

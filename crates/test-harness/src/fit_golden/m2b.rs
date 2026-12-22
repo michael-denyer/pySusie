@@ -165,30 +165,20 @@ fn lgl_or_na(value: Option<bool>) -> Node {
     })
 }
 
-/// `R_finite_B`, an integer when it came from `nrow(X)`.
-fn reference_size(m: &MismatchFit) -> Node {
-    match m.b {
-        susie_core::data::RNum::Int(n) => i32n(n),
-        susie_core::data::RNum::Dbl(x) => f64n(x),
-    }
-}
-
-pub(super) fn init_node(m: &MismatchFit) -> Option<Node> {
-    m.init.as_ref().map(|i| {
-        let i = &i.record;
-        list(vec![
-            ("method", string("ser")),
-            ("ld_coherence", f64n(i.ld_coherence)),
-            ("lambda_bias", f64n(i.lambda_bias)),
-            ("Q_art", f64n(i.q_art)),
-            ("artifact_flag", lgl_or_na(i.artifact_flag)),
-        ])
-    })
+pub(super) fn init_node(m: &MismatchFit) -> Node {
+    let i = &m.init.as_ref().expect("a fit with R_mismatch_init").record;
+    list(vec![
+        ("method", string("ser")),
+        ("ld_coherence", f64n(i.ld_coherence)),
+        ("lambda_bias", f64n(i.lambda_bias)),
+        ("Q_art", f64n(i.q_art)),
+        ("artifact_flag", lgl_or_na(i.artifact_flag)),
+    ])
 }
 
 /// `R_mismatch_trace`: one unnamed list per row.
-pub(super) fn trace_node(m: &MismatchFit) -> Option<Node> {
-    let rows = m.trace.as_ref()?;
+pub(super) fn trace_node(m: &MismatchFit) -> Node {
+    let rows = m.trace.as_ref().expect("a fit with R_mismatch_trace");
     let region = m.region.as_ref().expect("a traced fit has its region");
     let row = |r: &TraceRow| {
         list(vec![
@@ -201,7 +191,7 @@ pub(super) fn trace_node(m: &MismatchFit) -> Option<Node> {
             ("R_mismatch_method", string(region.method.r_str())),
             ("lambda_bias", f64n(r.lambda_bias)),
             ("B_corrected", f64n(r.b_corrected)),
-            ("B", reference_size(m)),
+            ("B", num(m.b)),
             ("sigma2", f64n(r.sigma2)),
             ("n_effects", i32n(r.n_effects)),
             ("n_nonzero_lbf", i32n(r.n_nonzero_lbf)),
@@ -217,7 +207,7 @@ pub(super) fn trace_node(m: &MismatchFit) -> Option<Node> {
             ("low_eigen_count", i32n(r.low_eigen_count)),
         ])
     };
-    Some(unnamed_list(rows.iter().map(row).collect()))
+    unnamed_list(rows.iter().map(row).collect())
 }
 
 fn row_matrix(values: &[f64], names: Option<&Vec<String>>) -> Node {
