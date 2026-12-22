@@ -165,11 +165,12 @@ if unexposed:
     control)
       # Every case with an `alpha` must fail once one of its bits is flipped, so the command
       # exits 1 here; check-control.py confirms that each fit failed on exactly that field.
+      use_slices m1 pick '*-datasets'
       stale control.json || exit 1
-      in_container sh -c "
-        $python -m susie_parity --corpus /lanes-py/corpus/rss-datasets \
-          --corpus /lanes-py/corpus/ind-datasets --corpus /lanes-py/corpus/ss-datasets \
-          --flip-bit alpha --report /lanes-py/report/control.json"
+      args=()
+      for s in "${picked[@]}"; do args+=(--corpus "/lanes-py/corpus/$s"); done
+      in_container "$python" -m susie_parity "${args[@]}" --flip-bit alpha \
+        --report /lanes-py/report/control.json
       [ $? -eq 1 ] || { echo "the flipped-bit run did not fail" >&2; status=1; }
       fetch control.json || status=1
       in_container "$python" /src/oracle/python/check-control.py /lanes-py/report/control.json || status=1

@@ -32,6 +32,10 @@ group_slices <- function(group) {
   sort(names, method = "radix")
 }
 groups <- sapply(c("m1", nested_groups), group_slices, simplify = FALSE)
+all_slices <- unlist(groups, use.names = FALSE)
+if (anyDuplicated(all_slices)) {
+  stop("slices with case files in two groups: ", toString(unique(all_slices[duplicated(all_slices)])))
+}
 
 args <- commandArgs(trailingOnly = TRUE)
 if (!length(args)) stop("usage: oracle/gen_corpus.R m1 | m2a | m2b | m3 | <slice> [<slice> ...]")

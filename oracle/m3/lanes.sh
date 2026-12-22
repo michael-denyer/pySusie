@@ -11,8 +11,7 @@ slices=("$@")
 if [ ${#slices[@]} -eq 0 ]; then
   # shellcheck source=oracle/lib/slices.sh
   . "$root/oracle/lib/slices.sh"
-  # The *-gaps slices hold only refusals, which the fixture tests check case by case.
-  line=$(group_slices m3 drop '*-gaps')
+  line=$(lane_slices m3)
   read -ra slices <<< "$line"
 fi
 exec "$root/oracle/rust-lane.sh" m3 SUSIE_M3_CORPUS SUSIE_IBSS_REPORT m3 \

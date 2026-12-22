@@ -17,7 +17,7 @@ use susie_core::data::messages::Error;
 use susie_core::rmath::profile::{Host as P, OracleProfile};
 use susie_test_harness::corpus_slices::{Corpus, select};
 use susie_test_harness::fit_golden::{self, Entry, actual_case, check_slice};
-use susie_test_harness::support::ctor_golden::repo_root;
+use susie_test_harness::support::ctor_golden::{case_dirs, repo_root};
 
 pub(crate) fn fixtures() -> PathBuf {
     repo_root().join("tests/fixtures/m3")
@@ -29,8 +29,7 @@ pub(crate) fn fixture(case: &str) -> Case {
 }
 
 fn selected_slices(only: Option<&str>) -> Vec<String> {
-    // The `*-gaps` slices hold only refusals, which `unmappable_and_panels` checks case by case.
-    let slices = Corpus::repo().slices("m3", |name| !name.ends_with("-gaps"));
+    let slices = Corpus::repo().lane("m3");
     if only.is_some() {
         return select(slices, only, "m3");
     }
@@ -78,6 +77,29 @@ pub(crate) fn check(base: &std::path::Path, only: Option<&str>) {
 )]
 fn m3_fixtures_match_the_oracle() {
     check(&fixtures(), None);
+}
+
+/// The `*-gaps` slices (lane `m3-gaps`) record what the port refuses, and no corpus lane compares
+/// them. Each must have a committed fixture for every case the lock counts, and the port must
+/// refuse each case or match it, so a new refusal slice is checked without a test that names it.
+#[test]
+#[cfg_attr(
+    not(target_os = "linux"),
+    ignore = "compares with the Linux oracle's committed fixtures"
+)]
+fn every_gaps_case_is_refused_or_matches_the_fixture() {
+    let corpus = Corpus::repo();
+    let mut failures = Vec::new();
+    for slice in corpus.lane("m3-gaps") {
+        assert_eq!(
+            case_dirs(&fixtures().join(&slice)).len(),
+            corpus.cases(&slice),
+            "{slice}: tests/fixtures/m3/{slice} must hold every case of the slice"
+        );
+        let result = check_slice::<P>(&fixtures(), &slice);
+        failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]

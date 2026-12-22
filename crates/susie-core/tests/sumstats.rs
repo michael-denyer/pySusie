@@ -16,11 +16,9 @@ use susie_test_harness::corpus_slices::Corpus;
 use susie_test_harness::fit_golden::{actual_case, check_slice, output_f64};
 use susie_test_harness::support::ctor_golden::{Inputs, repo_root, rss_inputs};
 
-/// The `ss-*`, `rss-*` and `ser` slices of the locked milestone 1 corpus.
+/// The slices of lane `sumstats` in `oracle/corpus-lanes.txt`.
 fn slices() -> Vec<String> {
-    Corpus::repo().slices("m1", |name| {
-        name.starts_with("ss-") || name.starts_with("rss-") || name == "ser"
-    })
+    Corpus::repo().lane("sumstats")
 }
 
 /// The slices with committed fixtures. The `sumstats-*` ones come from `oracle/sumstats/gen.sh`

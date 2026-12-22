@@ -13,7 +13,7 @@ use susie_test_harness::fit_golden::{actual_case, check_slice};
 use susie_test_harness::support::ctor_golden::repo_root;
 
 fn slices() -> Vec<String> {
-    Corpus::repo().slices("m2b", |_| true)
+    Corpus::repo().lane("m2b")
 }
 
 fn fixtures() -> PathBuf {

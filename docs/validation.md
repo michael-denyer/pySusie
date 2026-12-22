@@ -288,10 +288,12 @@ runs on merged pull requests.
 `tools/reproduce.sh`, then runs the `ibss`, `sumstats`, `univariate`, `m2a`, `m2b` and `m3`
 lanes against that same fresh corpus. `tools/require-tests.py` requires one passing corpus test
 per lane and propagates command failures, so a renamed filter cannot silently run zero tests.
-`oracle/macos/lanes.sh` runs each macOS corpus test through it the same way. Each corpus test
-takes its slices from the case layout under `oracle/cases`, and fails before it reads a case when
-the corpus lacks one of them, holds a slice `oracle/corpus.lock` does not name, or holds another
-number of cases than the lock. The `m2b` and `m3` tests also fail on an empty or unknown slice
+`oracle/macos/lanes.sh` runs each macOS corpus test through it the same way. The `ibss`,
+`sumstats`, `m2a`, `m2b` and `m3` corpus tests take their slices from their lines in
+`oracle/corpus-lanes.txt` over the case layout under `oracle/cases`, and fail before they read a
+case when the corpus lacks one of them, holds a slice `oracle/corpus.lock` does not name, or
+holds another number of cases than the lock. The `univariate` test reads slices the lock does not
+cover and makes none of these checks. The `m2b` and `m3` tests also fail on an empty or unknown slice
 name in `SUSIE_M2B_SLICES` or `SUSIE_M3_SLICES`. `native-probe.yml`
 then runs the installed Python development wheel against the same corpus with
 `oracle/python/lanes.sh`. The `vignette` step also generates sparse sufficient-statistics

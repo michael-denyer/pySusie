@@ -433,16 +433,25 @@ To add a case, append an object to a slice's JSON file and run that slice twice.
 
 To add a slice, add its case files: a directory `oracle/cases/<slice>/` for `m1`, or
 `oracle/cases/<group>/<slice>.json` for `m2a`, `m2b` or `m3`. Then regenerate the locks as above,
-and add a row for the slice, with its case count, to its group's table under [Slices](#slices).
-No list of slices needs an edit: [`oracle/gen_corpus.R`](../oracle/gen_corpus.R), the corpus tests
-(through [`corpus_slices.rs`](../crates/test-harness/src/corpus_slices.rs)) and the lane scripts
-(through [`oracle/lib/slices.sh`](../oracle/lib/slices.sh)) read the case layout, and
+add a row for the slice, with its case count, to its group's table under [Slices](#slices), and
+commit its fixtures under `tests/fixtures/<group>/<slice>/` where a fixture test reads every slice
+of its group: the Rust tests for `m2a` and `m3`, and
+`python/tests/test_rss_diagnostics_and_mismatch.py` for `m2b`. No list of slices needs an edit.
+[`oracle/gen_corpus.R`](../oracle/gen_corpus.R)
+reads the case layout. [`oracle/corpus-lanes.txt`](../oracle/corpus-lanes.txt) says, by glob
+pattern, which checks compare each slice, and the corpus tests (through
+[`corpus_slices.rs`](../crates/test-harness/src/corpus_slices.rs)) and the lane scripts (through
+[`oracle/lib/slices.sh`](../oracle/lib/slices.sh)) read both.
 `cargo test -p susie-test-harness --test corpus_slices` fails, naming the slice, until the layout,
-the lock and the tables agree. A new `m3` slice joins every `m3` lane: the Rust corpus test,
-the Python `regress` and `control-m3` steps, and the matching `oracle/python/lanes.sh` feature
-step. A slice named `<name>-gaps` holds only refusals, which a fixture test checks case by case,
-so the corpus lanes leave it out. A slice whose outputs `oracle/m2b/control.py` cannot flip fails
-`control-m3` until it joins that step's exclusions.
+the lock, the lane lines and the tables agree, and while no lane line takes the slice.
+
+A new `m3` slice joins the `m3` lane, the Python `regress` and `control-m3` steps, and the
+`oracle/python/lanes.sh` feature step whose patterns match it. A slice named `<name>-gaps` holds
+only refusals and must be in `m3`. The corpus lanes leave it out, and
+`every_gaps_case_is_refused_or_matches_the_fixture` in `crates/susie-core/tests/m3.rs` requires a
+fixture for each of its cases, each refused by the port or equal to its fixture. A slice whose
+outputs `oracle/m2b/control.py` cannot flip fails `control-m3` until it joins that step's
+exclusions.
 
 ### Errors
 

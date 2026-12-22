@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# PR8's Rust lanes against the generated milestone 2b slices: eigen-gate, rss-lambda,
-# diagnostics and mismatch.
+# PR8's Rust lanes against the generated milestone 2b slices.
 #
 #   oracle/m2b/lanes.sh <corpus-dir> <report-dir> [slice ...]
 set -euo pipefail
@@ -12,7 +11,7 @@ slices=("$@")
 if [ ${#slices[@]} -eq 0 ]; then
   # shellcheck source=oracle/lib/slices.sh
   . "$root/oracle/lib/slices.sh"
-  line=$(group_slices m2b)
+  line=$(lane_slices m2b)
   read -ra slices <<< "$line"
 fi
 exec "$root/oracle/rust-lane.sh" m2b SUSIE_M2B_CORPUS SUSIE_IBSS_REPORT m2b \

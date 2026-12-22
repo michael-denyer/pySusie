@@ -1,57 +1,76 @@
 #!/usr/bin/env bash
 # The corpus slices of each group, for the lane scripts. A slice is its case files:
 # oracle/cases/<slice>/ for an m1 slice, oracle/cases/<group>/<slice>.json for an m2a, m2b or m3
-# slice. crates/test-harness/src/corpus_slices.rs reads the same layout for the Rust tests.
+# slice. oracle/corpus-lanes.txt says which slices each corpus lane compares.
+# crates/test-harness/src/corpus_slices.rs reads the same files for the Rust tests.
 # Each function prints slice names on one line, separated by spaces, and fails with a message
 # that names the slice or pattern at fault.
 # shellcheck shell=bash
 
 slices_root=$(cd "${BASH_SOURCE[0]%/*}/../.." && pwd)
 
+# Prints "<group> <slice>" for every slice of the layout, and fails when the layout and
+# oracle/corpus.lock disagree or two groups name the same slice.
+_laid_out() {
+  local cases=$slices_root/oracle/cases lock=$slices_root/oracle/corpus.lock
+  local path name group pairs=() seen=" " locked
+  for path in "$cases"/*/; do
+    [ -d "$path" ] || continue
+    name=${path%/}
+    name=${name##*/}
+    case $name in m2a | m2b | m3) ;; *) pairs+=("m1 $name") ;; esac
+  done
+  for group in m2a m2b m3; do
+    for path in "$cases/$group"/*.json; do
+      [ -e "$path" ] || continue
+      name=${path##*/}
+      pairs+=("$group ${name%.json}")
+    done
+  done
+  locked=" $(awk '$1 == "slice" {printf "%s ", $2}' "$lock")" || return 1
+  [ "$locked" != " " ] || { echo "$lock names no slice" >&2; return 1; }
+  for path in "${pairs[@]}"; do
+    name=${path#* }
+    case $seen in *" $name "*)
+      echo "slice $name has case files in two groups under $cases" >&2
+      return 1
+      ;;
+    esac
+    seen="$seen$name "
+    case $locked in *" $name "*) ;; *)
+      echo "slice $name has case files but no line in $lock; regenerate the lock" >&2
+      return 1
+      ;;
+    esac
+  done
+  for name in $locked; do
+    case $seen in *" $name "*) ;; *)
+      echo "slice $name has a line in $lock but no case files under $cases" >&2
+      return 1
+      ;;
+    esac
+  done
+  printf '%s\n' "${pairs[@]}"
+}
+
 # group_slices <group> [pick|drop '<pattern> ...'] ...: the slices of m1, m2a, m2b or m3, sorted
 # bytewise; each pick keeps only those that match one of its glob patterns, and each drop only
-# those that match none. Fails when the group has no slice, when a slice has no line in
-# oracle/corpus.lock, when a pattern matches no slice of the group (a stale name) and when no
-# slice is left.
+# those that match none. Fails when the layout and the lock disagree, when the group has no
+# slice, when a pattern matches no slice of the group (a stale name) and when no slice is left.
 group_slices() {
-  local group=$1 cases=$slices_root/oracle/cases lock=$slices_root/oracle/corpus.lock
-  local names=() path name
+  local group=$1 pairs sorted names
   case $group in
-    m1)
-      for path in "$cases"/*/; do
-        [ -d "$path" ] || continue
-        name=${path%/}
-        name=${name##*/}
-        case $name in m2a | m2b | m3) ;; *) names+=("$name") ;; esac
-      done
-      ;;
-    m2a | m2b | m3)
-      for path in "$cases/$group"/*.json; do
-        [ -e "$path" ] || continue
-        name=${path##*/}
-        names+=("${name%.json}")
-      done
-      ;;
+    m1 | m2a | m2b | m3) ;;
     *)
       echo "unknown slice group $group" >&2
       return 2
       ;;
   esac
-  [ ${#names[@]} -gt 0 ] || { echo "no $group slices under $cases" >&2; return 1; }
-  local locked
-  locked=" $(awk '$1 == "slice" {printf "%s ", $2}' "$lock")" || return 1
-  for name in "${names[@]}"; do
-    case $locked in
-      *" $name "*) ;;
-      *)
-        echo "slice $name has case files but no line in $lock; regenerate the lock" >&2
-        return 1
-        ;;
-    esac
-  done
-  local sorted
-  sorted=$(printf '%s\n' "${names[@]}" | LC_ALL=C sort | tr '\n' ' ') || return 1
+  pairs=$(_laid_out) || return 1
+  sorted=$(awk -v g="$group" '$1 == g {print $2}' <<< "$pairs" | LC_ALL=C sort | tr '\n' ' ') \
+    || return 1
   read -ra names <<< "$sorted"
+  [ ${#names[@]} -gt 0 ] || { echo "no $group slices under $slices_root/oracle/cases" >&2; return 1; }
   shift
   while [ $# -gt 0 ]; do
     if [ $# -lt 2 ] || { [ "$1" != pick ] && [ "$1" != drop ]; }; then
@@ -63,6 +82,28 @@ group_slices() {
     shift 2
   done
   echo "${names[*]}"
+}
+
+# lane_slices <lane>: the slices of the lane's line in oracle/corpus-lanes.txt.
+lane_slices() {
+  local file=$slices_root/oracle/corpus-lanes.txt line group args=()
+  line=$(awk -v l="$1" '$1 == l {$1 = ""; print; n++} END {exit n != 1}' "$file") || {
+    echo "$file needs exactly one line for lane $1" >&2
+    return 1
+  }
+  # The patterns are globs for group_slices to match, so the shell must not expand them here.
+  set -f
+  # shellcheck disable=SC2086  # the line splits into a group and pick and drop pairs.
+  set -- $line
+  set +f
+  group=$1
+  shift
+  while [ $# -gt 0 ]; do
+    [ $# -ge 2 ] || { echo "$file: lane line ends in a filter without patterns" >&2; return 1; }
+    args+=("$1" "${2//,/ }")
+    shift 2
+  done
+  group_slices "$group" ${args[@]+"${args[@]}"}
 }
 
 _filter_slices() {

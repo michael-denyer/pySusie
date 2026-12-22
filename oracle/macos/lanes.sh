@@ -39,17 +39,17 @@ compared() {
   case $1 in *-gaps | mrash | mrash-* | ash | ash-*) return 1 ;; esac
 }
 
+# Every slice of the committed layout, so a corpus that lacks one fails the step that reads it.
+# shellcheck source=oracle/lib/slices.sh
+. "$root/oracle/lib/slices.sh"
 slices=()
-if [ -f "$corpus/../corpus.lock" ]; then
-  while read -r kind name _; do
-    if [ "$kind" = slice ] && compared "$name"; then slices+=("$name"); fi
-  done < "$corpus/../corpus.lock"
-else
-  for d in "$corpus"/*/; do
-    name=$(basename "$d")
+for group in m1 m2a m2b m3; do
+  line=$(group_slices "$group") || exit 1
+  read -ra names <<< "$line"
+  for name in "${names[@]}"; do
     compared "$name" && slices+=("$name")
   done
-fi
+done
 
 # Each target must execute its own named corpus test. Cargo accepts a filter matching zero.
 cargo_test() {

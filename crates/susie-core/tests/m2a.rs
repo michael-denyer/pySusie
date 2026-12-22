@@ -13,7 +13,7 @@ use susie_test_harness::fit_golden::{actual_case, check_slice, output_f64};
 use susie_test_harness::support::ctor_golden::{f64n, repo_root};
 
 fn slices() -> Vec<String> {
-    Corpus::repo().slices("m2a", |_| true)
+    Corpus::repo().lane("m2a")
 }
 
 fn fixtures() -> PathBuf {
