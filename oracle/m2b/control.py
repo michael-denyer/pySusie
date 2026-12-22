@@ -1,9 +1,9 @@
 """The negative control of the Python lanes from PR8 on: one flipped bit must fail every case.
 
-    python control.py [--allow-empty-slices] <corpus-dir> <report.json> [slice ...]
+    python control.py [--allow-empty-slices] <corpus-dir> <report.json> <slice> [...]
 
-For each case of each slice, the milestone 2b slices by default, one bit of one double of the
-package's output is flipped before the comparison: `alpha` of a fit, `values` of a
+For each case of each named slice, one bit of one double of the package's output is flipped
+before the comparison: `alpha` of a fit, `values` of a
 decomposition, `condmean` of a kriging table, the value of `estimate_s_rss` or of a getter
 (the draws of `susie_get_posterior_samples`, a correlation), or the `coverage` of a table of
 credible sets, `beta` of a `mr.ash` or `mr.ash.rss` fit, `phi` of its full posterior, `vars` of a
@@ -27,7 +27,6 @@ from pathlib import Path
 import susie_parity as parity
 from susie_parity.inventory import checked_cases, publish
 
-SLICES = ("eigen-gate", "rss-lambda", "diagnostics", "mismatch")
 FIELDS = (
     "alpha",
     "values",
@@ -100,7 +99,7 @@ def run_slice(slice_dir: Path) -> dict:
 def main(corpus: str, report: str, *slices: str, allow_empty_slices: bool = False) -> int:
     # A failed rerun must not leave an earlier verdict available to its caller.
     Path(report).unlink(missing_ok=True)
-    summaries = [run_slice(Path(corpus) / s) for s in (slices or SLICES)]
+    summaries = [run_slice(Path(corpus) / s) for s in slices]
     publish(Path(report), {"slices": summaries})
     ok = True
     for s in summaries:
@@ -125,7 +124,7 @@ if __name__ == "__main__":
     )
     parser.add_argument("corpus")
     parser.add_argument("report")
-    parser.add_argument("slices", nargs="*")
+    parser.add_argument("slices", nargs="+")
     args = parser.parse_args()
     sys.exit(
         main(args.corpus, args.report, *args.slices, allow_empty_slices=args.allow_empty_slices)

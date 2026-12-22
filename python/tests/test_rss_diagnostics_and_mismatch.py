@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 from conftest import (
     FIXTURES,
+    REPO,
     assert_same_fit,
     flipped,
     lands_in,
@@ -24,11 +25,10 @@ from pysusie import _core
 
 # --- susie_rss_lambda, the RSS diagnostics and the reference-mismatch options -------------------
 
-# The golden slices, as crates/susie-core/tests/m2b.rs names them. m2b/mixsqp and m2b/mixsqp-svd
-# hold mixsqp's internals, which only the Rust tests read.
-M2B_SLICES = [
-    FIXTURES / "m2b" / name for name in ("eigen-gate", "rss-lambda", "diagnostics", "mismatch")
-]
+# The golden slices, one per case file oracle/cases/m2b/<slice>.json. m2b/mixsqp and
+# m2b/mixsqp-svd hold mixsqp's internals, which only the Rust tests read.
+M2B_SLICES = [FIXTURES / "m2b" / p.stem for p in sorted((REPO / "oracle/cases/m2b").glob("*.json"))]
+assert M2B_SLICES, "no case files under oracle/cases/m2b"
 
 
 @needs_fits

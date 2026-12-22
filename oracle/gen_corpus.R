@@ -1,24 +1,11 @@
-# Generates golden corpus slices from the case files under oracle/cases/<slice>/*.json,
-# oracle/cases/m2a/<slice>.json, oracle/cases/m2b/<slice>.json and oracle/cases/m3/<slice>.json.
+# Generates golden corpus slices from their case files. A slice is its case files:
+# oracle/cases/<slice>/*.json for an m1 slice, oracle/cases/<group>/<slice>.json for an m2a, m2b
+# or m3 slice. No other list names the slices; the corpus tests and lane scripts read the same
+# layout (crates/test-harness/src/corpus_slices.rs, oracle/lib/slices.sh).
 #
-#   oracle/run.sh oracle/gen_corpus.R m1               every milestone 1 slice
-#   oracle/run.sh oracle/gen_corpus.R m2a              refine, wrappers and trendfilter
-#   oracle/run.sh oracle/gen_corpus.R m2b              eigen-gate, rss-lambda, diagnostics, mismatch
-#   oracle/run.sh oracle/gen_corpus.R m3               gamma-kernels, nig, rng-kernels, getters2,
-#                                                      mixture, slot, slot-sumstats, spearman,
-#                                                      mismatch2, mismatch2-cycle,
-#                                                      mismatch2-track, mismatch2-track-options,
-#                                                      mismatch2-nig, mismatch2-refine,
-#                                                      mismatch2-warm, svd, lambda-x,
-#                                                      chol-pivot, solve, logsumexp, inf,
-#                                                      inf-ss, inf-getters, inf-mismatch, inf-gaps,
-#                                                      sparse-kernels, sparse, sparse-options,
-#                                                      sparse-gaps, potrf, cov2cor, panels,
-#                                                      panels-options, panels-x,
-#                                                      panels-mismatch, panels-one,
-#                                                      panels-stage1, panels-errors,
-#                                                      panels-gaps
-#   oracle/run.sh oracle/gen_corpus.R <slice> [...]    the named slices only
+#   oracle/run.sh oracle/gen_corpus.R m1 m2a m2b m3     every slice, in the order of the lock
+#   oracle/run.sh oracle/gen_corpus.R m3                 every slice of one group
+#   oracle/run.sh oracle/gen_corpus.R <slice> [...]      the named slices only
 #
 # Writes out/corpus/<slice>/<case-id>/ in golden format v1 (docs/golden-format.md), the SHA-256 of
 # every generated file to out/corpus-lock/<slice>.lock, out/corpus.lock with the oracle hash and
@@ -32,33 +19,9 @@ source("oracle/R/cases.R")
 source("oracle/R/mrash.R")
 source("oracle/R/outcome.R")
 source("oracle/R/sparse.R")
+source("oracle/R/slices.R")
 
-m1_slices <- c(
-  "ctor-individual", "ctor-ss", "ctor-rss",
-  "ind-datasets", "ind-priors", "ind-options", "ind-trace", "ind-edge",
-  "ss-datasets", "ss-options",
-  "rss-datasets", "rss-inputs", "rss-options", "rss-errors", "rss-lowrank",
-  "univariate", "ser",
-  "cs-matrix", "cs-sampled", "getters"
-)
-
-# Milestone 2a's slices share one directory, oracle/cases/m2a/<slice>.json.
-m2a_slices <- c("refine", "wrappers", "trendfilter")
-# So do milestone 2b's, in oracle/cases/m2b/<slice>.json.
-m2b_slices <- c("eigen-gate", "rss-lambda", "diagnostics", "mismatch")
-# Milestone 3's, one or two per split PR of PR9, in oracle/cases/m3/<slice>.json.
-m3_slices <- c("gamma-kernels", "nig", "rng-kernels", "getters2", "mixture", "slot", "slot-sumstats",
-               "spearman", "mismatch2", "mismatch2-cycle", "mismatch2-track",
-               "mismatch2-track-options", "mismatch2-nig", "mismatch2-refine", "mismatch2-warm",
-               "mrash-kernels", "mrash", "mrash-rss",
-               "svd", "lambda-x", "outcome", "outcome-coloc", "outcome-summary",
-               "chol-pivot", "solve", "logsumexp", "inf", "inf-ss", "inf-getters", "inf-mismatch", "inf-gaps",
-               "sparse-kernels", "sparse", "sparse-options", "sparse-gaps",
-               "potrf", "cov2cor", "panels", "panels-options", "panels-x", "panels-mismatch",
-               "panels-one", "panels-stage1", "panels-errors", "panels-gaps",
-               "ash", "ash-archived", "ash-ss", "ash-mismatch", "ash-getters", "ash-panels",
-               "ash-gaps")
-groups <- list(m1 = m1_slices, m2a = m2a_slices, m2b = m2b_slices, m3 = m3_slices)
+groups <- corpus_groups()
 
 args <- commandArgs(trailingOnly = TRUE)
 if (!length(args)) stop("usage: oracle/gen_corpus.R m1 | m2a | m2b | m3 | <slice> [<slice> ...]")
@@ -69,15 +32,13 @@ corpus_dir <- "out/corpus"
 dir.create(corpus_dir, recursive = TRUE, showWarnings = FALSE)
 
 slice_cases <- function(slice) {
-  files <- if (slice %in% m2a_slices) {
-    file.path("oracle/cases/m2a", paste0(slice, ".json"))
-  } else if (slice %in% m2b_slices) {
-    file.path("oracle/cases/m2b", paste0(slice, ".json"))
-  } else if (slice %in% m3_slices) {
-    file.path("oracle/cases/m3", paste0(slice, ".json"))
-  } else {
+  group <- Find(function(g) slice %in% groups[[g]], names(groups))
+  if (is.null(group)) stop("no case files for slice ", slice)
+  files <- if (group == "m1") {
     sort(list.files(file.path("oracle/cases", slice), pattern = "\\.json$", full.names = TRUE),
          method = "radix")
+  } else {
+    file.path("oracle/cases", group, paste0(slice, ".json"))
   }
   if (!length(files) || !all(file.exists(files))) stop("no case files for slice ", slice)
   cases <- unlist(lapply(files, function(f) {

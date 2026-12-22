@@ -59,6 +59,9 @@ if ! diff -r "$root/tests/fixtures/golden/example-rss" "$work/fixture/golden/exa
   exit 1
 fi
 
+echo "== corpus slice layout" >&2
+SUSIE_ORACLE_OUT="$work/slices-test" "$root/oracle/run.sh" oracle/R/test-slices.R || exit
+
 echo "== corpus (m1, m2a, m2b, m3)" >&2
 SUSIE_ORACLE_OUT="$work/corpus" "$root/oracle/run.sh" oracle/gen_corpus.R m1 m2a m2b m3 || exit
 # Comment lines carry the image ID and CPU features, which vary by host, so they are not compared.

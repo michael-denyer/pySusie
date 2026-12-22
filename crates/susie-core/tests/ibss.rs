@@ -1,5 +1,5 @@
 //! `susie()` on individual data against the x86_64 Linux oracle: the committed fixtures under
-//! `tests/fixtures/ibss` and, with `--include-ignored`, the five generated `ind-*` slices of the
+//! `tests/fixtures/ibss` and, with `--include-ignored`, the generated `ind-*` slices of the
 //! locked milestone 1 corpus (`oracle/ibss/lanes.sh`). Each fit, its messages and, where
 //! the oracle traced the case, the state after every effect update are compared with `parity`.
 #![cfg(all(oracle_profile, not(kani)))]
@@ -8,16 +8,14 @@ use std::path::PathBuf;
 
 use parity::{Case, CompareOptions, Value, bisect, compare_cases, load_case};
 use susie_core::rmath::profile::Host as P;
+use susie_test_harness::corpus_slices::Corpus;
 use susie_test_harness::fit_golden::{actual_case, check_slice, output_f64};
 use susie_test_harness::support::ctor_golden::repo_root;
 
-const SLICES: [&str; 5] = [
-    "ind-datasets",
-    "ind-priors",
-    "ind-options",
-    "ind-trace",
-    "ind-edge",
-];
+/// The slices of lane `ibss` in `oracle/corpus-lanes.txt`.
+fn slices() -> Vec<String> {
+    Corpus::repo().lane("ibss")
+}
 
 /// The slices with committed fixtures. The `ind-*` ones are case directories of the locked
 /// corpus; every `ind-datasets` case holds an `X` above the repository's 1 MiB file limit, so it
@@ -67,10 +65,12 @@ fn ibss_corpus_matches_the_oracle() {
     let base: PathBuf = std::env::var_os("SUSIE_IND_CORPUS")
         .expect("SUSIE_IND_CORPUS names the directory holding the ind-* slices")
         .into();
+    let slices = slices();
+    Corpus::repo().check_generated(&base, &slices);
     let mut failures = Vec::new();
     let mut refused = Vec::new();
-    for slice in SLICES {
-        let result = check_slice::<P>(&base, slice);
+    for slice in slices {
+        let result = check_slice::<P>(&base, &slice);
         failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
         refused.extend(result.refused.iter().map(|f| format!("{slice}/{f}")));
     }
