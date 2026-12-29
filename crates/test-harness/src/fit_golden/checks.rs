@@ -30,17 +30,23 @@ pub fn assert_slices_match<P: OracleProfile>(base: &Path, slices: &[impl AsRef<s
     trace_records
 }
 
-/// Asserts that the port matches `golden`, and that flipping the last bit of value `at` in the
-/// output leaf at `path` is then the one mismatch. Without this a pass would mean little.
-pub fn assert_flipped_bit_fails<P: OracleProfile>(golden: &Case, path: Option<&str>, at: usize) {
-    let case = &golden.case_id;
-    let (mut actual, refused) = actual_case::<P>(golden);
+/// Asserts that the port matches `case`, a `slice/id` under `base`, and that flipping the last bit
+/// of value `at` in the output leaf at `path` is then the one mismatch. Without this a pass would
+/// mean little.
+pub fn assert_flipped_bit_fails<P: OracleProfile>(
+    base: &Path,
+    case: &str,
+    path: Option<&str>,
+    at: usize,
+) {
+    let golden = golden_case(&base.join(case));
+    let (mut actual, refused) = actual_case::<P>(&golden);
     assert!(refused.is_none(), "{case}: {refused:?}");
     let options = CompareOptions::default();
-    assert!(compare_cases(golden, &actual, &options).passed, "{case}");
+    assert!(compare_cases(&golden, &actual, &options).passed, "{case}");
     let leaf = output_f64(&mut actual, path);
     leaf[at] = f64::from_bits(leaf[at].to_bits() ^ 1);
-    let report = compare_cases(golden, &actual, &options);
+    let report = compare_cases(&golden, &actual, &options);
     assert!(!report.passed, "{case}: a flipped bit in {path:?} passed");
     assert_eq!(report.mismatches.len(), 1, "{case}");
     assert_eq!(report.mismatches[0].path, report_path(path), "{case}");

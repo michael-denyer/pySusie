@@ -226,25 +226,28 @@ fn track_dict<'py>(
 
 /// `trace$diagnosis`: the rows of the `lambda_bias` sweeps, when there are any, and the final row.
 fn diagnosis_dict<'py>(py: Python<'py>, g: TrackDiagnosis) -> PyResult<Bound<'py, PyDict>> {
-    let iteration = g.iteration.map(|rows| -> PyResult<_> {
-        Ok(columns!(py, rows, {
-            "iteration" => |r| r.iteration,
-            "lambda_bias" => |r| r.lambda_bias,
-            "B_effective" => |r| r.b_effective,
-            "B" => |r| r.b,
-            "sigma2" => |r| r.sigma2,
-            "mean_r2" => |r| r.mean_r2,
-            "median_r2" => |r| r.median_r2,
-            "max_r2" => |r| r.max_r2,
-            "mean_s" => |r| r.mean_s,
-            "median_s" => |r| r.median_s,
-            "max_s" => |r| r.max_s,
-            "cor_r2_s" => |r| r.cor_r2_s,
-            "Q_art" => |r| r.q_art,
-            "artifact_flag" => |r| r.artifact_flag,
-            "low_eigen_count" => |r| r.low_eigen_count,
-        }))
-    });
+    let iteration = g
+        .iteration
+        .map(|rows| -> PyResult<_> {
+            Ok(columns!(py, rows, {
+                "iteration" => |r| r.iteration,
+                "lambda_bias" => |r| r.lambda_bias,
+                "B_effective" => |r| r.b_effective,
+                "B" => |r| r.b,
+                "sigma2" => |r| r.sigma2,
+                "mean_r2" => |r| r.mean_r2,
+                "median_r2" => |r| r.median_r2,
+                "max_r2" => |r| r.max_r2,
+                "mean_s" => |r| r.mean_s,
+                "median_s" => |r| r.median_s,
+                "max_s" => |r| r.max_s,
+                "cor_r2_s" => |r| r.cor_r2_s,
+                "Q_art" => |r| r.q_art,
+                "artifact_flag" => |r| r.artifact_flag,
+                "low_eigen_count" => |r| r.low_eigen_count,
+            }))
+        })
+        .transpose()?;
     let last = pydict!(py, {
         "lambda_bias" => g.last.lambda_bias,
         "B_effective" => g.last.b_effective,
@@ -256,7 +259,7 @@ fn diagnosis_dict<'py>(py: Python<'py>, g: TrackDiagnosis) -> PyResult<Bound<'py
         "low_eigen_count" => g.last.low_eigen_count,
     })?;
     pydict!(py, {
-        "iteration" => iteration.transpose()?,
+        "iteration" => iteration,
         "final" => last,
     })
 }

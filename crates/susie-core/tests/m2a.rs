@@ -47,7 +47,7 @@ fn m2a_corpus_matches_the_oracle() {
 }
 
 fn a_flipped_bit_fails(case: &str, field: &str, at: usize) {
-    assert_flipped_bit_fails::<P>(&fixture(case), Some(field), at);
+    assert_flipped_bit_fails::<P>(&fixtures(), case, Some(field), at);
 }
 
 #[test]

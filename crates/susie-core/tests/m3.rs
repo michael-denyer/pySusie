@@ -108,7 +108,7 @@ fn m3_corpus_matches_the_oracle() {
 }
 
 pub(crate) fn a_flipped_bit_fails(case: &str, field: Option<&str>, at: usize) {
-    assert_flipped_bit_fails::<P>(&fixture(case), field, at);
+    assert_flipped_bit_fails::<P>(&fixtures(), case, field, at);
 }
 
 /// Sets argument `name` of a case's call, adding it when the call does not have it.

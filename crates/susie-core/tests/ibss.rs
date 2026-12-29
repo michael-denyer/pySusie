@@ -69,7 +69,7 @@ fn ibss_corpus_matches_the_oracle() {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn ibss_a_flipped_output_bit_fails() {
-    assert_flipped_bit_fails::<P>(&fixture("ind-priors/sim01-optim"), Some("alpha"), 7);
+    assert_flipped_bit_fails::<P>(&fixtures(), "ind-priors/sim01-optim", Some("alpha"), 7);
 }
 
 /// The trace is compared: a run without one fails a traced case, and a one-bit change in one

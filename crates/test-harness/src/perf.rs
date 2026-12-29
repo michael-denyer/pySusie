@@ -1,5 +1,6 @@
-//! What the timing benches of `susie-core` share: reading the inputs an `oracle/**/perf.R` script
-//! dumped, timing one fit, and printing the fields that `oracle/lib/perf-common.sh` reads.
+//! What the `ibss`, `refine` and `sumstats` benches of `susie-core` share: reading the inputs an
+//! `oracle/**/perf.R` script dumped, timing one fit, and printing the fields that
+//! `oracle/lib/perf-common.sh` reads.
 
 use std::fmt::Debug;
 use std::fs;

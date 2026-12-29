@@ -6,10 +6,10 @@
 
 use std::path::PathBuf;
 
-use parity::{Case, Node, Value};
+use parity::{Node, Value};
 use susie_core::rmath::profile::Host as P;
 use susie_test_harness::corpus_slices::{Corpus, select};
-use susie_test_harness::fit_golden::{assert_flipped_bit_fails, assert_slices_match, golden_case};
+use susie_test_harness::fit_golden::{assert_flipped_bit_fails, assert_slices_match};
 use susie_test_harness::support::ctor_golden::repo_root;
 
 fn slices() -> Vec<String> {
@@ -18,10 +18,6 @@ fn slices() -> Vec<String> {
 
 fn fixtures() -> PathBuf {
     repo_root().join("tests/fixtures/m2b")
-}
-
-fn fixture(case: &str) -> Case {
-    golden_case(&fixtures().join(case))
 }
 
 /// The slices with a fixture directory. The corpus test below requires all of them.
@@ -61,7 +57,7 @@ fn m2b_corpus_matches_the_oracle() {
 /// `field` is a path into the output, or `""` for the output itself.
 fn a_flipped_bit_fails(case: &str, field: &str, at: usize) {
     let path = (!field.is_empty()).then_some(field);
-    assert_flipped_bit_fails::<P>(&fixture(case), path, at);
+    assert_flipped_bit_fails::<P>(&fixtures(), case, path, at);
 }
 
 #[test]

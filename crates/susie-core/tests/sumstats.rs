@@ -68,7 +68,7 @@ fn sumstats_a_flipped_output_bit_fails() {
         ("sumstats-fit/rss-z-n", "XtXr"),
         ("sumstats-lowrank/x30-n", "mu"),
     ] {
-        assert_flipped_bit_fails::<P>(&fixture(case), Some(field), 7);
+        assert_flipped_bit_fails::<P>(&fixtures(), case, Some(field), 7);
     }
 }
 
