@@ -19,12 +19,10 @@ use susie_core::data::{
 };
 use susie_core::rmath::profile::OracleProfile;
 
-#[allow(unused_imports)]
 pub use inputs::{
     Inputs, eigen_attr, matrix_with, node_r_arg, opt_numbers, read_options, response, rnum, vector,
     x_matrix,
 };
-#[allow(unused_imports)]
 pub use nodes::{
     classed, error_node, f64n, f64s, lgl, list, null, num, slot_prior_node, string, strings,
     vector_node, with_attrs,

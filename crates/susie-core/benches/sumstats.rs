@@ -10,37 +10,21 @@
 
 #[cfg(all(oracle_profile, not(kani)))]
 fn main() {
-    use std::path::PathBuf;
-    use std::time::Instant;
-
     use susie_core::data::{Matrix, RNum, RssInput, RssOptions, Vector};
     use susie_core::fit::{FitContext, Passes, susie_rss};
     use susie_core::rmath::profile::Host as P;
     use susie_core::rmath::rng::MersenneTwister;
+    use susie_test_harness::perf;
 
-    let dir = PathBuf::from(
-        std::env::var_os("SUSIE_SUMSTATS_PERF")
-            .expect("SUSIE_SUMSTATS_PERF names the dump directory"),
-    );
-    let doubles = |name: &str| -> Vec<f64> {
-        let path = dir.join(name);
-        std::fs::read(&path)
-            .unwrap_or_else(|e| panic!("{}: {e}", path.display()))
-            .chunks_exact(8)
-            .map(|b| f64::from_le_bytes(b.try_into().expect("eight bytes")))
-            .collect()
-    };
-    let n: i32 = std::fs::read_to_string(dir.join("n.txt"))
-        .expect("n.txt")
-        .trim()
-        .parse()
-        .expect("a sample size");
-    let (z, r) = (doubles("z.f64"), doubles("R.f64"));
+    let dir = perf::dump_dir("SUSIE_SUMSTATS_PERF");
+    let n: i32 = perf::number(&dir.join("n.txt"));
+    let z = perf::doubles(&dir.join("z.f64"));
+    let r = perf::doubles(&dir.join("R.f64"));
     let p = z.len();
     let mut opts = RssOptions::default();
     opts.common.l = Some(10.0);
     let mut passes = Passes::default();
-    let mut fit = || {
+    let fit = || {
         let input = RssInput {
             z: Some(Vector::new(z.as_slice()).into()),
             r: Some(
@@ -61,28 +45,11 @@ fn main() {
         };
         susie_rss::<P>(input, &opts, &mut ctx).expect("the fit succeeds")
     };
-    std::hint::black_box(fit());
-    let start = Instant::now();
-    let timed = fit();
-    println!("rust_seconds {:.4}", start.elapsed().as_secs_f64());
-    println!(
-        "rust_niter {}",
-        timed
-            .niter
-            .expect("a full fit always has an iteration count")
-    );
-    println!("rust_elbo {:?}", timed.elbo.last().expect("one iteration"));
+    let (seconds, timed) = perf::time_after_warmup(fit);
+    perf::print_fit(seconds, &timed);
     println!("rust_products_computed {}", passes.computed);
     println!("rust_products_reused {}", passes.reused);
-    let status = std::fs::read_to_string("/proc/self/status").expect("/proc/self/status");
-    let peak: String = status
-        .lines()
-        .find(|l| l.starts_with("VmHWM:"))
-        .expect("VmHWM")
-        .chars()
-        .filter(char::is_ascii_digit)
-        .collect();
-    println!("rust_peak_kb {peak}");
+    perf::print_peak_rss();
 }
 
 #[cfg(not(all(oracle_profile, not(kani))))]

@@ -12,11 +12,13 @@ mod unmappable_and_panels;
 
 use std::path::PathBuf;
 
-use parity::{Case, CompareOptions, Node, Value, compare_cases, load_case};
+use parity::{Case, Node, Value};
 use susie_core::data::messages::Error;
 use susie_core::rmath::profile::{Host as P, OracleProfile};
 use susie_test_harness::corpus_slices::{Corpus, select};
-use susie_test_harness::fit_golden::{self, Entry, actual_case, check_slice};
+use susie_test_harness::fit_golden::{
+    self, Entry, assert_flipped_bit_fails, assert_slices_match, check_slice, golden_case,
+};
 use susie_test_harness::support::ctor_golden::{case_dirs, repo_root};
 
 pub(crate) fn fixtures() -> PathBuf {
@@ -24,8 +26,7 @@ pub(crate) fn fixtures() -> PathBuf {
 }
 
 pub(crate) fn fixture(case: &str) -> Case {
-    let dir = fixtures().join(case);
-    load_case(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+    golden_case(&fixtures().join(case))
 }
 
 fn selected_slices(only: Option<&str>) -> Vec<String> {
@@ -56,18 +57,7 @@ fn partially_unknown_m3_selection_fails() {
 }
 
 pub(crate) fn check(base: &std::path::Path, only: Option<&str>) {
-    let mut failures = Vec::new();
-    for slice in selected_slices(only) {
-        let result = check_slice::<P>(base, &slice);
-        failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
-        failures.extend(
-            result
-                .refused
-                .iter()
-                .map(|f| format!("{slice}/{f} (refused)")),
-        );
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    assert_slices_match::<P>(base, &selected_slices(only));
 }
 
 #[test]
@@ -117,62 +107,8 @@ fn m3_corpus_matches_the_oracle() {
     check(&base, only.as_deref());
 }
 
-/// The output leaf at `path`, such as `rv`, `value/b` or `lbf_grid/1`, where a list without
-/// names is indexed from 0. `None` is the output itself.
-pub(crate) fn output_leaf<'c>(case: &'c mut Case, path: Option<&str>) -> &'c mut Node {
-    fn leaf<'n>(node: &'n mut Node, path: &str) -> &'n mut Node {
-        if path.is_empty() {
-            return node;
-        }
-        let (field, rest) = path.split_once('/').unwrap_or((path, ""));
-        let Value::List(list) = &mut node.value else {
-            panic!("{field}: the node is not a list")
-        };
-        let at = match &list.names {
-            Some(names) => names
-                .iter()
-                .position(|n| n.as_deref() == Some(field))
-                .unwrap_or_else(|| panic!("no output field {field}")),
-            None => field.parse().expect("an index into a list without names"),
-        };
-        leaf(&mut list.items[at], rest)
-    }
-    leaf(&mut case.output, path.unwrap_or(""))
-}
-
-/// The doubles of the output leaf at `path`.
-pub(crate) fn output_f64<'c>(case: &'c mut Case, path: Option<&str>) -> &'c mut Vec<f64> {
-    let Value::F64 { data, .. } = &mut output_leaf(case, path).value else {
-        panic!("{path:?} is not doubles")
-    };
-    data
-}
-
-/// A pass means something only if a one-bit change in one output leaf fails the comparison.
 pub(crate) fn a_flipped_bit_fails(case: &str, field: Option<&str>, at: usize) {
-    let golden = fixture(case);
-    let (mut actual, refused) = actual_case::<P>(&golden);
-    assert!(refused.is_none(), "{case}: {refused:?}");
-    let options = CompareOptions::default();
-    assert!(compare_cases(&golden, &actual, &options).passed, "{case}");
-    let leaf = output_f64(&mut actual, field);
-    leaf[at] = f64::from_bits(leaf[at].to_bits() ^ 1);
-    let report = compare_cases(&golden, &actual, &options);
-    assert!(!report.passed, "{case}: a flipped bit in {field:?} passed");
-    assert_eq!(report.mismatches.len(), 1);
-    assert_eq!(report.mismatches[0].path, report_path(field));
-}
-
-/// The path a comparison report gives the output leaf at `path`. A number in `path` indexes a list
-/// without names, as in `output_leaf`, and the report writes it `[i]`.
-fn report_path(path: Option<&str>) -> String {
-    let parts = path.into_iter().flat_map(|p| p.split('/'));
-    parts.fold("output".to_owned(), |at, part| {
-        match part.parse::<usize>() {
-            Ok(i) => format!("{at}/[{i}]"),
-            Err(_) => format!("{at}/{part}"),
-        }
-    })
+    assert_flipped_bit_fails::<P>(&fixtures(), case, field, at);
 }
 
 /// Sets argument `name` of a case's call, adding it when the call does not have it.
