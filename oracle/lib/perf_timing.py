@@ -30,7 +30,12 @@ def mean_time_after_warmup(call: Callable[[], T], repeats: int) -> tuple[float, 
 
     Returns:
         The mean seconds of a timed run, and the result of the last.
+
+    Raises:
+        ValueError: If `repeats` is below 1.
     """
+    if repeats < 1:
+        raise ValueError(f"repeats must be at least 1, got {repeats}")
     call()
     start = time.perf_counter()
     for _ in range(repeats):
