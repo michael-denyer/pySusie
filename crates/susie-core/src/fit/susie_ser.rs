@@ -18,10 +18,10 @@ use crate::data::rss::{
     NormalizedSummaryStats, apply_pve_adjustment, normalize_summary_stats_input,
 };
 use crate::data::weights::{normalize_null_weight, normalize_prior_weights};
-use crate::post::Messages;
 use crate::post::attainable::cs_attainable;
 use crate::post::cs::CsOptions;
 use crate::post::pip::susie_get_pip;
+use crate::post::{CredibleSets, Messages};
 use crate::rmath::NA_REAL;
 use crate::rmath::mat::Mat;
 use crate::rmath::profile::OracleProfile;
@@ -51,13 +51,19 @@ impl From<SerPriorMethod> for PriorMethod {
     }
 }
 
-/// `prepare_ser_summary()`'s output.
-struct PreparedSer {
+/// `summary_stats_working_quantities()`'s output: what the regression runs on.
+struct WorkingQuantities {
     betahat: Vec<f64>,
     shat2: Vec<f64>,
     sigma2: f64,
     v_init: f64,
     scale_factors: Vector<'static>,
+}
+
+/// `prepare_ser_summary()`'s output.
+struct PreparedSer {
+    working: WorkingQuantities,
+    /// The z-scores before the PVE adjustment.
     z: Vector<'static>,
     pve_adjustment: Option<Vector<'static>>,
     /// `summary_input$variable_names`: `names(z)` or `names(bhat)`.
@@ -78,6 +84,64 @@ fn check_nonnegative_scalar(value: &RScalar, message: &str) -> Result<f64, Error
         return Err(stop(message));
     }
     Ok(v)
+}
+
+/// `summary_stats_working_quantities()` for a sample size above 1, on the adjusted z-scores.
+fn working_quantities_with_n(
+    z: &[f64],
+    n: f64,
+    shat: Option<&[f64]>,
+    var_y: Option<f64>,
+    pve_adjustment: &Vector<'static>,
+    scaled_prior_variance: f64,
+    log: &mut Vec<Message>,
+) -> WorkingQuantities {
+    let p = z.len();
+    let nm1 = n - 1.0;
+    let yty = nm1 * var_y.unwrap_or(1.0);
+    let y_var = yty / nm1;
+    let (betahat, scale_factors) = if let (Some(shat), Some(vy)) = (shat, var_y) {
+        let adj = &pve_adjustment.data;
+        let xtx_diag: Vec<f64> = adj
+            .iter()
+            .zip(shat)
+            .map(|(&a, &s)| (vy * a) / (s * s))
+            .collect();
+        warn_sqrt(adj.iter().copied(), log);
+        let xty: Vec<f64> = z
+            .iter()
+            .zip(adj.iter())
+            .zip(shat)
+            .map(|((&z, &a), &s)| ((z * a.sqrt()) * vy) / s)
+            .collect();
+        let scale_sq: Vec<f64> = xtx_diag.iter().map(|&d| d / nm1).collect();
+        warn_sqrt(scale_sq.iter().copied(), log);
+        let scale_factors: Vec<f64> = scale_sq.iter().map(|&d| d.sqrt()).collect();
+        let betahat = xty
+            .iter()
+            .zip(&scale_factors)
+            .map(|(&xy, &sf)| (1.0 / nm1) * (xy / sf))
+            .collect();
+        // R's return(list(..., Xty = z * sqrt(pve_adjustment) * var_y / shat, ...))
+        // evaluates sqrt(pve_adjustment) a second time.
+        warn_sqrt(adj.iter().copied(), log);
+        let scale_factors = Vector {
+            data: Cow::Owned(scale_factors),
+            names: pve_adjustment.names.clone(),
+        };
+        (betahat, scale_factors)
+    } else {
+        let root = nm1.sqrt();
+        let betahat = z.iter().map(|&z| (1.0 / nm1) * (root * z)).collect();
+        (betahat, Vector::new(vec![1.0; p]))
+    };
+    WorkingQuantities {
+        betahat,
+        shat2: vec![y_var / nm1; p],
+        sigma2: y_var,
+        v_init: scaled_prior_variance * y_var,
+        scale_factors,
+    }
 }
 
 /// `prepare_ser_summary(z, bhat, shat, n, var_y, prior_variance, scaled_prior_variance)`.
@@ -139,100 +203,98 @@ fn prepare_ser_summary(
         }
     }
 
-    let z_unadjusted = Vector {
+    let z = Vector {
         data: Cow::Owned(z_data),
         names: z_names,
     };
-    let (z_work, pve_adjustment) = match n {
-        Some(n) => {
-            let pve =
-                apply_pve_adjustment(z_unadjusted.clone(), Some(RNum::Dbl(n)), ZMethod::Wald, log)?;
-            let adj = pve.adjustment.map(|data| Vector {
-                data: Cow::Owned(data),
-                names: z_unadjusted.names.clone(),
-            });
-            (pve.z, adj)
+    let (working, pve_adjustment) = match n {
+        None => {
+            let p = z.len();
+            let working = WorkingQuantities {
+                betahat: z.data.to_vec(),
+                shat2: vec![1.0; p],
+                sigma2: 1.0,
+                v_init: prior_variance,
+                scale_factors: Vector::new(vec![1.0; p]),
+            };
+            (working, None)
         }
-        None => (z_unadjusted.clone(), None),
-    };
-
-    // summary_stats_working_quantities()
-    let p = z_work.len();
-    let (betahat, shat2, sigma2, v_init, scale_factors) = match n {
-        None => (
-            z_work.data.into_owned(),
-            vec![1.0; p],
-            1.0,
-            prior_variance,
-            Vector::new(vec![1.0; p]),
-        ),
         Some(n) => {
-            let nm1 = n - 1.0;
-            let yty = nm1 * var_y.unwrap_or(1.0);
-            let y_var = yty / nm1;
-            let shat2 = vec![y_var / nm1; p];
-            let v_init = scaled_prior_variance * y_var;
-            if let (Some(shat), Some(vy)) = (shat_data, var_y) {
-                let adj = &pve_adjustment
-                    .as_ref()
-                    .expect("n > 1 always yields a PVE adjustment")
-                    .data;
-                let xtx_diag: Vec<f64> = adj
-                    .iter()
-                    .zip(&shat)
-                    .map(|(&a, &s)| (vy * a) / (s * s))
-                    .collect();
-                warn_sqrt(adj.iter().copied(), log);
-                let xty: Vec<f64> = z_work
-                    .data
-                    .iter()
-                    .zip(adj.iter())
-                    .zip(&shat)
-                    .map(|((&z, &a), &s)| ((z * a.sqrt()) * vy) / s)
-                    .collect();
-                let scale_sq: Vec<f64> = xtx_diag.iter().map(|&d| d / nm1).collect();
-                warn_sqrt(scale_sq.iter().copied(), log);
-                let scale_factors: Vec<f64> = scale_sq.iter().map(|&d| d.sqrt()).collect();
-                let betahat: Vec<f64> = xty
-                    .iter()
-                    .zip(&scale_factors)
-                    .map(|(&xy, &sf)| (1.0 / nm1) * (xy / sf))
-                    .collect();
-                // R's return(list(..., Xty = z * sqrt(pve_adjustment) * var_y / shat, ...))
-                // evaluates sqrt(pve_adjustment) a second time.
-                warn_sqrt(adj.iter().copied(), log);
-                (
-                    betahat,
-                    shat2,
-                    y_var,
-                    v_init,
-                    Vector {
-                        data: Cow::Owned(scale_factors),
-                        names: z_unadjusted.names.clone(),
-                    },
-                )
-            } else {
-                let root = nm1.sqrt();
-                let betahat: Vec<f64> = z_work
-                    .data
-                    .iter()
-                    .map(|&z| (1.0 / nm1) * (root * z))
-                    .collect();
-                (betahat, shat2, y_var, v_init, Vector::new(vec![1.0; p]))
-            }
+            let pve = apply_pve_adjustment(z.clone(), Some(RNum::Dbl(n)), ZMethod::Wald, log)?;
+            let adjustment = Vector {
+                data: Cow::Owned(
+                    pve.adjustment
+                        .expect("n > 1 always yields a PVE adjustment"),
+                ),
+                names: z.names.clone(),
+            };
+            let working = working_quantities_with_n(
+                &pve.z.data,
+                n,
+                shat_data.as_deref(),
+                var_y,
+                &adjustment,
+                scaled_prior_variance,
+                log,
+            );
+            (working, Some(adjustment))
         }
     };
 
     Ok(PreparedSer {
-        betahat,
-        shat2,
-        sigma2,
-        v_init,
-        scale_factors,
-        z: z_unadjusted,
+        working,
+        z,
         pve_adjustment,
         variable_names,
     })
+}
+
+/// `name_ser_output(model, variable_names)`: names the per-variable vectors, unless the input
+/// has no name for any variable.
+fn name_ser_output(fit: &mut SusieFit, variable_names: Option<Vec<String>>, add_null: bool) {
+    let Some(names) = variable_names
+        .filter(|names| names.len() == fit.pip.len() && names.iter().any(|s| !s.is_empty()))
+    else {
+        return;
+    };
+    let mut all_names = names.clone();
+    if add_null {
+        all_names.push("null".to_owned());
+    }
+    fit.pi.names = Some(all_names.clone());
+    if let Some(scale_factors) = &mut fit.x_column_scale_factors {
+        scale_factors.names = Some(all_names.clone());
+    }
+    fit.pip.names = Some(names.clone());
+    if let Some(z) = &mut fit.z {
+        z.names = Some(names);
+    }
+    fit.variable_names = Some(all_names);
+}
+
+/// The credible sets `susie_ser()` builds without an LD reference, and its hint about them.
+fn sets_without_ld<P: OracleProfile>(
+    fit: &SusieFit,
+    coverage: f64,
+    ethres: Option<f64>,
+    ctx: &mut FitContext<'_>,
+) -> Result<CredibleSets, Error> {
+    let mut raised = Messages::new();
+    let sets = cs_attainable::<P>(
+        &fit.view(),
+        coverage,
+        ethres,
+        &CsOptions::default(),
+        ctx.rng,
+        &mut raised,
+    )
+    .map_err(finalize::post_error)?;
+    // susie_ser wraps susie_get_cs_attainable in suppressMessages(), which suppresses
+    // R message-class conditions (including warning_message()) while keeping R warnings.
+    ctx.log
+        .extend(raised.into_iter().filter(|m| m.class == Class::Warning));
+    ctx.log.push(Message::hint(SER_NO_LD_HINT));
+    Ok(sets)
 }
 
 /// `susie_ser(z, bhat, shat, n, var_y, ...)`: standalone one-effect regression from marginal
@@ -242,13 +304,18 @@ pub fn susie_ser<P: OracleProfile>(
     opts: &SerOptions,
     ctx: &mut FitContext<'_>,
 ) -> Result<SusieFit, Error> {
-    let mut prepared = prepare_ser_summary(
+    let PreparedSer {
+        mut working,
+        z,
+        pve_adjustment,
+        variable_names,
+    } = prepare_ser_summary(
         input,
         &opts.prior_variance,
         &opts.scaled_prior_variance,
         ctx.log,
     )?;
-    let p = prepared.betahat.len();
+    let p = working.betahat.len();
 
     let check_null_threshold = check_nonnegative_scalar(
         &opts.check_null_threshold,
@@ -274,46 +341,34 @@ pub fn susie_ser<P: OracleProfile>(
     let nw = normalize_null_weight(opts.null_weight.or_nan(), opts.prior_weights.clone(), p)?;
     let add_null = nw.add_null();
     let p_tot = p + usize::from(add_null);
-    let mut pi = normalize_prior_weights::<P>(nw.prior_weights, p_tot)?;
+    let pi = normalize_prior_weights::<P>(nw.prior_weights, p_tot)?;
 
     if add_null {
-        prepared.betahat.push(0.0);
-        prepared.shat2.push(f64::INFINITY);
-        prepared.scale_factors = prepared.scale_factors.push(1.0);
+        working.betahat.push(0.0);
+        working.shat2.push(f64::INFINITY);
+        working.scale_factors = working.scale_factors.push(1.0);
     }
 
     let log_pi = ser::log_prior_weights(&pi.data);
     let stats = SerStats {
-        moments_betahat: prepared.betahat.clone(),
-        betahat: prepared.betahat,
-        shat2: prepared.shat2,
+        moments_betahat: working.betahat.clone(),
+        betahat: working.betahat,
+        shat2: working.shat2,
     };
-    let out = match ser::ser_from_statistics::<P>(
+    let regression = ser::ser_from_statistics::<P>(
         &stats,
         &log_pi,
-        prepared.v_init,
+        working.v_init,
         opts.estimate_prior_method.into(),
         check_null_threshold,
-    ) {
-        Ok(out) => {
-            for w in &out.warnings {
-                ctx.log.push(Message {
-                    class: Class::Warning,
-                    text: (*w).into(),
-                });
-            }
-            out
-        }
-        Err(missing) => {
-            for w in missing.warnings {
-                ctx.log.push(Message {
-                    class: Class::Warning,
-                    text: w.into(),
-                });
-            }
-            return Err(na_condition());
-        }
+    );
+    let warnings = match &regression {
+        Ok(out) => &out.warnings,
+        Err(missing) => &missing.warnings,
     };
+    ctx.log
+        .extend(warnings.iter().copied().map(Message::r_warning));
+    let out = regression.map_err(|_| na_condition())?;
 
     let e_loglik = ser::gaussian_ser_posterior_e_loglik::<P>(
         &out.alpha,
@@ -322,15 +377,9 @@ pub fn susie_ser<P: OracleProfile>(
         &stats.betahat,
         &stats.shat2,
     );
-    let kl = vec![-out.lbf_model + e_loglik];
-    let elbo = vec![out.lbf_model];
-    let lbf = vec![out.lbf_model];
     let v = vec![out.v];
-
-    let alpha = Mat::from_vec(1, p_tot, out.alpha).expect("1 by p_tot");
-    let mu = Mat::from_vec(1, p_tot, out.mu).expect("1 by p_tot");
-    let mu2 = Mat::from_vec(1, p_tot, out.mu2).expect("1 by p_tot");
-    let lbf_variable = Mat::from_vec(1, p_tot, out.lbf_variable).expect("1 by p_tot");
+    let row = |data| Mat::from_vec(1, p_tot, data).expect("1 by p_tot");
+    let alpha = row(out.alpha);
 
     let null_col = add_null.then_some(p);
     let null_index = RNum::Int(if add_null {
@@ -339,7 +388,7 @@ pub fn susie_ser<P: OracleProfile>(
         0
     });
 
-    let pip_data = susie_get_pip::<P>(
+    let pip = susie_get_pip::<P>(
         alpha.as_ref(),
         Some(&v),
         null_col,
@@ -350,49 +399,15 @@ pub fn susie_ser<P: OracleProfile>(
     )
     .map_err(finalize::post_error)?;
 
-    // name_ser_output(model, variable_names)
-    let has_names = prepared
-        .variable_names
-        .as_ref()
-        .is_some_and(|names| names.len() == p && names.iter().any(|s| !s.is_empty()));
-    let (variable_names, scale_factors, pip, z) = if has_names {
-        let pip_names = prepared.variable_names.expect("checked");
-        let mut all_names = pip_names.clone();
-        if add_null {
-            all_names.push("null".to_owned());
-        }
-        pi.names = Some(all_names.clone());
-        let scale_factors = Vector {
-            data: prepared.scale_factors.data,
-            names: Some(all_names.clone()),
-        };
-        let pip = Vector {
-            data: Cow::Owned(pip_data),
-            names: Some(pip_names.clone()),
-        };
-        let z = Vector {
-            data: prepared.z.data,
-            names: Some(pip_names),
-        };
-        (Some(all_names), scale_factors, pip, z)
-    } else {
-        (
-            None,
-            prepared.scale_factors,
-            Vector::new(pip_data),
-            prepared.z,
-        )
-    };
-
     let mut fit = SusieFit {
         alpha,
-        mu,
-        mu2,
+        mu: row(out.mu),
+        mu2: row(out.mu2),
         v,
-        kl,
-        lbf,
-        lbf_variable,
-        sigma2: prepared.sigma2,
+        kl: vec![-out.lbf_model + e_loglik],
+        lbf: vec![out.lbf_model],
+        lbf_variable: row(out.lbf_variable),
+        sigma2: working.sigma2,
         pi,
         null_index,
         fitted_field: FittedField::None,
@@ -400,16 +415,16 @@ pub fn susie_ser<P: OracleProfile>(
         lbf_grid: None,
         slot: None,
         convergence_reason: None,
-        elbo,
+        elbo: vec![out.lbf_model],
         niter: Some(1),
-        x_column_scale_factors: Some(scale_factors),
+        x_column_scale_factors: Some(working.scale_factors),
         intercept: NA_REAL,
         fitted: None,
         sets: None,
-        pip,
+        pip: Vector::new(pip),
         z: Some(z),
         z_is_column: false,
-        variable_names,
+        variable_names: None,
         trace: None,
         mismatch: None,
         nig: None,
@@ -418,30 +433,13 @@ pub fn susie_ser<P: OracleProfile>(
         panels: None,
         ser: Some(SerFit {
             null_weight: nw.null_weight,
-            pve_adjustment: prepared.pve_adjustment,
+            pve_adjustment,
         }),
     };
 
-    if let Some(cov) = coverage {
-        let mut cs_msgs = Messages::new();
-        let sets = cs_attainable::<P>(
-            &fit.view(),
-            cov,
-            opts.ethres,
-            &CsOptions::default(),
-            ctx.rng,
-            &mut cs_msgs,
-        )
-        .map_err(finalize::post_error)?;
-        // susie_ser wraps susie_get_cs_attainable in suppressMessages(), which suppresses
-        // R message-class conditions (including warning_message()) while keeping R warnings.
-        for msg in cs_msgs {
-            if msg.class == Class::Warning {
-                ctx.log.push(msg);
-            }
-        }
-        ctx.log.push(Message::hint(SER_NO_LD_HINT));
-        fit.sets = Some(sets);
+    name_ser_output(&mut fit, variable_names, add_null);
+    if let Some(coverage) = coverage {
+        fit.sets = Some(sets_without_ld::<P>(&fit, coverage, opts.ethres, ctx)?);
     }
 
     Ok(fit)

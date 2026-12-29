@@ -6,7 +6,7 @@
 
 use super::caisa::{self, CaisaError, CaisaInput, CaisaOutput, Order, SigmaUpdate};
 use super::{cpp11_int, non_conformable, refuse_unstable_armadillo, threads};
-use crate::data::messages::{Class, Error, Message, stop, unsupported};
+use crate::data::messages::{Error, Message, stop, unsupported};
 use crate::data::params::match_arg;
 use crate::rmath::arma::direct_max_iter;
 use crate::rmath::arma::rng::ArmaRng;
@@ -571,16 +571,13 @@ fn finalize_fit<P: OracleProfile>(
             ));
         }
         if last > bound {
-            log.push(Message {
-                class: Class::Warning,
-                text: format!(
-                    "The mixture proportion associated with the largest prior variance is \
-                     greater than {}; this indicates that the model fit could be improved by \
-                     using a larger setting of the prior variance. Consider increasing the \
-                     range of the variances \"sa2\".",
-                    format_exp(bound, 2)
-                ),
-            });
+            log.push(Message::r_warning(format!(
+                "The mixture proportion associated with the largest prior variance is \
+                 greater than {}; this indicates that the model fit could be improved by \
+                 using a larger setting of the prior variance. Consider increasing the \
+                 range of the variances \"sa2\".",
+                format_exp(bound, 2)
+            )));
         }
     }
     if out.sigma2.is_nan() || out.pi.iter().chain(&beta).any(|v| v.is_nan()) {

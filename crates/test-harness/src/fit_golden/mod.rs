@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-use parity::{Case, CompareOptions, Node, Value, bisect, compare_cases, load_case};
+use parity::{Case, CompareOptions, Node, Value, bisect, compare_cases};
 use susie_core::data::messages::{Error, Message};
 use susie_core::data::params::{Convergence, IndividualOptions, PriorMethodChoice, ResidualMethod};
 use susie_core::fit::{
@@ -20,6 +20,7 @@ use susie_core::rmath::profile::OracleProfile;
 use susie_core::rmath::rng::MersenneTwister;
 use susie_core::rss_lambda::susie_rss_lambda;
 
+mod checks;
 mod encode;
 mod m2b;
 mod m3;
@@ -30,6 +31,9 @@ mod sparse;
 use crate::support::ctor_golden::{
     self, Inputs, case_dirs, error_node, message, read_options, response, rss_inputs, ss_inputs,
     vector, x_matrix,
+};
+pub use checks::{
+    assert_flipped_bit_fails, assert_slices_match, golden_case, output_f64, output_leaf,
 };
 use encode::{
     fit_node, i32n, i32s, init_coef_node, matrix_node, opt_strs, trace_records, unnamed_list,
@@ -444,7 +448,6 @@ pub fn run<P: OracleProfile>(entry: Entry, inputs: &Node, seed: Option<i64>) -> 
 
 /// `catch_unwind` with the panic hook silenced, so a case's panic prints nothing while the
 /// caller's own assertions still print their reason.
-#[allow(dead_code)]
 pub fn quietly<R>(f: impl FnOnce() -> R) -> std::thread::Result<R> {
     let hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(|_| {}));
@@ -455,7 +458,6 @@ pub fn quietly<R>(f: impl FnOnce() -> R) -> std::thread::Result<R> {
 
 /// Runs `fit_with` with `Passes` recorded for entries that `run` sends straight to `fit_with`.
 /// Returns `None` for non-fit entries and `init_only = TRUE` cases.
-#[allow(dead_code)]
 pub fn run_passes<P: OracleProfile>(
     entry: Entry,
     inputs: &Node,
@@ -476,21 +478,6 @@ pub fn run_passes<P: OracleProfile>(
         Some(&mut passes),
     );
     Some((passes, result.is_ok()))
-}
-
-/// Mutable access to an `f64` leaf under `case.output` (`None` for the root leaf itself, or a
-/// `/`-delimited path of named list fields).
-pub fn output_f64<'c>(case: &'c mut Case, path: Option<&str>) -> &'c mut Vec<f64> {
-    let mut node = &mut case.output;
-    if let Some(path) = path {
-        for segment in path.split('/') {
-            node = node
-                .get_mut(segment)
-                .unwrap_or_else(|| panic!("no output field {segment} in {path}"));
-        }
-    }
-    node.as_f64s_mut()
-        .unwrap_or_else(|| panic!("{} is not doubles", path.unwrap_or("output")))
 }
 
 /// The actual case for a golden case: the golden case's identity and inputs, with the port's
@@ -587,8 +574,7 @@ pub fn check_slice<P: OracleProfile>(base: &Path, slice: &str) -> SliceResult {
         refused: Vec::new(),
     };
     for dir in &dirs {
-        let golden = load_case(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
-        check_case::<P>(&golden, &mut result);
+        check_case::<P>(&golden_case(dir), &mut result);
     }
     println!(
         "{slice}: {} of {} cases match, {} refused, {} fail, {} trace records compared",
