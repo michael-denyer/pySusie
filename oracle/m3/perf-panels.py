@@ -9,13 +9,15 @@ from __future__ import annotations
 
 import logging
 import sys
-import time
 import warnings
 from pathlib import Path
 
 import numpy as np
 
 import pysusie
+
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib"))
+from perf_timing import peak_kb, report, time_after_warmup
 
 dump = Path(sys.argv[1])
 p, k = (int(line) for line in (dump / "dims.txt").read_text().split())
@@ -32,14 +34,12 @@ def fit_once() -> pysusie.SusieFit:
     return pysusie.susie_rss(z, panels, n)
 
 
-fit_once()
-start = time.perf_counter()
-fit = fit_once()
-elapsed = time.perf_counter() - start
-status = Path("/proc/self/status").read_text().splitlines()
-peak_kb = next(int(line.split()[1]) for line in status if line.startswith("VmHWM:"))
-print(f"python_seconds {elapsed:.4f}")
-print(f"python_niter {fit.niter}")
-print(f"python_elbo {float(fit.elbo[-1])!r}")
-print(f"python_omega {float(fit.omega_weights[0])!r}")
-print(f"python_peak_kb {peak_kb}")
+elapsed, fit = time_after_warmup(fit_once)
+peak = peak_kb()
+report(
+    f"{elapsed:.4f}",
+    peak,
+    niter=fit.niter,
+    elbo=float(fit.elbo[-1]),
+    omega=float(fit.omega_weights[0]),
+)

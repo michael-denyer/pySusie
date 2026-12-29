@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import logging
 import sys
-import time
 import warnings
 from pathlib import Path
 
@@ -18,6 +17,9 @@ import numpy as np
 
 import pysusie
 from susie_parity.sparse import DuckSparse
+
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib"))
+from perf_timing import report_fit, time_after_warmup
 
 dump, route = Path(sys.argv[1]), sys.argv[2]
 n, p = (int(v) for v in (dump / "dim.txt").read_text().split())
@@ -39,13 +41,5 @@ def fit_once():
     return pysusie.susie(X, y, seed=1)
 
 
-fit_once()
-start = time.perf_counter()
-fit = fit_once()
-elapsed = time.perf_counter() - start
-status = Path("/proc/self/status").read_text().splitlines()
-peak_kb = next(int(line.split()[1]) for line in status if line.startswith("VmHWM:"))
-print(f"python_seconds {elapsed:.4f}")
-print(f"python_niter {fit.niter}")
-print(f"python_elbo {float(fit.elbo[-1])!r}")
-print(f"python_peak_kb {peak_kb}")
+elapsed, fit = time_after_warmup(fit_once)
+report_fit(f"{elapsed:.4f}", fit)

@@ -15,13 +15,15 @@ from __future__ import annotations
 
 import logging
 import sys
-import time
 from pathlib import Path
 
 import numpy as np
 
 import pysusie
 from pysusie import _fit
+
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib"))
+from perf_timing import report_fit, time_after_warmup
 
 dump = Path(sys.argv[1])
 z = np.fromfile(dump / "z.f64", dtype="<f8")
@@ -34,16 +36,6 @@ def fit_once() -> pysusie.SusieFit:
     return pysusie.susie_rss(z, R, n, L=10, seed=1)
 
 
-fit_once()
-start = time.perf_counter()
-fit = fit_once()
-elapsed = time.perf_counter() - start
+elapsed, fit = time_after_warmup(fit_once)
 assert _fit.last_handled() == {"R": "borrowed"}
-# Linux only; on macOS oracle/macos/perf.sh reads the peak from /usr/bin/time instead.
-proc = Path("/proc/self/status")
-status = proc.read_text().splitlines() if proc.exists() else []
-peak_kb = next((int(line.split()[1]) for line in status if line.startswith("VmHWM:")), "NA")
-print(f"python_seconds {elapsed:.4f}")
-print(f"python_niter {fit.niter}")
-print(f"python_elbo {float(fit.elbo[-1])!r}")
-print(f"python_peak_kb {peak_kb}")
+report_fit(f"{elapsed:.4f}", fit)
