@@ -34,6 +34,7 @@ use crate::rmath::blas;
 use crate::rmath::lapack::{Eigen, eigen_symmetric};
 use crate::rmath::mat::Mat;
 use crate::rmath::matprod::{Operand, crossprod};
+use crate::rmath::ops::low_eigen_projection_fraction;
 use crate::rmath::profile::OracleProfile;
 
 /// `if (missing(lambda)) stop(...)`, the first statement of `susie_rss_lambda()`
@@ -99,8 +100,6 @@ impl RssLambdaData<'_> {
         }
     }
 }
-
-use crate::rmath::ops::low_eigen_projection_fraction;
 
 fn max_iter_hint() -> Message {
     Message::hint(

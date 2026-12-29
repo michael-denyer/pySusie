@@ -12,7 +12,7 @@ use susie_core::data::robj::{from_r_f64, from_r_i32};
 use susie_core::data::{Class, Error, RNum, SlotFamily, SlotPrior, Vector};
 use susie_core::fit::mismatch::{MismatchFit, SerModel};
 use susie_core::fit::slot::{SlotFit, SlotPosterior};
-use susie_core::fit::track::Track;
+use susie_core::fit::track::{Track, TrackDiagnosis};
 use susie_core::fit::{
     FittedField, MixtureFit, NigFit, PanelFit, Part, RField, RValue, SerTrace, SusieFit,
     UnmappableFit,
@@ -35,6 +35,14 @@ fn from_r_opt_i32(number: Option<i32>) -> Option<usize> {
 
 pub fn array<'py>(py: Python<'py>, data: Vec<f64>) -> PyResult<Bound<'py, PyArray1<f64>>> {
     freeze(PyArray1::from_vec(py, data))
+}
+
+/// The array of a vector the fit may not have.
+fn opt_array<'py>(
+    py: Python<'py>,
+    data: Option<Vec<f64>>,
+) -> PyResult<Option<Bound<'py, PyArray1<f64>>>> {
+    data.map(|v| array(py, v)).transpose()
 }
 
 fn i64_array<'py>(py: Python<'py>, data: Vec<i64>) -> PyResult<Bound<'py, PyArray1<i64>>> {
@@ -182,45 +190,7 @@ fn track_dict<'py>(
             "n_alpha_entries" => |r| r.n_alpha_entries,
         }),
     )?;
-    let diagnosis = match t.diagnosis {
-        None => None,
-        Some(g) => {
-            let iteration = match g.iteration {
-                None => None,
-                Some(rows) => Some(columns!(py, rows, {
-                    "iteration" => |r| r.iteration,
-                    "lambda_bias" => |r| r.lambda_bias,
-                    "B_effective" => |r| r.b_effective,
-                    "B" => |r| r.b,
-                    "sigma2" => |r| r.sigma2,
-                    "mean_r2" => |r| r.mean_r2,
-                    "median_r2" => |r| r.median_r2,
-                    "max_r2" => |r| r.max_r2,
-                    "mean_s" => |r| r.mean_s,
-                    "median_s" => |r| r.median_s,
-                    "max_s" => |r| r.max_s,
-                    "cor_r2_s" => |r| r.cor_r2_s,
-                    "Q_art" => |r| r.q_art,
-                    "artifact_flag" => |r| r.artifact_flag,
-                    "low_eigen_count" => |r| r.low_eigen_count,
-                })),
-            };
-            let last = pydict!(py, {
-                "lambda_bias" => g.last.lambda_bias,
-                "B_effective" => g.last.b_effective,
-                "B" => g.last.b,
-                "Q_art" => g.last.q_art,
-                "artifact_flag" => g.last.artifact_flag,
-                "R_sensitivity_flag" => g.last.r_sensitivity_flag,
-                "R_reliability_flag" => g.last.r_reliability_flag,
-                "low_eigen_count" => g.last.low_eigen_count,
-            })?;
-            Some(pydict!(py, {
-                "iteration" => iteration,
-                "final" => last,
-            })?)
-        }
-    };
+    let diagnosis = t.diagnosis.map(|g| diagnosis_dict(py, g)).transpose()?;
     d.set_item("diagnosis", diagnosis)?;
     let cs_sensitivity = t.cs_sensitivity.map(|rows| -> PyResult<_> {
         Ok(columns!(py, rows, {
@@ -252,6 +222,43 @@ fn track_dict<'py>(
     }
     d.set_item("meta", meta)?;
     Ok(d)
+}
+
+/// `trace$diagnosis`: the rows of the `lambda_bias` sweeps, when there are any, and the final row.
+fn diagnosis_dict<'py>(py: Python<'py>, g: TrackDiagnosis) -> PyResult<Bound<'py, PyDict>> {
+    let iteration = g.iteration.map(|rows| -> PyResult<_> {
+        Ok(columns!(py, rows, {
+            "iteration" => |r| r.iteration,
+            "lambda_bias" => |r| r.lambda_bias,
+            "B_effective" => |r| r.b_effective,
+            "B" => |r| r.b,
+            "sigma2" => |r| r.sigma2,
+            "mean_r2" => |r| r.mean_r2,
+            "median_r2" => |r| r.median_r2,
+            "max_r2" => |r| r.max_r2,
+            "mean_s" => |r| r.mean_s,
+            "median_s" => |r| r.median_s,
+            "max_s" => |r| r.max_s,
+            "cor_r2_s" => |r| r.cor_r2_s,
+            "Q_art" => |r| r.q_art,
+            "artifact_flag" => |r| r.artifact_flag,
+            "low_eigen_count" => |r| r.low_eigen_count,
+        }))
+    });
+    let last = pydict!(py, {
+        "lambda_bias" => g.last.lambda_bias,
+        "B_effective" => g.last.b_effective,
+        "B" => g.last.b,
+        "Q_art" => g.last.q_art,
+        "artifact_flag" => g.last.artifact_flag,
+        "R_sensitivity_flag" => g.last.r_sensitivity_flag,
+        "R_reliability_flag" => g.last.r_reliability_flag,
+        "low_eigen_count" => g.last.low_eigen_count,
+    })?;
+    pydict!(py, {
+        "iteration" => iteration.transpose()?,
+        "final" => last,
+    })
 }
 
 /// A slot prior's fields as R's object holds them, or the constructor's error.
@@ -296,6 +303,30 @@ pub fn r_kinds() -> Vec<&'static str> {
     use susie_core::fit::Kind;
     Kind::ALL.map(Kind::name).to_vec()
 }
+
+/// The fields only some fits have, in the order [`fit_dict`] sets them to `None` before the
+/// `set_*` functions fill in the ones a fit has.
+const OPTIONAL_FIELDS: [&str; 19] = [
+    "omega_var",
+    "XtOmegay",
+    "tau2",
+    "theta",
+    "ash_pi",
+    "Xr",
+    "XtXr",
+    "slot_weights",
+    "c_hat",
+    "C_hat",
+    "a_beta",
+    "b_beta",
+    "a_g",
+    "b_g",
+    "Z",
+    "zbar",
+    "diag_postb2",
+    "omega_weights",
+    "single_panel_fits",
+];
 
 /// A fit as the fields of Python's `pysusie._types.SusieFit`, under the same names, with
 /// `r_fields` added for a parity capture.
@@ -364,55 +395,12 @@ fn fit_dict<'py>(
         Some(NigFit { rv, yy_residual }) => (Some(rv), yy_residual),
         None => (None, None),
     };
-    d.set_item("rv", rv.map(|rv| array(py, rv)).transpose()?)?;
+    d.set_item("rv", opt_array(py, rv)?)?;
     d.set_item("yy_residual", yy_residual)?;
-    // The fields only some fits have. SuSiE-inf: tau2 and theta, and on individual data
-    // omega_var and XtOmegay. SuSiE-ash: tau2, theta and ash_pi. A slot prior: its weights,
-    // their sum and its family's parameters. A list of one panel: the mixture's z-scale
-    // summaries. A list of panels: the weights and the single-panel fits.
-    for key in [
-        "omega_var",
-        "XtOmegay",
-        "tau2",
-        "theta",
-        "ash_pi",
-        "Xr",
-        "XtXr",
-        "slot_weights",
-        "c_hat",
-        "C_hat",
-        "a_beta",
-        "b_beta",
-        "a_g",
-        "b_g",
-        "Z",
-        "zbar",
-        "diag_postb2",
-        "omega_weights",
-        "single_panel_fits",
-    ] {
+    for key in OPTIONAL_FIELDS {
         d.set_item(key, py.None())?;
     }
-    match unmappable {
-        UnmappableFit::Inf(inf) => {
-            d.set_item(
-                "omega_var",
-                inf.omega_var.map(|v| array(py, v)).transpose()?,
-            )?;
-            d.set_item(
-                "XtOmegay",
-                inf.xt_omega_y.map(|v| array(py, v)).transpose()?,
-            )?;
-            d.set_item("tau2", inf.tau2)?;
-            d.set_item("theta", array(py, inf.theta)?)?;
-        }
-        UnmappableFit::Ash(ash) => {
-            d.set_item("tau2", ash.tau2)?;
-            d.set_item("theta", array(py, ash.theta)?)?;
-            d.set_item("ash_pi", ash.pi.map(|v| array(py, v)).transpose()?)?;
-        }
-        UnmappableFit::None => {}
-    }
+    set_unmappable(&d, unmappable)?;
     // 0-based null column index (`None` without a null column).
     let null_index = from_r_f64(null_index.value());
     d.set_item("null_index", null_index)?;
@@ -432,34 +420,13 @@ fn fit_dict<'py>(
         })
         .transpose()?;
     d.set_item("lbf_grid", lbf_grid)?;
-    if let Some(SlotFit {
-        weights,
-        c_hat_total,
-        posterior,
-    }) = slot
-    {
-        // R's c_hat holds the slot weights again, so the two fields share one array.
-        let weights = array(py, weights)?;
-        d.set_item("slot_weights", &weights)?;
-        d.set_item("c_hat", weights)?;
-        d.set_item("C_hat", c_hat_total)?;
-        match posterior {
-            SlotPosterior::BetaBinom { a_beta, b_beta } => {
-                d.set_item("a_beta", a_beta)?;
-                d.set_item("b_beta", b_beta)?;
-            }
-            SlotPosterior::Poisson { a_g, b_g } => {
-                d.set_item("a_g", a_g)?;
-                d.set_item("b_g", b_g)?;
-            }
-        }
+    if let Some(slot) = slot {
+        set_slot(&d, slot)?;
     }
     d.set_item("convergence_reason", convergence_reason)?;
     // An empty history means `ibss_finalize` made the fit, and R's object then has no `elbo`.
-    d.set_item(
-        "elbo",
-        (!elbo.is_empty()).then(|| array(py, elbo)).transpose()?,
-    )?;
+    let elbo = (!elbo.is_empty()).then_some(elbo);
+    d.set_item("elbo", opt_array(py, elbo)?)?;
     d.set_item("niter", niter)?;
     set_named(&d, &names, "X_column_scale_factors", x_column_scale_factors)?;
     d.set_item("intercept", intercept)?;
@@ -496,33 +463,11 @@ fn fit_dict<'py>(
             .map(|m| diagnostics_dict(py, m))
             .transpose()?,
     )?;
-    // What the data of a list of one panel leaves on the model. The weight fields belong to the
-    // joint fit of two panels or more, which no Python call returns.
-    if let Some(MixtureFit {
-        z,
-        zbar,
-        diag_postb2,
-        ..
-    }) = mixture
-    {
-        d.set_item("Z", matrix(py, z)?)?;
-        d.set_item("zbar", array(py, zbar)?)?;
-        d.set_item("diag_postb2", array(py, diag_postb2)?)?;
+    if let Some(mixture) = mixture {
+        set_mixture(&d, mixture)?;
     }
-    if let Some(PanelFit {
-        omega_weights,
-        single_panel_fits,
-    }) = panels
-    {
-        d.set_item(
-            "omega_weights",
-            omega_weights.map(|w| array(py, w)).transpose()?,
-        )?;
-        let fits = single_panel_fits
-            .into_iter()
-            .map(|f| f.map(|f| fit_dict(py, f, capture_raw)).transpose())
-            .collect::<PyResult<Vec<_>>>()?;
-        d.set_item("single_panel_fits", fits)?;
+    if let Some(panels) = panels {
+        set_panels(&d, panels, capture_raw)?;
     }
     d.set_item("null_weight", ser.as_ref().and_then(|s| s.null_weight))?;
     set_named(
@@ -533,6 +478,79 @@ fn fit_dict<'py>(
     )?;
     d.set_item("names", names)?;
     Ok(d)
+}
+
+/// The fields of SuSiE-inf, with `omega_var` and `XtOmegay` on individual data, or of SuSiE-ash.
+fn set_unmappable(d: &Bound<'_, PyDict>, unmappable: UnmappableFit) -> PyResult<()> {
+    let py = d.py();
+    match unmappable {
+        UnmappableFit::Inf(inf) => {
+            d.set_item("omega_var", opt_array(py, inf.omega_var)?)?;
+            d.set_item("XtOmegay", opt_array(py, inf.xt_omega_y)?)?;
+            d.set_item("tau2", inf.tau2)?;
+            d.set_item("theta", array(py, inf.theta)?)
+        }
+        UnmappableFit::Ash(ash) => {
+            d.set_item("tau2", ash.tau2)?;
+            d.set_item("theta", array(py, ash.theta)?)?;
+            d.set_item("ash_pi", opt_array(py, ash.pi)?)
+        }
+        UnmappableFit::None => Ok(()),
+    }
+}
+
+/// The weights of a slot prior, their sum and its family's parameters.
+fn set_slot(d: &Bound<'_, PyDict>, slot: SlotFit) -> PyResult<()> {
+    let SlotFit {
+        weights,
+        c_hat_total,
+        posterior,
+    } = slot;
+    // R's c_hat holds the slot weights again, so the two fields share one array.
+    let weights = array(d.py(), weights)?;
+    d.set_item("slot_weights", &weights)?;
+    d.set_item("c_hat", weights)?;
+    d.set_item("C_hat", c_hat_total)?;
+    match posterior {
+        SlotPosterior::BetaBinom { a_beta, b_beta } => {
+            d.set_item("a_beta", a_beta)?;
+            d.set_item("b_beta", b_beta)
+        }
+        SlotPosterior::Poisson { a_g, b_g } => {
+            d.set_item("a_g", a_g)?;
+            d.set_item("b_g", b_g)
+        }
+    }
+}
+
+/// The z-scale summaries that the data of a list of one panel leaves on the model. The weight
+/// fields belong to the joint fit of two panels or more, which no Python call returns.
+fn set_mixture(d: &Bound<'_, PyDict>, mixture: MixtureFit) -> PyResult<()> {
+    let py = d.py();
+    let MixtureFit {
+        z,
+        zbar,
+        diag_postb2,
+        ..
+    } = mixture;
+    d.set_item("Z", matrix(py, z)?)?;
+    d.set_item("zbar", array(py, zbar)?)?;
+    d.set_item("diag_postb2", array(py, diag_postb2)?)
+}
+
+/// The weights of a list of panels and the single-panel fits.
+fn set_panels(d: &Bound<'_, PyDict>, panels: PanelFit, capture_raw: bool) -> PyResult<()> {
+    let py = d.py();
+    let PanelFit {
+        omega_weights,
+        single_panel_fits,
+    } = panels;
+    d.set_item("omega_weights", opt_array(py, omega_weights)?)?;
+    let fits = single_panel_fits
+        .into_iter()
+        .map(|f| f.map(|f| fit_dict(py, f, capture_raw)).transpose())
+        .collect::<PyResult<Vec<_>>>()?;
+    d.set_item("single_panel_fits", fits)
 }
 
 /// Sets `key` to the vector, or to `None`, and records the vector's names under `key` in `names`.
