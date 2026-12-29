@@ -8,12 +8,14 @@
 
 use std::path::PathBuf;
 
-use parity::{Case, CompareOptions, Value, bisect, compare_cases, load_case};
+use parity::{Case, CompareOptions, Value, bisect};
 use susie_core::fit::{FitContext, FittedField, Passes, susie_rss};
 use susie_core::rmath::profile::Host as P;
 use susie_core::rmath::rng::MersenneTwister;
 use susie_test_harness::corpus_slices::Corpus;
-use susie_test_harness::fit_golden::{actual_case, check_slice, output_f64};
+use susie_test_harness::fit_golden::{
+    actual_case, assert_flipped_bit_fails, assert_slices_match, golden_case,
+};
 use susie_test_harness::support::ctor_golden::{Inputs, repo_root, rss_inputs};
 
 /// The slices of lane `sumstats` in `oracle/corpus-lanes.txt`.
@@ -40,8 +42,7 @@ fn fixtures() -> PathBuf {
 }
 
 fn fixture(case: &str) -> Case {
-    let dir = fixtures().join(case);
-    load_case(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+    golden_case(&fixtures().join(case))
 }
 
 #[test]
@@ -50,15 +51,7 @@ fn fixture(case: &str) -> Case {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn sumstats_fixtures_match_the_oracle() {
-    let mut failures = Vec::new();
-    let mut trace_records = 0;
-    for slice in FIXTURE_SLICES {
-        let result = check_slice::<P>(&fixtures(), slice);
-        assert!(result.refused.is_empty(), "{slice}: {:?}", result.refused);
-        failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
-        trace_records += result.trace_records;
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    let trace_records = assert_slices_match::<P>(&fixtures(), &FIXTURE_SLICES);
     assert!(trace_records > 0, "no fixture is traced");
 }
 
@@ -75,16 +68,7 @@ fn sumstats_a_flipped_output_bit_fails() {
         ("sumstats-fit/rss-z-n", "XtXr"),
         ("sumstats-lowrank/x30-n", "mu"),
     ] {
-        let golden = fixture(case);
-        let (mut actual, _) = actual_case::<P>(&golden);
-        let options = CompareOptions::default();
-        assert!(compare_cases(&golden, &actual, &options).passed, "{case}");
-        let values = output_f64(&mut actual, Some(field));
-        values[7] = f64::from_bits(values[7].to_bits() ^ 1);
-        let report = compare_cases(&golden, &actual, &options);
-        assert!(!report.passed, "{case}");
-        assert_eq!(report.mismatches.len(), 1, "{case}");
-        assert_eq!(report.mismatches[0].path, format!("output/{field}"));
+        assert_flipped_bit_fails::<P>(&fixture(case), Some(field), 7);
     }
 }
 
@@ -230,16 +214,5 @@ fn sumstats_corpus_matches_the_oracle() {
         .into();
     let slices = slices();
     Corpus::repo().check_generated(&base, &slices);
-    let mut failures = Vec::new();
-    for slice in slices {
-        let result = check_slice::<P>(&base, &slice);
-        failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
-        failures.extend(
-            result
-                .refused
-                .iter()
-                .map(|f| format!("{slice}/refused {f}")),
-        );
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    assert_slices_match::<P>(&base, &slices);
 }

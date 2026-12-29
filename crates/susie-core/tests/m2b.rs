@@ -6,10 +6,10 @@
 
 use std::path::PathBuf;
 
-use parity::{Case, CompareOptions, Node, Value, compare_cases, load_case};
+use parity::{Case, Node, Value};
 use susie_core::rmath::profile::Host as P;
 use susie_test_harness::corpus_slices::{Corpus, select};
-use susie_test_harness::fit_golden::{actual_case, check_slice};
+use susie_test_harness::fit_golden::{assert_flipped_bit_fails, assert_slices_match, golden_case};
 use susie_test_harness::support::ctor_golden::repo_root;
 
 fn slices() -> Vec<String> {
@@ -21,8 +21,7 @@ fn fixtures() -> PathBuf {
 }
 
 fn fixture(case: &str) -> Case {
-    let dir = fixtures().join(case);
-    load_case(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+    golden_case(&fixtures().join(case))
 }
 
 /// The slices with a fixture directory. The corpus test below requires all of them.
@@ -41,13 +40,7 @@ fn fixture_slices() -> Vec<String> {
 fn m2b_fixtures_match_the_oracle() {
     let slices = fixture_slices();
     assert!(!slices.is_empty(), "no fixtures under {:?}", fixtures());
-    let mut failures = Vec::new();
-    for slice in slices {
-        let result = check_slice::<P>(&fixtures(), &slice);
-        assert!(result.refused.is_empty(), "{slice}: {:?}", result.refused);
-        failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    assert_slices_match::<P>(&fixtures(), &slices);
 }
 
 #[test]
@@ -62,43 +55,13 @@ fn m2b_corpus_matches_the_oracle() {
         "m2b",
     );
     Corpus::repo().check_generated(&base, &slices);
-    let mut failures = Vec::new();
-    for slice in slices {
-        let result = check_slice::<P>(&base, &slice);
-        failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
-        failures.extend(
-            result
-                .refused
-                .iter()
-                .map(|f| format!("{slice}/{f} (refused)")),
-        );
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    assert_slices_match::<P>(&base, &slices);
 }
 
-/// The doubles of the output leaf at `path`, such as `values` or `pip`.
-fn output_f64<'c>(case: &'c mut Case, path: &str) -> &'c mut Vec<f64> {
-    susie_test_harness::fit_golden::output_f64(case, (!path.is_empty()).then_some(path))
-}
-
-/// A pass means something only if a one-bit change in one output leaf fails the comparison.
+/// `field` is a path into the output, or `""` for the output itself.
 fn a_flipped_bit_fails(case: &str, field: &str, at: usize) {
-    let golden = fixture(case);
-    let (mut actual, refused) = actual_case::<P>(&golden);
-    assert!(refused.is_none(), "{case}: {refused:?}");
-    let options = CompareOptions::default();
-    assert!(compare_cases(&golden, &actual, &options).passed, "{case}");
-    let leaf = output_f64(&mut actual, field);
-    leaf[at] = f64::from_bits(leaf[at].to_bits() ^ 1);
-    let report = compare_cases(&golden, &actual, &options);
-    assert!(!report.passed, "{case}: a flipped bit in {field} passed");
-    assert_eq!(report.mismatches.len(), 1);
-    let path = if field.is_empty() {
-        "output".to_owned()
-    } else {
-        format!("output/{field}")
-    };
-    assert_eq!(report.mismatches[0].path, path);
+    let path = (!field.is_empty()).then_some(field);
+    assert_flipped_bit_fails::<P>(&fixture(case), path, at);
 }
 
 #[test]

@@ -176,19 +176,6 @@ impl Node {
         }
     }
 
-    /// Mutable lookup of a named field when this node is a named list.
-    pub fn get_mut(&mut self, name: &str) -> Option<&mut Node> {
-        let Value::List(list) = &mut self.value else {
-            return None;
-        };
-        let index = list
-            .names
-            .as_ref()?
-            .iter()
-            .position(|n| n.as_deref() == Some(name))?;
-        list.items.get_mut(index)
-    }
-
     pub fn as_f64(&self) -> Option<f64> {
         match self.as_f64s()? {
             [v] => Some(*v),

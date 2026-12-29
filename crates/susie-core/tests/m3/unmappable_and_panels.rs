@@ -4,10 +4,10 @@ use parity::{CompareOptions, Node, Value, compare_cases};
 use susie_core::rmath::profile::Host as P;
 
 use crate::{
-    a_flipped_bit_fails, check, doubles_of, fixture, fixtures, oracle_error, output_f64,
-    output_leaf, refused_after, refused_option, set_arg, without_arg,
+    a_flipped_bit_fails, check, doubles_of, fixture, fixtures, oracle_error, refused_after,
+    refused_option, set_arg, without_arg,
 };
-use susie_test_harness::fit_golden::{Entry, actual_case};
+use susie_test_harness::fit_golden::{Entry, actual_case, output_f64, output_leaf};
 use susie_test_harness::support::ctor_golden::{f64n, f64s, strings};
 
 /// The gate of PR9i: R's `chol(pivot = TRUE)`, `solve` and `matrixStats::logSumExp`, with R's

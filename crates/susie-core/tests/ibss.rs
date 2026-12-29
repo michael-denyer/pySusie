@@ -6,10 +6,12 @@
 
 use std::path::PathBuf;
 
-use parity::{Case, CompareOptions, Value, bisect, compare_cases, load_case};
+use parity::{Case, CompareOptions, Value, bisect, compare_cases};
 use susie_core::rmath::profile::Host as P;
 use susie_test_harness::corpus_slices::Corpus;
-use susie_test_harness::fit_golden::{actual_case, check_slice, output_f64};
+use susie_test_harness::fit_golden::{
+    actual_case, assert_flipped_bit_fails, assert_slices_match, golden_case,
+};
 use susie_test_harness::support::ctor_golden::repo_root;
 
 /// The slices of lane `ibss` in `oracle/corpus-lanes.txt`.
@@ -32,16 +34,12 @@ const FIXTURE_SLICES: [&str; 8] = [
     "ibss-invalid",
 ];
 
-/// Cases the port refuses because they need a later PR, by slice and case, with the option.
-const REFUSED: [(&str, &str, &str); 0] = [];
-
 fn fixtures() -> PathBuf {
     repo_root().join("tests/fixtures/ibss")
 }
 
 fn fixture(case: &str) -> Case {
-    let dir = fixtures().join(case);
-    load_case(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+    golden_case(&fixtures().join(case))
 }
 
 #[test]
@@ -50,13 +48,7 @@ fn fixture(case: &str) -> Case {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn ibss_fixtures_match_the_oracle() {
-    let mut failures = Vec::new();
-    for slice in FIXTURE_SLICES {
-        let result = check_slice::<P>(&fixtures(), slice);
-        assert!(result.refused.is_empty(), "{slice}: {:?}", result.refused);
-        failures.extend(result.failures);
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    assert_slices_match::<P>(&fixtures(), &FIXTURE_SLICES);
 }
 
 #[test]
@@ -67,19 +59,7 @@ fn ibss_corpus_matches_the_oracle() {
         .into();
     let slices = slices();
     Corpus::repo().check_generated(&base, &slices);
-    let mut failures = Vec::new();
-    let mut refused = Vec::new();
-    for slice in slices {
-        let result = check_slice::<P>(&base, &slice);
-        failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
-        refused.extend(result.refused.iter().map(|f| format!("{slice}/{f}")));
-    }
-    let expected: Vec<String> = REFUSED
-        .iter()
-        .map(|(slice, case, option)| format!("{slice}/{case}: {option}"))
-        .collect();
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
-    assert_eq!(refused, expected, "the refused cases changed");
+    assert_slices_match::<P>(&base, &slices);
 }
 
 /// A one-bit change in one output leaf must fail the comparison, so a pass means something.
@@ -89,16 +69,7 @@ fn ibss_corpus_matches_the_oracle() {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn ibss_a_flipped_output_bit_fails() {
-    let golden = fixture("ind-priors/sim01-optim");
-    let (mut actual, _) = actual_case::<P>(&golden);
-    let options = CompareOptions::default();
-    assert!(compare_cases(&golden, &actual, &options).passed);
-    let alpha = output_f64(&mut actual, Some("alpha"));
-    alpha[7] = f64::from_bits(alpha[7].to_bits() ^ 1);
-    let report = compare_cases(&golden, &actual, &options);
-    assert!(!report.passed);
-    assert_eq!(report.mismatches.len(), 1);
-    assert_eq!(report.mismatches[0].path, "output/alpha");
+    assert_flipped_bit_fails::<P>(&fixture("ind-priors/sim01-optim"), Some("alpha"), 7);
 }
 
 /// The trace is compared: a run without one fails a traced case, and a one-bit change in one

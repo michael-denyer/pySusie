@@ -372,6 +372,24 @@ def test_noop_model_copy_preserves_bits_and_foreign_hook_is_rejected(ibss_case):
         run(lambda *args: sr.PriorHookResult(1, foreign))
 
 
+def _centred_call(kind, n=20, p=5):
+    """The function that fits n by p centred data as ``kind``, and its positional arguments."""
+    x = np.array([[(i + 1) * (j + 2) % 7 + 0.3 * i * j for j in range(p)] for i in range(n)])
+    x -= x.mean(axis=0)
+    y = np.array([(i * 5 + 3) % 9 * 0.4 - 1.1 for i in range(n)])
+    y -= y.mean()
+    xtx = np.asfortranarray(x.T @ x)
+    xty = x.T @ y
+    yty = float(y @ y)
+    z = xty / np.sqrt(np.diag(xtx) * yty / (n - 1))
+    constructors = {
+        "individual": (sr.susie, (x, y)),
+        "ss": (sr.susie_ss, (xtx, xty, yty, n)),
+        "rss": (sr.susie_rss, (z, np.corrcoef(x, rowvar=False), n)),
+    }
+    return constructors[kind]
+
+
 def _rank_warnings(caught):
     return sum("rank-deficient" in str(w.message) for w in caught)
 
@@ -386,20 +404,7 @@ def test_inf_phases_use_the_decomposition_of_their_preparation(kind, shape):
     ibss_initialize, get_objective, ibss_finalize or susie_workhorse on the prepared data.
     Individual data and a full-rank XtX warn nowhere."""
     n, p = shape
-    x = np.array([[(i + 1) * (j + 2) % 7 + 0.3 * i * j for j in range(p)] for i in range(n)])
-    x -= x.mean(axis=0)
-    y = np.array([(i * 5 + 3) % 9 * 0.4 - 1.1 for i in range(n)])
-    y -= y.mean()
-    xtx = np.asfortranarray(x.T @ x)
-    xty = x.T @ y
-    yty = float(y @ y)
-    z = xty / np.sqrt(np.diag(xtx) * yty / (n - 1))
-    constructors = {
-        "individual": (sr.susie, (x, y)),
-        "ss": (sr.susie_ss, (xtx, xty, yty, n)),
-        "rss": (sr.susie_rss, (z, np.corrcoef(x, rowvar=False), n)),
-    }
-    constructor, args = constructors[kind]
+    constructor, args = _centred_call(kind, n, p)
     options = {"L": 2, "unmappable_effects": "inf"}
     warns = int(n + 1 < p and kind != "individual")
     with warnings.catch_warnings(record=True) as caught:
@@ -437,21 +442,7 @@ def test_ash_phases_of_a_preparation_match_the_full_fit(kind, unmappable):
     full fit. Before any update has fitted theta, ibss_finalize returns what the macOS oracle
     (susieR 4134b03) returns: no ash_pi, tau2 0 and theta all zeros. The Rust tests in
     fit::phases show that the phases build no setup of their own."""
-    n, p = 20, 5
-    x = np.array([[(i + 1) * (j + 2) % 7 + 0.3 * i * j for j in range(p)] for i in range(n)])
-    x -= x.mean(axis=0)
-    y = np.array([(i * 5 + 3) % 9 * 0.4 - 1.1 for i in range(n)])
-    y -= y.mean()
-    xtx = np.asfortranarray(x.T @ x)
-    xty = x.T @ y
-    yty = float(y @ y)
-    z = xty / np.sqrt(np.diag(xtx) * yty / (n - 1))
-    constructors = {
-        "individual": (sr.susie, (x, y)),
-        "ss": (sr.susie_ss, (xtx, xty, yty, n)),
-        "rss": (sr.susie_rss, (z, np.corrcoef(x, rowvar=False), n)),
-    }
-    constructor, args = constructors[kind]
+    constructor, args = _centred_call(kind)
     options = {"L": 2, "unmappable_effects": unmappable}
     prepared = constructor(*args, init_only=True, **options)
     model = sr.ibss_initialize(prepared.data, prepared.params)
@@ -461,28 +452,10 @@ def test_ash_phases_of_a_preparation_match_the_full_fit(kind, unmappable):
     fit = sr.ibss_finalize(prepared.data, prepared.params, model)
     assert fit.ash_pi is None
     assert fit.tau2 == 0
-    np.testing.assert_array_equal(fit.theta, np.zeros(p))
+    np.testing.assert_array_equal(fit.theta, np.zeros(model.alpha.shape[1]))
     np.testing.assert_array_equal(fit.alpha, model.alpha)
     workhorse = sr.susie_workhorse(prepared.data, prepared.params)
     assert_same_fit(workhorse, constructor(*args, **options))
-
-
-def _finalize_inputs(kind):
-    n, p = 20, 5
-    x = np.array([[(i + 1) * (j + 2) % 7 + 0.3 * i * j for j in range(p)] for i in range(n)])
-    x -= x.mean(axis=0)
-    y = np.array([(i * 5 + 3) % 9 * 0.4 - 1.1 for i in range(n)])
-    y -= y.mean()
-    xtx = np.asfortranarray(x.T @ x)
-    xty = x.T @ y
-    yty = float(y @ y)
-    z = xty / np.sqrt(np.diag(xtx) * yty / (n - 1))
-    constructors = {
-        "individual": (sr.susie, (x, y)),
-        "ss": (sr.susie_ss, (xtx, xty, yty, n)),
-        "rss": (sr.susie_rss, (z, np.corrcoef(x, rowvar=False), n)),
-    }
-    return constructors[kind]
 
 
 def _concentrated_model(prepared):
@@ -504,7 +477,7 @@ def test_ibss_finalize_reports_the_iteration_count_it_is_given(kind, iter, track
     Without one, niter and the iteration of the snapshot it adds are None, as the macOS oracle
     (susieR 4134b03) gives NA_integer_, and the fit has no elbo.
     """
-    constructor, args = _finalize_inputs(kind)
+    constructor, args = _centred_call(kind)
     prepared = constructor(*args, L=2, track_fit=track_fit, init_only=True)
     model = _concentrated_model(prepared)
     fit = sr.ibss_finalize(prepared.data, prepared.params, model, iter=iter)
@@ -532,7 +505,7 @@ def test_ibss_finalize_reports_the_iteration_count_it_is_given(kind, iter, track
 @needs_fits
 def test_the_parity_writer_lays_out_an_absent_iteration_count(tmp_path):
     """Write R's NA for the count and the snapshot's iteration of ibss_finalize without iter."""
-    constructor, args = _finalize_inputs("individual")
+    constructor, args = _centred_call("individual")
     prepared = constructor(*args, L=2, track_fit=True, init_only=True)
     model = _concentrated_model(prepared)
     with _fit._raw() as raw:

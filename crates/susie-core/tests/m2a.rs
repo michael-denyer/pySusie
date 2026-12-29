@@ -5,11 +5,13 @@
 
 use std::path::PathBuf;
 
-use parity::{Case, CompareOptions, Node, Value, compare_cases, load_case};
+use parity::{Case, CompareOptions, Node, Value, compare_cases};
 use susie_core::rmath::blas;
 use susie_core::rmath::profile::Host as P;
 use susie_test_harness::corpus_slices::Corpus;
-use susie_test_harness::fit_golden::{actual_case, check_slice, output_f64};
+use susie_test_harness::fit_golden::{
+    actual_case, assert_flipped_bit_fails, assert_slices_match, golden_case, output_f64,
+};
 use susie_test_harness::support::ctor_golden::{f64n, repo_root};
 
 fn slices() -> Vec<String> {
@@ -21,8 +23,7 @@ fn fixtures() -> PathBuf {
 }
 
 fn fixture(case: &str) -> Case {
-    let dir = fixtures().join(case);
-    load_case(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+    golden_case(&fixtures().join(case))
 }
 
 #[test]
@@ -31,13 +32,7 @@ fn fixture(case: &str) -> Case {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn m2a_fixtures_match_the_oracle() {
-    let mut failures = Vec::new();
-    for slice in slices() {
-        let result = check_slice::<P>(&fixtures(), &slice);
-        assert!(result.refused.is_empty(), "{slice}: {:?}", result.refused);
-        failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    assert_slices_match::<P>(&fixtures(), &slices());
 }
 
 #[test]
@@ -48,33 +43,11 @@ fn m2a_corpus_matches_the_oracle() {
         .into();
     let slices = slices();
     Corpus::repo().check_generated(&base, &slices);
-    let mut failures = Vec::new();
-    for slice in slices {
-        let result = check_slice::<P>(&base, &slice);
-        failures.extend(result.failures.iter().map(|f| format!("{slice}/{f}")));
-        failures.extend(
-            result
-                .refused
-                .iter()
-                .map(|f| format!("{slice}/{f} (refused)")),
-        );
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    assert_slices_match::<P>(&base, &slices);
 }
 
-/// A pass means something only if a one-bit change in one output leaf fails the comparison.
 fn a_flipped_bit_fails(case: &str, field: &str, at: usize) {
-    let golden = fixture(case);
-    let (mut actual, refused) = actual_case::<P>(&golden);
-    assert!(refused.is_none(), "{case}: {refused:?}");
-    let options = CompareOptions::default();
-    assert!(compare_cases(&golden, &actual, &options).passed, "{case}");
-    let leaf = output_f64(&mut actual, Some(field));
-    leaf[at] = f64::from_bits(leaf[at].to_bits() ^ 1);
-    let report = compare_cases(&golden, &actual, &options);
-    assert!(!report.passed, "{case}: a flipped bit in {field} passed");
-    assert_eq!(report.mismatches.len(), 1);
-    assert_eq!(report.mismatches[0].path, format!("output/{field}"));
+    assert_flipped_bit_fails::<P>(&fixture(case), Some(field), at);
 }
 
 #[test]
@@ -153,8 +126,7 @@ fn matches_golden(golden: &Case, case: &Case) -> bool {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn greedy_null_is_bit_identical_to_fixed_l() {
-    let dir = repo_root().join("tests/fixtures/ibss/ind-priors/sim01-optim");
-    let golden = load_case(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
+    let golden = golden_case(&repo_root().join("tests/fixtures/ibss/ind-priors/sim01-optim"));
     assert!(golden.inputs.get("L_greedy").is_none());
     assert!(matches_golden(&golden, &golden));
 }
@@ -167,8 +139,7 @@ fn greedy_null_is_bit_identical_to_fixed_l() {
     ignore = "compares with the Linux oracle's committed fixtures"
 )]
 fn greedy_at_l_is_bit_identical_to_fixed_l() {
-    let dir = repo_root().join("tests/fixtures/ibss/ind-priors/sim01-optim");
-    let golden = load_case(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
+    let golden = golden_case(&repo_root().join("tests/fixtures/ibss/ind-priors/sim01-optim"));
     let stepped = with_input(&golden, "L_greedy", f64n(10.0));
     assert!(matches_golden(&golden, &stepped));
     // A smaller step grows L in rounds and must not reproduce the fixed-L fit's bits.

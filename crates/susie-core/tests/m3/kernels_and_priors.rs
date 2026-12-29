@@ -4,8 +4,8 @@ use parity::{CompareOptions, Node, Value, compare_cases};
 use susie_core::data::SlotPrior;
 use susie_core::rmath::profile::Host as P;
 
-use crate::{a_flipped_bit_fails, check, fixture, fixtures, output_leaf, refused_after, set_arg};
-use susie_test_harness::fit_golden::{Entry, actual_case};
+use crate::{a_flipped_bit_fails, check, fixture, fixtures, refused_after, set_arg};
+use susie_test_harness::fit_golden::{Entry, actual_case, output_leaf};
 use susie_test_harness::support::ctor_golden::{f64n, f64s, slot_prior_node, strings};
 
 /// The gate of PR9a: R's five gamma functions, bit for bit, on grids over every branch.
