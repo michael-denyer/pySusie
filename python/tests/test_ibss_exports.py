@@ -442,7 +442,8 @@ def test_ash_phases_of_a_preparation_match_the_full_fit(kind, unmappable):
     full fit. Before any update has fitted theta, ibss_finalize returns what the macOS oracle
     (susieR 4134b03) returns: no ash_pi, tau2 0 and theta all zeros. The Rust tests in
     fit::phases show that the phases build no setup of their own."""
-    constructor, args = _centred_call(kind)
+    n, p = 20, 5
+    constructor, args = _centred_call(kind, n, p)
     options = {"L": 2, "unmappable_effects": unmappable}
     prepared = constructor(*args, init_only=True, **options)
     model = sr.ibss_initialize(prepared.data, prepared.params)
@@ -452,7 +453,7 @@ def test_ash_phases_of_a_preparation_match_the_full_fit(kind, unmappable):
     fit = sr.ibss_finalize(prepared.data, prepared.params, model)
     assert fit.ash_pi is None
     assert fit.tau2 == 0
-    np.testing.assert_array_equal(fit.theta, np.zeros(model.alpha.shape[1]))
+    np.testing.assert_array_equal(fit.theta, np.zeros(p))
     np.testing.assert_array_equal(fit.alpha, model.alpha)
     workhorse = sr.susie_workhorse(prepared.data, prepared.params)
     assert_same_fit(workhorse, constructor(*args, **options))

@@ -304,8 +304,8 @@ pub fn r_kinds() -> Vec<&'static str> {
     Kind::ALL.map(Kind::name).to_vec()
 }
 
-/// The fields only some fits have, in the order [`fit_dict`] sets them to `None` before the
-/// `set_*` functions fill in the ones a fit has.
+/// The fields only some fits have. [`fit_dict`] sets them all to `None` in this order, then fills
+/// in the ones the fit has.
 const OPTIONAL_FIELDS: [&str; 19] = [
     "omega_var",
     "XtOmegay",
