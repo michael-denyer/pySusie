@@ -17,6 +17,9 @@ import numpy as np
 
 import pysusie
 
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib"))
+from perf_timing import peak_kb, report, time_after_warmup
+
 dump = Path(sys.argv[1])
 z = np.fromfile(dump / "z.f64", dtype="<f8")
 n = int((dump / "n.txt").read_text())
@@ -29,17 +32,15 @@ def fit_once() -> pysusie.SusieFit:
     return pysusie.susie_rss_lambda(z, R, n, lambda_="estimate", L=10)
 
 
-fit_once()
-start = time.perf_counter()
-fit = fit_once()
-elapsed = time.perf_counter() - start
+elapsed, fit = time_after_warmup(fit_once)
 start = time.perf_counter()
 eigen = pysusie.LD(R).eigen
 eigen_elapsed = time.perf_counter() - start
-status = Path("/proc/self/status").read_text().splitlines()
-peak_kb = next(int(line.split()[1]) for line in status if line.startswith("VmHWM:"))
-print(f"python_seconds {elapsed:.4f}")
-print(f"python_eigen_seconds {eigen_elapsed:.4f}")
-print(f"python_niter {fit.niter}")
-print(f"python_elbo {float(fit.elbo[-1])!r}")
-print(f"python_peak_kb {peak_kb}")
+peak = peak_kb()
+report(
+    f"{elapsed:.4f}",
+    peak,
+    eigen_seconds=f"{eigen_elapsed:.4f}",
+    niter=fit.niter,
+    elbo=float(fit.elbo[-1]),
+)

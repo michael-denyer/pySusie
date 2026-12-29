@@ -10,13 +10,15 @@ from __future__ import annotations
 
 import logging
 import sys
-import time
 import warnings
 from pathlib import Path
 
 import numpy as np
 
 import pysusie
+
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib"))
+from perf_timing import mean_time_after_warmup, report_fit
 
 FITS = 20
 dump = Path(sys.argv[1])
@@ -34,14 +36,5 @@ def fit_once() -> pysusie.SusieFit:
     )
 
 
-fit_once()
-start = time.perf_counter()
-for _ in range(FITS):
-    fit = fit_once()
-elapsed = (time.perf_counter() - start) / FITS
-status = Path("/proc/self/status").read_text().splitlines()
-peak_kb = next(int(line.split()[1]) for line in status if line.startswith("VmHWM:"))
-print(f"python_seconds {elapsed:.5f}")
-print(f"python_niter {fit.niter}")
-print(f"python_elbo {float(fit.elbo[-1])!r}")
-print(f"python_peak_kb {peak_kb}")
+elapsed, fit = mean_time_after_warmup(fit_once, FITS)
+report_fit(f"{elapsed:.5f}", fit)

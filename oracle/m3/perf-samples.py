@@ -9,13 +9,15 @@ from __future__ import annotations
 
 import logging
 import sys
-import time
 import warnings
 from pathlib import Path
 
 import numpy as np
 
 import pysusie
+
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib"))
+from perf_timing import peak_kb, report, time_after_warmup
 
 dump = Path(sys.argv[1])
 n = int((dump / "n.txt").read_text())
@@ -30,13 +32,11 @@ def draw() -> pysusie.PosteriorSamples:
     return pysusie.susie_get_posterior_samples(fit, 1000, seed=1)
 
 
-draw()
-start = time.perf_counter()
-samples = draw()
-elapsed = time.perf_counter() - start
-status = Path("/proc/self/status").read_text().splitlines()
-peak_kb = next(int(line.split()[1]) for line in status if line.startswith("VmHWM:"))
-print(f"python_seconds {elapsed:.4f}")
-print(f"python_nonzero {int(np.count_nonzero(samples.b))}")
-print(f"python_largest {float(np.abs(samples.b).max())!r}")
-print(f"python_peak_kb {peak_kb}")
+elapsed, samples = time_after_warmup(draw)
+peak = peak_kb()
+report(
+    f"{elapsed:.4f}",
+    peak,
+    nonzero=int(np.count_nonzero(samples.b)),
+    largest=float(np.abs(samples.b).max()),
+)

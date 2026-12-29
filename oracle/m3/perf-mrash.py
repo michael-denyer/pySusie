@@ -8,13 +8,15 @@ the installed wheel on the oracle's dump of N3finemapping, timed after one untim
 from __future__ import annotations
 
 import sys
-import time
 import warnings
 from pathlib import Path
 
 import numpy as np
 
 import pysusie
+
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib"))
+from perf_timing import peak_kb, report, time_after_warmup
 
 which, dump = sys.argv[1], Path(sys.argv[2])
 n = int((dump / "n.txt").read_text())
@@ -43,13 +45,6 @@ else:
         )
 
 
-fit_once()
-start = time.perf_counter()
-fit = fit_once()
-elapsed = time.perf_counter() - start
-status = Path("/proc/self/status").read_text().splitlines()
-peak_kb = next(int(line.split()[1]) for line in status if line.startswith("VmHWM:"))
-print(f"python_seconds {elapsed:.4f}")
-print(f"python_niter {fit.iter}")
-print(f"python_objective {float(fit.varobj[-1])!r}")
-print(f"python_peak_kb {peak_kb}")
+elapsed, fit = time_after_warmup(fit_once)
+peak = peak_kb()
+report(f"{elapsed:.4f}", peak, niter=fit.iter, objective=float(fit.varobj[-1]))
